@@ -1,0 +1,34 @@
+---
+name: brain-dump
+description: Capture thoughts, pasted content, or dropped files into a brain's raw/ as dated files for the next digest. Use when the user wants to save, jot, note, or dump something into their brain or second brain.
+argument-hint: [thought to capture]
+---
+
+# Brain Dump
+
+Capture material into `<brain-root>/raw/` with minimal ceremony. This is the developer-facing
+capture path — no interview, no back-and-forth. Take what's given, file it, confirm.
+
+`<brain-root>` is defined by the consuming project's own `CLAUDE.md` — the repo root, or a
+`brain/` subfolder, resolved under `${CLAUDE_PROJECT_DIR}`. The kernel's full ruleset is at
+[${CLAUDE_PLUGIN_ROOT}/RULES.md](${CLAUDE_PLUGIN_ROOT}/RULES.md).
+
+If `$ARGUMENTS` is non-empty, that text is the material to capture — file it directly without
+asking anything further. Otherwise capture whatever the user just supplied in conversation.
+
+1. **Freeform thoughts / pasted text:** write to `<brain-root>/raw/YYYY-MM-DD-<topic>.md` (today's
+   date; short kebab-case topic inferred from the content). Add `-2`, `-3` for same-day
+   collisions. Preserve the user's words — light cleanup of transcription artifacts is fine,
+   rewriting is not.
+2. **Dropped or referenced files:** copy them into `<brain-root>/raw/` as-is (keep original
+   filenames; no conversion unless asked). Never move or delete the source.
+3. **Sensitive material** (or anything the user flags as private/local-only): put it in
+   `<brain-root>/raw/local/` instead — it never leaves this machine, and is gitignored where the
+   brain is version-controlled.
+4. If the topic is genuinely unclear, ask **one** short question; otherwise just file it.
+5. Do not digest — that's `digest-brain`'s job. Just confirm what was saved and where.
+6. Committing is optional here, and only applies where the brain is inside a git working tree. If
+   the user asks to commit, use the consuming project's capture convention (see
+   [${CLAUDE_PLUGIN_ROOT}/RULES.md](${CLAUDE_PLUGIN_ROOT}/RULES.md) rule 13) — e.g.
+   `capture <topic>` or `brain: capture <topic>`. Never `git init` a brain that isn't already a
+   repository.

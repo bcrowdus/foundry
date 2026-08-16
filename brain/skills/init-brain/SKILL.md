@@ -1,0 +1,43 @@
+---
+name: init-brain
+description: Bootstrap a new brain in a project — create raw/, wiki/, and archive/, gitignore raw/local/, and write the CLAUDE.md block that declares brain-root. Use when the user wants to set up, initialize, or add a brain to a project.
+---
+
+# Initialize a Brain
+
+Create the folders and configuration a new brain needs, so the only per-project setup is running
+this once. Read [${CLAUDE_PLUGIN_ROOT}/RULES.md](${CLAUDE_PLUGIN_ROOT}/RULES.md) first — rule 12
+(structure earns its existence) and rule 13 (never `git init` on the human's behalf) both bind
+here.
+
+This skill only creates things. It never digests, never writes to `wiki/`, and never touches a
+project other than this one.
+
+1. **Refuse to re-initialize.** If a brain already exists at the target root — any of `raw/`,
+   `wiki/`, or `archive/` present, or a `<brain-root>` already declared in `CLAUDE.md` — stop.
+   Report what is already there and what is missing, and offer to fill only the gaps. Never
+   overwrite an existing brain's configuration.
+2. **Resolve `<brain-root>`.** Infer it and say why, rather than opening with a question: a repo
+   that is primarily source code puts its brain in `brain/`; a repo that exists to *be* a brain
+   uses the root, `.`. Ask only when the project is genuinely ambiguous, and ask once.
+3. **Create `raw/`, `wiki/`, and `archive/`** under that root. Do not create `projects/` — rule 12
+   keeps it optional until content actually piles up. Do not create `raw/local/` either; the
+   capture skills create it when there is something sensitive to put in it.
+4. **Add `raw/local/` to `.gitignore`** where the project is inside a git working tree, with the
+   path written relative to the repository root (so `brain/raw/local/` for a subfolder brain).
+   Append to an existing `.gitignore` rather than replacing it. Where the project is not
+   version-controlled, skip this and say so — a brain outside git is fully supported.
+5. **Write the `CLAUDE.md` block** from
+   [${CLAUDE_PLUGIN_ROOT}/templates/consuming-CLAUDE.md](${CLAUDE_PLUGIN_ROOT}/templates/consuming-CLAUDE.md),
+   with the bracketed values filled in from what you resolved. Merge into an existing `CLAUDE.md`
+   — append the section, never rewrite the file. Do not copy kernel rules into it; a stale copy is
+   worse than no copy.
+6. **Do not `git init`, and do not commit.** If the project is already a repository, leave the new
+   files unstaged for the human to review.
+7. **Print the registry line.** Where this brain belongs to a project that a global brain indexes,
+   output the row to paste into that global brain's `### Project registry` — project name, path,
+   brain root, and `yes`. A project brain that is never registered is one `absorb-projects` cannot
+   find, so this step is what connects the new brain to the rest.
+8. **Report** the brain root chosen and the reasoning, folders created, whether the gitignore step
+   ran or was skipped, where the `CLAUDE.md` block landed, and the registry line. Then say what
+   comes next: capture with `brain-dump`, fold in with `digest-brain`.

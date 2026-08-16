@@ -1,0 +1,39 @@
+{
+  "name": "foundry-marketplace",
+  "displayName": "Foundry Agent Factory Platform",
+  "description": "Complete unified platform for agentic SDLC: deliver with role-based agents generated from standards, delivery flow, and knowledge management.",
+  "version": "1.0.0",
+  "owner": {
+    "name": "Brinn Crowdus",
+    "email": "brinn@crowdus.com"
+  },
+  "homepage": "https://github.com/bcrowdus/foundry",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bcrowdus/foundry.git"
+  },
+  "plugins": [
+    {
+      "name": "foundry",
+      "version": "1.0.0",
+      "source": "https://github.com/bcrowdus/foundry.git",
+      "displayName": "Foundry: Unified Agent Factory",
+      "description": "Single unified monorepo consolidating brain-kernel, python-pattern-practices, and sdlc. One plugin, one discovery mechanism, role-based agents generated on demand.",
+      "keywords": [
+        "sdlc",
+        "agent-factory",
+        "python-standards",
+        "knowledge-management"
+      ],
+      "components": [
+        "brain",
+        "python",
+        "sdlc"
+      ],
+      "entry_skills": [
+        "init-foundry",
+        "create-agent"
+      ]
+    }
+  ]
+}

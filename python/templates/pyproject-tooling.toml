@@ -1,0 +1,113 @@
+# Tool configuration matching the Python Patterns & Practices standards.
+#
+# These are the [tool.*] sections only — merge them into your project's existing
+# pyproject.toml rather than replacing it. See guides/12-tooling.md for the
+# rationale behind each choice and for the rule-to-standard mapping.
+#
+# Pin the tool versions in your dev dependencies:
+#   ruff, pyright, pytest, pytest-asyncio, pytest-mock, pytest-cov
+
+# ---------------------------------------------------------------------------
+# ruff — formatting and linting
+# ---------------------------------------------------------------------------
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["app", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "F",      # pyflakes — undefined names, unused imports
+    "E", "W", # pycodestyle
+    "I",      # isort — import order
+    "N",      # pep8-naming
+    "UP",     # pyupgrade — modern syntax (X | None, list[X])
+    "ANN",    # flake8-annotations — type hints on every signature
+    "ASYNC",  # flake8-async — blocking calls inside async
+    "S",      # flake8-bandit — security, incl. SQL injection
+    "BLE",    # flake8-blind-except — no bare/blind except
+    "B",      # flake8-bugbear — mutable defaults, raise-from, and more
+    "A",      # flake8-builtins — shadowing builtins
+    "C4",     # flake8-comprehensions
+    "DTZ",    # flake8-datetimez — timezone-aware datetimes
+    "T20",    # flake8-print — no print()
+    "PT",     # flake8-pytest-style
+    "RET",    # flake8-return — guard-clause shape
+    "SIM",    # flake8-simplify
+    "TID",    # flake8-tidy-imports
+    "PTH",    # flake8-use-pathlib
+    "ERA",    # eradicate — commented-out code
+    "PL",     # pylint — complexity and argument counts
+    "TRY",    # tryceratops — exception antipatterns
+    "G",      # flake8-logging-format — deferred % formatting
+    "C90",    # mccabe complexity
+    "RUF",    # ruff-specific
+]
+
+ignore = [
+    "ANN401",  # allow `Any` where it is genuinely correct
+    "TRY003",  # long messages in raise — our custom exceptions do this deliberately
+    "S104",    # binding 0.0.0.0 is correct inside a container
+
+    # Uncomment for FastAPI projects that use the `= Depends(...)` default style.
+    # Not needed if you use `Annotated[Service, Depends(get_service)]` instead.
+    # "B008",  # function call in argument default
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = [
+    "S101",     # assert is the point of a test
+    "PLR2004",  # literal comparisons are clearer than constants in tests
+    "ANN201",   # test functions need no return annotation
+    "ARG001",   # pytest fixtures arrive as unused-looking arguments
+]
+"**/__init__.py" = ["F401"]           # re-exports
+"alembic/versions/*.py" = ["ALL"]     # generated code
+
+[tool.ruff.lint.pylint]
+max-args = 5          # guide 01 targets 2; 5 is the hard failure line
+max-statements = 30
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+# ---------------------------------------------------------------------------
+# pyright — type checking
+# ---------------------------------------------------------------------------
+
+[tool.pyright]
+include = ["app", "tests"]
+exclude = ["**/__pycache__", "**/.venv", "alembic/versions"]
+typeCheckingMode = "basic"      # set explicitly; the default changes between releases
+pythonVersion = "3.11"
+reportMissingImports = true
+reportMissingTypeStubs = false
+
+# Enable these one at a time once `basic` is clean, before moving to "strict".
+# reportUnnecessaryIsInstance = "error"
+# reportUnnecessaryComparison = "error"
+# reportUntypedFunctionDecorator = "error"
+# reportPrivateUsage = "error"
+# reportUnnecessaryTypeIgnoreComment = "error"
+
+# ---------------------------------------------------------------------------
+# pytest — see guides/08-testing.md
+# ---------------------------------------------------------------------------
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"           # async tests run without a per-test marker
+testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = [
+    "integration: hits real infrastructure (database, network)",
+]

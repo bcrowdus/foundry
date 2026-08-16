@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "plugin": "foundry",
+  "registry": [
+    {
+      "component": "brain",
+      "skills": [
+        "init-brain",
+        "brain-dump",
+        "brain-review",
+        "brain-digest",
+        "brain-archive",
+        "brain-query"
+      ],
+      "documentation": "brain/README.md",
+      "rules": "brain/RULES.md"
+    },
+    {
+      "component": "python",
+      "skills": [
+        "init-standards",
+        "architect-feature",
+        "rubric-audit",
+        "rubric-remediate",
+        "promote-finding",
+        "review-python"
+      ],
+      "documentation": "python/README.md",
+      "rules": "python/RULES.md",
+      "agents": [
+        "python/agents/python-auditor.md"
+      ]
+    },
+    {
+      "component": "sdlc",
+      "skills": [
+        "architect",
+        "developer",
+        "code-reviewer",
+        "qa-lead",
+        "story-editor",
+        "high-risk-reviewer",
+        "create-agent",
+        "init-foundry"
+      ],
+      "documentation": "sdlc/README.md",
+      "rules": "sdlc/RULES.md",
+      "role_docs": [
+        "sdlc/docs/agent-roles/architect.md",
+        "sdlc/docs/agent-roles/developer.md",
+        "sdlc/docs/agent-roles/code-reviewer.md",
+        "sdlc/docs/agent-roles/qa-lead.md",
+        "sdlc/docs/agent-roles/story-editor.md",
+        "sdlc/docs/agent-roles/high-risk-reviewer.md"
+      ]
+    }
+  ],
+  "skill_dependencies": {
+    "create-agent": {
+      "requires_brain": false,
+      "requires_python": false,
+      "provides": "agent_generation"
+    },
+    "init-foundry": {
+      "calls": [
+        "create-agent",
+        "init-brain",
+        "init-standards"
+      ],
+      "provides": "foundry_bootstrap"
+    },
+    "architect": {
+      "optional_python": "for Python projects",
+      "optional_brain": "for knowledge integration"
+    },
+    "code-reviewer": {
+      "optional_python": "for Python projects"
+    }
+  },
+  "environment_variables": {
+    "FOUNDRY_ROOT": {
+      "resolves_to": ".claude-plugin base directory",
+      "example": "/Users/user/.claude/plugins/foundry"
+    },
+    "FOUNDRY_BRAIN": {
+      "resolves_to": "brain/ subdirectory",
+      "example": "${FOUNDRY_ROOT}/brain"
+    },
+    "FOUNDRY_PYTHON": {
+      "resolves_to": "python/ subdirectory",
+      "example": "${FOUNDRY_ROOT}/python"
+    },
+    "FOUNDRY_SDLC": {
+      "resolves_to": "sdlc/ subdirectory",
+      "example": "${FOUNDRY_ROOT}/sdlc"
+    },
+    "PROJECT_DIR": {
+      "resolves_to": "consuming project root",
+      "example": "/Users/user/my-project"
+    }
+  }
+}

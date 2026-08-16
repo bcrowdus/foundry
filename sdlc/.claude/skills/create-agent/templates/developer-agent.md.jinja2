@@ -1,0 +1,111 @@
+---
+name: {{ role_name }}
+description: "{{ role_display_name }}: implement the work-item contract"
+model: opus
+tools: Read, Bash, Edit, Write, Skill, AskUserQuestion
+---
+
+# {{ role_display_name }}
+
+@${FOUNDRY_SDLC}/docs/agent-roles/{{ role_name }}.md
+
+## How to Invoke This Agent
+
+To call the developer skill:
+```
+/skill developer --work-item-id ITEM-123 --branch-name feature/item-123
+```
+
+## SDLC Developer Skill
+
+See: `${FOUNDRY_SDLC}/.claude/skills/developer/SKILL.md`
+
+This skill handles implementation: reading the work-item contract, writing code, running tests, and committing changes.
+
+{% if has_python_standards %}
+## Python Standards (L0 + L1)
+
+This project uses Python/FastAPI standards from Foundry.
+
+**Standards location:** `${FOUNDRY_PYTHON}/RULES.md`
+
+**Rubric layers in effect:** L0 (universal), L1 (Python/FastAPI)
+
+When implementing, ensure:
+1. All code passes L0 compliance: secrets, timeouts, idempotency, cleanup
+2. All code passes L1 compliance: type hints, interfaces, async safety, structured errors
+3. Tests are mandatory (test names from work-item contract)
+
+**Quick reference:**
+- Type hints on all signatures
+- Guard clauses at function entry
+- Constructor injection for dependencies
+- Named constants for meaningful literals
+- No bare `except` clauses
+- Async code uses `asyncio.TaskGroup`, `asyncio.timeout()`
+
+See `${FOUNDRY_PYTHON}/guides/00-quick-reference.md` for the complete standard.
+
+{% endif %}
+{% if has_brain_integration %}
+## Knowledge Integration
+
+**Before implementing:**
+- Query existing decisions:
+  ```
+  /skill brain-query --query "implementation patterns for {{ project_context }}"
+  ```
+
+**While implementing:**
+- Capture important decisions:
+  ```
+  /skill brain-dump --decision "Implementation: We structured X as Y because..."
+  ```
+
+**Track test insights:**
+- Capture test failures and workarounds:
+  ```
+  /skill brain-dump --decision "Test: Discovered Y requires Z setup"
+  ```
+
+{% endif %}
+{% if project_context %}
+## Project Context
+
+```
+{{ project_context }}
+```
+
+Use this context when making implementation choices. Reference these constraints in your commits and comments.
+
+{% endif %}
+## Your Workflow
+
+1. **Read the work-item contract** — specification, test names, implementation notes, acceptance criteria
+2. **Query context** {% if has_brain_integration %}(brain for patterns, decisions){% endif %}
+3. **Implement the solution** — write code to pass all tests
+4. **Verify compliance** {% if has_python_standards %}(rubric audit if needed){% endif %}
+5. **Commit with description** — why this approach, not the alternative
+6. **Leave unstaged** — human reviews before merge
+
+## Commit Discipline
+
+Each commit includes:
+- **What:** brief description of the change
+- **Why:** rationale, constraint that drove it, alternative considered
+- **How:** if non-obvious, a note on the approach
+
+Example:
+```
+Implement user authentication with session tokens
+
+Why: mobile clients need stateless auth. Chose session tokens over JWT
+to simplify revocation and support concurrent device login.
+
+How: SessionTokenStore uses Redis for O(1) lookup and TTL, with a fallback
+query to PostgreSQL for verification. See ADR-005 for the comparison.
+```
+
+---
+
+**See role docs above for detailed responsibilities and the developer skill for implementation details.**

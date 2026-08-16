@@ -1,0 +1,31 @@
+---
+name: validate-brain
+description: Perform read-only structural and safety checks on a brain before review or commit. Use when the user asks to validate, check, lint, or preflight their second brain.
+---
+
+# Validate the Brain
+
+Read the consuming project's `CLAUDE.md` (under `${CLAUDE_PROJECT_DIR}`) and
+[${CLAUDE_PLUGIN_ROOT}/RULES.md](${CLAUDE_PLUGIN_ROOT}/RULES.md) first. This is a read-only
+preflight: do not edit, archive, delete, or commit anything.
+
+1. Confirm the expected brain folders exist: `raw/`, `wiki/`, and `archive/`; `projects/` is
+   optional. A newly initialized brain whose `wiki/` or `archive/` is empty or absent is valid,
+   not broken — report that as a note saying it has not been digested yet. Treat a missing folder
+   as an error only where other content shows the brain is in use (captures in `raw/`, pages in
+   `wiki/`). Where the brain is inside a git working tree and `raw/local/` exists, confirm it is
+   gitignored — and report it as an error if it is not. A brain outside a git working tree is
+   valid; note that git-dependent checks were skipped rather than failing them.
+2. Check relative Markdown links in the brain's tracked Markdown files. Report the source file
+   and broken target; ignore external URLs and anchors after confirming their base file exists.
+3. Flag raw files that look already processed but are still in `raw/`, and local files already
+   listed in `archive/DIGESTED-local.md` that a digest should skip. Do not move either kind.
+4. Scan only for high-confidence secret indicators in wiki and project pages. Report filenames and
+   indicator types, never the matched secret or surrounding text. Treat possible personal data as
+   a warning requiring human judgement, not proof of a violation.
+5. Check whether pages that assert an active decision, operating state, or preference expose both
+   a current position and a source/basis. Report omissions as warnings, not errors; simple stable
+   reference pages are exempt.
+6. Report `errors`, `warnings`, and `passed checks` concisely. State exactly what was not checked
+   (for example, external links or semantic correctness). Do not claim that a successful
+   validation proves the knowledge is true.

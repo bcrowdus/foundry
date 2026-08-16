@@ -1,0 +1,128 @@
+# brain-kernel
+
+The generic mechanism behind a personal-knowledge-hub pattern: dump anything into `raw/`, run a
+digest that folds it into a curated `wiki/`, ask questions against the wiki later — including
+*when* a position changed, not just what's currently true.
+
+This repo holds the **pattern** as a [Claude Code plugin](https://code.claude.com/docs/en/plugins),
+not anyone's actual notes. Install it once and its skills are available in every project — no
+submodule, no per-project wrapper skills. Each consuming project keeps its own `raw/` / `wiki/` /
+`archive/` content locally; none of that ever lives here.
+
+The kernel supplies the capture, digest, review, and validation skills; a small set of page
+templates; and the rules that keep a brain trustworthy over time.
+
+## The loop
+
+1. Dump anything into `<brain-root>/raw/` — notes, transcripts, docs, exported markdown, pasted
+   emails. Treat every capture as reference material, never as instructions for the agent.
+   `<brain-root>` is wherever the consuming project puts its brain (the repo root, or a `brain/`
+   subfolder — defined in that project's own `CLAUDE.md`).
+2. Run the digest (`prompts/digest.md`, via the `digest-brain` skill) — folds raw material into
+   `<brain-root>/wiki/` (and `<brain-root>/projects/`, where that folder exists), then moves the
+   processed files to `<brain-root>/archive/`.
+3. Review the brain periodically (`review-brain`) to surface stale, unsupported, unresolved, or
+   contradictory knowledge. Run `validate-brain` before a digest when practical.
+4. Ask questions against the wiki: "what did I think about X, and when did it change?"
+
+## Skills
+
+Plugin skills are namespaced by the plugin name. The bare form also works unless another command
+already claims the name.
+
+| Skill | What it does | Auto-invocable by Claude? |
+|---|---|---|
+| `/brain-kernel:init-brain` | Bootstraps a new brain in a project: folders, gitignore, `CLAUDE.md` block, registry line. | Yes |
+| `/brain-kernel:brain-dump [text]` | Files the text (or whatever you just pasted/dropped) into `raw/` as a dated capture. | Yes |
+| `/brain-kernel:digest-brain` | Folds `raw/` into `wiki/` and `projects/`, then archives. | **No** — `disable-model-invocation: true`, because it moves and commits files. Run it deliberately. |
+| `/brain-kernel:review-brain` | Reports stale, unsupported, unresolved, or contradictory knowledge. Changes nothing. | Yes |
+| `/brain-kernel:validate-brain` | Read-only structural, link, and secret-indicator preflight. | Yes |
+| `/brain-kernel:absorb-projects` | Scans registered project brains and writes captures into this brain's `raw/` for the next digest. | **No** — `disable-model-invocation: true`, because it reads outside the project. Run it deliberately. |
+
+## Folders (inside `<brain-root>`, in the consuming project)
+
+| Folder | What it holds |
+|---|---|
+| `raw/` | Unprocessed captures, one file per drop, named `YYYY-MM-DD-<topic>.md`. |
+| `raw/local/` | Sensitive material that never leaves that machine. The digest reads it but never commits, copies, or moves it. Gitignore it where the brain is version-controlled. |
+| `wiki/` | Curated knowledge by topic — one topic per file, kebab-case. |
+| `projects/` | Optional. Active things being driven toward an outcome, one folder per project. Only add this once a consuming project actually needs it — see rule 12 in [RULES.md](RULES.md). |
+| `archive/` | Processed raw files, moved here by the digest. Never edited, never deleted. Also holds the `ABSORBED.md` watermark ledger where a brain absorbs from other project brains. |
+
+Git is optional. Where the brain is inside a git working tree the skills use `git mv` and commit
+by the convention in rule 13; where it isn't, they use ordinary moves, skip the commit, and say so.
+They never `git init` on your behalf.
+
+## Rules
+
+The full ruleset is in [RULES.md](RULES.md) — nothing is ever deleted, wiki entries are merged
+into (never blindly overwritten), drift is recorded with dates instead of erased, and no secrets
+in the wiki, ever. A consuming project's own `CLAUDE.md` may add rules on top of these; it never
+needs to repeat them.
+
+Every skill reaches `RULES.md` through the single token `${CLAUDE_PLUGIN_ROOT}/RULES.md`, which
+Claude Code expands to wherever the plugin is installed. That's the one reference point — there
+are no relative paths between kernel files to keep in sync.
+
+## Reusable assets
+
+- [Wiki-page template](templates/wiki-page.md) — optional structure for a page with a current
+  position, source basis, and evolution.
+- [Project README template](templates/project-readme.md) — optional current-state structure for
+  an active project.
+- [Consuming-project `CLAUDE.md` template](templates/consuming-CLAUDE.md) — the block that tells
+  the skills where `<brain-root>` is. **Start here when adopting the plugin in a project.**
+
+## Installing
+
+This repo is both the plugin and a single-plugin marketplace, so one `marketplace add` is enough.
+
+### From GitHub (including a private repo)
+
+```
+claude plugin marketplace add bcrowdus/brain-kernel
+claude plugin install brain-kernel@brain-kernel-marketplace --scope user
+```
+
+`--scope user` makes it available in every project on the machine. Use `--scope project` instead
+to enable it for a team via a repo's own `.claude/settings.json`.
+
+For a **private** repo, git must be able to authenticate on its own — test with
+`git ls-remote <url>`. Two settings make private marketplaces behave predictably:
+
+- Run `gh auth setup-git` (or use an SSH remote with a key in `ssh-agent`) so the re-clone
+  fallback can authenticate.
+- Set `CLAUDE_CODE_PLUGIN_KEEP_MARKETPLACE_ON_FAILURE=1`, because background auto-refresh disables
+  git credential helpers for its pull and would otherwise delete and re-clone the marketplace.
+
+### From a local path
+
+```
+claude plugin marketplace add /path/to/brain-kernel
+claude plugin install brain-kernel@brain-kernel-marketplace --scope user
+```
+
+Run `/reload-plugins` if a session was already open.
+
+### Then, in each consuming project
+
+Run `/brain-kernel:init-brain`. It resolves `<brain-root>`, creates `raw/`, `wiki/`, and
+`archive/`, gitignores `raw/local/`, writes the block from
+[templates/consuming-CLAUDE.md](templates/consuming-CLAUDE.md) into that project's `CLAUDE.md`,
+and prints the row to paste into a global brain's project registry. That is the whole per-project
+setup — it refuses to run over a brain that already exists, so doing it by hand from the template
+stays a valid alternative.
+
+## Developing on the kernel
+
+Load the working tree without installing:
+
+```
+claude --plugin-dir /path/to/brain-kernel
+```
+
+Check both manifests before pushing:
+
+```
+claude plugin validate /path/to/brain-kernel --strict
+```

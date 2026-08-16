@@ -1,0 +1,56 @@
+# Task contract
+
+**Optional advanced adapter.** Use this contract only when software—such as an orchestrator, dashboard, or agent handoff service—must read a work item's state. Projects using issues and pull requests directly do not need it.
+
+The schema serializes the core documents; it does not replace them. In particular, schema validation cannot prove that a reviewer used a fresh context, evidence is valid, or a named Product Owner is a human.
+
+## Contract fields
+
+| Field | Core source |
+|---|---|
+| `risk` and `risk_reason` | [agentic-flow.md](agentic-flow.md) — Normal versus High-risk action or decision |
+| `state` | [agentic-flow.md](agentic-flow.md) — the board stage |
+| `story`, `out_of_scope`, `technical_plan` | [work-items.md](work-items.md) — the Architect's packet |
+| `acceptance_criteria` | [work-items.md](work-items.md) — one to four distinct outcomes |
+| `review`, `evidence` | [quality-and-risk.md](quality-and-risk.md) — independent review and QA proof |
+| `product_owner_decision` | [quality-and-risk.md](quality-and-risk.md) — High-risk gates |
+
+## State moves
+
+```text
+backlog → architecture → development → code_review → qa → complete
+                  ↘ product_owner_decision
+```
+
+`product_owner_decision` is a temporary exception, not a terminal stage. When the decision is recorded, return the item to the stage it was blocked from leaving.
+
+An implementation should refuse a High-risk item from advancing when a required Product Owner decision is open. `risk_reason` for High-risk work should state the proposed action or decision, its potential effect, and the missing authority, safeguard, or recovery evidence. It should also refuse `complete` until objective criteria have passing evidence and every required human decision is recorded. Those are policy checks, not JSON Schema checks.
+
+## Example
+
+```json
+{
+  "id": "PROJ-201",
+  "title": "Show a report by category",
+  "risk": "normal",
+  "risk_reason": "The specified report is implemented and tested with existing approved access; it neither changes financial records nor accesses live customer data.",
+  "state": "qa",
+  "story": "A user can view spending totals by category for a chosen date range.",
+  "out_of_scope": ["Exporting the report is not part of this work."],
+  "technical_plan": "Add the report query, display it in the existing dashboard, and test empty results.",
+  "acceptance_criteria": [
+    {
+      "description": "A chosen date range shows totals grouped by category.",
+      "verification": "objective",
+      "status": "passing"
+    },
+    {
+      "description": "A date range with no data shows an empty report without an error.",
+      "verification": "objective",
+      "status": "passing"
+    }
+  ],
+  "review": {"reviewer": "fresh-context-reviewer", "status": "passed"},
+  "evidence": [{"criterion": 1, "location": "tests/test_reports.py::test_empty_range"}]
+}
+```

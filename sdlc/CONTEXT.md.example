@@ -1,0 +1,14 @@
+# Context
+
+Optional project vocabulary for agents. Copy this file to `CONTEXT.md` in an adopting project only when its domain has terms that are not obvious from the code or product.
+
+Keep each definition short and current. Put long-lived decisions, historical context, and operating procedures in the project's knowledge base if it has one; see [knowledge-capture.md](docs/sdlc/knowledge-capture.md).
+
+## Terms
+
+- **[term]** — [one-line meaning in this project]
+- **[term]** — [one-line meaning in this project]
+
+Example of a filled-in entry:
+
+- **tenant** — a customer organization that owns its own data and users, isolated from other tenants

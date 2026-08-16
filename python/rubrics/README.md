@@ -1,0 +1,81 @@
+# The Rubric Layers
+
+A rubric is the **blocking subset** of the standards, written so each item is Pass/Fail decidable.
+Everything else lives in [../guides/](../guides/) and is raised in advisory review.
+
+**The membership test:** an item belongs in a rubric only if you would block a merge on it. If you
+would ever say *"leave this as-is,"* it is guide material, not a rubric item.
+
+---
+
+## The four layers
+
+| Layer | Scope | Lives in | Edited by |
+|---|---|---|---|
+| **L0** | Universal engineering — no language or tool names | This plugin, [L0-universal.md](L0-universal.md) | The framework |
+| **L1** | One stack. Python/FastAPI here; another stack gets its own file | This plugin, [L1-python-fastapi.md](L1-python-fastapi.md) | The framework |
+| **L2** | One integration or domain — Monday.com, a payment portal, invoice parsing | **The consuming project**, or a shared plugin where 2+ projects use the integration | The project, via promotion |
+| **L3** | One feature. Generated per feature, committed with it, dies with it | **The consuming project** | The `architect-feature` skill |
+
+L0 and L1 ship with the framework and are read-only to a project. L2 and L3 belong to whoever owns
+the domain — which is never the framework. A framework that globs for `L2-monday-*.md` has taken a
+dependency on Monday.com.
+
+---
+
+## How layers are discovered
+
+**They are declared, never globbed.** The consuming project's `CLAUDE.md` carries a
+`## Python Standards` block (from [../templates/consuming-CLAUDE.md](../templates/consuming-CLAUDE.md))
+that lists the layers in force. Every skill reads that block and grades exactly what it is handed.
+
+A project that adds a Layer 2 rubric and forgets to declare it gets a warning from
+[`rubric-audit`](../skills/rubric-audit/SKILL.md), not silent inclusion.
+
+---
+
+## ID conventions
+
+- `L0-NN`, `L1-NN` — framework layers, zero-padded, **stable forever**. An obsolete item is marked
+  withdrawn in the change log; its number is never reused.
+- `L2-<INTEGRATION>-NN` — e.g. `L2-MON-07`. The infix keeps two integrations from colliding.
+- `L3-<feature-slug>-NN` — scoped to the feature.
+
+**Never restate an inherited item.** A Layer 2 or 3 item that also depends on an inherited
+obligation references it: `applies: L0-06, L1-07`. Two sources of truth for one invariant is how
+rubrics rot.
+
+---
+
+## Item fields
+
+| Field | Values | Meaning |
+|---|---|---|
+| `severity` | `blocker` \| `major` \| `minor` | `blocker` fails the audit outright |
+| `verify` | `gate` \| `test` \| `review` | How the item is decided — see below |
+
+**`verify: gate`** — decided by ruff, pyright, pytest, or coverage. The audit skill **reads gate
+output** and never re-judges these by eye. An LLM eyeballing "is coverage ≥ 80%?" is strictly worse
+than reading `pytest --cov`.
+
+**`verify: test`** — decided by the existence and behavior of a named test. The audit confirms the
+test exists and asserts the right thing.
+
+**`verify: review`** — decided by reading the code. This is where audit attention belongs, because
+it is the only category no tool can settle.
+
+---
+
+## The promotion flywheel
+
+When [`rubric-audit`](../skills/rubric-audit/SKILL.md) finds something no existing item covers, it
+reports it as an **uncovered finding**. On the **second** occurrence of the same failure class,
+[`promote-finding`](../skills/promote-finding/SKILL.md) writes it into the project's Layer 2 file
+with `source: promoted:YYYY-MM-DD`.
+
+Second occurrence, not first — one finding is an incident, two is a pattern, and a rubric that grows
+on every incident becomes noise nobody reads.
+
+Promotion targets **Layer 2 only.** A finding that genuinely belongs in L0 or L1 is a pull request
+against this plugin, deliberately, with a stated reason — because it changes the rules for every
+project at once.

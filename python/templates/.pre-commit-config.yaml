@@ -1,0 +1,25 @@
+# Pre-commit hooks matching the Python Patterns & Practices standards.
+# Copy to your project root, then: pip install pre-commit && pre-commit install
+#
+# pyright is deliberately absent — it needs the full resolved dependency set to be
+# accurate, which makes it slow as a hook and wrong in a partial environment.
+# Type checking belongs in the editor (instant) and in CI (authoritative).
+# See guides/12-tooling.md.
+
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.9 # pin; bump deliberately
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: detect-private-key

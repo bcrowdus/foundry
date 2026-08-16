@@ -1,0 +1,43 @@
+---
+name: digest-brain
+description: Fold everything in a brain's raw/ into wiki/ and projects/, then archive the processed files. Use when the user explicitly asks to digest their brain.
+disable-model-invocation: true
+---
+
+# Digest the Brain
+
+Run the digest exactly as specified in
+[${CLAUDE_PLUGIN_ROOT}/prompts/digest.md](${CLAUDE_PLUGIN_ROOT}/prompts/digest.md), under the rules
+in [${CLAUDE_PLUGIN_ROOT}/RULES.md](${CLAUDE_PLUGIN_ROOT}/RULES.md) and the consuming project's own
+`CLAUDE.md` (which is authoritative where the two differ — e.g. an added project-specific rule).
+Read both kernel files before touching anything.
+
+`<brain-root>` is defined by the consuming project's `CLAUDE.md`, resolved under
+`${CLAUDE_PROJECT_DIR}`. Optional page structures live at
+[${CLAUDE_PLUGIN_ROOT}/templates/wiki-page.md](${CLAUDE_PLUGIN_ROOT}/templates/wiki-page.md) and
+[${CLAUDE_PLUGIN_ROOT}/templates/project-readme.md](${CLAUDE_PLUGIN_ROOT}/templates/project-readme.md).
+
+Working summary:
+
+1. Read every file in `<brain-root>/raw/` (and `<brain-root>/raw/local/`, subject to rule 7 —
+   read, never commit or move).
+2. Before creating a new wiki page, search `<brain-root>/wiki/` for pages covering the same or an
+   overlapping subject — by content, not just filename. A near-duplicate under a different name is
+   still a duplicate; merge there instead of creating a new page.
+3. Merge content into `<brain-root>/wiki/` topic pages and, where a note concerns an active
+   project and `<brain-root>/projects/` exists, into that `projects/<name>/` folder. Read existing
+   pages first; merge, never blind-overwrite.
+4. When new material contradicts an existing entry, keep the old position and add a dated line
+   under that page's `## Evolution` section. Note each curated claim's basis (source, decision,
+   observation, or inference), and make clear which position is current versus historical.
+5. If a contradiction is consequential — costly or awkward to reverse, not an ordinary
+   correction — don't resolve it. Record both positions as unresolved, flag the conflict
+   clearly, and leave it for the human to decide.
+6. Move each processed `<brain-root>/raw/` file to `<brain-root>/archive/` — with `git mv` when
+   the brain is inside a git working tree, otherwise an ordinary move. Log digested `raw/local/`
+   files in `<brain-root>/archive/DIGESTED-local.md` instead of moving them.
+7. Where the brain is version-controlled, commit using the consuming project's convention (see
+   [${CLAUDE_PLUGIN_ROOT}/RULES.md](${CLAUDE_PLUGIN_ROOT}/RULES.md) rule 13). Where it isn't, skip
+   the commit and say so in the report — never `git init` on the human's behalf.
+8. Report back briefly: which pages were created or updated, what moved to archive, whether a
+   commit was made, and any uncertainties or flagged conflicts noted in entries.

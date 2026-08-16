@@ -1,0 +1,202 @@
+# Layer 1 — Python / FastAPI Stack Rubric
+
+| Field | Value |
+|---|---|
+| Layer | 1 |
+| Version | 2.0.0 |
+| Applies to | Python 3.12+, FastAPI backends |
+| Owned by | The framework — a consuming project never edits this file |
+
+A future Next.js or C# adoption gets its own Layer 1 file; this one never mixes stacks.
+
+**Deliberately language-specific** — enforceability requires concreteness. Prefer `verify: gate`
+wherever a linter, type checker, or test runner can decide the item mechanically; the audit skill
+reads gate output for those rather than eyeballing the code.
+
+Every item is Pass/Fail decidable. The four non-negotiable rules that are *not* decidable — guard
+clauses, single responsibility, meaningful names, small functions — stay in
+[../RULES.md](../RULES.md) and are raised in advisory review. See [README.md](README.md).
+
+---
+
+## Items
+
+| ID | Title | Severity | Verify | Source |
+|---|---|---|---|---|
+| L1-01 | Ruff clean | blocker | gate | v1.0.0 |
+| L1-02 | Strict typing (pyright) | blocker | gate | v1.0.0, retargeted 2026-08-16 |
+| L1-03 | Pydantic at the API boundary | blocker | review | v1.0.0 |
+| L1-04 | Inbound models forbid extras | major | review | v1.0.0 |
+| L1-05 | No blocking IO in async paths | blocker | review | v1.0.0 |
+| L1-06 | Shared async HTTP client | major | review | v1.0.0 |
+| L1-07 | Explicit httpx timeouts | blocker | review | v1.0.0 |
+| L1-08 | Typed exceptions, mapped responses | blocker | review | v1.0.0 |
+| L1-09 | Dependency injection over module state | major | review | v1.0.0 |
+| L1-10 | No long work in request handlers | major | review | v1.0.0 |
+| L1-11 | Settings via pydantic-settings | major | review | v1.0.0 |
+| L1-12 | Timezone-aware datetimes only | major | review | v1.0.0 |
+| L1-13 | Rubric-named test cases, mocked boundaries | blocker | gate | v1.0.0 |
+| L1-14 | Coverage floor | major | gate | v1.0.0 |
+| L1-15 | pathlib for paths | minor | review | v1.0.0 |
+| L1-16 | Module loggers, no print | minor | gate | v1.0.0 |
+| L1-17 | Parameterized queries | blocker | review | v1.0.0 |
+| L1-18 | Safe subprocess and automation input | blocker | review | v1.0.0 |
+| L1-19 | Locked environment | major | gate | v1.0.0 |
+| L1-20 | Type hints on every signature | blocker | gate | non-negotiable 1 |
+| L1-21 | Constructor injection | blocker | review | non-negotiable 2 |
+| L1-22 | Interface declared for injected dependencies | major | review | non-negotiable 3 |
+| L1-23 | Named constants for meaningful literals | major | review | non-negotiable 4 |
+| L1-24 | No mutable default arguments | blocker | gate | non-negotiable 11 |
+| L1-25 | `async def` for I/O | blocker | review | non-negotiable 10 |
+
+**IDs L1-01 through L1-19 are stable across the v1.0.0 → v2.0.0 conversion.** Only L1-02's target
+changed. Existing Layer 2 and Layer 3 rubrics that reference them stay valid.
+
+---
+
+## Requirements
+
+**L1-01 — Ruff clean.** `ruff check` passes with the repository's committed configuration and zero
+warnings. No inline `noqa` without a justification comment.
+→ [../guides/12-tooling.md](../guides/12-tooling.md)
+
+**L1-02 — Strict typing (pyright).** `pyright` passes with `typeCheckingMode` set explicitly to
+`strict` in the committed configuration. No untyped function definitions. Any use of `typing.Any`
+carries a justification comment on the same line.
+→ [../guides/12-tooling.md](../guides/12-tooling.md)
+
+> **Corrected 2026-08-16.** v1.0.0 of this item read *"mypy passes in strict mode."* That
+> contradicted [../guides/12-tooling.md](../guides/12-tooling.md), which argues pyright over mypy
+> and lists "CI is running mypy" as a symptom of misconfiguration. The rubric was wrong, not the
+> guide.
+
+**L1-03 — Pydantic at the API boundary.** All request and response bodies are declared Pydantic
+models. Raw dicts never cross the API boundary in either direction.
+→ [../guides/09-api-fastapi.md](../guides/09-api-fastapi.md)
+
+**L1-04 — Inbound models forbid extras.** Pydantic models for inbound payloads set
+`model_config = ConfigDict(extra="forbid")` so unexpected fields fail loudly instead of passing
+silently.
+→ [../guides/09-api-fastapi.md](../guides/09-api-fastapi.md)
+
+**L1-05 — No blocking IO in async paths.** No synchronous blocking calls (`requests`, `time.sleep`,
+synchronous file IO, blocking DB drivers) inside async route handlers or async tasks. Blocking work
+runs via a threadpool/executor or an async-native library.
+→ [../guides/07-async.md](../guides/07-async.md)
+
+**L1-06 — Shared async HTTP client.** `httpx.AsyncClient` instances are created once via app
+lifespan or dependency injection and reused. Clients are never constructed per-request.
+→ [../guides/13-http-clients.md](../guides/13-http-clients.md)
+
+**L1-07 — Explicit httpx timeouts.** Every httpx call carries an explicit timeout configuration;
+`timeout=None` is prohibited. Concretely satisfies L0-04.
+→ [../guides/13-http-clients.md](../guides/13-http-clients.md)
+
+**L1-08 — Typed exceptions, mapped responses.** Domain errors are raised as typed exception classes
+and translated to structured HTTP error responses via registered exception handlers. Bare `except:`
+is prohibited; `except Exception` requires re-raise or defined failure handling per L0-03, and is
+legitimate only at a process boundary.
+→ [../guides/09-api-fastapi.md](../guides/09-api-fastapi.md), [../guides/01-style.md](../guides/01-style.md)
+
+**L1-09 — Dependency injection over module state.** Shared resources (clients, settings, sessions)
+are provided through FastAPI `Depends` or lifespan state. No mutable module-level singletons outside
+declared app state.
+→ [../guides/05-di-ioc.md](../guides/05-di-ioc.md)
+
+**L1-10 — No long work in request handlers.** Work expected to exceed a few seconds (document
+parsing, browser automation) is not executed inside a request handler. It is queued (task queue, or
+`BackgroundTasks` with defined limits) and the endpoint returns a trackable job reference.
+→ [../guides/10-messaging.md](../guides/10-messaging.md)
+
+**L1-11 — Settings via pydantic-settings.** All configuration is declared in a `pydantic-settings`
+`BaseSettings` class sourced from environment variables. Concretely satisfies L0-10.
+→ [../guides/09-api-fastapi.md](../guides/09-api-fastapi.md)
+
+**L1-12 — Timezone-aware datetimes only.** All datetime objects are timezone-aware
+(`datetime.now(timezone.utc)`, not `datetime.utcnow()`), and SQLAlchemy columns use
+`DateTime(timezone=True)`. Naive datetimes are prohibited. Concretely satisfies L0-12.
+→ [../guides/04-data-access.md](../guides/04-data-access.md)
+
+**L1-13 — Rubric-named test cases, mocked boundaries.** Every test case enumerated in the feature's
+Layer 3 rubric exists in pytest with the specified name. External services are mocked at the client
+boundary (`respx`, `monkeypatch`); unit tests make no live network calls.
+→ [../guides/08-testing.md](../guides/08-testing.md)
+
+**L1-14 — Coverage floor.** Line coverage of new or changed code is at least the floor declared in
+the consuming project's `CLAUDE.md`, defaulting to 80%, enforced in the mechanical gate.
+→ [../guides/08-testing.md](../guides/08-testing.md)
+
+**L1-15 — pathlib for paths.** Filesystem paths use `pathlib.Path`. String concatenation or
+`os.path` joining for new code is prohibited.
+
+**L1-16 — Module loggers, no print.** All logging goes through a module-level logger (`logging` or
+`structlog`) with deferred `%s` formatting. `print()` is prohibited outside executable script entry
+points.
+→ [../guides/01-style.md](../guides/01-style.md)
+
+**L1-17 — Parameterized queries.** Where a database is used, all queries are parameterized —
+including raw `text()`. F-string or concatenation interpolation of values into query text is
+prohibited.
+→ [../guides/14-sql-postgresql.md](../guides/14-sql-postgresql.md)
+
+**L1-18 — Safe subprocess and automation input.** `subprocess` calls never use `shell=True` with
+interpolated input. Browser automation never injects unsanitized external strings into
+`page.evaluate` or selectors.
+
+**L1-19 — Locked environment.** Python version is pinned and dependencies are managed through a
+lockfile tool (`uv` or `poetry`) committed to the repo. Concretely satisfies L0-11.
+→ [../guides/12-tooling.md](../guides/12-tooling.md)
+
+**L1-20 — Type hints on every signature.** Every function parameter and return type is annotated,
+including `-> None`. Enforced by ruff's `ANN` rules plus pyright.
+→ [../guides/01-style.md](../guides/01-style.md)
+
+**L1-21 — Constructor injection.** No class constructs a concrete dependency inside itself. Every
+dependency arrives through `__init__` or as a function parameter. The tell of a failure is a test
+that cannot run without a network connection.
+→ [../guides/05-di-ioc.md](../guides/05-di-ioc.md)
+
+**L1-22 — Interface declared for injected dependencies.** Where a dependency is injected *and* faked
+in a test, a `Protocol` (or `ABC` where the base carries shared code) declares its contract, and the
+consumer's annotation names that abstraction rather than the concrete class. A dependency with one
+implementation and no test double does not need one — see [../guides/02-solid.md](../guides/02-solid.md).
+→ [../guides/02-solid.md](../guides/02-solid.md)
+
+**L1-23 — Named constants for meaningful literals.** Any literal carrying domain meaning — a
+timeout, a retry ceiling, a page size, a status string — is a module-level `Final` constant or an
+`Enum` member. Literals with no meaning beyond themselves (`0`, `1`, `""` as an initial value) are
+exempt.
+→ [../guides/01-style.md](../guides/01-style.md)
+
+**L1-24 — No mutable default arguments.** No parameter defaults to a `list`, `dict`, `set`, or other
+mutable. The signature takes `| None` and the default is constructed inside the body. Enforced by
+ruff `B006`.
+→ [../guides/01-style.md](../guides/01-style.md)
+
+**L1-25 — `async def` for I/O.** Any function performing database, HTTP, queue, or file I/O is
+declared `async def` and awaited by its callers. A synchronous I/O function requires a documented
+reason — a CLI entry point or a sync-only third-party library with no async equivalent.
+→ [../guides/07-async.md](../guides/07-async.md)
+
+---
+
+## Non-negotiables that are deliberately not rubric items
+
+These four remain binding at generation time and are raised in **advisory** review. They are
+excluded here because they are not Pass/Fail decidable, and forcing an arbitrary threshold on them
+would make the rubric less trustworthy, not more.
+
+| Rule | Why it is advisory |
+|---|---|
+| Guard clauses at function entry | "Never nest the happy path" is a shape judgment; a two-branch function that reads well is not a defect |
+| Single responsibility | The "needs an *and* to describe it" test depends on how you describe it |
+| Meaningful names | Partly covered by ruff `N` rules; the rest is taste with no decidable boundary |
+| Small functions | "Roughly 20 lines" is a prompt to re-read, not a limit. A hard line count invites gaming |
+
+---
+
+## Change log
+
+| Date | Change |
+|---|---|
+| 2026-08-16 | v2.0.0. Converted from `L1-python-fastapi.json` v1.0.0. L1-01..L1-19 keep their IDs and requirement text. L1-02 retargeted from mypy to pyright (see the correction note on that item). L1-20..L1-25 added, absorbing the six Pass/Fail-decidable non-negotiable rules from `CLAUDE.md`. Guide cross-links added to every item. |
