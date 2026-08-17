@@ -134,6 +134,67 @@ their paths expanded."* Tested directly against `architect-feature` step 1:
 
 The `Read` on the expanded path then succeeded, returning `# RULES.md — python-pattern-practices`.
 
+## 1b. Post-install re-run, 2026-08-17
+
+The section 1 results were measured with `--plugin-dir` against the working tree. Re-measured after
+`foundry@foundry-marketplace` 1.0.0 was installed from GitHub — no `--plugin-dir`, plugin loaded
+from `~/.claude/plugins/cache/`.
+
+| Check | Result |
+|---|---|
+| Install | `foundry@foundry-marketplace` 1.0.0, user scope, enabled, **22 skills** |
+| M2 preloading, installed copy | **PASS** — both skills present in full |
+| M5 path expansion, installed copy | **PASS** — resolved to `/Users/bcrowdus/.claude/plugins/cache/foundry-marketplace/foundry/1.0.0/python/RULES.md`, and `Read` on it returned `# RULES.md — python-pattern-practices` |
+| Plugin agent loads | **Yes**, as `foundry:python-auditor` |
+| `claude plugin details` agent count | **Reports `Agents (0)`** — a CLI reporting gap, not a load failure |
+
+The version-stamped install path is the one
+[python/FRAMEWORK.md](../python/FRAMEWORK.md) warns about hardcoding. Skills expand it correctly at
+load, so nothing needs to know it — which is exactly why generated agents carry no paths.
+
+### The `Agents (0)` investigation
+
+Three manifest variants were built and tested to find which form the loader accepts:
+
+| Variant | `agents` field | Validates | Agent loads |
+|---|---|---|---|
+| v1 *(shipped)* | `["./python/agents/python-auditor.md"]` | ✔ | ✔ as `foundry:python-auditor` |
+| v2 | `["./python/agents/"]` (directory) | ✘ | not tested — fails validation |
+| v3 | field removed, agent at `./agents/` | ✔ | ✔ as `foundry:python-auditor` |
+
+The shipped form works. No change made.
+
+### `Grep` and `Glob` do not exist — the unmeasured item, measured
+
+Section 1 recorded the architect reporting three tools against six declared, and flagged it as
+possibly a headless artifact. It is not an artifact. A plain `claude -p` session — no plugin, no
+settings file, no agent — was asked to enumerate its tools and answered:
+
+> `GREP-ABSENT and GLOB-ABSENT`
+
+Claude Code **2.1.224 has no `Grep` and no `Glob` tool in any session**. All five templates and
+`python-auditor` declared both. Effects, and what was done 2026-08-17:
+
+| Agent | Declared before | Actually had | Now declares |
+|---|---|---|---|
+| architect | Read, Grep, Glob, Bash, Write, AskUserQuestion | Read, Bash, Write | Read, Bash, Write, AskUserQuestion |
+| developer | Read, Grep, Glob, Bash, Edit, Write, AskUserQuestion | Read, Bash, Edit, Write | Read, Bash, Edit, Write, AskUserQuestion |
+| code-reviewer | Read, Grep, Glob, Bash | Read, Bash | Read, Bash |
+| qa | Read, Grep, Glob, Bash | Read, Bash | Read, Bash |
+| **story-editor** | Read, Grep, Glob, **Edit** | **Read, Edit — no Bash** | **Read, Bash, Edit** |
+| python-auditor | Read, Glob, Grep, Bash, Write, Edit, Skill, AskUserQuestion | minus Grep/Glob | Read, Bash, Write, Edit, Skill, AskUserQuestion |
+
+**story-editor was the blocking case.** With `Read` and `Edit` only it could not run `gh`, so the
+`/story-editor <issue>` step in [test-project-ideas.md](test-project-ideas.md) would have failed at
+Ledgerline item 1. It now has `Bash`.
+
+Also fixed: [query-brain](../brain/skills/query-brain/SKILL.md)'s step 1 said *"Grep the wiki"* —
+naming a tool no agent has. It now says to search with `Bash` (`rg`, falling back to `grep -ri`).
+
+**Scope of this finding:** measured on 2.1.224, on this machine. Whether other builds ship `Grep` /
+`Glob` is unknown and untested. Nothing now depends on their absence — if a later build has them,
+adding them back to a `tools:` line is a one-line change.
+
 ## 2. What this means
 
 **The rule:** `${CLAUDE_PLUGIN_ROOT}` is expanded when the **skill loader** renders skill content.

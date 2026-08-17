@@ -29,9 +29,14 @@ Search in this order and stop at the first surface that answers the question.
 
 ## Procedure
 
-1. **Search by subject, not filename.** Grep the wiki for the concepts in the question, not just
+1. **Search by subject, not filename.** Search the wiki for the concepts in the question, not just
    its words — the same fact is often filed under a different name. Read the closest matches in
-   full rather than answering from a grep hit.
+   full rather than answering from a search hit.
+
+   Search with `Bash` — `rg -i '<concept>' wiki/`, or `grep -ri` where ripgrep is unavailable. Do
+   not assume a `Grep` or `Glob` tool: Claude Code 2.1.224 has neither, and a role agent's tools are
+   narrowed further by its own frontmatter. Verified 2026-08-17; see
+   [${CLAUDE_PLUGIN_ROOT}/FOUNDRY.md](${CLAUDE_PLUGIN_ROOT}/FOUNDRY.md), "Verified mechanics".
 2. **Take the current position, not the history.** Anything under a page's `## Evolution` section
    is what was *previously* believed. Never quote it as current. Where the evolution is itself the
    answer — "why did we change our mind about X" — say plainly which position is current and which

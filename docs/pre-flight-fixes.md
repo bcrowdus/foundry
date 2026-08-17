@@ -297,9 +297,39 @@ Each carries a dated correction in the file it changed, per this work order's gr
       checked on two variants: architect with both optional sections, story-editor with neither
 - [x] Changes reported to the owner — not committed
 
+- [x] `git tag v1.0.0` and push it — done 2026-08-17, points at `e523568`
+- [x] Install the plugin — done. `foundry@foundry-marketplace` 1.0.0, enabled, 22 skills
+- [x] Re-check the role agent's `tools:` list — done, and it found a real defect. See 3.10 below
+
 Outstanding before the test project starts:
 
-- [ ] `git tag v1.0.0` and push it — prerequisite 3, the owner's call
-- [ ] Install the plugin (`/plugin marketplace add` + `/plugin install`) — do this **after** the tag
-- [ ] Re-check the role agent's `tools:` list interactively, per the unmeasured note in section 2
+- [ ] Reinstall at **1.0.1** so the 3.10 fixes reach the cache — see the note under 3.10
 - [ ] Section 4 — untouched, all four items still open
+
+---
+
+### 3.10 `Grep` and `Glob` do not exist in Claude Code 2.1.224 *(found and fixed 2026-08-17)*
+
+**Observed**, post-install, and the reason section 2's "unmeasured" note was worth keeping. A plain
+`claude -p` session with no plugin and no settings answered `GREP-ABSENT and GLOB-ABSENT`. All five
+templates and `python-auditor` declared both tools — silent dead config, the same class of defect as
+the `${CLAUDE_PLUGIN_ROOT}` paths removed in the first pass.
+
+**The blocking case was `story-editor`**, whose declared `Read, Grep, Glob, Edit` left it with
+`Read, Edit` — no `Bash`, so it could not run `gh` and could not search. The
+`/story-editor <issue>` step in [test-project-ideas.md](test-project-ideas.md) would have failed at
+Ledgerline item 1.
+
+**Fixed:** `Grep`/`Glob` dropped from all six `tools:` lists; `Bash` added to `story-editor`;
+[query-brain](../brain/skills/query-brain/SKILL.md) step 1 no longer tells agents to "Grep the
+wiki"; [FOUNDRY.md](../FOUNDRY.md#agent-generation) corrected, dated, with what the old text claimed.
+Full evidence in [smoke-test-results.md](smoke-test-results.md#1b-post-install-re-run-2026-08-17).
+
+**Version bumped to 1.0.1.** The installed copy is cached at
+`~/.claude/plugins/cache/foundry-marketplace/foundry/<version>/`, keyed by the version in
+`plugin.json`. Reinstalling without a bump risks serving the stale 1.0.0 tree. Tag `v1.0.1` and
+reinstall before running the test project.
+
+**Two post-install results worth recording as passes:** path expansion works from the
+version-stamped cache directory, and the plugin agent loads as `foundry:python-auditor`
+(`claude plugin details` reporting `Agents (0)` is a CLI display gap, not a load failure).

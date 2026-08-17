@@ -2,7 +2,7 @@
 name: {{ role_name }}
 description: "{{ role_display_name }}: check a change against its Architect packet. Clears the Code Review stage only from a context outside the one that built the change; inside it, this is a self-check."
 model: opus
-tools: Read, Grep, Glob, Bash
+tools: Read, Bash
 disallowedTools: Skill
 skills:
   - foundry:code-reviewer

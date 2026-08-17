@@ -92,8 +92,15 @@ disallowedTools: Skill
 
 These are one mechanism, not two independent settings. Preloading injects the skill's full content
 at agent startup; denying the `Skill` tool then stops the agent reaching for anything else. The
-agent still holds `Read`, `Grep`, `Glob` and can consult files freely — what it cannot do is invoke
-a skill outside its role.
+agent still holds `Read` and (except for `story-editor`) `Bash`, and can consult files freely —
+what it cannot do is invoke a skill outside its role.
+
+> **Corrected 2026-08-17.** This paragraph read *"The agent still holds `Read`, `Grep`, `Glob` and
+> can consult files freely."* Claude Code 2.1.224 has **no `Grep` and no `Glob` tool at all** —
+> verified in a plain session with no plugin and no settings file. All five templates and
+> `python-auditor` declared both, which was silent dead config; they no longer do. Searching is done
+> through `Bash` (`rg`, `grep`). `story-editor` gained `Bash` for this reason: with `Read` and `Edit`
+> alone it could not reach a tracker or search anything.
 
 **Scope:** this narrowing applies to the five SDLC role agents. It is not a repository-wide policy.
 Skills carry no such restriction, and `python/agents/python-auditor.md` keeps `Skill` in its tools
@@ -128,13 +135,27 @@ agents generated before this is fixed run **without their role card**. The remed
 generated agent should carry no plugin paths at all: what an agent must reach, it reaches through a
 preloaded skill, and the one thing no skill carries — the role card — is inlined at generation time.
 
-Two things remain unmeasured, both recorded here rather than assumed:
+**Measured against an installed copy, 2026-08-17.** The rows above were measured with
+`--plugin-dir`. Re-run against `foundry@foundry-marketplace` 1.0.0 installed from GitHub, path
+expansion still holds: preloaded skill text arrives with paths resolved to
+`~/.claude/plugins/cache/foundry-marketplace/foundry/<version>/…`, and `Read` on them succeeds. The
+version-stamped install path is not a problem for skills — only for anything that hardcodes it,
+which is why nothing does.
+
+The plugin's agent loads as **`foundry:python-auditor`** — plugin-namespaced. `claude plugin details`
+reports `Agents (0)` for an agent declared by explicit file path; that is a reporting gap in the
+CLI, not a load failure, confirmed by the agent being spawnable.
+
+| Mechanic | Status |
+|---|---|
+| A `Grep` or `Glob` tool exists | **False** — Claude Code 2.1.224 has neither, in any session |
+
+Still unmeasured, recorded rather than assumed:
 
 - **`disable-model-invocation: true` cannot be preloaded.** Stated above under *Agent generation*.
   Not tested; no role skill sets it, so nothing currently depends on it.
-- **A role agent's full `tools:` list.** Under test the architect reported only `Read`, `Bash`,
-  `Write` against six declared. This may be a headless artifact. Do not rely on `Grep` or `Glob` in
-  a role procedure until it is re-checked interactively.
+- **Whether `Grep`/`Glob` exist in other Claude Code builds.** Measured only on 2.1.224. If a later
+  build reintroduces them, the templates can add them back; nothing depends on their absence.
 
 ## Precedence
 
