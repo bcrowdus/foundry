@@ -55,12 +55,25 @@ user asked for brain integration **and** `${CLAUDE_PLUGIN_ROOT}/brain/` exists.
 5. **Do not alter the frontmatter contract.** Every generated agent keeps `disallowedTools: Skill`
    and its `skills:` list. That is what stops an agent reaching for skills outside its role: its
    own role skill is preloaded into its context at startup, and the `Skill` tool is denied. Do not
-   add `Skill` to `tools:`.
+   add `Skill` to `tools:`. Both halves are verified behavior — see
+   [${CLAUDE_PLUGIN_ROOT}/FOUNDRY.md](${CLAUDE_PLUGIN_ROOT}/FOUNDRY.md), "Verified mechanics".
 
-6. **Write** to `.claude/agents/<role>.md` in the project. If the file exists, show what differs
+6. **Never write a Foundry file path into a generated agent.** `${CLAUDE_PLUGIN_ROOT}` is expanded
+   by the skill loader, not by the agent loader — inside a project's `.claude/agents/` file it stays
+   a literal string, so an `@`-import silently imports nothing and a path in the prose is unusable
+   by the agent's own Read tool. This was measured, not assumed. The templates already handle it:
+   the role card is inlined, and everything else the agent needs comes through its preloaded skills,
+   whose text does carry resolved absolute paths. If you find yourself adding a path, you are
+   reintroducing the bug.
+
+7. **Write** to `.claude/agents/<role>.md` in the project. If the file exists, show what differs
    and ask before overwriting.
 
-7. **Report** the path written, which optional sections were included, and which were skipped for
+   A **headless session cannot write into `.claude/`** — no permission mode or allow rule covers it.
+   Run this skill in an interactive session. If you are headless, render to a path outside `.claude/`
+   and tell the user to move it; say plainly that this is what you did.
+
+8. **Report** the path written, which optional sections were included, and which were skipped for
    a missing component.
 
 ## Examples
@@ -77,7 +90,13 @@ Arguments are positional and loose — ask rather than infer when the role is un
 
 1. Write the role card at `${CLAUDE_PLUGIN_ROOT}/sdlc/docs/sdlc/agent-roles/<role>.md`
 2. Write the skill at `${CLAUDE_PLUGIN_ROOT}/sdlc/skills/<role>/SKILL.md`
-3. Write the template at `templates/<role>-agent.md.jinja2`, carrying `disallowedTools: Skill`
-   and a `skills:` list
+3. Write the template at `templates/<role>-agent.md.jinja2`, carrying `disallowedTools: Skill`,
+   a `skills:` list, and the role card's text inlined under `## Role` — the card cannot be reached
+   by path from a generated agent, so the template carries a copy
+
+**Maintenance duty that creates:** the role card and the template's `## Role` section are the same
+text in two places. When you change a card, change its template in the same edit. The card remains
+the source of truth — it is the tool-agnostic artifact another runtime would consume; the template
+holds a copy because Claude Code cannot resolve the path to it.
 4. Register it in `.claude-plugin/manifest.json` and in
    [${CLAUDE_PLUGIN_ROOT}/sdlc/RULES.md](${CLAUDE_PLUGIN_ROOT}/sdlc/RULES.md) section 1

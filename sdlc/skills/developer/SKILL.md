@@ -12,4 +12,6 @@ Use `work-items.md` and `quality-and-risk.md` from ${CLAUDE_PLUGIN_ROOT}/sdlc/do
 3. Self-check the result against the packet and existing project conventions.
 4. Record the change, evidence, and any verification gap in the project's durable handoff location before sending it to Code Review.
 
+Work on a feature branch and commit there. Where the project's tracker uses pull requests, open one referencing the item — that pull request is the durable handoff location step 4 means. Never commit to the default branch, and never merge: merging follows Code Review and QA, and it is a human action.
+
 Return the item to Architecture & Design if an unplanned design or product decision is needed. Do not expand scope, weaken a check to make it pass, or make a Product Owner decision.

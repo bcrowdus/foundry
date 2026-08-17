@@ -48,6 +48,13 @@ assumed. Never stop to ask when a sensible default exists.
    attention spent on code that does not lint or pass its own tests is wasted; fix the gate first.
    Say plainly that the audit stopped early and which stage it reached.
 
+   **Where an item names a configured setting, read the configuration too.** A clean exit status is
+   not the whole item when the item specifies *how* the tool must be configured. The case that
+   matters today is **L1-02**: it requires `typeCheckingMode = "strict"` in the committed config.
+   A green pyright run in `basic` mode is a **Fail** on L1-02 — quote the configured value in the
+   verdict. This is not judging a gate item by eye; the configuration file is gate output's twin,
+   and reading it is as mechanical as reading the exit code.
+
 4. **Confirm each `verify: test` item's test exists and asserts the right thing.** Not merely that a
    test with the name exists — that it makes the assertion the item requires. A test named for an
    invariant that asserts something else is a Fail with the reason stated.

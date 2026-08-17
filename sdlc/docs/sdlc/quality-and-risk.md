@@ -10,7 +10,14 @@ A self-check is necessary but does not replace Code Review.
 
 A Code Review agent works in a fresh context from the Development agent, and a different model or provider when the runtime makes that possible. It checks the change against the Story, acceptance criteria, technical plan, and project rules. A blocking finding must name a concrete failure scenario or violated rule. Preferences are suggestions, not blockers.
 
-High-risk work routes to a high-risk-reviewer role instead of the standard Code Review agent. The independence requirement above still applies to both; what changes for High-risk is depth. The high-risk-reviewer checks the change explicitly against each condition that made the item High-risk, extends no benefit of the doubt to an unverified claim, and does not reopen a settled Product Owner decision because another valid design exists. It routes a missing or unclear Product Owner decision to **Product Owner Review**.
+High-risk work goes to the same Code Review agent, at greater depth. There is no separate reviewer role. The independence requirement above still applies; what changes for High-risk is how the review is conducted: the reviewer checks the change explicitly against each condition that made the item High-risk, extends no benefit of the doubt to an unverified claim, and does not reopen a settled Product Owner decision because another valid design exists. It routes a missing or unclear Product Owner decision to **Product Owner Review**. Where the runtime can supply a different model or provider for that pass, use it, and record in the handoff whether provider independence was actually achieved.
+
+> **Corrected 2026-08-16.** This paragraph previously read *"High-risk work routes to a
+> high-risk-reviewer role instead of the standard Code Review agent,"* and described that role's
+> duties. No such role exists: it was retired during consolidation because it differed from
+> `code-reviewer` only by requiring a different model or provider, which is a property of the
+> context rather than a role. See [../../RULES.md](../../RULES.md) section 3. Agents reading this
+> document were being sent to look for a role that had been removed.
 
 ## QA
 

@@ -214,8 +214,15 @@ illustrates patterns; it is not a library to depend on.
   re-proposed three weeks later.
 - SQLAlchemy async, PostgreSQL, FastAPI, Pydantic v2, and pytest are the assumed stack. The
   principles transfer; the code samples assume those.
-- Python 3.10+ syntax throughout (`X | None`, built-in generics). Features needing 3.11+
-  (`asyncio.TaskGroup`, `asyncio.timeout`) are marked where they appear.
+- **Python 3.12 is the floor.** That is what the L1 rubric asserts and what the tooling template
+  configures (`target-version = "py312"`, `pythonVersion = "3.12"`). Modern syntax (`X | None`,
+  built-in generics) and `asyncio.TaskGroup` / `asyncio.timeout` are all available; they are still
+  marked where they appear, for anyone porting these patterns to an older interpreter.
+
+  > **Corrected 2026-08-16.** This line previously said *"Python 3.10+ syntax throughout … Features
+  > needing 3.11+ are marked."* The repository claimed three different floors at once — 3.10 here,
+  > 3.11 in the tooling template, 3.12 in the L1 rubric header. 3.12 wins because L1 v2.0.0 already
+  > asserts it and a rubric is the thing an audit grades against.
 
 ---
 

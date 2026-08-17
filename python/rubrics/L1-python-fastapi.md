@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Layer | 1 |
-| Version | 2.0.0 |
+| Version | 2.0.1 |
 | Applies to | Python 3.12+, FastAPI backends |
 | Owned by | The framework — a consuming project never edits this file |
 
@@ -122,9 +122,17 @@ Layer 3 rubric exists in pytest with the specified name. External services are m
 boundary (`respx`, `monkeypatch`); unit tests make no live network calls.
 → [../guides/08-testing.md](../guides/08-testing.md)
 
-**L1-14 — Coverage floor.** Line coverage of new or changed code is at least the floor declared in
-the consuming project's `CLAUDE.md`, defaulting to 80%, enforced in the mechanical gate.
+**L1-14 — Coverage floor.** Project-wide line coverage is at least the floor declared in the
+consuming project's `CLAUDE.md`, defaulting to 80%, enforced in the mechanical gate
+(`--cov-fail-under`). Decided from gate output alone.
 → [../guides/08-testing.md](../guides/08-testing.md)
+
+> **Corrected 2026-08-16.** v2.0.0 of this item required coverage *"of new or changed code."* The
+> gate command is `--cov-fail-under`, which measures the whole project — so the item promised
+> something its own `verify: gate` mode could not decide, and the audit is forbidden from judging a
+> gate item by eye. The wording now matches what is actually enforced. *Rejected alternative:*
+> adding `diff-cover` to the gate to make the original wording true — more tooling than the
+> guarantee is worth at this scale. It stays available if per-change coverage later earns its keep.
 
 **L1-15 — pathlib for paths.** Filesystem paths use `pathlib.Path`. String concatenation or
 `os.path` joining for new code is prohibited.
@@ -199,4 +207,5 @@ would make the rubric less trustworthy, not more.
 
 | Date | Change |
 |---|---|
+| 2026-08-16 | v2.0.1. L1-14 reworded from coverage "of new or changed code" to a project-wide floor, matching the `--cov-fail-under` gate it is verified by. No item added, removed, or renumbered. |
 | 2026-08-16 | v2.0.0. Converted from `L1-python-fastapi.json` v1.0.0. L1-01..L1-19 keep their IDs and requirement text. L1-02 retargeted from mypy to pyright (see the correction note on that item). L1-20..L1-25 added, absorbing the six Pass/Fail-decidable non-negotiable rules from `CLAUDE.md`. Guide cross-links added to every item. |

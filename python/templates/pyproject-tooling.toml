@@ -13,7 +13,7 @@
 
 [tool.ruff]
 line-length = 100
-target-version = "py311"
+target-version = "py312"
 src = ["app", "tests"]
 
 [tool.ruff.lint]
@@ -88,12 +88,21 @@ docstring-code-format = true
 [tool.pyright]
 include = ["app", "tests"]
 exclude = ["**/__pycache__", "**/.venv", "alembic/versions"]
-typeCheckingMode = "basic"      # set explicitly; the default changes between releases
-pythonVersion = "3.11"
+typeCheckingMode = "strict"     # set explicitly; the default changes between releases
+pythonVersion = "3.12"
 reportMissingImports = true
 reportMissingTypeStubs = false
 
-# Enable these one at a time once `basic` is clean, before moving to "strict".
+# L1-02 is a blocker and it requires this file to say "strict" — not merely that pyright
+# exits clean. A green run in "basic" mode fails the audit, because the audit reads the
+# configured mode. A greenfield project can and should start strict.
+#
+# Adopting into an existing codebase, where strict would report hundreds of findings:
+# start at "basic" and enable these one at a time until strict is reachable. Understand
+# that L1-02 fails for as long as the line above does not read "strict" — that is the
+# intended pressure, not a defect.
+#
+# typeCheckingMode = "basic"
 # reportUnnecessaryIsInstance = "error"
 # reportUnnecessaryComparison = "error"
 # reportUntypedFunctionDecorator = "error"

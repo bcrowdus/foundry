@@ -116,10 +116,15 @@ version-stamped (`~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/`), s
 breaks on every upgrade. Skill names are the stable contract; the files behind them are
 implementation.
 
-> **Unverified:** `${CLAUDE_PLUGIN_ROOT}` demonstrably works inside *plugin-authored* files
-> (skills, agents, hooks — see the plugin's own skills). Whether it expands inside a *project's*
-> `.claude/agents/` is untested here, and probably doesn't, since a project file has no owning
-> plugin to resolve against. Don't build on it. Test it before you do.
+> **Measured 2026-08-16 — it does not.** This block previously read *"Unverified … whether it
+> expands inside a project's `.claude/agents/` is untested here, and probably doesn't."* It was
+> tested, and the hunch was right. `${CLAUDE_PLUGIN_ROOT}` is expanded by the **skill loader**: it
+> resolves inside preloaded skill text, and paths taken from there work with the Read tool. It is
+> **not** expanded in a project's `.claude/agents/` file, where it stays a literal string — so an
+> `@`-import there imports nothing — and it is never expanded inside a tool argument. Generated
+> agents therefore carry no Foundry paths at all; see
+> [../FOUNDRY.md](../FOUNDRY.md#verified-mechanics) and
+> [../docs/smoke-test-results.md](../docs/smoke-test-results.md).
 
 ### Project-level slash commands — sequencing
 
@@ -147,8 +152,17 @@ Stated so you can rely on it:
 | Judge a `verify: gate` item by eye | In either direction — not to fail what the gate passed, not to pass what it failed |
 | Say "leave this as-is" during a rubric audit | The tradeoff was decided when the item was written. That phrase belongs to advisory review |
 | Mandate during an advisory review | The reviewer doesn't own that tradeoff |
-| Commit, push, or open a PR | Every skill leaves changes unstaged |
+| Commit, push, or open a PR | Every skill in **this component** leaves changes unstaged |
 | Invent a rubric item mid-audit | Something no item covers is an uncovered finding, not a Fail |
+
+> **Scope of the never-commit rule, stated 2026-08-16.** The row above previously read *"Every skill
+> leaves changes unstaged"* without qualification, which read as a repository-wide promise. It is not
+> one, and it never could be: Foundry's SDLC `developer` **agent** commits to a feature branch and
+> opens a pull request — that pull request is its durable handoff, and the GitHub-Project pipeline
+> cannot function without it. What that agent never does is commit to the default branch or merge
+> anything. The never-commit guarantee belongs to the Python component's skills — `rubric-audit`,
+> `rubric-remediate`, `promote-finding`, `review-python`, `architect-feature` — and it is unchanged
+> for them.
 
 ---
 

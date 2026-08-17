@@ -31,6 +31,12 @@ ${CLAUDE_PLUGIN_ROOT}/sdlc/      RULES.md, docs/sdlc/, skills/
 `${CLAUDE_PROJECT_DIR}` resolves to the consuming project. **These two are the only variables
 Claude Code substitutes.** A skill that invents its own token silently reads nothing.
 
+Substitution is also the only thing that happens, and it happens in one place: **the skill loader.**
+Both variables expand in skill content. Neither expands in a project-local `.claude/agents/` file,
+and neither expands inside a tool argument — `Read("${CLAUDE_PLUGIN_ROOT}/python/RULES.md")` looks
+for a directory literally named `${CLAUDE_PLUGIN_ROOT}`. Measured, not assumed: see
+[Verified mechanics](#verified-mechanics).
+
 That component segment matters more than it looks. When these were separate plugins, a brain skill
 saying `${CLAUDE_PLUGIN_ROOT}/RULES.md` reached the brain's ruleset. Merged, the same string
 reaches Foundry's root `RULES.md` — a real file, with no numbered rules in it — so the skill loads
@@ -43,11 +49,19 @@ component-scoped for exactly this reason.
 
 ```json
 "skills": ["./brain/skills/", "./python/skills/", "./sdlc/skills/"],
-"agents": ["./python/agents/"]
+"agents": ["./python/agents/python-auditor.md"]
 ```
 
 `skills` adds to the default `skills/` scan; `agents` replaces it. Skill names come from each
 `SKILL.md`'s own frontmatter, not from the manifest.
+
+The two fields do not take the same kind of value: **`skills` accepts directories, `agents` accepts
+file paths.** A directory in `agents` fails validation outright.
+
+> **Corrected 2026-08-16.** This section previously showed `"agents": ["./python/agents/"]`, matching
+> what `plugin.json` shipped. `claude plugin validate . --strict` rejected it with
+> `plugins[0] plugin.json → agents: Invalid input`; the plugin could not be validated in that state.
+> Both the manifest and this snippet now name the file.
 
 `.claude-plugin/manifest.json` is a **registry, not a loader**. Claude Code does not read it. It
 records which skills belong to which component and where each component's rules and role cards
@@ -60,6 +74,13 @@ duty, not a functional requirement.
 `sdlc/docs/sdlc/agent-roles/`, the role's own skill, optional Python standards, and optional brain
 integration. It renders a `.jinja2` template by substitution — there is no Jinja2 engine; the skill
 is a model and does the substitution itself.
+
+**A generated agent contains no Foundry paths.** It cannot: path variables are not expanded in a
+project's agent definitions (see [Verified mechanics](#verified-mechanics)). So the role card is
+**inlined** into each template under `## Role`, and everything else an agent needs arrives through
+its preloaded skills, whose text does carry resolved absolute paths. The cost is one duplicated
+block per role — the card in `agent-roles/` remains the source of truth and the tool-agnostic
+artifact; the template holds a copy, and the two are changed in the same edit.
 
 Every generated agent carries:
 
@@ -86,6 +107,34 @@ Two consequences worth knowing:
   alongside it. A Python code-reviewer gets `rubric-audit` and `review-python`; an architect on a
   Python project gets `architect-feature`; any brain-integrated role gets both `brain-dump` and
   `query-brain`, so the read path carries the same contract as the write path.
+
+## Verified mechanics
+
+Measured 2026-08-16 against this tree, loaded with `--plugin-dir` on Claude Code 2.1.224. Full
+transcripts and method in [docs/smoke-test-results.md](docs/smoke-test-results.md). Until this date
+the three claims marked below were asserted by this document and never tested; one of them was wrong.
+
+| Mechanic | Status |
+|---|---|
+| `skills:` frontmatter preloads the skill's full body into the agent | **Verified** |
+| `disallowedTools: Skill` removes the Skill tool from the agent's schema | **Verified** — absent, not merely discouraged |
+| Both survive a Workflow spawn via `agentType: '<role>'` | **Verified** |
+| `${CLAUDE_PLUGIN_ROOT}` expands inside preloaded skill content | **Verified** |
+| `${CLAUDE_PLUGIN_ROOT}` expands inside a generated `.claude/agents/*.md` | **False** — it does not |
+
+The last row is the one that bites. A generated agent's `@${CLAUDE_PLUGIN_ROOT}/…` import pulls in
+nothing, and every `${CLAUDE_PLUGIN_ROOT}` path in its prose is unusable by its own tools. Role
+agents generated before this is fixed run **without their role card**. The remedy is that a
+generated agent should carry no plugin paths at all: what an agent must reach, it reaches through a
+preloaded skill, and the one thing no skill carries — the role card — is inlined at generation time.
+
+Two things remain unmeasured, both recorded here rather than assumed:
+
+- **`disable-model-invocation: true` cannot be preloaded.** Stated above under *Agent generation*.
+  Not tested; no role skill sets it, so nothing currently depends on it.
+- **A role agent's full `tools:` list.** Under test the architect reported only `Read`, `Bash`,
+  `Write` against six declared. This may be a headless artifact. Do not rely on `Grep` or `Glob` in
+  a role procedure until it is re-checked interactively.
 
 ## Precedence
 

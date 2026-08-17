@@ -22,6 +22,6 @@
     "./sdlc/skills/"
   ],
   "agents": [
-    "./python/agents/"
+    "./python/agents/python-auditor.md"
   ]
 }

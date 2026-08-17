@@ -1,16 +1,10 @@
 {
   "name": "foundry-marketplace",
-  "displayName": "Foundry Agent Factory Platform",
   "description": "Complete unified platform for agentic SDLC: deliver with role-based agents generated from standards, delivery flow, and knowledge management.",
   "version": "1.0.0",
   "owner": {
     "name": "Brinn Crowdus",
     "email": "brinn@crowdus.com"
-  },
-  "homepage": "https://github.com/bcrowdus/foundry",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/bcrowdus/foundry.git"
   },
   "plugins": [
     {

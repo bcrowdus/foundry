@@ -96,7 +96,7 @@ Merge into `pyproject.toml`. A copyable version lives at
 ```toml
 [tool.ruff]
 line-length = 100
-target-version = "py311"
+target-version = "py312"
 src = ["app", "tests"]
 
 [tool.ruff.lint]
@@ -176,8 +176,8 @@ teams disable a rule set wholesale when they only needed to scope it.
 [tool.pyright]
 include = ["app", "tests"]
 exclude = ["**/__pycache__", "**/.venv", "alembic/versions"]
-typeCheckingMode = "basic"
-pythonVersion = "3.11"
+typeCheckingMode = "strict"
+pythonVersion = "3.12"
 reportMissingImports = true
 reportMissingTypeStubs = false
 ```
@@ -185,11 +185,16 @@ reportMissingTypeStubs = false
 **Set `typeCheckingMode` explicitly.** The default has changed between pyright releases; pinning it
 in config means an upgrade cannot silently change what CI enforces.
 
-### Graduating to Strict
+**A new project starts at `strict`.** L1-02 is a blocker and it grades the configured mode, not just
+the exit status — a clean run in `basic` still fails it. Starting strict costs almost nothing on an
+empty codebase and is the only setting that passes the audit.
 
-Start at `basic`. Going straight to `strict` on an existing codebase produces hundreds of
-`reportUnknownMemberType` errors originating in third-party libraries, and it gets switched off
-within a day.
+### Graduating to Strict on an existing codebase
+
+Start at `basic` **only when adopting into code that already exists**. Going straight to `strict`
+there produces hundreds of `reportUnknownMemberType` errors originating in third-party libraries,
+and it gets switched off within a day. Accept that L1-02 fails for the duration — that pressure is
+the point, and a rubric that quietly passed a weaker mode would be worth less than the time it saved.
 
 Once `basic` is clean, move up one rule at a time rather than flipping the mode:
 
@@ -247,7 +252,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
       - run: pip install -e ".[dev]"
       - run: ruff format --check .
       - run: ruff check .

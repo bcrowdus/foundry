@@ -51,6 +51,18 @@ An implementation should refuse a High-risk item from advancing when a required 
     }
   ],
   "review": {"reviewer": "fresh-context-reviewer", "status": "passed"},
-  "evidence": [{"criterion": 1, "location": "tests/test_reports.py::test_empty_range"}]
+  "evidence": [
+    {"criterion": 1, "location": "tests/test_reports.py::test_totals_grouped_by_category"},
+    {"criterion": 2, "location": "tests/test_reports.py::test_empty_range"}
+  ]
 }
 ```
+
+`criterion` is a **1-based index into `acceptance_criteria`**, in the order they appear. Every
+criterion carries its own evidence entry — an item does not complete on a disclaimer, and a
+criterion with no entry has none.
+
+> **Corrected 2026-08-16.** This example previously carried a single evidence entry,
+> `{"criterion": 1, "location": "tests/test_reports.py::test_empty_range"}`. The empty-range
+> criterion is the second one, so the example pointed the wrong test at the wrong criterion and
+> showed a passing item with one criterion unevidenced.
