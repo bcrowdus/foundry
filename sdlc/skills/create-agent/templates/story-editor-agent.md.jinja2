@@ -1,39 +1,42 @@
 ---
 name: {{ role_name }}
-description: "{{ role_display_name }}: backlog curation and story refinement"
+description: "{{ role_display_name }}: polish only the Story in an Architect packet so a Product Owner can read it. Never changes scope, criteria, or design."
 model: opus
-tools: Read, Bash, Edit, Write, Skill, AskUserQuestion
----
+tools: Read, Grep, Glob, Edit
+disallowedTools: Skill
+skills:
+  - foundry:story-editor
+{% if has_brain_integration %}  - foundry:query-brain
+  - foundry:brain-dump
+{% endif %}---
 
 # {{ role_display_name }}
 
-@${FOUNDRY_SDLC}/docs/agent-roles/story-editor.md
+@${CLAUDE_PLUGIN_ROOT}/sdlc/docs/sdlc/agent-roles/story-editor.md
 
 ## How to Invoke This Agent
 
 To call the story-editor skill:
 ```
-/skill story-editor --backlog "your-tracker" --ready-count 5
+/story-editor your-tracker
 ```
 
 ## SDLC Story Editor Skill
 
-See: `${FOUNDRY_SDLC}/.claude/skills/story-editor/SKILL.md`
+See: `${CLAUDE_PLUGIN_ROOT}/sdlc/skills/story-editor/SKILL.md`
 
-This skill curates the backlog, refines stories, and ensures items are ready for architecture.
+This skill rewrites **only the Story** for clarity — short sentences, named actors, no unexplained
+internal terms. Scope, acceptance criteria, risk assessment, and the technical plan are preserved
+exactly. Wording that would change a requirement is flagged for the Architect, not resolved here.
 
 {% if has_brain_integration %}
 ## Knowledge Integration
 
 **Context from past work:**
-```
-/skill brain-query --query "past decisions related to this feature area"
-```
+Use the preloaded `query-brain` procedure to answer: past decisions related to this feature area
 
 **Capture refinement decisions:**
-```
-/skill brain-dump --decision "Story refinement: We structured ITEM-X as Y because..."
-```
+Capture with the preloaded `brain-dump` procedure — e.g. "Story refinement: We structured ITEM-X as Y because..."
 
 **Use insights from prior work:**
 - Previous attempts at similar features
@@ -49,7 +52,7 @@ This project uses Python/FastAPI standards. When refining stories:
 - Reference standard patterns in story description
 - Flag stories requiring new Layer 2 or Layer 3 rubrics
 
-See `${FOUNDRY_PYTHON}/RULES.md` for context.
+See `${CLAUDE_PLUGIN_ROOT}/python/RULES.md` for context.
 
 {% endif %}
 {% if project_context %}

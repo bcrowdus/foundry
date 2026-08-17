@@ -11,7 +11,7 @@ capture path — no interview, no back-and-forth. Take what's given, file it, co
 
 `<brain-root>` is defined by the consuming project's own `CLAUDE.md` — the repo root, or a
 `brain/` subfolder, resolved under `${CLAUDE_PROJECT_DIR}`. The kernel's full ruleset is at
-[${CLAUDE_PLUGIN_ROOT}/RULES.md](${CLAUDE_PLUGIN_ROOT}/RULES.md).
+[${CLAUDE_PLUGIN_ROOT}/brain/RULES.md](${CLAUDE_PLUGIN_ROOT}/brain/RULES.md).
 
 If `$ARGUMENTS` is non-empty, that text is the material to capture — file it directly without
 asking anything further. Otherwise capture whatever the user just supplied in conversation.
@@ -29,6 +29,6 @@ asking anything further. Otherwise capture whatever the user just supplied in co
 5. Do not digest — that's `digest-brain`'s job. Just confirm what was saved and where.
 6. Committing is optional here, and only applies where the brain is inside a git working tree. If
    the user asks to commit, use the consuming project's capture convention (see
-   [${CLAUDE_PLUGIN_ROOT}/RULES.md](${CLAUDE_PLUGIN_ROOT}/RULES.md) rule 13) — e.g.
+   [${CLAUDE_PLUGIN_ROOT}/brain/RULES.md](${CLAUDE_PLUGIN_ROOT}/brain/RULES.md) rule 13) — e.g.
    `capture <topic>` or `brain: capture <topic>`. Never `git init` a brain that isn't already a
    repository.

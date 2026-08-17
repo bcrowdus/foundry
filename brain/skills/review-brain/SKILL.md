@@ -7,7 +7,7 @@ description: Review a brain for stale, unsupported, unresolved, or contradictory
 
 `<brain-root>` and any local rules are defined by the consuming project's `CLAUDE.md`, resolved
 under `${CLAUDE_PROJECT_DIR}`. Read it, then read
-[${CLAUDE_PLUGIN_ROOT}/RULES.md](${CLAUDE_PLUGIN_ROOT}/RULES.md). This is a review workflow, not a
+[${CLAUDE_PLUGIN_ROOT}/brain/RULES.md](${CLAUDE_PLUGIN_ROOT}/brain/RULES.md). This is a review workflow, not a
 digest: do not move raw files or change content unless the user explicitly asks for those edits.
 
 1. Read the wiki and project pages, plus relevant archived captures — and git history where the

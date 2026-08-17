@@ -1,230 +1,131 @@
-# Foundry: Core Principles and Architecture
+# How Foundry Fits Together
 
-Foundry is a unified agent factory platform that consolidates three complementary systems into a single plugin with one discovery mechanism and one point of change.
+Three rulesets that grew up separately, packaged as one plugin. This document explains the seams —
+what each component owns, how they reach each other, and which design decisions were deliberate.
 
-## Philosophy
+For the boundaries themselves see [RULES.md](RULES.md). For getting a project running see
+[docs/getting-started.md](docs/getting-started.md).
 
-1. **Single Point of Change:** Updates to SDLC, Python standards, or brain skills propagate everywhere at once.
-2. **Graceful Composition:** Components are optional; missing plugins degrade gracefully rather than break.
-3. **Agent Factory as First-Class:** Agent generation is a skill, not a side effect. Agents are templates + composition, not monolithic.
-4. **Skill-Driven Workflows:** Every action is a skill invocation, enabling reuse and introspection.
-5. **Knowledge Integration:** SDLC flows automatically integrate knowledge capture, standards compliance, and decision tracking.
+## Why one plugin
 
-## How It Works
+The three repositories drifted. Each carried its own marketplace, its own version, its own install
+step, and the same idea implemented twice — the SDLC's `scribe`/`curator` pair and the brain's
+`brain-dump`/`digest-brain` pair were the same capture-then-curate pattern in different words.
 
-### 1. Installation
+Consolidating fixed that at the cost of one property worth naming: **there is no per-component
+version pinning any more.** All three move together. For a solo developer that is a feature; it is
+a real loss for a project you return to in a year, and it is why the standalone repositories were
+frozen rather than deleted.
 
-User installs Foundry once at their Claude Code user scope:
+## How content is reached
+
+`${CLAUDE_PLUGIN_ROOT}` resolves to the plugin's install directory. Every component sits one
+segment below it:
+
 ```
-/plugin marketplace add https://github.com/bcrowdus/foundry.git
-/plugin install foundry
-```
-
-All three components (brain, python, sdlc) are installed together. No separate marketplaces, no separate plugin system.
-
-### 2. Project Setup
-
-User invokes `init-foundry` skill in their project:
-```
-/skill init-foundry
-```
-
-This skill:
-- Copies SDLC documentation to `.claude/sdlc/`
-- Sets up brain directories if requested (`brain/raw/`, `brain/wiki/`, `brain/archive/`)
-- Asks which agent roles to generate
-- Asks about stack (generic, python, etc.)
-- Asks whether to integrate brain or python standards
-- Calls `create-agent` for each selected role
-- Reports what was created and next steps
-
-### 3. Agent Generation
-
-When a project invokes `create-agent` skill (or it's called by `init-foundry`):
-```
-/skill create-agent --role architect --stack python --include-brain true
+${CLAUDE_PLUGIN_ROOT}/brain/     RULES.md, prompts/, templates/, skills/
+${CLAUDE_PLUGIN_ROOT}/python/    RULES.md, guides/, rubrics/, templates/, agents/, skills/
+${CLAUDE_PLUGIN_ROOT}/sdlc/      RULES.md, docs/sdlc/, skills/
 ```
 
-The skill:
-- Loads the architect role definition from `sdlc/docs/agent-roles/architect.md`
-- Loads the architect skill from `sdlc/.claude/skills/architect/SKILL.md`
-- If stack=python: includes Python standards section pointing to `python/RULES.md`
-- If include-brain=true: includes brain integration section
-- Renders Jinja2 template `architect-agent.md.jinja2` with substitutions
-- Writes to `.claude/agents/architect.md` in the consuming project
-- Reports what was generated
+`${CLAUDE_PROJECT_DIR}` resolves to the consuming project. **These two are the only variables
+Claude Code substitutes.** A skill that invents its own token silently reads nothing.
 
-### 4. Generated Agent Example
+That component segment matters more than it looks. When these were separate plugins, a brain skill
+saying `${CLAUDE_PLUGIN_ROOT}/RULES.md` reached the brain's ruleset. Merged, the same string
+reaches Foundry's root `RULES.md` — a real file, with no numbered rules in it — so the skill loads
+something plausible and proceeds under rules it never read. Every path in every copied skill is
+component-scoped for exactly this reason.
 
-A generated architect agent (`.claude/agents/architect.md`) includes:
+## Discovery
 
-```markdown
----
-name: architect
-description: "Architect: turn backlog items into buildable issue packets"
-model: opus
-tools: Read, Bash, Edit, Write, Skill, AskUserQuestion
----
+`.claude-plugin/plugin.json` declares where skills and agents live:
 
-# Architect
-
-@${FOUNDRY_SDLC}/docs/agent-roles/architect.md
-
-## Python Standards (if stack=python)
-
-When reviewing architecture, ensure L0 (universal) and L1 (Python/FastAPI) compliance:
-[${FOUNDRY_PYTHON}/RULES.md]()
-
-## Knowledge Integration (if include-brain=true)
-
-Before proposing an architecture:
-- Query existing decisions: `/skill brain-query --query "..."`
-- After deciding: capture reasoning: `/skill brain-dump --decision "..."`
-
-## Your Role
-
-See attached role documentation. You are responsible for:
-1. Analyzing the backlog item and treating it as a hypothesis
-2. Inspecting existing code and product
-3. Proposing the smallest change that meets the stated need
-4. Ensuring Python standards compliance (if applicable)
-5. Creating the Architect's packet...
+```json
+"skills": ["./brain/skills/", "./python/skills/", "./sdlc/skills/"],
+"agents": ["./python/agents/"]
 ```
 
-### 5. Skill Orchestration
+`skills` adds to the default `skills/` scan; `agents` replaces it. Skill names come from each
+`SKILL.md`'s own frontmatter, not from the manifest.
 
-SDLC roles are implemented as skills that orchestrate the flow:
+`.claude-plugin/manifest.json` is a **registry, not a loader**. Claude Code does not read it. It
+records which skills belong to which component and where each component's rules and role cards
+live, so a skill can reason about what else is installed. Keeping it accurate is a maintenance
+duty, not a functional requirement.
 
-- **Architect skill:** calls `brain-query`, analyzes, calls `create-agent` if new role needed, produces work-item
-- **Developer skill:** calls `brain-query` for context, implements, calls `brain-dump` with decisions
-- **Code-reviewer skill:** calls `rubric-audit` (if Python), reads code, gate decision
-- **QA skill:** runs tests, calls `brain-dump` with test results
-- **Story-editor skill:** calls `brain-query` to understand context, curates backlog
-- **High-risk-reviewer skill:** calls `rubric-audit`, checks against high-risk gates, escalates or approves
+## Agent generation
 
-Each skill is independent but can invoke others via `/skill` commands.
+`create-agent` composes an agent from four inputs: the role card in
+`sdlc/docs/sdlc/agent-roles/`, the role's own skill, optional Python standards, and optional brain
+integration. It renders a `.jinja2` template by substitution — there is no Jinja2 engine; the skill
+is a model and does the substitution itself.
 
-## Precedence Chain
+Every generated agent carries:
 
-Configuration is resolved with this precedence (highest to lowest):
-
-1. **Project-level:** `.claude/CLAUDE.md` in consuming project (overrides everything)
-2. **Foundry-level:** `RULES.md` at Foundry root (applies to all components)
-3. **Component-level:** `brain/RULES.md`, `python/RULES.md`, `sdlc/RULES.md` (component-specific)
-4. **Skill-level:** Defaults baked into each skill
-
-This allows teams to override Foundry defaults without maintaining forks.
-
-## Discovery Mechanism
-
-Foundry provides three ways for skills and agents to find and reference content:
-
-### Environment Variable Resolution
-
-Foundry resolves these automatically:
-- `${FOUNDRY_ROOT}` → foundry plugin root
-- `${FOUNDRY_BRAIN}` → brain component
-- `${FOUNDRY_PYTHON}` → python component
-- `${FOUNDRY_SDLC}` → sdlc component
-- `${PROJECT_DIR}` → consuming project root
-
-Used in markdown like: `[${FOUNDRY_PYTHON}/RULES.md]()`
-
-### Manifest Registry
-
-The `.claude-plugin/manifest.json` file maintains:
-- Which skills belong to which component
-- Dependencies between skills
-- Documentation and rules for each component
-- Where role definitions and agent templates live
-
-Skills can query this registry to compose with other components.
-
-### Cross-Plugin References
-
-Skills reference other components' content like:
-```
-Read the Python standards: [${FOUNDRY_PYTHON}/RULES.md]()
-Query decisions: /skill brain-query --query "..."
-Audit code: /skill rubric-audit --path src/
+```yaml
+skills:
+  - foundry:<role>
+disallowedTools: Skill
 ```
 
-If a component is missing, the reference degrades gracefully (link is dead, skill invocation warns "not installed").
+These are one mechanism, not two independent settings. Preloading injects the skill's full content
+at agent startup; denying the `Skill` tool then stops the agent reaching for anything else. The
+agent still holds `Read`, `Grep`, `Glob` and can consult files freely — what it cannot do is invoke
+a skill outside its role.
 
-## Components
+**Scope:** this narrowing applies to the five SDLC role agents. It is not a repository-wide policy.
+Skills carry no such restriction, and `python/agents/python-auditor.md` keeps `Skill` in its tools
+on purpose, because running the audit → remediate → promote cycle *is* its role.
 
-### Brain Kernel
+Two consequences worth knowing:
 
-Captures, reviews, digests, and archives project decisions and knowledge.
+- A skill with `disable-model-invocation: true` **cannot be preloaded** — preloading draws from the
+  same pool the model can invoke. That is why the five role skills carry default frontmatter.
+- Because role agents cannot invoke skills, anything a role genuinely needs must be preloaded
+  alongside it. A Python code-reviewer gets `rubric-audit` and `review-python`; an architect on a
+  Python project gets `architect-feature`; any brain-integrated role gets both `brain-dump` and
+  `query-brain`, so the read path carries the same contract as the write path.
 
-**Skills:**
-- `init-brain` — set up brain directories
-- `brain-dump` — raw capture
-- `brain-review` — refine captures
-- `brain-digest` — convert to wiki
-- `brain-archive` — archive old knowledge
-- `brain-query` — search and retrieve
+## Precedence
 
-**Integrated by:** Architect, Developer, Story-editor skills (via optional integration)
+```
+project CLAUDE.md  >  component RULES.md  >  Foundry RULES.md  >  skill default
+```
 
-### Python Patterns & Practices
+Foundry's own rules sit **below** the components deliberately. A component ruleset is specific and
+numbered, and its skills cite rules by index — `brain/RULES.md` rule 13, rule 18. Foundry's root
+document is general. A general statement must never override a specific rule a running skill reads
+by number, so the root `RULES.md` arbitrates between components and says nothing else.
 
-Standards, guides, and rubrics for Python/FastAPI projects. Four-layer model: L0 (universal), L1 (Python/FastAPI), L2 (integration), L3 (feature).
+## Graceful degradation
 
-**Skills:**
-- `init-standards` — bootstrap project with gate config
-- `architect-feature` — design feature with Layer 3 rubric
-- `rubric-audit` — pass/fail compliance check
-- `rubric-remediate` — fix audit failures
-- `promote-finding` — turn recurring findings into rules
-- `review-python` — advisory code review
+A component may be absent. Skills check before promising a section, warn, and continue. No skill
+hard-depends on another component, and no component imports another's files — they refer to each
+other by skill name, which is why removing one degrades rather than breaks.
 
-**Integrated by:** Generated agents (if stack=python), code-reviewer skill
+## What consolidation changed
 
-### SDLC
+| Change | Reason |
+|---|---|
+| `scribe` and `curator` retired | Duplicated `brain-dump` and `digest-brain`, which are more thorough — dated filenames, sensitive-material routing, drift tracking |
+| `high-risk-reviewer` retired | It differed from `code-reviewer` only by requiring a different model or provider. When review runs cross-vendor, the platform supplies that; the role became a depth setting |
+| Codex adapter dropped | Out of scope for this plugin. `${CLAUDE_PLUGIN_ROOT}` has no Codex equivalent, so a Codex variant needs its own treatment rather than a shared file |
+| Skills moved out of `.claude/skills/` | A plugin's skills must sit where `plugin.json` declares them; `.claude/skills/` is a project-local convention |
+| One version for all three | Single point of change, at the cost of per-project pinning |
 
-Six-stage delivery flow (backlog → architecture → development → code-review → QA → deploy), six agent roles, work-item contract, high-risk gates.
+## Extending
 
-**Skills:**
-- Six role skills: architect, developer, code-reviewer, qa-lead, story-editor, high-risk-reviewer
-- `create-agent` — generate role-based agents
-- `init-foundry` — bootstrap entire system
+**A Python rubric:** add `python/rubrics/L2-<name>.md` and reference it from `python/RULES.md`.
+Projects pick it up on their next session.
 
-**Integrated by:** All agents call SDLC roles and skills
+**An SDLC role:** write the role card in `sdlc/docs/sdlc/agent-roles/`, the skill in
+`sdlc/skills/<role>/`, and a template in `sdlc/skills/create-agent/templates/` carrying
+`disallowedTools: Skill` and a `skills:` list. Register it in `manifest.json` and in
+[sdlc/RULES.md](sdlc/RULES.md) section 1.
 
-## Extending Foundry
+**A brain skill:** add `brain/skills/<name>/SKILL.md`. Discovery is automatic; update
+`brain/README.md` and `manifest.json`.
 
-### Adding a New Python Rubric
-
-1. Create `python/rubrics/L2-{name}.md` or `L3-{name}.md`
-2. Update `python/RULES.md` to reference it
-3. Update `python/agents/python-auditor.md` if behavior changes
-4. Users' projects auto-pick up the new rubric on next session (plugin is updated)
-
-### Adding a New SDLC Role
-
-1. Create `sdlc/docs/agent-roles/{role}.md` (role definition)
-2. Create `sdlc/.claude/skills/{role}/SKILL.md` (skill implementation)
-3. Create `sdlc/.claude/skills/create-agent/templates/{role}-agent.md.jinja2` (agent template)
-4. Update `.claude-plugin/plugin.json` to list the new skill
-5. Update `.claude-plugin/manifest.json` to register it
-6. Users can now `create-agent --role {role}` or `init-foundry` will offer it
-
-### Adding a New Brain Skill
-
-1. Create `brain/.claude/skills/{skill}/SKILL.md`
-2. Update `.claude-plugin/plugin.json` to list it
-3. Update `.claude-plugin/manifest.json`
-4. Document in `brain/README.md`
-
-## When to Use Each Component Standalone
-
-**Brain Kernel only:** Personal knowledge management, decision tracking, without SDLC or standards.
-
-**Python Patterns only:** Mature team with existing SDLC, adding standards audit.
-
-**SDLC only:** Team that wants delivery flow and role structure, no standards or knowledge integration.
-
-**All three:** Complete agentic workflow with standardized delivery, compliance gates, and decision tracking.
-
-Components auto-detect what's available and degrade gracefully if missing.
+In all three cases, reach component content through `${CLAUDE_PLUGIN_ROOT}/<component>/`. That
+convention is what keeps the components separable.

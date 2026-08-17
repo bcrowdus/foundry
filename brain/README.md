@@ -32,12 +32,13 @@ already claims the name.
 
 | Skill | What it does | Auto-invocable by Claude? |
 |---|---|---|
-| `/brain-kernel:init-brain` | Bootstraps a new brain in a project: folders, gitignore, `CLAUDE.md` block, registry line. | Yes |
-| `/brain-kernel:brain-dump [text]` | Files the text (or whatever you just pasted/dropped) into `raw/` as a dated capture. | Yes |
-| `/brain-kernel:digest-brain` | Folds `raw/` into `wiki/` and `projects/`, then archives. | **No** — `disable-model-invocation: true`, because it moves and commits files. Run it deliberately. |
-| `/brain-kernel:review-brain` | Reports stale, unsupported, unresolved, or contradictory knowledge. Changes nothing. | Yes |
-| `/brain-kernel:validate-brain` | Read-only structural, link, and secret-indicator preflight. | Yes |
-| `/brain-kernel:absorb-projects` | Scans registered project brains and writes captures into this brain's `raw/` for the next digest. | **No** — `disable-model-invocation: true`, because it reads outside the project. Run it deliberately. |
+| `/foundry:init-brain` | Bootstraps a new brain in a project: folders, gitignore, `CLAUDE.md` block, registry line. | Yes |
+| `/foundry:brain-dump [text]` | Files the text (or whatever you just pasted/dropped) into `raw/` as a dated capture. | Yes |
+| `/foundry:query-brain [question]` | Answers from `wiki/` and `projects/` under rule 19: current before historical, qualifiers preserved, gaps reported as gaps. Changes nothing. | Yes |
+| `/foundry:digest-brain` | Folds `raw/` into `wiki/` and `projects/`, then archives. | **No** — `disable-model-invocation: true`, because it moves and commits files. Run it deliberately. |
+| `/foundry:review-brain` | Reports stale, unsupported, unresolved, or contradictory knowledge. Changes nothing. | Yes |
+| `/foundry:validate-brain` | Read-only structural, link, and secret-indicator preflight. | Yes |
+| `/foundry:absorb-projects` | Scans registered project brains and writes captures into this brain's `raw/` for the next digest. | **No** — `disable-model-invocation: true`, because it reads outside the project. Run it deliberately. |
 
 ## Folders (inside `<brain-root>`, in the consuming project)
 
@@ -60,7 +61,7 @@ into (never blindly overwritten), drift is recorded with dates instead of erased
 in the wiki, ever. A consuming project's own `CLAUDE.md` may add rules on top of these; it never
 needs to repeat them.
 
-Every skill reaches `RULES.md` through the single token `${CLAUDE_PLUGIN_ROOT}/RULES.md`, which
+Every skill reaches `RULES.md` through the single token `${CLAUDE_PLUGIN_ROOT}/brain/RULES.md`, which
 Claude Code expands to wherever the plugin is installed. That's the one reference point — there
 are no relative paths between kernel files to keep in sync.
 
@@ -75,38 +76,22 @@ are no relative paths between kernel files to keep in sync.
 
 ## Installing
 
-This repo is both the plugin and a single-plugin marketplace, so one `marketplace add` is enough.
-
-### From GitHub (including a private repo)
+The brain ships inside the `foundry` plugin. There is no separate brain-kernel install.
 
 ```
-claude plugin marketplace add bcrowdus/brain-kernel
-claude plugin install brain-kernel@brain-kernel-marketplace --scope user
+/plugin marketplace add https://github.com/bcrowdus/foundry.git
+/plugin install foundry
 ```
 
-`--scope user` makes it available in every project on the machine. Use `--scope project` instead
-to enable it for a team via a repo's own `.claude/settings.json`.
+Installing at user scope makes it available in every project on the machine. Run `/reload-plugins`
+if a session was already open.
 
-For a **private** repo, git must be able to authenticate on its own — test with
-`git ls-remote <url>`. Two settings make private marketplaces behave predictably:
-
-- Run `gh auth setup-git` (or use an SSH remote with a key in `ssh-agent`) so the re-clone
-  fallback can authenticate.
-- Set `CLAUDE_CODE_PLUGIN_KEEP_MARKETPLACE_ON_FAILURE=1`, because background auto-refresh disables
-  git credential helpers for its pull and would otherwise delete and re-clone the marketplace.
-
-### From a local path
-
-```
-claude plugin marketplace add /path/to/brain-kernel
-claude plugin install brain-kernel@brain-kernel-marketplace --scope user
-```
-
-Run `/reload-plugins` if a session was already open.
+The standalone `brain-kernel` repository still exists and is still usable as a submodule, but it is
+**frozen** — no further changes, and it will be retired once Foundry is proven on a real project.
 
 ### Then, in each consuming project
 
-Run `/brain-kernel:init-brain`. It resolves `<brain-root>`, creates `raw/`, `wiki/`, and
+Run `/foundry:init-brain`. It resolves `<brain-root>`, creates `raw/`, `wiki/`, and
 `archive/`, gitignores `raw/local/`, writes the block from
 [templates/consuming-CLAUDE.md](templates/consuming-CLAUDE.md) into that project's `CLAUDE.md`,
 and prints the row to paste into a global brain's project registry. That is the whole per-project
@@ -115,14 +100,14 @@ stays a valid alternative.
 
 ## Developing on the kernel
 
-Load the working tree without installing:
+The brain is a component of Foundry, so develop against the Foundry tree:
 
 ```
-claude --plugin-dir /path/to/brain-kernel
+claude --plugin-dir /path/to/foundry
 ```
 
-Check both manifests before pushing:
+Validate the manifests before pushing:
 
 ```
-claude plugin validate /path/to/brain-kernel --strict
+claude plugin validate /path/to/foundry --strict
 ```

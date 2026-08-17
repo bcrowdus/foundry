@@ -95,11 +95,13 @@ Copyable config, not documentation:
 
 ## Adding to a Project
 
-### As a plugin — recommended
+### As part of Foundry — recommended
+
+The Python standards ship inside the `foundry` plugin. There is no separate install.
 
 ```bash
-/plugin marketplace add https://github.com/bcrowdus/python-pattern-practices.git
-/plugin install python-pattern-practices
+/plugin marketplace add https://github.com/bcrowdus/foundry.git
+/plugin install foundry
 ```
 
 Then, in the project:
@@ -111,7 +113,11 @@ Invoke the init-standards skill
 It detects your source and test roots, merges the gate config into `pyproject.toml`, creates
 `rubrics/`, and writes the `## Python Standards` block into your `CLAUDE.md`. Nothing is committed.
 
-### As a git submodule — legacy
+### As a git submodule — legacy, frozen
+
+The standalone `python-pattern-practices` repository still exists and still works as a submodule,
+but it is **frozen**: it receives no further changes, and it will be retired once Foundry is proven
+on a real project. Use it only for a project that already depends on it.
 
 ```bash
 git submodule add https://github.com/bcrowdus/python-pattern-practices.git .standards/python
@@ -135,7 +141,7 @@ with an include, a rules-file path setting, or a symlink).
 
 | | Submodule | Plugin |
 |---|---|---|
-| Install | Per project | Once, at user scope |
+| Install | Per project | Once, with Foundry, at user scope |
 | **Per-project version pinning** | **Exact SHA, per project** | **All projects move together** |
 | Skills and agents | ✗ — plugin components only | ✓ ship with it |
 | Guides readable in the repo tree | ✓ | ✗ |
@@ -159,13 +165,18 @@ dividing line throughout: *guidance plugs in, anything a tool executes gets vend
 **Plugin:**
 
 ```bash
-/plugin update python-pattern-practices
+/plugin update foundry
 ```
+
+This updates all three Foundry components together — brain, python, and sdlc are versioned as one.
 
 Every project picks up the change on its next session. There is no per-project pin — see the
 trade-off table above.
 
-**Submodule:**
+**Submodule (frozen):**
+
+The source repository no longer changes, so a pull is a no-op. These commands remain only for a
+project still pinned to a pre-freeze revision.
 
 ```bash
 git -C .standards/python pull origin main

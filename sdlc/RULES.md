@@ -1,0 +1,88 @@
+# SDLC Rules
+
+The authoritative ruleset for the SDLC component. The full documents live in
+[docs/sdlc/](docs/sdlc/); this file states the rules a skill or agent must not violate, and the
+places where Foundry's packaging changes how the SDLC docs read.
+
+Paths below are relative to this file. In a skill, reach them through
+`${CLAUDE_PLUGIN_ROOT}/sdlc/`.
+
+## 1. Roles
+
+Five roles, each owning one concern. A role does not perform another role's work.
+
+| Role | Owns | Handoff |
+|------|------|---------|
+| `story-editor` | The Story's plain language only | Polished Story, or a question for the Architect |
+| `architect` | Turning a backlog item into a buildable packet | Issue packet, or a decision request |
+| `developer` | Implementing an approved packet | Change, evidence, durable handoff |
+| `code-reviewer` | Conformance of the change to its packet | Approval or actionable findings |
+| `qa` | Acceptance criteria have evidence | Complete, or return to the stage that can fix it |
+
+Role cards are in [docs/sdlc/agent-roles/](docs/sdlc/agent-roles/). The board stages are in
+[agentic-flow.md](docs/sdlc/agentic-flow.md); the stage name `qa` is pinned by
+[task-contract.schema.json](docs/sdlc/task-contract.schema.json) and must not be renamed.
+
+## 2. Work-item contract
+
+Every item carries the packet described in [work-items.md](docs/sdlc/work-items.md): Story,
+one to four distinct acceptance criteria, out-of-scope boundary, technical plan, verification
+approach, and risk classification. Each criterion states how QA can verify it.
+
+An item does not enter Development without a packet. An item does not reach Complete on a
+disclaimer.
+
+## 3. High-risk
+
+[quality-and-risk.md](docs/sdlc/quality-and-risk.md) owns the definition. Two rules govern how
+Foundry implements it:
+
+- **There is no separate high-risk-reviewer skill.** Foundry ships one reviewer. High-risk work
+  gets the same conformance review at greater depth: checked explicitly against each condition
+  that made it High-risk, with no benefit of the doubt extended to an unverified claim.
+- **Independence is a property of the context, not the skill.** The Code Review stage requires a
+  context outside the one that built the change, and a different model or provider where the
+  project can supply one. Invoked inside the building session, `code-reviewer` is a self-check —
+  useful, but it does not clear the stage. Say so in the handoff.
+
+Anything needing product judgement, an irreversible action, sensitive access, a new dependency,
+or a material security or cost trade-off routes to **Product Owner Review**. Record the action,
+its effect, the safeguards, and the exact decision needed, then stop. A decision request is not a
+delivery item.
+
+## 4. Knowledge capture
+
+The SDLC does not implement a knowledge base. [knowledge-capture.md](docs/sdlc/knowledge-capture.md)
+owns the trust boundary — raw captures are untrusted source material, claims keep their basis,
+current is distinguished from historical. Storage, retrieval, and curation belong to the brain component: `brain-dump` to capture,
+`query-brain` to read back, `digest-brain` to curate.
+
+Where a digest surfaces a conflict that needs a product decision, raise a Product Owner decision
+request per section 3 rather than resolving it in the wiki.
+
+## 5. Skill invocation
+
+- The five role skills are user-invocable and model-invocable. Generated agents receive their role
+  skill preloaded and have the `Skill` tool denied, so an agent follows its own role and cannot
+  reach for another.
+- `re-explain` and `init-tracker` are user-only (`disable-model-invocation: true`) and are never
+  preloaded. `init-tracker` writes to a live GitHub project.
+- Skills take a single free-form argument string. There are no `--flags`.
+
+## 6. What Foundry changed
+
+Recorded so the difference from the standalone SDLC repository is visible:
+
+| Date | Change |
+|------|--------|
+| 2026-08-16 | Skills moved from `.claude/skills/` to `skills/` for plugin discovery. |
+| 2026-08-16 | `scribe` and `curator` retired; the brain component replaces both. |
+| 2026-08-16 | `high-risk-reviewer` skill retired; depth folded into `code-reviewer`. [quality-and-risk.md](docs/sdlc/quality-and-risk.md) still describes the role as a process step, which remains accurate — a cross-vendor reviewer performs it. |
+| 2026-08-16 | Codex adapter and `.agents/` runtime assets dropped. |
+| 2026-08-16 | Role skills reach SDLC docs through `${CLAUDE_PLUGIN_ROOT}/sdlc/docs/sdlc/`, falling back to a project's own configured SDLC location where it has one. |
+| 2026-08-16 | `init-tracker` added: applies the [tracker-adapter.md](docs/sdlc/tracker-adapter.md) board mapping to a GitHub Project and records it in the consuming project's `CLAUDE.md`. The `risk` field stays two-valued — `Normal` / `High-risk`. A third "Lite" tier existed before the 2026-08-14 simplification and is **not** being restored: no role branches on it, so it would be a label nothing acts on. |
+
+## Precedence
+
+This file outranks [../RULES.md](../RULES.md) on anything within the SDLC's scope. A consuming
+project's `CLAUDE.md` outranks both.

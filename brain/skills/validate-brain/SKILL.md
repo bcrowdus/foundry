@@ -6,7 +6,7 @@ description: Perform read-only structural and safety checks on a brain before re
 # Validate the Brain
 
 Read the consuming project's `CLAUDE.md` (under `${CLAUDE_PROJECT_DIR}`) and
-[${CLAUDE_PLUGIN_ROOT}/RULES.md](${CLAUDE_PLUGIN_ROOT}/RULES.md) first. This is a read-only
+[${CLAUDE_PLUGIN_ROOT}/brain/RULES.md](${CLAUDE_PLUGIN_ROOT}/brain/RULES.md) first. This is a read-only
 preflight: do not edit, archive, delete, or commit anything.
 
 1. Confirm the expected brain folders exist: `raw/`, `wiki/`, and `archive/`; `projects/` is

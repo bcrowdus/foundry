@@ -6,8 +6,8 @@ description: Bootstrap a project to use the Python standards framework — write
 # Initialize Standards in a Project
 
 Create the configuration a consuming project needs, so the only per-project setup is running this
-once. Read [${CLAUDE_PLUGIN_ROOT}/RULES.md](${CLAUDE_PLUGIN_ROOT}/RULES.md) and
-[${CLAUDE_PLUGIN_ROOT}/rubrics/README.md](${CLAUDE_PLUGIN_ROOT}/rubrics/README.md) first.
+once. Read [${CLAUDE_PLUGIN_ROOT}/python/RULES.md](${CLAUDE_PLUGIN_ROOT}/python/RULES.md) and
+[${CLAUDE_PLUGIN_ROOT}/python/rubrics/README.md](${CLAUDE_PLUGIN_ROOT}/python/rubrics/README.md) first.
 
 This skill only creates things. It never audits, never edits source, and never touches a project
 other than this one.
@@ -28,9 +28,9 @@ stay in the plugin, where one update reaches every project.
    the dependency manager in use. Say what you found; do not ask about anything you can see.
 
 3. **Vendor the gate config.** Merge
-   [${CLAUDE_PLUGIN_ROOT}/templates/pyproject-tooling.toml](${CLAUDE_PLUGIN_ROOT}/templates/pyproject-tooling.toml)
+   [${CLAUDE_PLUGIN_ROOT}/python/templates/pyproject-tooling.toml](${CLAUDE_PLUGIN_ROOT}/python/templates/pyproject-tooling.toml)
    into the project's `pyproject.toml`, and copy
-   [${CLAUDE_PLUGIN_ROOT}/templates/.pre-commit-config.yaml](${CLAUDE_PLUGIN_ROOT}/templates/.pre-commit-config.yaml)
+   [${CLAUDE_PLUGIN_ROOT}/python/templates/.pre-commit-config.yaml](${CLAUDE_PLUGIN_ROOT}/python/templates/.pre-commit-config.yaml)
    to the project root.
 
    **Merge, never replace.** Where the project already configures a tool, keep its settings and
@@ -42,7 +42,7 @@ stay in the plugin, where one update reaches every project.
    [`promote-finding`](../promote-finding/SKILL.md) exists to prevent.
 
 5. **Write the `CLAUDE.md` block** from
-   [${CLAUDE_PLUGIN_ROOT}/templates/consuming-CLAUDE.md](${CLAUDE_PLUGIN_ROOT}/templates/consuming-CLAUDE.md),
+   [${CLAUDE_PLUGIN_ROOT}/python/templates/consuming-CLAUDE.md](${CLAUDE_PLUGIN_ROOT}/python/templates/consuming-CLAUDE.md),
    with the bracketed values filled in from what you detected in step 2. **Append to an existing
    `CLAUDE.md`; never rewrite the file.** Do not copy framework rules into it — reference them by
    ID. A stale copy is worse than no copy.
@@ -58,7 +58,7 @@ stay in the plugin, where one update reaches every project.
 
 ## Optional, only when asked
 
-- **A project-level agent.** Copy [${CLAUDE_PLUGIN_ROOT}/agents/python-auditor.md](${CLAUDE_PLUGIN_ROOT}/agents/python-auditor.md)
+- **A project-level agent.** Copy [${CLAUDE_PLUGIN_ROOT}/python/agents/python-auditor.md](${CLAUDE_PLUGIN_ROOT}/python/agents/python-auditor.md)
   into the project's `.claude/agents/` as a starting point for one that carries domain context. The
   plugin's own agent works without this; a project defines its own when it has something to add.
 - **A CI workflow.** Generate one running the same gate commands the declaration names, so the gate

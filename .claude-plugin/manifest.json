@@ -6,11 +6,12 @@
       "component": "brain",
       "skills": [
         "init-brain",
+        "query-brain",
         "brain-dump",
-        "brain-review",
-        "brain-digest",
-        "brain-archive",
-        "brain-query"
+        "digest-brain",
+        "review-brain",
+        "validate-brain",
+        "absorb-projects"
       ],
       "documentation": "brain/README.md",
       "rules": "brain/RULES.md"
@@ -37,21 +38,21 @@
         "architect",
         "developer",
         "code-reviewer",
-        "qa-lead",
+        "qa",
         "story-editor",
-        "high-risk-reviewer",
+        "re-explain",
         "create-agent",
+        "init-tracker",
         "init-foundry"
       ],
       "documentation": "sdlc/README.md",
       "rules": "sdlc/RULES.md",
       "role_docs": [
-        "sdlc/docs/agent-roles/architect.md",
-        "sdlc/docs/agent-roles/developer.md",
-        "sdlc/docs/agent-roles/code-reviewer.md",
-        "sdlc/docs/agent-roles/qa-lead.md",
-        "sdlc/docs/agent-roles/story-editor.md",
-        "sdlc/docs/agent-roles/high-risk-reviewer.md"
+        "sdlc/docs/sdlc/agent-roles/architect.md",
+        "sdlc/docs/sdlc/agent-roles/developer.md",
+        "sdlc/docs/sdlc/agent-roles/code-reviewer.md",
+        "sdlc/docs/sdlc/agent-roles/qa.md",
+        "sdlc/docs/sdlc/agent-roles/story-editor.md"
       ]
     }
   ],
@@ -78,23 +79,16 @@
     }
   },
   "environment_variables": {
-    "FOUNDRY_ROOT": {
-      "resolves_to": ".claude-plugin base directory",
-      "example": "/Users/user/.claude/plugins/foundry"
+    "CLAUDE_PLUGIN_ROOT": {
+      "resolves_to": "Foundry plugin install directory",
+      "example": "/Users/user/.claude/plugins/foundry",
+      "component_paths": {
+        "brain": "${CLAUDE_PLUGIN_ROOT}/brain",
+        "python": "${CLAUDE_PLUGIN_ROOT}/python",
+        "sdlc": "${CLAUDE_PLUGIN_ROOT}/sdlc"
+      }
     },
-    "FOUNDRY_BRAIN": {
-      "resolves_to": "brain/ subdirectory",
-      "example": "${FOUNDRY_ROOT}/brain"
-    },
-    "FOUNDRY_PYTHON": {
-      "resolves_to": "python/ subdirectory",
-      "example": "${FOUNDRY_ROOT}/python"
-    },
-    "FOUNDRY_SDLC": {
-      "resolves_to": "sdlc/ subdirectory",
-      "example": "${FOUNDRY_ROOT}/sdlc"
-    },
-    "PROJECT_DIR": {
+    "CLAUDE_PROJECT_DIR": {
       "resolves_to": "consuming project root",
       "example": "/Users/user/my-project"
     }

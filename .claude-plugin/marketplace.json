@@ -15,25 +15,9 @@
   "plugins": [
     {
       "name": "foundry",
-      "version": "1.0.0",
-      "source": "https://github.com/bcrowdus/foundry.git",
+      "source": ".",
       "displayName": "Foundry: Unified Agent Factory",
-      "description": "Single unified monorepo consolidating brain-kernel, python-pattern-practices, and sdlc. One plugin, one discovery mechanism, role-based agents generated on demand.",
-      "keywords": [
-        "sdlc",
-        "agent-factory",
-        "python-standards",
-        "knowledge-management"
-      ],
-      "components": [
-        "brain",
-        "python",
-        "sdlc"
-      ],
-      "entry_skills": [
-        "init-foundry",
-        "create-agent"
-      ]
+      "description": "Single unified monorepo consolidating brain-kernel, python-pattern-practices, and sdlc. One plugin, one discovery mechanism, role-based agents generated on demand."
     }
   ]
 }

@@ -40,7 +40,7 @@ matter.
      at once. Draft the item text for the human to carry over; do not edit plugin files.
 
 4. **Write the item** into the project's L2 file, following
-   [${CLAUDE_PLUGIN_ROOT}/templates/L2-integration-rubric.md](${CLAUDE_PLUGIN_ROOT}/templates/L2-integration-rubric.md).
+   [${CLAUDE_PLUGIN_ROOT}/python/templates/L2-integration-rubric.md](${CLAUDE_PLUGIN_ROOT}/python/templates/L2-integration-rubric.md).
    - Next free ID in that file's sequence. **Never reuse a withdrawn number.**
    - Requirement stated as an observable condition, Pass/Fail decidable. "Handle rate limits
      properly" is not an item; "429 responses read `Retry-After` and wait at least that long before a
@@ -68,6 +68,6 @@ matter.
   them silently changes every other project's rules.
 - **Never promote a finding you cannot state as an observable condition.** If it needs a judgment
   call, it belongs in the guides, not the rubric — see the membership test in
-  [${CLAUDE_PLUGIN_ROOT}/rubrics/README.md](${CLAUDE_PLUGIN_ROOT}/rubrics/README.md).
+  [${CLAUDE_PLUGIN_ROOT}/python/rubrics/README.md](${CLAUDE_PLUGIN_ROOT}/python/rubrics/README.md).
 - **Never invent the date.** Use today's actual date; a wrong promotion date destroys the record of
   when the rule started binding.

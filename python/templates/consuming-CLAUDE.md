@@ -1,7 +1,7 @@
 # Consuming-project CLAUDE.md template
 
-Copy the block below into the `CLAUDE.md` of any project that uses the `python-pattern-practices`
-plugin, and fill in the bracketed values. Every skill reads this block to learn which rubric layers
+Copy the block below into the `CLAUDE.md` of any project that uses Foundry's python component,
+and fill in the bracketed values. Every skill reads this block to learn which rubric layers
 are in force and how to run the gate. Without it, the skills have to guess.
 
 [`init-standards`](../skills/init-standards/SKILL.md) writes this block for you.
@@ -9,8 +9,8 @@ are in force and how to run the gate. Without it, the skills have to guess.
 ```markdown
 ## Python Standards
 
-This project uses the `python-pattern-practices` plugin. Its ruleset is authoritative except where
-this file explicitly overrides a rule.
+This project uses the `foundry` plugin's Python standards. That ruleset is authoritative except
+where this file explicitly overrides a rule.
 
 ### Rubric layers in force
 

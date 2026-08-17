@@ -11,7 +11,7 @@ Promote material from other projects' brains into **this** brain's `raw/`, where
 outside `${CLAUDE_PROJECT_DIR}`, so run it deliberately.
 
 Read the consuming project's `CLAUDE.md` and
-[${CLAUDE_PLUGIN_ROOT}/RULES.md](${CLAUDE_PLUGIN_ROOT}/RULES.md) first. Rule 18 governs what may
+[${CLAUDE_PLUGIN_ROOT}/brain/RULES.md](${CLAUDE_PLUGIN_ROOT}/brain/RULES.md) first. Rule 18 governs what may
 cross a brain boundary; rule 14 governs how the material read is treated.
 
 This skill writes exactly two kinds of file: captures in `<brain-root>/raw/`, and the ledger

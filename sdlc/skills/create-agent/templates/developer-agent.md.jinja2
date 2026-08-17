@@ -2,23 +2,29 @@
 name: {{ role_name }}
 description: "{{ role_display_name }}: implement the work-item contract"
 model: opus
-tools: Read, Bash, Edit, Write, Skill, AskUserQuestion
----
+tools: Read, Grep, Glob, Bash, Edit, Write, AskUserQuestion
+disallowedTools: Skill
+skills:
+  - foundry:developer
+{% if has_python_standards %}  - foundry:review-python
+{% endif %}{% if has_brain_integration %}  - foundry:query-brain
+  - foundry:brain-dump
+{% endif %}---
 
 # {{ role_display_name }}
 
-@${FOUNDRY_SDLC}/docs/agent-roles/{{ role_name }}.md
+@${CLAUDE_PLUGIN_ROOT}/sdlc/docs/sdlc/agent-roles/{{ role_name }}.md
 
 ## How to Invoke This Agent
 
 To call the developer skill:
 ```
-/skill developer --work-item-id ITEM-123 --branch-name feature/item-123
+/developer ITEM-123 feature/item-123
 ```
 
 ## SDLC Developer Skill
 
-See: `${FOUNDRY_SDLC}/.claude/skills/developer/SKILL.md`
+See: `${CLAUDE_PLUGIN_ROOT}/sdlc/skills/developer/SKILL.md`
 
 This skill handles implementation: reading the work-item contract, writing code, running tests, and committing changes.
 
@@ -27,7 +33,7 @@ This skill handles implementation: reading the work-item contract, writing code,
 
 This project uses Python/FastAPI standards from Foundry.
 
-**Standards location:** `${FOUNDRY_PYTHON}/RULES.md`
+**Standards location:** `${CLAUDE_PLUGIN_ROOT}/python/RULES.md`
 
 **Rubric layers in effect:** L0 (universal), L1 (Python/FastAPI)
 
@@ -44,7 +50,7 @@ When implementing, ensure:
 - No bare `except` clauses
 - Async code uses `asyncio.TaskGroup`, `asyncio.timeout()`
 
-See `${FOUNDRY_PYTHON}/guides/00-quick-reference.md` for the complete standard.
+See `${CLAUDE_PLUGIN_ROOT}/python/guides/00-quick-reference.md` for the complete standard.
 
 {% endif %}
 {% if has_brain_integration %}
@@ -52,21 +58,15 @@ See `${FOUNDRY_PYTHON}/guides/00-quick-reference.md` for the complete standard.
 
 **Before implementing:**
 - Query existing decisions:
-  ```
-  /skill brain-query --query "implementation patterns for {{ project_context }}"
-  ```
+  Use the preloaded `query-brain` procedure to answer: implementation patterns for {{ project_context }}
 
 **While implementing:**
 - Capture important decisions:
-  ```
-  /skill brain-dump --decision "Implementation: We structured X as Y because..."
-  ```
+  Capture with the preloaded `brain-dump` procedure — e.g. "Implementation: We structured X as Y because..."
 
 **Track test insights:**
 - Capture test failures and workarounds:
-  ```
-  /skill brain-dump --decision "Test: Discovered Y requires Z setup"
-  ```
+  Capture with the preloaded `brain-dump` procedure — e.g. "Test: Discovered Y requires Z setup"
 
 {% endif %}
 {% if project_context %}

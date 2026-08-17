@@ -1,273 +1,163 @@
-# Getting Started with Foundry
+# Getting Started
 
-Complete walkthrough for setting up Foundry in a new project.
+From nothing to a project running the SDLC flow. Assumes Claude Code v2.1 or later.
 
-## Prerequisites
-
-- Claude Code installed and configured
-- An active project (or a directory where you want to start one)
-- Git repository initialized (Foundry works best with version control)
-
-## Step 1: Install Foundry
-
-Install the Foundry plugin at your Claude Code user scope (once per user, applies to all projects):
+## 1. Install
 
 ```bash
 /plugin marketplace add https://github.com/bcrowdus/foundry.git
 /plugin install foundry
 ```
 
-Verify installation:
+Confirm it loaded:
+
 ```bash
 /plugin list
 ```
 
-You should see `foundry` in the list.
+You should see `foundry` with 22 skills. If skills are missing, the plugin did not load — check
+`/doctor` rather than continuing.
 
-## Step 2: Run init-foundry
+If you previously installed `brain-kernel` or `python-pattern-practices` separately, **uninstall
+them first.** Both provide skills with the same names, and running them alongside Foundry gives you
+two of everything under different namespaces.
 
-In your project directory, invoke the initialization skill:
+## 2. Bootstrap a project
 
-```bash
-/skill init-foundry
-```
-
-This is an **interactive skill**. It will ask you questions about your project setup:
-
-### Question 1: Which SDLC Roles Do You Want?
-
-Select all that apply (checkboxes):
-- ☑ **architect** — analyze backlog, propose architecture, create work-item contract
-- ☑ **developer** — implement to spec, write tests, commit
-- ☑ **code-reviewer** — merge gate, rubric audit, advisory feedback
-- ☑ **qa-lead** — testing strategy, test execution, quality gate
-- ☑ **story-editor** — backlog curation, story refinement
-- ☐ **high-risk-reviewer** — security, compliance, architecture escalation (optional)
-
-**Recommendation:** Start with architect, developer, code-reviewer, qa-lead. You can add story-editor and high-risk-reviewer later.
-
-### Question 2: What's Your Primary Stack?
-
-- ○ **generic** — use SDLC flow without language-specific standards
-- ○ **python** — include Python/FastAPI standards (L0 + L1 rubrics)
-- ○ **other** — other language (pick generic, or specify details)
-
-### Question 3: Integrate Brain Kernel?
-
-- ○ **yes** — capture architectural decisions, test insights, team knowledge
-- ○ **no** — SDLC flow only, no knowledge management
-
-**Recommendation:** Yes, if this is a team project or you want to track decisions.
-
-### Question 4: Project Context
-
-Free-text description of your project's domain, constraints, and testing approach:
-
-Example:
-```
-Microservice backend for user authentication. Stack: FastAPI + PostgreSQL + Redis.
-Requirements: async/await, 95th percentile latency <200ms, 99.9% uptime SLA.
-Tests: unit (pytest), integration (PostgreSQL real DB), end-to-end (API tests).
-```
-
-This context is embedded in your generated agents so they understand your project.
-
-## Step 3: Review Generated Agents
-
-`init-foundry` creates agents in `.claude/agents/`:
+From inside the project:
 
 ```
-.claude/
-├── agents/
-│   ├── architect.md         ← Generated for your project
-│   ├── developer.md
-│   ├── code-reviewer.md
-│   ├── qa-lead.md
-│   └── story-editor.md
-├── CLAUDE.md                ← Merged with Foundry config block
-└── sdlc/                    ← SDLC documentation copied here
+/init-foundry
 ```
 
-Optionally, review and customize:
-- `.claude/agents/{role}.md` — agent responsibilities and workflow
-- `.claude/CLAUDE.md` — Foundry configuration block
+It reads the project first — looking for `pyproject.toml`, an existing `CLAUDE.md`, an existing
+brain — then asks four things:
 
-## Step 4: Start the SDLC Flow
+| Question | Options | Default |
+|---|---|---|
+| Roles | architect, developer, code-reviewer, qa, story-editor | architect, developer, code-reviewer, qa |
+| Stack | python, generic | python if it finds `pyproject.toml` |
+| Brain | yes, no | — |
+| Project context | free text: domain, constraints, testing approach | — |
 
-You're ready to start delivering with agents. Two entry points:
+Project context is worth answering properly. It is written into every generated agent, and it is
+what makes them give advice about *your* system rather than generic advice.
 
-### Entry Point 1: Story Editor (Backlog Curation)
-
-If you have a backlog in your tracker (Linear, Jira, GitHub Issues):
-
-```bash
-/skill story-editor --backlog "my-linear-workspace"
-```
-
-This agent will:
-1. Review your backlog
-2. Identify incomplete or unclear stories
-3. Refine them with acceptance criteria and test names
-4. Prioritize by value and dependencies
-
-### Entry Point 2: Architect (Specific Issue)
-
-If you have a specific backlog item ready:
-
-```bash
-/skill architect --issue-id ITEM-123
-```
-
-The architect will:
-1. Analyze the issue
-2. Inspect your codebase and product
-3. Propose architecture
-4. Create a work-item contract (specification, test names, implementation notes)
-5. Escalate if high-risk
-
-## The SDLC Flow
-
-Once you have a refined issue, the flow is:
+Then it acts:
 
 ```
-Story Editor (refine)
-        ↓
-Architect (design)
-        ↓
-Developer (implement)
-        ↓
-Code Reviewer (gate)
-        ↓
-QA Lead (test)
-        ↓
-High-Risk Reviewer (if escalated)
-        ↓
-Deploy
+.claude/agents/architect.md          written
+.claude/agents/developer.md          written
+.claude/agents/code-reviewer.md      written
+.claude/agents/qa.md                 written
+CLAUDE.md                            Foundry configuration block merged
 ```
 
-Each agent is a skill you invoke:
+Plus `init-standards` output if you chose Python, and `init-brain` output if you chose a brain.
 
-```bash
-/skill architect --issue-id ITEM-123
-/skill developer --work-item-id ITEM-123 --branch-name feature/item-123
-/skill code-reviewer --branch-name feature/item-123 --against main
-/skill qa-lead --work-item-id ITEM-123 --test-mode full
+Nothing else is copied into your project. SDLC documentation stays in the plugin.
+
+## 3. Look at what it generated
+
+Open `.claude/agents/architect.md`. Two things in the frontmatter are deliberate:
+
+```yaml
+skills:
+  - foundry:architect
+disallowedTools: Skill
 ```
 
-## Tips for Success
+The role skill is loaded into the agent at startup, and the `Skill` tool is denied so the agent
+stays inside its role instead of reaching for others. It keeps `Read`, `Grep`, `Glob` — it can read
+anything, it just cannot invoke skills. If a role needs a second skill, it is preloaded alongside
+the first rather than fetched.
 
-### 1. Keep Issues Refined
+Edit these files freely. They are yours; regenerating overwrites them, and `create-agent` asks
+first.
 
-Before passing to architect, ensure stories have:
-- Clear user value
-- Acceptance criteria
-- Test names (exact function names like `test_user_login_succeeds_with_valid_credentials`)
+## 4. Run the flow
 
-### 2. Customize Project Context
+Stages: **backlog → architecture → development → code review → QA → complete.**
 
-Edit `.claude/CLAUDE.md` and update the project context if you discover new constraints:
+Skills take a plain argument string. There are no `--flags`.
 
-```markdown
-## Foundry Configuration
-
-**Context:** Microservice backend, PostgreSQL, Redis, async/await, latency SLA <200ms, 99.9% uptime
+```
+/story-editor ITEM-123          polish the Story so a stakeholder can read it
+/architect ITEM-123             investigate, then produce the packet
+/developer ITEM-123             build only what the packet describes
+/code-reviewer ITEM-123         does the change deliver its packet?
+/qa ITEM-123                    do the acceptance criteria have evidence?
 ```
 
-Updated context flows to all future agent invocations.
+Or hand a stage to its agent, which is the better move for anything substantial — the agent carries
+your project context and its role skill.
 
-### 3. Capture Decisions
+### What each stage will not do
 
-If brain-kernel is enabled, capture important decisions as you work:
+This is where most of the value is. Each role stops rather than guessing:
 
-```bash
-/skill brain-dump --decision "Why we chose architecture X over Y"
-/skill brain-dump --decision "Test pattern: how to mock external API calls"
+- **architect** does not invent product behavior to complete a packet. It raises a decision request.
+- **developer** does not expand scope or weaken a check to make it pass.
+- **code-reviewer** does not block on a different-but-valid implementation. That is a suggestion.
+- **qa** does not certify anything subjective — clarity, usefulness, trust. That is a Product Owner
+  judgement, and it makes the item High-risk.
+
+## 5. Python projects
+
+If you chose the Python stack, three more skills apply:
+
+```
+/rubric-audit src/              Pass/Fail against L0-L3
+/review-python src/             advisory, with before/after suggestions
+/rubric-remediate               fix what the audit failed
 ```
 
-These go into brain/raw/ and can be reviewed, digested into wiki, and queried later.
+`rubric-audit` gates. `review-python` suggests. They are not interchangeable, and `code-reviewer`
+calls neither — it asks the separate question of whether the change matches its packet.
 
-### 4. Query Context Before Big Decisions
+## 6. Capturing decisions
 
-Before proposing major changes, query what was decided before:
+With a brain set up:
 
-```bash
-/skill brain-query --query "architecture decisions related to user authentication"
+```
+/brain-dump we chose X over Y because Z
+/digest-brain
 ```
 
-### 5. Run Rubric Audit (Python Projects Only)
+`brain-dump` files raw material immediately. `digest-brain` folds it into the wiki, tracks drift
+in an `## Evolution` section, and archives what it processed. It is deliberately not
+model-invocable — it moves and commits files, so you run it when you mean to.
 
-If you're on Python, verify your code passes standards before code review:
+To read it back:
 
-```bash
-/skill rubric-audit --path src/ --layers L0 L1
+```
+/query-brain what did we decide about auth token expiry
 ```
 
-Fix any failures, then submit for code review.
+`query-brain` applies `brain/RULES.md` rule 19 so the answer is trustworthy: the wiki is current,
+an `## Evolution` section is history and is never quoted as current, `raw/` is provenance rather
+than an answer, and a claim marked *unverified* or *confirm* keeps that marking. Where the brain
+has no answer it says so instead of synthesising one.
 
 ## Troubleshooting
 
-### Agent Not Found
+**Skills do not appear.** The plugin did not load. Run `/plugin list`, then `/doctor`. A partially
+loading plugin usually means a malformed `SKILL.md` frontmatter block.
 
-If a role's agent is missing (e.g., `architect.md` doesn't exist):
+**Two of every skill.** You still have `brain-kernel` or `python-pattern-practices` installed
+alongside Foundry. Uninstall them.
 
-```bash
-/skill create-agent --role architect --stack python --include-brain true
-```
+**An agent says it cannot use a skill.** Working as designed — role agents have `Skill` denied.
+If that role genuinely needs the skill, add it to the agent's `skills:` list so it is preloaded.
 
-This regenerates the agent in `.claude/agents/architect.md`.
+**Python standards missing from an agent.** It was generated with `stack: generic`. Regenerate:
+`/create-agent architect python`.
 
-### Python Standards Not Showing in Agent
+**Rules seem wrong or absent.** Check precedence: project `CLAUDE.md` beats component `RULES.md`,
+which beats Foundry's root `RULES.md`. A project-level override may be doing exactly what you asked.
 
-If Python standards aren't included in your agent but you want them:
+## Next
 
-1. Check your `.claude/CLAUDE.md` — is stack set to `python`?
-2. Regenerate the agent:
-   ```bash
-   /skill create-agent --role architect --stack python --include-brain true
-   ```
-
-### Brain Not Working
-
-If brain skills fail:
-
-```bash
-/skill init-brain
-```
-
-This sets up `brain/raw/`, `brain/wiki/`, `brain/archive/` directories.
-
-### Plugin Not Found
-
-If skills can't find Foundry:
-
-```bash
-/plugin list
-```
-
-Verify Foundry is installed. If not, reinstall:
-
-```bash
-/plugin install foundry
-```
-
-## Next Steps
-
-1. **Refine your first story** with story-editor
-2. **Have architect design** the solution
-3. **Run rubric audit** (if Python) to catch standards issues early
-4. **Implement and test** with developer and QA skills
-5. **Gate on code review** with code-reviewer
-6. **Escalate if risky** to high-risk-reviewer
-7. **Deploy and ship**
-
-## Questions?
-
-- [FOUNDRY.md](../FOUNDRY.md) — philosophy and how it all works
-- [README.md](../README.md) — overview and use cases
-- [brain/README.md](../brain/README.md) — knowledge management
-- [python/README.md](../python/README.md) — Python standards
-- [sdlc/README.md](../sdlc/README.md) — delivery flow
-
----
-
-**Ready?** Run `/skill init-foundry` in your project now.
+- [RULES.md](../RULES.md) — precedence and the boundaries between components
+- [FOUNDRY.md](../FOUNDRY.md) — why the pieces are arranged this way
+- [sdlc/RULES.md](../sdlc/RULES.md) — roles, work-item contract, High-risk handling

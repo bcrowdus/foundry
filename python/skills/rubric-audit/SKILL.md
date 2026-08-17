@@ -8,7 +8,7 @@ description: Grade Python code against the layered rubrics (L0 universal, L1 sta
 The blocking half of review: **does this code violate a rule already agreed to?** Pass/Fail per
 item, no diplomacy, no style feedback. If the question is "could this be better," that is
 [`review-python`](../review-python/SKILL.md) instead — see the two-modes table in
-[${CLAUDE_PLUGIN_ROOT}/RULES.md](${CLAUDE_PLUGIN_ROOT}/RULES.md).
+[${CLAUDE_PLUGIN_ROOT}/python/RULES.md](${CLAUDE_PLUGIN_ROOT}/python/RULES.md).
 
 ## Invocation
 
@@ -28,7 +28,7 @@ assumed. Never stop to ask when a sensible default exists.
 1. **Resolve the layers from the project's declaration, never by globbing.** Read the
    `## Python Standards` block in the consuming project's `CLAUDE.md`. Grade exactly the layers it
    lists. L0 and L1 come from
-   [${CLAUDE_PLUGIN_ROOT}/rubrics/](${CLAUDE_PLUGIN_ROOT}/rubrics/); L2 and L3 come from the paths
+   [${CLAUDE_PLUGIN_ROOT}/python/rubrics/](${CLAUDE_PLUGIN_ROOT}/python/rubrics/); L2 and L3 come from the paths
    the project declares.
 
    If the block is missing, say so and grade L0 + L1 only. If a rubric file exists in the project

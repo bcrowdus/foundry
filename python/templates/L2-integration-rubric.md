@@ -8,7 +8,7 @@
 | Owned by | This project |
 
 Items unique to this integration. **Never restate an inherited obligation** — reference it with
-`applies:` instead. See [the layer model](https://github.com/bcrowdus/python-pattern-practices/blob/main/rubrics/README.md).
+`applies:` instead. See [the layer model](${CLAUDE_PLUGIN_ROOT}/python/rubrics/README.md).
 
 Every item must be Pass/Fail decidable and carry a severity and a verify mode.
 

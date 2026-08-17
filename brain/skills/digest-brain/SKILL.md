@@ -7,15 +7,15 @@ disable-model-invocation: true
 # Digest the Brain
 
 Run the digest exactly as specified in
-[${CLAUDE_PLUGIN_ROOT}/prompts/digest.md](${CLAUDE_PLUGIN_ROOT}/prompts/digest.md), under the rules
-in [${CLAUDE_PLUGIN_ROOT}/RULES.md](${CLAUDE_PLUGIN_ROOT}/RULES.md) and the consuming project's own
+[${CLAUDE_PLUGIN_ROOT}/brain/prompts/digest.md](${CLAUDE_PLUGIN_ROOT}/brain/prompts/digest.md), under the rules
+in [${CLAUDE_PLUGIN_ROOT}/brain/RULES.md](${CLAUDE_PLUGIN_ROOT}/brain/RULES.md) and the consuming project's own
 `CLAUDE.md` (which is authoritative where the two differ — e.g. an added project-specific rule).
 Read both kernel files before touching anything.
 
 `<brain-root>` is defined by the consuming project's `CLAUDE.md`, resolved under
 `${CLAUDE_PROJECT_DIR}`. Optional page structures live at
-[${CLAUDE_PLUGIN_ROOT}/templates/wiki-page.md](${CLAUDE_PLUGIN_ROOT}/templates/wiki-page.md) and
-[${CLAUDE_PLUGIN_ROOT}/templates/project-readme.md](${CLAUDE_PLUGIN_ROOT}/templates/project-readme.md).
+[${CLAUDE_PLUGIN_ROOT}/brain/templates/wiki-page.md](${CLAUDE_PLUGIN_ROOT}/brain/templates/wiki-page.md) and
+[${CLAUDE_PLUGIN_ROOT}/brain/templates/project-readme.md](${CLAUDE_PLUGIN_ROOT}/brain/templates/project-readme.md).
 
 Working summary:
 
@@ -37,7 +37,7 @@ Working summary:
    the brain is inside a git working tree, otherwise an ordinary move. Log digested `raw/local/`
    files in `<brain-root>/archive/DIGESTED-local.md` instead of moving them.
 7. Where the brain is version-controlled, commit using the consuming project's convention (see
-   [${CLAUDE_PLUGIN_ROOT}/RULES.md](${CLAUDE_PLUGIN_ROOT}/RULES.md) rule 13). Where it isn't, skip
+   [${CLAUDE_PLUGIN_ROOT}/brain/RULES.md](${CLAUDE_PLUGIN_ROOT}/brain/RULES.md) rule 13). Where it isn't, skip
    the commit and say so in the report — never `git init` on the human's behalf.
 8. Report back briefly: which pages were created or updated, what moved to archive, whether a
    commit was made, and any uncertainties or flagged conflicts noted in entries.

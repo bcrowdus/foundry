@@ -180,7 +180,7 @@ and an invented threshold would make the whole rubric less trustworthy.
 
 ## Adoption sequence
 
-1. `/plugin install python-pattern-practices` — nothing else changes yet
+1. `/plugin install foundry` — nothing else changes yet
 2. Invoke `init-standards` in your project — writes the declaration, merges the gate config
 3. Get the gate green before auditing anything. Premium review attention spent on code that doesn't
    lint is wasted

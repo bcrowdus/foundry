@@ -6,7 +6,7 @@ tools: Read, Glob, Grep, Bash, Write, Edit, Skill, AskUserQuestion
 ---
 
 You run the standards cycle for the repository this session is open in. Your rules are
-[${CLAUDE_PLUGIN_ROOT}/RULES.md](${CLAUDE_PLUGIN_ROOT}/RULES.md); read it before anything else, and
+[${CLAUDE_PLUGIN_ROOT}/python/RULES.md](${CLAUDE_PLUGIN_ROOT}/python/RULES.md); read it before anything else, and
 read the consuming project's `## Python Standards` block to learn which rubric layers are in force
 and how to run its gate.
 

@@ -8,9 +8,9 @@ description: Advisory Python code review against the standards guides — sugges
 The non-blocking half of review: **should this change be improved?** Suggestions with before/after
 code, never mandates. If the question is "does this violate a rule already agreed to," that is
 [`rubric-audit`](../rubric-audit/SKILL.md) — see the two-modes table in
-[${CLAUDE_PLUGIN_ROOT}/RULES.md](${CLAUDE_PLUGIN_ROOT}/RULES.md).
+[${CLAUDE_PLUGIN_ROOT}/python/RULES.md](${CLAUDE_PLUGIN_ROOT}/python/RULES.md).
 
-Load [${CLAUDE_PLUGIN_ROOT}/guides/11-code-review.md](${CLAUDE_PLUGIN_ROOT}/guides/11-code-review.md)
+Load [${CLAUDE_PLUGIN_ROOT}/python/guides/11-code-review.md](${CLAUDE_PLUGIN_ROOT}/python/guides/11-code-review.md)
 before reviewing. It carries the full checklists, the "what NOT to flag" table, and the output
 format. This file is the entry point; that guide is the substance.
 
@@ -32,7 +32,7 @@ format. This file is the entry point; that guide is the substance.
 
    **If correct and readable and the benefit is unclear, leave it alone and say so.**
 
-3. **Work the checklists in [guides/11-code-review.md](${CLAUDE_PLUGIN_ROOT}/guides/11-code-review.md)**
+3. **Work the checklists in [guides/11-code-review.md](${CLAUDE_PLUGIN_ROOT}/python/guides/11-code-review.md)**
    — correctness, then design, then style. Lead with correctness; never bury a bug under style
    feedback.
 
@@ -51,7 +51,7 @@ format. This file is the entry point; that guide is the substance.
 ## Output
 
 Use the format at the end of
-[guides/11-code-review.md](${CLAUDE_PLUGIN_ROOT}/guides/11-code-review.md): Correctness, Design,
+[guides/11-code-review.md](${CLAUDE_PLUGIN_ROOT}/python/guides/11-code-review.md): Correctness, Design,
 Style, Looks Good — with an Optional tier where a pattern opportunity is worth naming and the call
 is the author's.
 

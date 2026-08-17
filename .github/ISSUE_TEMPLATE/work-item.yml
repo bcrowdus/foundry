@@ -1,0 +1,27 @@
+name: Work item
+description: Capture an idea, improvement, bug, chore, or research question for the agentic flow.
+title: "[Work]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe what you know. You do not need to write a technical plan or acceptance criteria.
+        The Architect will investigate the item and create the work-item packet before development starts.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: What should change or be investigated?
+      description: Describe the problem, opportunity, or question in plain language. Include who is affected when known.
+      placeholder: The current behavior is... / It would be useful if... / Investigate why...
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Helpful context or evidence
+      description: Optional links, screenshots, reproduction steps, examples, or constraints the Architect should check.
+      placeholder: Links, screenshots, steps, prior discussion, or anything else that may help.
+    validations:
+      required: false

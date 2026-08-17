@@ -1,14 +1,14 @@
 # Consuming-project CLAUDE.md template
 
-Copy the block below into the `CLAUDE.md` of any project that uses the brain-kernel plugin, and
-fill in the two bracketed values. The plugin's skills read this to find the brain; without it they
+Copy the block below into the `CLAUDE.md` of any project that uses Foundry's brain component, and
+fill in the bracketed values. The plugin's skills read this to find the brain; without it they
 have to guess.
 
 ```markdown
 ## Brain
 
-This project uses the `brain-kernel` plugin. Its full ruleset is authoritative except where this
-file explicitly overrides a rule.
+This project uses the `foundry` plugin's brain component. Its full ruleset is authoritative except
+where this file explicitly overrides a rule.
 
 - **`<brain-root>`:** [`.` for the repo root, or `brain/` for a subfolder]
 - **Who the human is:** [one or two lines — enough context for the digest to know whose thinking

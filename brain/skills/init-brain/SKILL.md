@@ -6,7 +6,7 @@ description: Bootstrap a new brain in a project — create raw/, wiki/, and arch
 # Initialize a Brain
 
 Create the folders and configuration a new brain needs, so the only per-project setup is running
-this once. Read [${CLAUDE_PLUGIN_ROOT}/RULES.md](${CLAUDE_PLUGIN_ROOT}/RULES.md) first — rule 12
+this once. Read [${CLAUDE_PLUGIN_ROOT}/brain/RULES.md](${CLAUDE_PLUGIN_ROOT}/brain/RULES.md) first — rule 12
 (structure earns its existence) and rule 13 (never `git init` on the human's behalf) both bind
 here.
 
@@ -28,7 +28,7 @@ project other than this one.
    Append to an existing `.gitignore` rather than replacing it. Where the project is not
    version-controlled, skip this and say so — a brain outside git is fully supported.
 5. **Write the `CLAUDE.md` block** from
-   [${CLAUDE_PLUGIN_ROOT}/templates/consuming-CLAUDE.md](${CLAUDE_PLUGIN_ROOT}/templates/consuming-CLAUDE.md),
+   [${CLAUDE_PLUGIN_ROOT}/brain/templates/consuming-CLAUDE.md](${CLAUDE_PLUGIN_ROOT}/brain/templates/consuming-CLAUDE.md),
    with the bracketed values filled in from what you resolved. Merge into an existing `CLAUDE.md`
    — append the section, never rewrite the file. Do not copy kernel rules into it; a stale copy is
    worse than no copy.

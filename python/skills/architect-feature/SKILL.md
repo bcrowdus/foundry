@@ -9,7 +9,7 @@ Produce the two artifacts that everything downstream depends on: a **blueprint**
 design, and a **Layer 3 rubric** that makes the feature's invariants gradeable before a line of code
 exists.
 
-Read [${CLAUDE_PLUGIN_ROOT}/RULES.md](${CLAUDE_PLUGIN_ROOT}/RULES.md) and the guides relevant to the
+Read [${CLAUDE_PLUGIN_ROOT}/python/RULES.md](${CLAUDE_PLUGIN_ROOT}/python/RULES.md) and the guides relevant to the
 feature's surface area first. The **Defaults** table binds here: do not reach for a repository, a
 bus, a container, or a broker without naming the specific signal that justifies it.
 
@@ -28,7 +28,7 @@ know. Resolve what is missing and state the assumption rather than asking.
 ## Steps
 
 1. **Read the inherited layers, and do not restate them.** L0 and L1 from
-   [${CLAUDE_PLUGIN_ROOT}/rubrics/](${CLAUDE_PLUGIN_ROOT}/rubrics/), L2 from the project's
+   [${CLAUDE_PLUGIN_ROOT}/python/rubrics/](${CLAUDE_PLUGIN_ROOT}/python/rubrics/), L2 from the project's
    declaration. You compose on top of these. Repeating an inherited obligation in Layer 3 creates a
    second source of truth for one invariant, which is how rubrics rot.
 
@@ -42,7 +42,7 @@ know. Resolve what is missing and state the assumption rather than asking.
    re-proposed in three weeks.
 
 3. **Write the Layer 3 rubric** to the project's declared L3 path, from
-   [${CLAUDE_PLUGIN_ROOT}/templates/L3-feature-rubric.md](${CLAUDE_PLUGIN_ROOT}/templates/L3-feature-rubric.md).
+   [${CLAUDE_PLUGIN_ROOT}/python/templates/L3-feature-rubric.md](${CLAUDE_PLUGIN_ROOT}/python/templates/L3-feature-rubric.md).
    Only invariants **unique to this feature**. Reference inherited obligations by ID in the
    `applies:` line. Every item carries a severity and a verify mode, and must be Pass/Fail decidable
    — if you cannot state the observable condition, it is guidance for the blueprint, not a rubric
