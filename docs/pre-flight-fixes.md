@@ -5,12 +5,13 @@ bottom before running any project in [test-project-ideas.md](test-project-ideas.
 ordered by dependency — the smoke tests in section 2 decide how several later fixes are made, so
 do not reorder.
 
-> **Status as of 2026-08-16, second pass.** Sections 0–3 are **done**; section 4 is not started.
-> The smoke tests ran headless and are recorded in
-> [smoke-test-results.md](smoke-test-results.md) — **M1 failed, M2/M3/M4 passed**, and an added M5
-> changed what the M1 remedy had to be. Findings from that run are folded in below, marked
-> **Observed**. Prerequisites 1, 2, 4 and 5 turned out to be already satisfied; only the `v1.0.0`
-> tag is outstanding. Nothing is committed — the tree is staged work awaiting the owner's review.
+> **Status as of 2026-08-17.** Sections 0–3 are **done**, including 3.10 found after install.
+> Section 4 is three-quarters open — its CI item is done. The smoke tests ran headless and are
+> recorded in [smoke-test-results.md](smoke-test-results.md) — **M1 failed, M2/M3/M4 passed**, an
+> added M5 changed what the M1 remedy had to be, and a post-install re-run found that `Grep` and
+> `Glob` do not exist at all. Findings are folded in below, marked **Observed**. All five
+> prerequisites are satisfied: committed, pushed, tagged `v1.0.0` then `v1.0.1`, and installed at
+> 1.0.1. **The repository is ready for the first test project.**
 
 Ground rules for whoever executes this (human or agent):
 
@@ -276,8 +277,16 @@ Each carries a dated correction in the file it changed, per this work order's gr
 - `model: opus` is hardcoded in all five templates and
   [python-auditor.md](../python/agents/python-auditor.md). Consider `inherit`, or make it an
   `init-foundry` question.
-- Add a minimal CI workflow: `claude plugin validate . --strict`, JSON parse of the three
-  manifests, schema compile of `task-contract.schema.json`, relative-link check on `*.md`.
+- ~~Add a minimal CI workflow~~ **Done 2026-08-17.** [.github/workflows/validate.yml](../.github/workflows/validate.yml)
+  runs [scripts/validate_repo.py](../scripts/validate_repo.py) on every push and PR: parses the three
+  manifests, checks `skills` entries are directories and `agents` entries are files that exist,
+  checks every `SKILL.md` has a name matching its directory and no duplicate names, checks each agent
+  template keeps `disallowedTools: Skill` and contains no `${CLAUDE_PLUGIN_ROOT}` or `Grep`/`Glob`,
+  compiles `task-contract.schema.json` and validates the worked example against it (including the
+  1-based evidence index the schema cannot express), and resolves every relative Markdown link
+  outside `templates/`. Verified by re-introducing all seven known defects in a scratch copy — the
+  script caught every one. `claude plugin validate --strict` runs as a second, advisory job; flip
+  its `continue-on-error` once a run confirms the CLI works unauthenticated on a fresh runner.
 - Root [RULES.md](../RULES.md) claims to add no rules but its Version Management section adds one.
   Soften the claim; keep the rule.
 

@@ -1,0 +1,36 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  structure:
+    name: Repository structure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install jsonschema
+      - name: Structural checks
+        run: python3 scripts/validate_repo.py
+
+  plugin-manifest:
+    name: claude plugin validate --strict
+    runs-on: ubuntu-latest
+    # Advisory until proven green in CI: `claude plugin validate` is a local check, but the CLI
+    # may expect a signed-in session in a fresh runner. The `structure` job above is the hard
+    # gate and independently encodes the rule that broke v1.0.0 (agents takes file paths).
+    # Flip continue-on-error to false once a run confirms this works unauthenticated.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: claude plugin validate . --strict
