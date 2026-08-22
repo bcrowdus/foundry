@@ -17,14 +17,20 @@ If `$ARGUMENTS` is non-empty, that text is the material to capture — file it d
 asking anything further. Otherwise capture whatever the user just supplied in conversation.
 
 1. **Freeform thoughts / pasted text:** write to `<brain-root>/raw/YYYY-MM-DD-<topic>.md` (today's
-   date; short kebab-case topic inferred from the content). Add `-2`, `-3` for same-day
-   collisions. Preserve the user's words — light cleanup of transcription artifacts is fine,
-   rewriting is not.
+   date; short kebab-case topic inferred from the content). Allocate the name against both
+   `<brain-root>/raw/` and `<brain-root>/archive/` — an earlier digest today may already have
+   archived that name — and add `-2`, `-3` until it is free. Preserve the user's words; light
+   cleanup of transcription artifacts is fine, rewriting is not.
 2. **Dropped or referenced files:** copy them into `<brain-root>/raw/` as-is (keep original
-   filenames; no conversion unless asked). Never move or delete the source.
+   filenames; no conversion unless asked). Never move or delete the source. A later digest can only
+   curate what it can read — Markdown, text, and other plain formats. Where a file is a PDF, an
+   image, an office document, or a binary, say so when filing it and offer to extract the text into
+   a companion `.md` capture beside it; a file nobody can read is a file the digest will skip
+   silently.
 3. **Sensitive material** (or anything the user flags as private/local-only): put it in
-   `<brain-root>/raw/local/` instead — it never leaves this machine, and is gitignored where the
-   brain is version-controlled.
+   `<brain-root>/raw/local/` instead — nothing in the workflow commits, copies, or moves it, and
+   it is gitignored where the brain is version-controlled. Say plainly that this is not the same as
+   never being read: the digest and `consult-brain` read it, so its content does reach the model.
 4. If the topic is genuinely unclear, ask **one** short question; otherwise just file it.
 5. Do not digest — that's `digest-brain`'s job. Just confirm what was saved and where.
 6. Committing is optional here, and only applies where the brain is inside a git working tree. If

@@ -37,8 +37,10 @@ at a time, across short sessions, resumable. Like `brain-dump`, it only ever cre
 7. **Accept material mid-session.** Pasted text becomes its own dated capture noting where it came
    from. A file already on disk is copied in, never moved. Anything sensitive, or that they flag as
    private, goes to `<brain-root>/raw/local/` — and say so plainly at the time.
-8. **Write one capture at the end**, `<brain-root>/raw/YYYY-MM-DD-<topic>.md`, opening with these
-   header lines and then their account in their own words, lightly cleaned:
+8. **Write one capture at the end**, `<brain-root>/raw/YYYY-MM-DD-<topic>.md`. Allocate the name
+   against both `<brain-root>/raw/` and `<brain-root>/archive/` — an earlier digest today may
+   already have archived that name — and add `-2`, `-3` until it is free. Open with these header
+   lines and then their account in their own words, lightly cleaned:
 
    ```markdown
    date: YYYY-MM-DD

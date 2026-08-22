@@ -38,7 +38,9 @@ Working summary:
    correction — don't resolve it. Record both positions as unresolved, flag the conflict
    clearly, and leave it for the human to decide.
 6. Move each processed `<brain-root>/raw/` file to `<brain-root>/archive/` — with `git mv` when
-   the brain is inside a git working tree, otherwise an ordinary move. Log digested `raw/local/`
+   the brain is inside a git working tree, otherwise an ordinary move. **Never overwrite.** Where
+   the destination name already exists in `archive/`, add `-2`, `-3` until it is free: a silent
+   overwrite is a deletion, and rule 1 forbids it. Log digested `raw/local/`
    files in `<brain-root>/archive/DIGESTED-local.md` instead of moving them.
 7. **Regenerate `<brain-root>/gaps.md`** from every `(Gap:` marker in `wiki/` and `projects/`,
    grouped `askable` / `in-the-doing` / `blocked`, each entry linking the page it came from. Wholly

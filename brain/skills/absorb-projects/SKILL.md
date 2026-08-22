@@ -46,10 +46,13 @@ a registered project.
    walls off (for example a brain owned by someone else), is never read for promotion. Report it
    as excluded.
 7. **Write one capture per project that has material**, at
-   `<brain-root>/raw/YYYY-MM-DD-project-<name>.md`. Each capture records the source project, its
-   path, the commit range or date window examined, and for every promoted item the source file it
-   came from — that becomes the basis under rule 5. Apply rule 8: no secrets, even paraphrased.
-   Where the consuming project's `CLAUDE.md` defines a frontmatter convention for project pages,
+   `<brain-root>/raw/YYYY-MM-DD-project-<name>.md`. Allocate the name against both
+   `<brain-root>/raw/` and `<brain-root>/archive/` — an earlier digest today may already have
+   archived that name — and add `-2`, `-3` until it is free. Each capture records the source
+   project, its path, the commit range or date window examined, and for every promoted item
+   the source file it came from — that becomes the basis under rule 5. Apply rule 8: no
+   secrets, even paraphrased. Where the consuming project's `CLAUDE.md` defines a frontmatter
+   convention for project pages,
    include the derived field values in the capture so the digest can apply them. A project with
    nothing worth promoting gets no file.
 8. **Update `<brain-root>/archive/ABSORBED.md`** — one line per project with the commit examined

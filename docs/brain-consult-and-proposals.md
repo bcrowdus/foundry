@@ -356,3 +356,27 @@ only by saying so.
 8. With `Proposals` off, `query-brain` behaves exactly as it does today and creates no folder.
 9. A role agent given a *what* suggestion escalates it; given a *how* suggestion inside an approved
    packet, it may act and records that it did.
+
+---
+
+## Corrections
+
+**2026-08-22, after implementation review.** Two things in this spec were built and then changed;
+the text above is left as written so the reasoning survives.
+
+1. **Feature F's first clause is withdrawn.** It said `query-brain` should *"write [a tension] to
+   `proposals/` and name it in one line."* It shipped that way and broke the skill's own contract —
+   [query-brain](../brain/skills/query-brain/SKILL.md) opens with "Read-only … it never writes" and
+   the README says "Changes nothing." Convenience was traded for a stated contract, which is the
+   wrong trade in a component whose value is that its promises hold. `query-brain` now names a
+   tension in one line and suggests `consult-brain`, which records it. Surfacing an existing
+   proposal is unchanged and remains read-only.
+2. **Verification item 7 was wrong about the counter.** It said *"'Never bring this up again' sets
+   raisings to zero in one step."* `raisings` counts **up** toward the budget, so it is set to the
+   budget. Rule 27 carried the same countdown language and has been corrected.
+
+**Also added after review, not in this spec at all:** a human may re-open any proposal at any time,
+which returns it to `open`, resets the count, and keeps the earlier decision on the file. Rule 27
+promised this — *"unless the human raises it"* — and no skill implemented it, which is the third
+dead convention this component has produced. See rule 27 and `consult-brain` step 7.
+

@@ -45,13 +45,18 @@ govern this skill**.
    March because it broke the invoicing step — has that changed?"* Time alone raises nothing.
    Increment `raisings` when you put it to the human. At the declared budget, never voice it again.
    *"Never bring this up again"* sets `raisings` to the budget immediately.
-7. **The human's "no" ends it.** Do not argue, do not re-frame the same idea, do not offer a smaller
+7. **The human may re-open anything, at any time** (rule 27). Where they name a proposal to
+   revisit — "let's look at the caching idea again" — find the file, set `state: open` and
+   `raisings: 0`, and keep the earlier decision and its date on it under a `**Previously:**` line.
+   A re-opened idea that has forgotten it was declined in March is a worse idea. The count resets
+   because the budget exists to stop you nagging them, not to limit what they can ask for.
+8. **The human's "no" ends it.** Do not argue, do not re-frame the same idea, do not offer a smaller
    version of it. Record the decision and the reason on the proposal and move on.
-8. **Go outside the brain only after being told yes.** Where an example from the project's code, a
+9. **Go outside the brain only after being told yes.** Where an example from the project's code, a
    config, or a document would make a suggestion concrete, *offer* — "would you like an example from
    the real code?" — and read it only on a yes. Write **only** inside the brain, ever:
    `<brain-root>/proposals/` and `<brain-root>/raw/`, nothing else.
-9. **Write two files at the close, never one.**
+10. **Write two files at the close, never one.**
 
    `<brain-root>/proposals/YYYY-MM-DD-<slug>.md` — one per distinct idea (`-2`, `-3` for same-day
    collisions):
@@ -68,13 +73,17 @@ govern this skill**.
 
    **What prompted it:** the pages, captures, or archived material this rests on, as relative
    links, each naming its surface — a wiki page and an archived capture carry different weight and
-   the reader must be able to see which is which.
+   the reader must be able to see which is which. Where an element rests on `raw/local/`, say
+   `source: local-only document` and nothing more — `proposals/` is committed, and rule 7's
+   material must not reach it even in paraphrase.
 
    **Decision:** *(added when a human, or a role agent under rule 28, decides — with the reason. A
    decline without a reason is a wasted decline.)*
    ```
 
-   `<brain-root>/raw/YYYY-MM-DD-<topic>.md` — **what the human said**: every affirmation,
+   `<brain-root>/raw/YYYY-MM-DD-<topic>.md` — **what the human said**. Allocate the name against
+   both `<brain-root>/raw/` and `<brain-root>/archive/` — an earlier digest today may already have
+   archived that name — and add `-2`, `-3` until it is free. It records: every affirmation,
    preference, correction, and fact that came out of the conversation, in their words, lightly
    cleaned, headed `date:` / `told-by:` / `topic:` / `continues:` as `interview-brain` does.
 
@@ -82,9 +91,9 @@ govern this skill**.
    **standalone**: the digest never sees the proposal, so "yes, both of those" is unusable — write
    "likes garlic sautéed with butter, in green beans." Rule 8 binds both files; a credential is
    `(credential omitted)` and nothing more.
-10. **Do not digest, and do not commit unless asked.** Same boundary as `brain-dump`. If asked, use
+11. **Do not digest, and do not commit unless asked.** Same boundary as `brain-dump`. If asked, use
     the project's capture convention (see
     [${CLAUDE_PLUGIN_ROOT}/brain/RULES.md](${CLAUDE_PLUGIN_ROOT}/brain/RULES.md) rule 13).
-11. **Close honestly.** Say what was proposed and what was captured, in a sentence each. Do not
+12. **Close honestly.** Say what was proposed and what was captured, in a sentence each. Do not
     promise that a proposal will change anything — nothing in `proposals/` is fact, and only a human
     promotes one (rule 25).

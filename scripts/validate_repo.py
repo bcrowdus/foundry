@@ -207,12 +207,102 @@ def check_relative_links() -> None:
                 fail(f"{md.relative_to(ROOT)}: broken relative link → {target}")
 
 
+BRAIN = ROOT / "brain"
+BRAIN_RULES = BRAIN / "RULES.md"
+
+# The digest and the archive move are described in two places each — a skill and a prompt. Both
+# have to carry the invariant, because either one alone is a convention only one side implements.
+DIGEST_SURFACES = (BRAIN / "prompts" / "digest.md", BRAIN / "skills" / "digest-brain" / "SKILL.md")
+
+# Every skill that writes a dated capture into raw/. A name allocated against raw/ alone can
+# collide with an already-archived capture, and the next archive move would overwrite it.
+RAW_WRITERS = tuple(
+    BRAIN / "skills" / name / "SKILL.md"
+    for name in ("brain-dump", "interview-brain", "consult-brain", "absorb-projects")
+)
+
+# Standardized sentinel phrases. They are deliberately fixed wording so they can be checked;
+# rephrasing one is a decision to remove the check with it.
+NO_PROPOSAL_READ = "Never read `<brain-root>/proposals/`"
+NO_OVERWRITE = "add `-2`, `-3` until"
+DUAL_NAMESPACE = "against both `<brain-root>/raw/` and `<brain-root>/archive/`"
+
+# `${CLAUDE_PLUGIN_ROOT}/<x>` inside brain/ must be component-scoped, or the skill reads Foundry's
+# root ruleset — which has no numbered rules — and proceeds under rules it never read.
+PLUGIN_ROOT_ALLOWED = ("brain/", "FOUNDRY.md")
+
+RULE_HEADING_RE = re.compile(r"^(\d+)\. \*\*", re.MULTILINE)
+RULE_CITE_RE = re.compile(r"rule (\d+)")
+PLUGIN_ROOT_RE = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/([A-Za-z0-9_.-]+/?)")
+
+# Reserved for Feature D (declared derived pages). Citing it would fix a meaning it does not have.
+RESERVED_RULES = {23}
+
+
+def flat(text: str) -> str:
+    """Collapse whitespace so a sentinel phrase survives being re-wrapped across lines."""
+    return " ".join(text.split())
+
+
+def check_brain_invariants() -> None:
+    """Filesystem and quarantine invariants that a prose ruleset cannot enforce on its own.
+
+    Each check corresponds to a defect found by review on 2026-08-22 — a proposal laundered into
+    the wiki, a capture overwritten in the archive, a read-only skill that wrote.
+    """
+    if not BRAIN_RULES.exists():
+        fail("brain/RULES.md: missing")
+        return
+    rules_text = BRAIN_RULES.read_text()
+
+    # 1. The digest must never read the quarantine, on both surfaces.
+    for path in DIGEST_SURFACES:
+        if NO_PROPOSAL_READ not in flat(path.read_text()):
+            fail(f"{path.relative_to(ROOT)}: missing the proposals prohibition ({NO_PROPOSAL_READ!r})")
+
+    # 2. The archive move must refuse to overwrite, on both surfaces.
+    for path in DIGEST_SURFACES:
+        if NO_OVERWRITE not in flat(path.read_text()):
+            fail(f"{path.relative_to(ROOT)}: archive move does not refuse to overwrite")
+
+    # 3. Every raw writer allocates names against raw/ AND archive/.
+    for path in RAW_WRITERS:
+        if not path.exists():
+            fail(f"{path.relative_to(ROOT)}: missing")
+        elif DUAL_NAMESPACE not in flat(path.read_text()):
+            fail(f"{path.relative_to(ROOT)}: allocates capture names without checking archive/")
+
+    # 4. query-brain is read-only. It may name a proposal; it may never write one.
+    query = BRAIN / "skills" / "query-brain" / "SKILL.md"
+    query_text = query.read_text()
+    if "Read-only." not in flat(query_text):
+        fail("brain/skills/query-brain/SKILL.md: no longer states its read-only contract")
+    if "write it to `<brain-root>/proposals/`" in flat(query_text):
+        fail("brain/skills/query-brain/SKILL.md: instructs a write, contradicting its read-only contract")
+
+    # 5. Every cited rule number exists, and the reserved ones stay uncited.
+    defined = {int(n) for n in RULE_HEADING_RE.findall(rules_text)}
+    for md in sorted(BRAIN.rglob("*.md")):
+        for cite in {int(n) for n in RULE_CITE_RE.findall(md.read_text())}:
+            if cite in RESERVED_RULES:
+                fail(f"{md.relative_to(ROOT)}: cites rule {cite}, which is reserved and undefined")
+            elif cite not in defined:
+                fail(f"{md.relative_to(ROOT)}: cites rule {cite}, which does not exist in brain/RULES.md")
+
+    # 6. Component-scoped plugin paths only.
+    for md in sorted(BRAIN.rglob("*.md")):
+        for target in set(PLUGIN_ROOT_RE.findall(md.read_text())):
+            if not target.startswith(PLUGIN_ROOT_ALLOWED):
+                fail(f"{md.relative_to(ROOT)}: ${{CLAUDE_PLUGIN_ROOT}}/{target} is not component-scoped")
+
+
 def main() -> int:
     check_manifests()
     check_skills()
     check_agent_templates()
     check_contract_schema()
     check_relative_links()
+    check_brain_invariants()
     if errors:
         print(f"✘ {len(errors)} problem(s):\n")
         for message in errors:

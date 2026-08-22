@@ -54,7 +54,7 @@ already claims the name.
 | Folder | What it holds |
 |---|---|
 | `raw/` | Unprocessed captures, one file per drop, named `YYYY-MM-DD-<topic>.md`. |
-| `raw/local/` | Sensitive material that never leaves that machine. The digest reads it but never commits, copies, or moves it. Gitignore it where the brain is version-controlled. |
+| `raw/local/` | Sensitive material the workflow never commits, copies, or moves. The digest and `consult-brain` **read** it — so its content does reach the model — but nothing writes it anywhere else, and only non-sensitive facts drawn from it may be curated, cited as `source: local-only document`. Gitignore it where the brain is version-controlled. |
 | `wiki/` | Curated knowledge by topic — one topic per file, kebab-case. |
 | `projects/` | Optional. Active things being driven toward an outcome, one folder per project. Only add this once a consuming project actually needs it — see rule 12 in [RULES.md](RULES.md). |
 | `archive/` | Processed raw files, moved here by the digest. Never edited, never deleted. Also holds the `ABSORBED.md` watermark ledger where a brain absorbs from other project brains. |

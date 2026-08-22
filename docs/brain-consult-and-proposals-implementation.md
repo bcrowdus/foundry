@@ -306,3 +306,14 @@ first.
 | 4 | A role agent acts on a *what* suggestion because it looked small | Scope creep with a file attached, and the SDLC's own boundary broken by the knowledge component | "Size is not the test" is stated in rule 28 and repeated in every role template. The Architect template differs deliberately — check all five render correctly |
 | 5 | Synthesis degrades into generation over time | The grounding that makes proposals checkable disappears, and the folder fills with plausible nonsense | Step 3.4 orders them explicitly and the file format requires **What prompted it** with per-surface attribution. A proposal that cannot name what it rests on should not be written |
 | 6 | `RULES.md` reaches 28 rules, loaded on every skill invocation | Cost on every call | Accepted per the standing decision. Four rules here rather than five; rationale stays in the skills |
+
+---
+
+## Corrections
+
+**2026-08-22, after implementation review.** Step 4's second bullet is withdrawn. It instructed
+`query-brain` to *"write [a tension] to `<brain-root>/proposals/` per rule 25"*, which contradicts
+that skill's read-only contract. It now names the tension in one line and suggests `consult-brain`.
+See the Corrections section of [the spec](brain-consult-and-proposals.md) for the reasoning, and
+`scripts/validate_repo.py` for the check that now holds the contract in place.
+

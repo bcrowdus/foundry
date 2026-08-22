@@ -9,7 +9,8 @@ relevant `<brain-root>/projects/<name>/` folder, where that folder exists and a 
 active project — so the brain reflects what's in raw. Then move each processed file from
 `<brain-root>/raw/` to `<brain-root>/archive/` — with `git mv` when the brain is inside a git
 working tree, otherwise an ordinary move (never `raw/local/` files — those stay, logged in
-`<brain-root>/archive/DIGESTED-local.md`).
+`<brain-root>/archive/DIGESTED-local.md`). Never overwrite a file already in `archive/`: add `-2`,
+`-3` until the name is free. A silent overwrite is a deletion, and rule 1 forbids it.
 
 **Never read `<brain-root>/proposals/`.** It holds inference, not testimony; folding it in
 would make the brain launder its own guesses into curated fact within one digest cycle

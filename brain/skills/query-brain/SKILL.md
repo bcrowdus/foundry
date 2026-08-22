@@ -76,10 +76,9 @@ Where the consuming project declares `Proposals: on`:
   is the only way a role agent ever meets a suggestion; never present one as an answer, and never
   let it change the answer above it.
 - **Where the reading surfaced a tension** — a contradiction, or a page assuming something another
-  page denies — write it to `<brain-root>/proposals/` per rule 25 and name it in one line. A
-  tension only: it cites the two pages that disagree and you found it by doing real work. Never
-  write an idea from here; that is `consult-brain`'s job, and an agent generating ideas mid-work is
-  derailment.
+  page denies — say so in one line and suggest `consult-brain`, which is what records it. Do not
+  write it yourself: this skill is read-only, and that contract is worth more than the convenience
+  of capturing a tension where it was found.
 
 Acting on a suggestion is bounded by rule 28: one that changes *what* the work delivers is
 escalated, never acted on; one about *how* it is done may be acted on by whoever owns that stage.

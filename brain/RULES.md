@@ -13,8 +13,11 @@ the plugin — see root `RULES.md`, Version Management. Bump it here and add a
 `brain/migrations/<n>-to-<n+1>.md` in the same change, never separately.
 
 1. **Never delete anything.** Processed raw files move to `<brain-root>/archive/` — with `git mv`
-   when the brain is inside a git working tree, otherwise an ordinary move. Archive files are
-   never edited.
+   when the brain is inside a git working tree, otherwise an ordinary move. Archived captures are
+   never edited, and never overwritten — where a name is already taken, the mover adds `-2`, `-3`
+   until it is free. Two files in `archive/` are operational ledgers rather than captures and are
+   appended to by design: `DIGESTED-local.md` (rule 7) and `ABSORBED.md` (rule 18). They are the
+   only exceptions.
 2. **Never blind-overwrite a wiki or project entry — and never create a near-duplicate one.**
    Before writing to a topic, search `<brain-root>/wiki/` for related existing pages by subject,
    not just an exact filename match — the same fact captured under a different name is still a
@@ -139,9 +142,12 @@ the plugin — see root `RULES.md`, Version Management. Bump it here and add a
     brain does not otherwise hold. Read `proposals/` before suggesting anything. An idea already
     decided is raised again only when it is independently rediscovered for a new reason, or a named
     blocking event has occurred, and then only carrying the earlier decision and its date. Time
-    alone raises nothing. Each proposal counts its raisings against the project's declared budget
-    (default two); at zero it stays on disk and is never voiced again unless the human raises it,
-    and "never bring this up again" spends the budget at once.
+    alone raises nothing. Each proposal counts the times it has been raised against the project's
+    declared budget (default two); at the budget it stays on disk and is never voiced again, and
+    "never bring this up again" reaches the budget at once. A spent budget silences the brain, not
+    the idea: **a human may re-open any proposal at any time**, which returns it to `open`, resets
+    the count to zero, and keeps the earlier decision and its date on the file — the budget exists
+    to stop the brain nagging the human, never to limit the human.
 28. **Scope is what, not how.** A suggestion that changes what a piece of work delivers —
     behaviour, acceptance criteria, a new capability — is escalated to whoever owns scope, never
     acted on. A suggestion about how the work is done may be acted on by whoever owns that stage.
