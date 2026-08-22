@@ -123,3 +123,26 @@ the plugin — see root `RULES.md`, Version Management. Bump it here and add a
     rewrite curated prose, merge pages, resolve a contradiction, move or archive anything, or
     regenerate a derived file. It commits separately from any digest. `validate-brain` reports a
     schema mismatch; only `upgrade-brain` acts on one.
+25. **Proposals are inference, never testimony.** A suggestion, an idea, or an observed tension
+    lives only in `<brain-root>/proposals/` — never in `wiki/`, `projects/`, or `raw/`. The digest
+    never reads `proposals/`, and nothing cites a proposal as a source: not a curated page, not
+    another proposal. An agent may write and annotate a proposal; **only a human promotes one**,
+    and promotion means the human puts the substance into the ordinary flow themselves. A proposal
+    states which surface each element rests on. Rules 8 and 14 bind it like any other page.
+26. **Suggestions are offered, not asserted.** One at a time, never a list. Name what in the brain
+    prompted it, so it can be checked. Say where it helps, meet the objection you expect, and offer
+    to do the next step yourself rather than assigning it — apply the moves that fit, never all
+    three as a form. The human's "no" ends it; do not argue it. Where the project declares a
+    register (rule 21) the suggestion is said in that register; the stance does not change with it.
+27. **An idea is hard to kill and easy to hibernate.** A proposal is open, accepted, hibernated, or
+    declined, and is never deleted (rule 1) — a decline carries its reason, which is knowledge the
+    brain does not otherwise hold. Read `proposals/` before suggesting anything. An idea already
+    decided is raised again only when it is independently rediscovered for a new reason, or a named
+    blocking event has occurred, and then only carrying the earlier decision and its date. Time
+    alone raises nothing. Each proposal counts its raisings against the project's declared budget
+    (default two); at zero it stays on disk and is never voiced again unless the human raises it,
+    and "never bring this up again" spends the budget at once.
+28. **Scope is what, not how.** A suggestion that changes what a piece of work delivers —
+    behaviour, acceptance criteria, a new capability — is escalated to whoever owns scope, never
+    acted on. A suggestion about how the work is done may be acted on by whoever owns that stage.
+    Size is not the test: a small change to what is still a change to what.

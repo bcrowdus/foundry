@@ -20,6 +20,10 @@ where this file explicitly overrides a rule.
   judgement.]
 - **Who reviews it:** [the person or role who can say "that is not how it works." Name someone;
   "the team" means nobody. Delete this line if no one does.]
+- **Proposals:** [`on` to let the brain suggest and record ideas in `proposals/`. Delete this line
+  or omit it for a knowledge base only — that is the default.]
+- **Proposal budget:** [how many times one idea may be raised before it goes silent. Default 2.
+  Delete this line to take the default.]
 - **Commit prefix:** [none, or e.g. `brain:` — see RULES.md rule 13]
 - **Version-controlled:** [yes / no — if no, the skills skip every commit step]
 
@@ -49,6 +53,8 @@ Frontmatter convention for project pages in this brain: [e.g. `language`, `statu
 - `Brain schema` records which kernel conventions this brain follows. It versions the brain, not
   the plugin. `validate-brain` reports when it falls behind; `upgrade-brain` is the only thing that
   changes it.
+- `Proposals` is off unless the line says `on`. With it off, the brain is a knowledge base and
+  nothing writes to `proposals/`. `consult-brain` offers to turn it on the first time it is run.
 - `Register` and `Who reviews it` are optional and independently deletable. A brain with neither
   still works; the skills say once, in their report, that no reviewer is declared.
 - Do **not** restate kernel rules here — the plugin already carries them, and a stale copy is

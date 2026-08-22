@@ -20,7 +20,8 @@ Read both kernel files before touching anything.
 Working summary:
 
 1. Read every file in `<brain-root>/raw/` (and `<brain-root>/raw/local/`, subject to rule 7 —
-   read, never commit or move).
+   read, never commit or move). Never read `<brain-root>/proposals/`: it holds inference, and
+   folding it in would launder the brain's own guesses into curated fact (rule 25).
 2. Before creating a new wiki page, search `<brain-root>/wiki/` for pages covering the same or an
    overlapping subject — by content, not just filename. A near-duplicate under a different name is
    still a duplicate; merge there instead of creating a new page.

@@ -24,7 +24,9 @@ project other than this one.
    uses the root, `.`. Ask only when the project is genuinely ambiguous, and ask once.
 3. **Create `raw/`, `wiki/`, and `archive/`** under that root. Do not create `projects/` — rule 12
    keeps it optional until content actually piles up. Do not create `raw/local/` either; the
-   capture skills create it when there is something sensitive to put in it.
+   capture skills create it when there is something sensitive to put in it. Do not create
+   `proposals/`: it appears on the first proposal, and only where the project declares
+   `Proposals: on` (rule 25).
 4. **Add `raw/local/` to `.gitignore`** where the project is inside a git working tree, with the
    path written relative to the repository root (so `brain/raw/local/` for a subfolder brain).
    Append to an existing `.gitignore` rather than replacing it. Where the project is not

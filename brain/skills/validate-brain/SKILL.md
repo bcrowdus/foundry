@@ -37,6 +37,15 @@ preflight: do not edit, archive, delete, or commit anything.
    whose schema is lower than the kernel's, or a brain with no `Brain schema:` line at all — in
    both cases name `upgrade-brain` as the fix. A brain at the current schema is silent. Report
    only; never upgrade, stamp, or edit anything.
-8. Report `errors`, `warnings`, and `passed checks` concisely. State exactly what was not checked
+8. **Check the proposals quarantine.** Report as an **error**: any `wiki/` or `projects/` page
+   citing a path under `proposals/` — a proposal is never a source (rule 25), and this is the
+   failure with the worst blast radius and the least visible symptom. Report as **warnings**: a
+   proposal file whose frontmatter has no `state`, or a `state` outside `open` / `accepted` /
+   `hibernated` / `declined`; a `raisings` count above the project's declared budget; a
+   `proposals/` folder in a brain that does not declare `Proposals: on`; a `hibernated` proposal
+   whose `until` names a date rather than an event (rule 27 — time alone raises nothing). A brain
+   with no `proposals/` and no declaration is valid — say nothing. Report only; never edit a
+   proposal or change its state.
+9. Report `errors`, `warnings`, and `passed checks` concisely. State exactly what was not checked
    (for example, external links or semantic correctness). Do not claim that a successful
    validation proves the knowledge is true.

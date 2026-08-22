@@ -13,7 +13,8 @@
         "review-brain",
         "validate-brain",
         "absorb-projects",
-        "upgrade-brain"
+        "upgrade-brain",
+        "consult-brain"
       ],
       "documentation": "brain/README.md",
       "rules": "brain/RULES.md"

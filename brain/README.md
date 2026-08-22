@@ -26,7 +26,9 @@ templates; and the rules that keep a brain trustworthy over time.
 3. Review the brain periodically (`review-brain`) to surface stale, unsupported, unresolved, or
    contradictory knowledge. Run `validate-brain` before a digest when practical.
 4. Ask questions against the wiki: "what did I think about X, and when did it change?"
-5. When the plugin updates, run `validate-brain`; where it reports a schema mismatch, run
+5. Think with it (`consult-brain`) where the project has opted in — synthesis over what the brain
+   holds, then suggestions, quarantined in `proposals/` until a human promotes one.
+6. When the plugin updates, run `validate-brain`; where it reports a schema mismatch, run
    `upgrade-brain`.
 
 ## Skills
@@ -43,6 +45,7 @@ already claims the name.
 | `/foundry:digest-brain` | Folds `raw/` into `wiki/` and `projects/`, then archives. | **No** — `disable-model-invocation: true`, because it moves and commits files. Run it deliberately. |
 | `/foundry:review-brain` | Reports stale, unsupported, unresolved, or contradictory knowledge. Changes nothing. | Yes |
 | `/foundry:validate-brain` | Read-only structural, link, and secret-indicator preflight. | Yes |
+| `/foundry:consult-brain [topic]` | Thinks with the brain: finds tensions across what it holds, then suggests what it does not. Writes suggestions to `proposals/` and what you said to `raw/`. Requires `Proposals: on`. | Yes |
 | `/foundry:upgrade-brain` | Brings an existing brain up to the current kernel schema: applies the authored migrations, adds missing declarations, never touches a curated page. | **No** — `disable-model-invocation: true`, because it edits `CLAUDE.md` and commits. Run it deliberately. |
 | `/foundry:absorb-projects` | Scans registered project brains and writes captures into this brain's `raw/` for the next digest. | **No** — `disable-model-invocation: true`, because it reads outside the project. Run it deliberately. |
 
@@ -55,6 +58,7 @@ already claims the name.
 | `wiki/` | Curated knowledge by topic — one topic per file, kebab-case. |
 | `projects/` | Optional. Active things being driven toward an outcome, one folder per project. Only add this once a consuming project actually needs it — see rule 12 in [RULES.md](RULES.md). |
 | `archive/` | Processed raw files, moved here by the digest. Never edited, never deleted. Also holds the `ABSORBED.md` watermark ledger where a brain absorbs from other project brains. |
+| `proposals/` | Optional, and off by default. Ideas, suggestions, and observed tensions — **inference, never testimony**. The digest never reads it and no curated page may cite it; only a human promotes a proposal. Requires `Proposals: on` in the project's `CLAUDE.md`. |
 | `gaps.md` | A file, not a folder. What the brain knows it is missing, derived by the digest from `(Gap: …)` markers in the pages. Regenerated every digest; never hand-edited — a gap leaves the sheet by being answered on its own page. Absent until the first gap exists. |
 
 Git is optional. Where the brain is inside a git working tree the skills use `git mv` and commit

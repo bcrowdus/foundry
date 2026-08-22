@@ -30,6 +30,9 @@ Search in this order and stop at the first surface that answers the question.
 `<brain-root>/gaps.md` is not an answer surface. It is derived from the wiki's gap markers and
 records what the brain does not know; cite the page, not the sheet.
 
+`<brain-root>/proposals/` is not an answer surface either, and for a stronger reason: it holds
+inference, not testimony. Never quote a proposal as knowledge (rule 25).
+
 ## Procedure
 
 1. **Search by subject, not filename.** Search the wiki for the concepts in the question, not just
@@ -65,6 +68,21 @@ lookup, not a report.
 Where the consuming project declares no reviewer (rule 22), say so once: "No reviewer is
 declared for this brain — every claim below rests on its stated basis and nothing has checked
 it against reality." Once per report, not once per finding.
+
+Where the consuming project declares `Proposals: on`:
+
+- **Surface a relevant open proposal in one line**, marked as unpromoted inference — e.g. "An open
+  proposal touches this: <one line> (`proposals/<file>`, not fact, nobody has promoted it)." This
+  is the only way a role agent ever meets a suggestion; never present one as an answer, and never
+  let it change the answer above it.
+- **Where the reading surfaced a tension** — a contradiction, or a page assuming something another
+  page denies — write it to `<brain-root>/proposals/` per rule 25 and name it in one line. A
+  tension only: it cites the two pages that disagree and you found it by doing real work. Never
+  write an idea from here; that is `consult-brain`'s job, and an agent generating ideas mid-work is
+  derailment.
+
+Acting on a suggestion is bounded by rule 28: one that changes *what* the work delivers is
+escalated, never acted on; one about *how* it is done may be acted on by whoever owns that stage.
 
 If the reading surfaced something that ought to be curated — a contradiction, a page whose current
 position is ambiguous, a claim with no basis — mention it in one line at the end and suggest
