@@ -17,7 +17,7 @@ project that only wants a brain runs `/init-brain` and ignores the rest.
 
 | Component | Owns | Skills |
 |---|---|---|
-| **brain** | Durable knowledge: capture, query, digest, review | `init-brain`, `query-brain`, `brain-dump`, `digest-brain`, `review-brain`, `validate-brain`, `absorb-projects` |
+| **brain** | Durable knowledge: capture, query, digest, review | `init-brain`, `query-brain`, `brain-dump`, `interview-brain`, `digest-brain`, `review-brain`, `validate-brain`, `absorb-projects` |
 | **python** | Python/FastAPI standards, guides, layered rubrics | `init-standards`, `architect-feature`, `rubric-audit`, `rubric-remediate`, `promote-finding`, `review-python` |
 | **sdlc** | Delivery flow, roles, work-item contract, High-risk gates | `architect`, `developer`, `code-reviewer`, `qa`, `story-editor`, `re-explain`, `create-agent`, `init-tracker`, `init-foundry` |
 

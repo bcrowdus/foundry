@@ -15,8 +15,9 @@ project other than this one.
 
 1. **Refuse to re-initialize.** If a brain already exists at the target root — any of `raw/`,
    `wiki/`, or `archive/` present, or a `<brain-root>` already declared in `CLAUDE.md` — stop.
-   Report what is already there and what is missing, and offer to fill only the gaps. Never
-   overwrite an existing brain's configuration.
+   Report what is already there and what is missing, and offer to fill only the gaps. An existing
+   declaration missing `Register` or `Who reviews it` is a gap of this kind: offer to add those two
+   lines and nothing else. Never overwrite an existing brain's configuration.
 2. **Resolve `<brain-root>`.** Infer it and say why, rather than opening with a question: a repo
    that is primarily source code puts its brain in `brain/`; a repo that exists to *be* a brain
    uses the root, `.`. Ask only when the project is genuinely ambiguous, and ask once.
@@ -31,13 +32,22 @@ project other than this one.
    [${CLAUDE_PLUGIN_ROOT}/brain/templates/consuming-CLAUDE.md](${CLAUDE_PLUGIN_ROOT}/brain/templates/consuming-CLAUDE.md),
    with the bracketed values filled in from what you resolved. Merge into an existing `CLAUDE.md`
    — append the section, never rewrite the file. Do not copy kernel rules into it; a stale copy is
-   worse than no copy.
-6. **Do not `git init`, and do not commit.** If the project is already a repository, leave the new
+   worse than no copy. Infer **Register** from the project (a source-code repo read by its
+   developers is technical; a repo that exists to hold one person's business knowledge is plain
+   language) and say why. Ask only where it is genuinely ambiguous, and ask for register and
+   reviewer together in a single question. Where the human names no reviewer, delete the line
+   rather than writing "the team".
+6. **Where the declared register is plain language for a non-technical reader, write a
+   one-paragraph `README.md` in `raw/` and `wiki/`** saying what the folder is for in that register
+   — `raw/` is where anything gets dropped and nothing is organized; `wiki/` is the tidied version
+   the digest writes. Skip this entirely for a technical register: a developer does not need it,
+   and an unread README is one more file to keep true.
+7. **Do not `git init`, and do not commit.** If the project is already a repository, leave the new
    files unstaged for the human to review.
-7. **Print the registry line.** Where this brain belongs to a project that a global brain indexes,
+8. **Print the registry line.** Where this brain belongs to a project that a global brain indexes,
    output the row to paste into that global brain's `### Project registry` — project name, path,
    brain root, and `yes`. A project brain that is never registered is one `absorb-projects` cannot
    find, so this step is what connects the new brain to the rest.
-8. **Report** the brain root chosen and the reasoning, folders created, whether the gitignore step
+9. **Report** the brain root chosen and the reasoning, folders created, whether the gitignore step
    ran or was skipped, where the `CLAUDE.md` block landed, and the registry line. Then say what
-   comes next: capture with `brain-dump`, fold in with `digest-brain`.
+   comes next: capture with `brain-dump` or `interview-brain`, fold in with `digest-brain`.

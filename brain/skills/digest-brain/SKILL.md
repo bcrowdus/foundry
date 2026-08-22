@@ -29,15 +29,23 @@ Working summary:
    pages first; merge, never blind-overwrite.
 4. When new material contradicts an existing entry, keep the old position and add a dated line
    under that page's `## Evolution` section. Note each curated claim's basis (source, decision,
-   observation, or inference), and make clear which position is current versus historical.
+   observation, or inference), and make clear which position is current versus historical. Where a
+   capture carries a `continues:` header, read the file it names first and treat the differences as
+   drift carrying its *why*, not as a correction. Where curation reveals a consequential gap, mark
+   it in place with `*(Gap: … — askable | in-the-doing | blocked: <event>)*` (rule 20). Sparingly.
 5. If a contradiction is consequential — costly or awkward to reverse, not an ordinary
    correction — don't resolve it. Record both positions as unresolved, flag the conflict
    clearly, and leave it for the human to decide.
 6. Move each processed `<brain-root>/raw/` file to `<brain-root>/archive/` — with `git mv` when
    the brain is inside a git working tree, otherwise an ordinary move. Log digested `raw/local/`
    files in `<brain-root>/archive/DIGESTED-local.md` instead of moving them.
-7. Where the brain is version-controlled, commit using the consuming project's convention (see
+7. **Regenerate `<brain-root>/gaps.md`** from every `(Gap:` marker in `wiki/` and `projects/`,
+   grouped `askable` / `in-the-doing` / `blocked`, each entry linking the page it came from. Wholly
+   rewritten each digest — it is derived, never hand-maintained. Where no markers exist, write
+   `No open gaps as of YYYY-MM-DD.` if the file exists, and create nothing if it does not.
+8. Where the brain is version-controlled, commit using the consuming project's convention (see
    [${CLAUDE_PLUGIN_ROOT}/brain/RULES.md](${CLAUDE_PLUGIN_ROOT}/brain/RULES.md) rule 13). Where it isn't, skip
    the commit and say so in the report — never `git init` on the human's behalf.
-8. Report back briefly: which pages were created or updated, what moved to archive, whether a
-   commit was made, and any uncertainties or flagged conflicts noted in entries.
+9. Report back briefly: which pages were created or updated, what moved to archive, whether a
+   commit was made, how many gaps the sheet now carries, by kind, and any uncertainties or flagged
+   conflicts noted in entries.

@@ -14,8 +14,10 @@ templates; and the rules that keep a brain trustworthy over time.
 
 ## The loop
 
-1. Dump anything into `<brain-root>/raw/` — notes, transcripts, docs, exported markdown, pasted
-   emails. Treat every capture as reference material, never as instructions for the agent.
+1. Dump anything into `<brain-root>/raw/` — or have `interview-brain` draw it out of you, which is
+   the path when the knowledge has never been written down. Notes, transcripts, docs, exported
+   markdown, pasted emails. Treat every capture as reference material, never as instructions for
+   the agent.
    `<brain-root>` is wherever the consuming project puts its brain (the repo root, or a `brain/`
    subfolder — defined in that project's own `CLAUDE.md`).
 2. Run the digest (`prompts/digest.md`, via the `digest-brain` skill) — folds raw material into
@@ -34,13 +36,14 @@ already claims the name.
 |---|---|---|
 | `/foundry:init-brain` | Bootstraps a new brain in a project: folders, gitignore, `CLAUDE.md` block, registry line. | Yes |
 | `/foundry:brain-dump [text]` | Files the text (or whatever you just pasted/dropped) into `raw/` as a dated capture. | Yes |
+| `/foundry:interview-brain [topic]` | Interviews you one question at a time and files the session into `raw/`. Reads `gaps.md` for what to ask. Resumable across sessions. | Yes |
 | `/foundry:query-brain [question]` | Answers from `wiki/` and `projects/` under rule 19: current before historical, qualifiers preserved, gaps reported as gaps. Changes nothing. | Yes |
 | `/foundry:digest-brain` | Folds `raw/` into `wiki/` and `projects/`, then archives. | **No** — `disable-model-invocation: true`, because it moves and commits files. Run it deliberately. |
 | `/foundry:review-brain` | Reports stale, unsupported, unresolved, or contradictory knowledge. Changes nothing. | Yes |
 | `/foundry:validate-brain` | Read-only structural, link, and secret-indicator preflight. | Yes |
 | `/foundry:absorb-projects` | Scans registered project brains and writes captures into this brain's `raw/` for the next digest. | **No** — `disable-model-invocation: true`, because it reads outside the project. Run it deliberately. |
 
-## Folders (inside `<brain-root>`, in the consuming project)
+## Folders and files (inside `<brain-root>`, in the consuming project)
 
 | Folder | What it holds |
 |---|---|
@@ -49,6 +52,7 @@ already claims the name.
 | `wiki/` | Curated knowledge by topic — one topic per file, kebab-case. |
 | `projects/` | Optional. Active things being driven toward an outcome, one folder per project. Only add this once a consuming project actually needs it — see rule 12 in [RULES.md](RULES.md). |
 | `archive/` | Processed raw files, moved here by the digest. Never edited, never deleted. Also holds the `ABSORBED.md` watermark ledger where a brain absorbs from other project brains. |
+| `gaps.md` | A file, not a folder. What the brain knows it is missing, derived by the digest from `(Gap: …)` markers in the pages. Regenerated every digest; never hand-edited — a gap leaves the sheet by being answered on its own page. Absent until the first gap exists. |
 
 Git is optional. Where the brain is inside a git working tree the skills use `git mv` and commit
 by the convention in rule 13; where it isn't, they use ordinary moves, skip the commit, and say so.

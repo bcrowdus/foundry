@@ -78,9 +78,9 @@ subfolder. That project's `CLAUDE.md` says which.
     writes to `wiki/` directly and never modifies a source project. Only projects the absorbing
     brain's `CLAUDE.md` explicitly registers may be read — the registry is the permission
     boundary, never the filesystem.
-19. **Reading the brain has a fixed order of authority.** There is no query skill and none is
-    needed: read the files. But read them in this order, and stop at the first surface that
-    answers the question.
+19. **Reading the brain has a fixed order of authority.** The `query-brain` skill applies this
+    rule; reading the files by hand follows it too. Read in this order, and stop at the first
+    surface that answers the question.
     1. `<brain-root>/wiki/` — curated and current. A page's `## Current snapshot` or
        `**Current position:**` is the answer; anything under `## Evolution` is *history*, not the
        present position, and must never be quoted as current.
@@ -91,3 +91,22 @@ subfolder. That project's `CLAUDE.md` says which.
     Carry the qualifiers forward. A claim marked unresolved, unverified, or *"confirm"* is
     reported with that qualifier attached; silently promoting it to fact is the failure this rule
     exists to prevent. Where the wiki has no answer, say so rather than assembling one from `raw/`.
+20. **Record what is missing, not only what is known.** Where curation reveals a gap whose absence
+    would change what someone does — a step nobody has described, an open question with
+    consequences — mark it on the page itself:
+    `*(Gap: <what is unknown> — askable | in-the-doing | blocked: <event>)*`. Do not mark every
+    unknown; a page dense with markers teaches the reader to skip them. The digest regenerates
+    `<brain-root>/gaps.md` from those markers — derived, never hand-maintained, and a gap leaves
+    the sheet by being answered on its own page. The three kinds matter: `askable` is answerable
+    from memory, `in-the-doing` only while the work is happening, `blocked` waits on an event that
+    has not occurred. Asking the wrong kind produces a confident wrong answer or, repeated, makes
+    capture feel like interrogation. Rule 8 binds the sheet like any other page.
+21. **Write in the owner's words.** Curated pages use the terms the capture used, not a tidier
+    synonym — a page the owner does not recognise is a page they cannot review. Where the consuming
+    project declares a register, match it. Where two contributors use different terms for the same
+    thing, record both and attribute each rather than normalizing one away: that disagreement is
+    knowledge, and flattening it destroys the only evidence it exists.
+22. **Say when a brain has no named reviewer.** The consuming project declares who can say "that is
+    not how it works." Where it declares no one, `review-brain` and `query-brain` state once in
+    their report that no reviewer is declared and provenance is the only check. An unreviewed brain
+    is not a wrong brain; it is a brain whose claims rest entirely on rule 5.

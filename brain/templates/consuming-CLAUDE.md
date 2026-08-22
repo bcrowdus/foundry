@@ -11,8 +11,13 @@ This project uses the `foundry` plugin's brain component. Its full ruleset is au
 where this file explicitly overrides a rule.
 
 - **`<brain-root>`:** [`.` for the repo root, or `brain/` for a subfolder]
-- **Who the human is:** [one or two lines — enough context for the digest to know whose thinking
-  it is curating]
+- **Who the human is:** [one or two lines — one person, a named set of people, or a team, and what
+  they do. Enough context for the digest to know whose thinking it is curating.]
+- **Register:** [the prose the wiki is written in — e.g. "plain language for a non-technical
+  owner", "technical, for the platform team". Delete this line to leave it to the digest's
+  judgement.]
+- **Who reviews it:** [the person or role who can say "that is not how it works." Name someone;
+  "the team" means nobody. Delete this line if no one does.]
 - **Commit prefix:** [none, or e.g. `brain:` — see RULES.md rule 13]
 - **Version-controlled:** [yes / no — if no, the skills skip every commit step]
 
@@ -39,6 +44,8 @@ Frontmatter convention for project pages in this brain: [e.g. `language`, `statu
 ## Notes
 
 - Only `<brain-root>` is strictly required. The rest sharpen the digest's judgement.
+- `Register` and `Who reviews it` are optional and independently deletable. A brain with neither
+  still works; the skills say once, in their report, that no reviewer is declared.
 - Do **not** restate kernel rules here — the plugin already carries them, and a stale copy is
   worse than no copy.
 - `raw/local/` should be gitignored in a version-controlled brain. Add `raw/local/` to the

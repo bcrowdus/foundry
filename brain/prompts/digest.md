@@ -27,10 +27,18 @@ the working summary):
 - Merge into existing entries — read first, never overwrite blindly.
 - When new material contradicts an existing entry, keep the old position and add a dated
   line under that page's `## Evolution` section. Drift is signal.
+- Where a capture carries a `continues:` header, read the file it names before merging. What the
+  new capture says differently is drift, not a correction: keep the earlier position and add the
+  dated `## Evolution` line (rule 3). Where the capture says what changed and why, that *why* is
+  the entry — a diff is not knowledge.
 - Note each curated claim's basis — source document, decision, observation, or inference —
   not just the claim itself. When a claim comes from raw, cite the archived file's relative path
   after moving it; for a local-only source, say `source: local-only document` without exposing
   sensitive details.
+- Write in the terms the capture used, not a tidier synonym (rule 21). Where the consuming project's
+  `CLAUDE.md` declares a **Register**, match it. Where two captures use different words for the
+  same thing, record both with who said each — that is a disagreement worth keeping, not an
+  inconsistency to normalize away.
 - Make clear which position on a page is current versus historical; mark anything unresolved
   or unverified as such rather than letting it read as settled fact.
 - For a page carrying an active decision, operating state, or preference, add or update a concise
@@ -44,10 +52,21 @@ the working summary):
 - Move processed files to `archive/`, never delete them. Cite an archived source by its path
   relative to the page that cites it.
 - When uncertain, note it inside the entry rather than guessing.
+- Where curating reveals something missing whose absence would change what someone does, mark it on
+  the page: `*(Gap: <what is unknown> — askable | in-the-doing | blocked: <event>)*`. This is not
+  rule 9's uncertainty note — that marks a claim that is written and may be wrong; a gap marks a
+  claim that is not there at all. Mark sparingly.
 - If a contradiction is consequential — costly or awkward to reverse, not an ordinary
   correction — don't resolve it. Record both positions as unresolved, flag the conflict
   clearly, and leave it for the human to decide.
 - No secrets in the wiki, ever.
+- **Regenerate the gap sheet.** After every page is merged and every processed file archived,
+  search `<brain-root>/wiki/` and `<brain-root>/projects/` for `(Gap:` markers and rewrite
+  `<brain-root>/gaps.md` from what you find — wholly regenerated, never merged into, never
+  hand-edited. Group by the three kinds, and give each entry its text and a relative link to the
+  page it came from. Where no marker exists anywhere, write a single line — `No open gaps as of
+  YYYY-MM-DD.` — rather than deleting the file (rule 1). Where none exists and no `gaps.md` exists
+  either, create nothing (rule 12). No secrets in it, same as any page (rule 8).
 - Where the brain is inside a git working tree, finish with a commit: `digest YYYY-MM-DD` (or the
   consuming project's prefixed variant). Where it isn't, skip the commit and say so in the report;
   never `git init` on the human's behalf.

@@ -26,6 +26,11 @@ preflight: do not edit, archive, delete, or commit anything.
 5. Check whether pages that assert an active decision, operating state, or preference expose both
    a current position and a source/basis. Report omissions as warnings, not errors; simple stable
    reference pages are exempt.
-6. Report `errors`, `warnings`, and `passed checks` concisely. State exactly what was not checked
+6. Check the gap sheet against the pages. Report as a warning: `(Gap:` markers present in `wiki/`
+   or `projects/` but no `gaps.md`; a `gaps.md` entry naming a page that no longer carries that
+   marker (a stale, likely hand-edited sheet); or a marker whose kind is not one of `askable`,
+   `in-the-doing`, `blocked`. A brain with no markers and no `gaps.md` is valid, not broken — say
+   nothing. Report only; never regenerate the sheet, which is `digest-brain`'s job.
+7. Report `errors`, `warnings`, and `passed checks` concisely. State exactly what was not checked
    (for example, external links or semantic correctness). Do not claim that a successful
    validation proves the knowledge is true.
