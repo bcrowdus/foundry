@@ -1,7 +1,7 @@
 {
   "name": "foundry",
   "displayName": "Foundry: Agent Factory Platform",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Unified platform for agentic SDLC: role-based agents generated from standards, delivery flow, and knowledge management. Consolidates brain-kernel, python-pattern-practices, and sdlc into one plugin.",
   "author": {
     "name": "Brinn Crowdus",

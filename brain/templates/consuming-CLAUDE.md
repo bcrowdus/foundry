@@ -11,6 +11,8 @@ This project uses the `foundry` plugin's brain component. Its full ruleset is au
 where this file explicitly overrides a rule.
 
 - **`<brain-root>`:** [`.` for the repo root, or `brain/` for a subfolder]
+- **Brain schema:** [the integer from the top of the kernel's RULES.md — written by `init-brain`,
+  updated by `upgrade-brain`. Do not edit by hand.]
 - **Who the human is:** [one or two lines — one person, a named set of people, or a team, and what
   they do. Enough context for the digest to know whose thinking it is curating.]
 - **Register:** [the prose the wiki is written in — e.g. "plain language for a non-technical
@@ -44,6 +46,9 @@ Frontmatter convention for project pages in this brain: [e.g. `language`, `statu
 ## Notes
 
 - Only `<brain-root>` is strictly required. The rest sharpen the digest's judgement.
+- `Brain schema` records which kernel conventions this brain follows. It versions the brain, not
+  the plugin. `validate-brain` reports when it falls behind; `upgrade-brain` is the only thing that
+  changes it.
 - `Register` and `Who reviews it` are optional and independently deletable. A brain with neither
   still works; the skills say once, in their report, that no reviewer is declared.
 - Do **not** restate kernel rules here — the plugin already carries them, and a stale copy is

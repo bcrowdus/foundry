@@ -7,6 +7,11 @@ sensitivity rule, whatever's local) — it never needs to repeat what's here.
 `<brain-root>` means wherever the consuming project's brain lives — the repo root, or a `brain/`
 subfolder. That project's `CLAUDE.md` says which.
 
+**Current brain schema: 2.** A consuming project's `CLAUDE.md` records the schema its brain
+conforms to (`Brain schema: 2`). This number versions the *brain in the consuming project*, not
+the plugin — see root `RULES.md`, Version Management. Bump it here and add a
+`brain/migrations/<n>-to-<n+1>.md` in the same change, never separately.
+
 1. **Never delete anything.** Processed raw files move to `<brain-root>/archive/` — with `git mv`
    when the brain is inside a git working tree, otherwise an ordinary move. Archive files are
    never edited.
@@ -110,3 +115,11 @@ subfolder. That project's `CLAUDE.md` says which.
     not how it works." Where it declares no one, `review-brain` and `query-brain` state once in
     their report that no reviewer is declared and provenance is the only check. An unreviewed brain
     is not a wrong brain; it is a brain whose claims rest entirely on rule 5.
+24. **A brain declares the schema it conforms to, and an upgrade is structural.** The consuming
+    project's `CLAUDE.md` records `Brain schema: <integer>`; the current number is declared at the
+    top of this file. Where a brain carries no stamp, assume the lowest schema whose evidence fits
+    and rely on migrations being idempotent — an unstamped brain can confirm a floor, never prove
+    a ceiling. An upgrade may add declarations, folders, and empty section headings; it may never
+    rewrite curated prose, merge pages, resolve a contradiction, move or archive anything, or
+    regenerate a derived file. It commits separately from any digest. `validate-brain` reports a
+    schema mismatch; only `upgrade-brain` acts on one.

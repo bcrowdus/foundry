@@ -80,6 +80,10 @@ another component.
 All three components version together. There is no per-component pinning. When a rule changes
 materially, record the change with its date and what the previous text claimed.
 
+A consuming project's *brain schema* is a different axis and is not affected by this: it records
+which kernel conventions that project's brain data follows, and is governed by `brain/RULES.md`
+rule 24.
+
 ## Project-level override
 
 A consuming project's `CLAUDE.md` outranks everything here. Record deliberate overrides and why

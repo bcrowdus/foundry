@@ -26,6 +26,8 @@ templates; and the rules that keep a brain trustworthy over time.
 3. Review the brain periodically (`review-brain`) to surface stale, unsupported, unresolved, or
    contradictory knowledge. Run `validate-brain` before a digest when practical.
 4. Ask questions against the wiki: "what did I think about X, and when did it change?"
+5. When the plugin updates, run `validate-brain`; where it reports a schema mismatch, run
+   `upgrade-brain`.
 
 ## Skills
 
@@ -41,6 +43,7 @@ already claims the name.
 | `/foundry:digest-brain` | Folds `raw/` into `wiki/` and `projects/`, then archives. | **No** — `disable-model-invocation: true`, because it moves and commits files. Run it deliberately. |
 | `/foundry:review-brain` | Reports stale, unsupported, unresolved, or contradictory knowledge. Changes nothing. | Yes |
 | `/foundry:validate-brain` | Read-only structural, link, and secret-indicator preflight. | Yes |
+| `/foundry:upgrade-brain` | Brings an existing brain up to the current kernel schema: applies the authored migrations, adds missing declarations, never touches a curated page. | **No** — `disable-model-invocation: true`, because it edits `CLAUDE.md` and commits. Run it deliberately. |
 | `/foundry:absorb-projects` | Scans registered project brains and writes captures into this brain's `raw/` for the next digest. | **No** — `disable-model-invocation: true`, because it reads outside the project. Run it deliberately. |
 
 ## Folders and files (inside `<brain-root>`, in the consuming project)

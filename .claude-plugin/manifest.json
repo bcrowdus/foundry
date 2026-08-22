@@ -12,7 +12,8 @@
         "digest-brain",
         "review-brain",
         "validate-brain",
-        "absorb-projects"
+        "absorb-projects",
+        "upgrade-brain"
       ],
       "documentation": "brain/README.md",
       "rules": "brain/RULES.md"

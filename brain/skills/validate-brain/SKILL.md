@@ -31,6 +31,12 @@ preflight: do not edit, archive, delete, or commit anything.
    marker (a stale, likely hand-edited sheet); or a marker whose kind is not one of `askable`,
    `in-the-doing`, `blocked`. A brain with no markers and no `gaps.md` is valid, not broken — say
    nothing. Report only; never regenerate the sheet, which is `digest-brain`'s job.
-7. Report `errors`, `warnings`, and `passed checks` concisely. State exactly what was not checked
+7. **Check the brain's schema against the kernel's.** The current number is declared near the top
+   of [${CLAUDE_PLUGIN_ROOT}/brain/RULES.md](${CLAUDE_PLUGIN_ROOT}/brain/RULES.md); the brain's is
+   the `Brain schema:` line in the consuming project's `CLAUDE.md`. Report as a warning: a brain
+   whose schema is lower than the kernel's, or a brain with no `Brain schema:` line at all — in
+   both cases name `upgrade-brain` as the fix. A brain at the current schema is silent. Report
+   only; never upgrade, stamp, or edit anything.
+8. Report `errors`, `warnings`, and `passed checks` concisely. State exactly what was not checked
    (for example, external links or semantic correctness). Do not claim that a successful
    validation proves the knowledge is true.

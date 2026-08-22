@@ -1,7 +1,7 @@
 {
   "name": "foundry-marketplace",
   "description": "Complete unified platform for agentic SDLC: deliver with role-based agents generated from standards, delivery flow, and knowledge management.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "owner": {
     "name": "Brinn Crowdus",
     "email": "brinn@crowdus.com"
