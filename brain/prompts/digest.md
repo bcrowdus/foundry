@@ -6,11 +6,15 @@ absolute paths; read `RULES.md` before acting on anything below.
 Read everything in `<brain-root>/raw/` (including `<brain-root>/raw/local/`, subject to rule 7 in
 `RULES.md`). Update or create matching markdown files in `<brain-root>/wiki/` — and in the
 relevant `<brain-root>/projects/<name>/` folder, where that folder exists and a note concerns an
-active project — so the brain reflects what's in raw. Then move each processed file from
+active project — so the brain reflects what's in raw. Then move each curated file from
 `<brain-root>/raw/` to `<brain-root>/archive/` — with `git mv` when the brain is inside a git
 working tree, otherwise an ordinary move (never `raw/local/` files — those stay, logged in
 `<brain-root>/archive/DIGESTED-local.md`). Never overwrite a file already in `archive/`: add `-2`,
 `-3` until the name is free. A silent overwrite is a deletion, and rule 1 forbids it.
+
+**A file that could not be read is not curated.** A PDF, an image, an office document, or a
+binary stays in `<brain-root>/raw/` and is named in the report — never moved to `archive/`.
+Archiving a file nobody read records it as curated when nothing was learned from it.
 
 **Never read `<brain-root>/proposals/`.** It holds inference, not testimony; folding it in
 would make the brain launder its own guesses into curated fact within one digest cycle

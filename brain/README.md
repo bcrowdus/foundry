@@ -57,7 +57,7 @@ already claims the name.
 | `raw/local/` | Sensitive material the workflow never commits, copies, or moves. The digest and `consult-brain` **read** it — so its content does reach the model — but nothing writes it anywhere else, and only non-sensitive facts drawn from it may be curated, cited as `source: local-only document`. Gitignore it where the brain is version-controlled. |
 | `wiki/` | Curated knowledge by topic — one topic per file, kebab-case. |
 | `projects/` | Optional. Active things being driven toward an outcome, one folder per project. Only add this once a consuming project actually needs it — see rule 12 in [RULES.md](RULES.md). |
-| `archive/` | Processed raw files, moved here by the digest. Never edited, never deleted. Also holds the `ABSORBED.md` watermark ledger where a brain absorbs from other project brains. |
+| `archive/` | Curated raw files, moved here by the digest. Archived captures are never edited, never overwritten, and never deleted. Two files here are ledgers rather than captures and are appended to by design: `DIGESTED-local.md` and `ABSORBED.md` — see rule 1. |
 | `proposals/` | Optional, and off by default. Ideas, suggestions, and observed tensions — **inference, never testimony**. The digest never reads it and no curated page may cite it; only a human promotes a proposal. Requires `Proposals: on` in the project's `CLAUDE.md`. |
 | `gaps.md` | A file, not a folder. What the brain knows it is missing, derived by the digest from `(Gap: …)` markers in the pages. Regenerated every digest; never hand-edited — a gap leaves the sheet by being answered on its own page. Absent until the first gap exists. |
 

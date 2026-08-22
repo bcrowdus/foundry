@@ -35,8 +35,11 @@ at a time, across short sessions, resumable. Like `brain-dump`, it only ever cre
 6. **Short sessions are a success.** Ten minutes is a session. When they wind down, stop. Never
    push for completeness; the next session picks up the thread.
 7. **Accept material mid-session.** Pasted text becomes its own dated capture noting where it came
-   from. A file already on disk is copied in, never moved. Anything sensitive, or that they flag as
-   private, goes to `<brain-root>/raw/local/` — and say so plainly at the time.
+   from. A file already on disk is copied in, never moved — allocate the copy's name against both
+   `<brain-root>/raw/` and `<brain-root>/archive/`, adding `-2`, `-3` before the extension until it
+   is free, so a second file of the same name cannot land on one that has not been digested yet.
+   Anything sensitive, or that they flag as private, goes to `<brain-root>/raw/local/` — and say so
+   plainly at the time.
 8. **Write one capture at the end**, `<brain-root>/raw/YYYY-MM-DD-<topic>.md`. Allocate the name
    against both `<brain-root>/raw/` and `<brain-root>/archive/` — an earlier digest today may
    already have archived that name — and add `-2`, `-3` until it is free. Open with these header

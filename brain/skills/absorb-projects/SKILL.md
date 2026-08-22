@@ -22,7 +22,9 @@ a registered project.
    section listing each project's name, path, and brain-root, plus any project explicitly
    excluded. If there is no registry, stop and say so. Never glob a parent directory or infer
    projects from the filesystem: the registry is the whole permission boundary.
-2. **Read `<brain-root>/archive/ABSORBED.md`** for each project's watermark. A missing ledger
+2. **Read `<brain-root>/archive/ABSORBED.md`** for each project's watermark — the **most recent
+   entry** for that project, since the ledger is an append-only log rather than a table of current
+   rows. A missing ledger
    means a first run — absorb, but promote conservatively and say in the report that this was a
    cold start.
 3. **Determine what changed** per project. Where the project is inside a git working tree, diff
@@ -55,7 +57,8 @@ a registered project.
    convention for project pages,
    include the derived field values in the capture so the digest can apply them. A project with
    nothing worth promoting gets no file.
-8. **Update `<brain-root>/archive/ABSORBED.md`** — one line per project with the commit examined
+8. **Append to `<brain-root>/archive/ABSORBED.md`** — never rewrite an existing line. One line per
+   project **per run**, dated, with the commit examined
    (or the date, where the project is not version-controlled) and whether anything was promoted.
    Do not move or edit anything else in `archive/`.
 9. **Do not digest and do not commit.** Report per project: promoted, deliberately skipped and

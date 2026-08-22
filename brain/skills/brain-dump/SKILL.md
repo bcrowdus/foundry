@@ -22,11 +22,15 @@ asking anything further. Otherwise capture whatever the user just supplied in co
    archived that name — and add `-2`, `-3` until it is free. Preserve the user's words; light
    cleanup of transcription artifacts is fine, rewriting is not.
 2. **Dropped or referenced files:** copy them into `<brain-root>/raw/` as-is (keep original
-   filenames; no conversion unless asked). Never move or delete the source. A later digest can only
-   curate what it can read — Markdown, text, and other plain formats. Where a file is a PDF, an
-   image, an office document, or a binary, say so when filing it and offer to extract the text into
-   a companion `.md` capture beside it; a file nobody can read is a file the digest will skip
-   silently.
+   filenames; no conversion unless asked). Never move or delete the source. **Allocate the copy's
+   name against both `<brain-root>/raw/` and `<brain-root>/archive/`** — a second `report.pdf`
+   must not land on the first — and add `-2`, `-3` before the extension until it is free. This
+   matters more here than for a dated capture: the file it would overwrite may not have been
+   digested yet, so nothing has read it and nothing would notice. A later digest can only curate
+   what it can read — Markdown, text, and other plain formats. Where a file is a PDF, an image, an
+   office document, or a binary, say so when filing it and offer to extract the text into a
+   companion `.md` capture beside it. An unreadable file is not lost: the digest leaves it in
+   `raw/` and names it in its report rather than archiving it unread.
 3. **Sensitive material** (or anything the user flags as private/local-only): put it in
    `<brain-root>/raw/local/` instead — nothing in the workflow commits, copies, or moves it, and
    it is gitignored where the brain is version-controlled. Say plainly that this is not the same as

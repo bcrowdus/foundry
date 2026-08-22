@@ -221,11 +221,22 @@ RAW_WRITERS = tuple(
     for name in ("brain-dump", "interview-brain", "consult-brain", "absorb-projects")
 )
 
+# Skills that copy a file in under its own name. That path is more dangerous than a dated
+# capture: the file it would overwrite may not have been digested, so nothing has read it.
+ATTACHMENT_WRITERS = tuple(
+    BRAIN / "skills" / name / "SKILL.md" for name in ("brain-dump", "interview-brain")
+)
+
 # Standardized sentinel phrases. They are deliberately fixed wording so they can be checked;
 # rephrasing one is a decision to remove the check with it.
 NO_PROPOSAL_READ = "Never read `<brain-root>/proposals/`"
 NO_OVERWRITE = "add `-2`, `-3` until"
 DUAL_NAMESPACE = "against both `<brain-root>/raw/` and `<brain-root>/archive/`"
+# The attachment path needs its own sentinel — a skill with two write paths used to pass on the
+# strength of one, which is how the copied-file collision survived the first round of fixes.
+ATTACHMENT_ALLOC = "before the extension until it is free"
+# A file the digest cannot read must not be archived as though it had been curated.
+UNREAD_NOT_ARCHIVED = ("could not be read", "curated")
 
 # `${CLAUDE_PLUGIN_ROOT}/<x>` inside brain/ must be component-scoped, or the skill reads Foundry's
 # root ruleset — which has no numbered rules — and proceeds under rules it never read.
@@ -271,6 +282,17 @@ def check_brain_invariants() -> None:
             fail(f"{path.relative_to(ROOT)}: missing")
         elif DUAL_NAMESPACE not in flat(path.read_text()):
             fail(f"{path.relative_to(ROOT)}: allocates capture names without checking archive/")
+
+    # 3b. Skills that copy a file in under its own name carry their own collision rule.
+    for path in ATTACHMENT_WRITERS:
+        if ATTACHMENT_ALLOC not in flat(path.read_text()):
+            fail(f"{path.relative_to(ROOT)}: copies files in without a filename collision rule")
+
+    # 3c. The digest archives only what it curated; unreadable files stay in raw/ and get reported.
+    for path in DIGEST_SURFACES:
+        text = flat(path.read_text())
+        if not all(token in text for token in UNREAD_NOT_ARCHIVED):
+            fail(f"{path.relative_to(ROOT)}: does not distinguish a curated file from an unread one")
 
     # 4. query-brain is read-only. It may name a proposal; it may never write one.
     query = BRAIN / "skills" / "query-brain" / "SKILL.md"

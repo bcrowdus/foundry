@@ -37,7 +37,7 @@ Working summary:
 5. If a contradiction is consequential — costly or awkward to reverse, not an ordinary
    correction — don't resolve it. Record both positions as unresolved, flag the conflict
    clearly, and leave it for the human to decide.
-6. Move each processed `<brain-root>/raw/` file to `<brain-root>/archive/` — with `git mv` when
+6. Move each **curated** `<brain-root>/raw/` file to `<brain-root>/archive/` — with `git mv` when
    the brain is inside a git working tree, otherwise an ordinary move. **Never overwrite.** Where
    the destination name already exists in `archive/`, add `-2`, `-3` until it is free: a silent
    overwrite is a deletion, and rule 1 forbids it. Log digested `raw/local/`
@@ -49,6 +49,7 @@ Working summary:
 8. Where the brain is version-controlled, commit using the consuming project's convention (see
    [${CLAUDE_PLUGIN_ROOT}/brain/RULES.md](${CLAUDE_PLUGIN_ROOT}/brain/RULES.md) rule 13). Where it isn't, skip
    the commit and say so in the report — never `git init` on the human's behalf.
-9. Report back briefly: which pages were created or updated, what moved to archive, whether a
+9. Report back briefly: which pages were created or updated, what moved to archive, **any file
+   left in `raw/` because it could not be read**, whether a
    commit was made, how many gaps the sheet now carries, by kind, and any uncertainties or flagged
    conflicts noted in entries.
