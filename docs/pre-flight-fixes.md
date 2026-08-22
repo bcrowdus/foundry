@@ -289,6 +289,15 @@ Each carries a dated correction in the file it changed, per this work order's gr
   its `continue-on-error` once a run confirms the CLI works unauthenticated on a fresh runner.
 - Root [RULES.md](../RULES.md) claims to add no rules but its Version Management section adds one.
   Soften the claim; keep the rule.
+- **`init-standards` should say the gate cannot run yet.** *Observed 2026-08-17 in the Ledgerline
+  setup.* The skill correctly scopes itself to "only creates things" and leaves the `[project]`
+  table and dependency install to the project — it cannot know the dependency manager. But step 2
+  tells it to detect the dependency manager and step 7 to report what comes next, and in a
+  greenfield repo it found neither a `[project]` table nor any manager, then declared four gate
+  commands (`ruff`, `pyright`, `pytest`, coverage) that could not execute: none of those tools were
+  installed and there was no package to install. Add one line to step 7's report — name what the
+  project still needs before the declared gate will run. Not a defect in what it wrote; a gap in
+  what it said.
 
 ---
 
