@@ -615,6 +615,9 @@ DUAL_NAMESPACE = "against both `<brain-root>/raw/` and `<brain-root>/archive/`"
 ATTACHMENT_ALLOC = "before the extension until it is free"
 # A file the digest cannot read must not be archived as though it had been curated.
 UNREAD_NOT_ARCHIVED = ("could not be read", "curated")
+# Rule 30: a capture's links are normalized BEFORE the move, because rule 1 bars editing it after.
+# Both digest surfaces carry it, or one side implements a convention the other does not.
+LINKS_BEFORE_MOVE = "rule 30"
 
 # `${CLAUDE_PLUGIN_ROOT}/<x>` inside brain/ must be component-scoped, or the skill reads Foundry's
 # root ruleset — which has no numbered rules — and proceeds under rules it never read.
@@ -671,6 +674,14 @@ def check_brain_invariants() -> None:
         text = flat(path.read_text())
         if not all(token in text for token in UNREAD_NOT_ARCHIVED):
             fail(f"{path.relative_to(ROOT)}: does not distinguish a curated file from an unread one")
+
+    # 3d. Links are normalized before the archive move — after it, rule 1 forbids the repair.
+    for path in DIGEST_SURFACES:
+        if LINKS_BEFORE_MOVE not in flat(path.read_text()):
+            fail(
+                f"{path.relative_to(ROOT)}: does not normalize capture links before archiving "
+                "(rule 30) — a root-relative link breaks on the move and cannot be repaired after"
+            )
 
     # 4. query-brain is read-only. It may name a proposal; it may never write one.
     query = BRAIN / "skills" / "query-brain" / "SKILL.md"

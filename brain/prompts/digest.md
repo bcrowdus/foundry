@@ -56,6 +56,11 @@ the working summary):
   `digest-brain` skill passes their absolute paths. Use them only when the structure fits; do not
   force boilerplate onto simple reference pages.
 - Link related entries with relative markdown links.
+- **Before archiving a capture, normalize the links inside it** (rule 30). A brain-root-relative
+  link such as `raw/youtube/talk.md` breaks the moment the file moves to `archive/`, and rule 1
+  bars editing it once there. Rewrite each to be relative to the capture, against where the target
+  lands after this digest; a sibling that moves alongside keeps its path unchanged. Report every
+  rewrite, and leave links that already resolve alone.
 - If a raw note relates to a folder in `projects/` (where that folder exists), also surface it in
   that project's notes.
 - Move processed files to `archive/`, never delete them. Cite an archived source by its path

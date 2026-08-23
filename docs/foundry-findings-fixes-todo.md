@@ -569,6 +569,49 @@ Layer versions after this pass: **L0 v1.4.0**, **L1 v2.4.0**.
 
 ---
 
+## Found in use — 2026-08-23, first real brain on 1.4.0
+
+Running `validate-brain` against a live second-brain surfaced one Foundry defect. The other two
+findings in that report were the project's own — a judgement call about third-party personal data,
+and an uncommitted worktree that rule 29 correctly refused to sweep into a commit.
+
+### 16. The digest breaks links it is then forbidden to repair
+
+**The symptom.** Two links in an archived capture pointed at `raw/youtube/…` while the transcripts
+now live at `archive/youtube/…`.
+
+**Why it is not a one-off.** Both the capture *and* its transcripts moved the same distance, `raw/`
+to `archive/`. A link written **relative to the capture** would have survived that untouched. It
+broke only because it was written **brain-root-relative**, so changing the file's depth changed what
+the path meant. Any brain that captures a file containing root-relative links hits this.
+
+**Why it could not be repaired afterwards.** Rule 1: an archived capture is never edited. The digest
+creates the broken link and then permanently bars itself from fixing it. Nothing in either digest
+surface mentioned links at all — verified before writing the fix.
+
+**The fix is a rule and a window, not a repair.** New **rule 30**: a link inside captured material is
+relative to the file that holds it, and where a capture arrives with root-relative links the digest
+rewrites them **before** moving the file — while it is still in `raw/` and rule 1 does not yet apply.
+After the move nobody may touch it, so before the move is the only window there is.
+
+| Surface | Change |
+|---|---|
+| [brain/RULES.md](../brain/RULES.md) | Rule 30 |
+| [digest-brain](../brain/skills/digest-brain/SKILL.md), [digest.md](../brain/prompts/digest.md) | New step: normalize links, then move. Both surfaces, enforced by a sentinel check |
+| [brain-dump](../brain/skills/brain-dump/SKILL.md) | Write file-relative links at capture time |
+| [validate-brain](../brain/skills/validate-brain/SKILL.md) | Flag root-relative links **in `raw/`**, where repair is still legal; report an archived one as not repairable, naming the two honest options and picking neither |
+
+**`validate-brain` now names who repairs each finding.** The live run prompted the question of
+whether a validation finding is always the human's to fix by hand. It is not, and the report should
+not leave that to be inferred: most findings have an owning skill — `digest-brain` for undigested
+captures, stale gap entries, and now root-relative links; `upgrade-brain` for a schema behind the
+kernel; `init-brain` for a missing declared folder. A few are genuinely the human's, and one is
+**nobody's** — a broken link in an archived capture, where rule 1 bars the repair. That table is now
+in the skill, so a report routes each finding instead of ending at "here is what is wrong."
+
+
+---
+
 ## Phase 4 — cannot be completed in this session
 
 These need something run outside a repository edit. Each has a piece I can do and a piece I cannot.

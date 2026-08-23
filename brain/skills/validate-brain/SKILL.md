@@ -27,6 +27,16 @@ preflight: do not edit, archive, delete, or commit anything.
    git-dependent checks were skipped rather than failing them.
 2. Check relative Markdown links in the brain's tracked Markdown files. Report the source file
    and broken target; ignore external URLs and anchors after confirming their base file exists.
+
+   **In `raw/`, also flag links that resolve today but will not survive archiving** — rule 30. A
+   brain-root-relative link (`raw/youtube/talk.md`) breaks the moment the digest moves its file to
+   `archive/`, and rule 1 bars repairing it there. Report these as warnings naming `digest-brain`
+   as the fixer: it normalizes them before the move, which is the only window in which anyone may.
+
+   **A broken link inside an already-archived capture is reported, not repairable.** Say so
+   plainly: rule 1 forbids editing an archived capture, so retargeting it would break a stricter
+   rule than the one it violates. Name the two honest options — leave it where the target is still
+   discoverable, or have the human decide a documented exception — and pick neither.
 3. Flag raw files that look already processed but are still in `raw/`, and local files already
    listed in `archive/DIGESTED-local.md` that a digest should skip. Do not move either kind.
 4. Scan only for high-confidence secret indicators in wiki and project pages. Report filenames and
@@ -58,3 +68,20 @@ preflight: do not edit, archive, delete, or commit anything.
 9. Report `errors`, `warnings`, and `passed checks` concisely. State exactly what was not checked
    (for example, external links or semantic correctness). Do not claim that a successful
    validation proves the knowledge is true.
+
+   **Name who repairs each finding.** A read-only report that leaves the reader to guess turns
+   every finding into manual work, which is not the intent — most have an owning skill:
+
+   | Finding | Who repairs it |
+   |---|---|
+   | Missing declared folder | `init-brain` created it; creating it is safe and empty |
+   | Schema behind the kernel | `upgrade-brain` |
+   | Undigested capture still in `raw/` | `digest-brain` |
+   | Root-relative link in a `raw/` capture | `digest-brain`, before it archives the file |
+   | Stale or orphaned `gaps.md` entry | `digest-brain` regenerates the sheet |
+   | Broken link in an **archived** capture | **Nobody** — rule 1 bars editing it. A human decision |
+   | `raw/local/` not gitignored | The human; it is one line and it is theirs |
+   | Proposal citing, or cited as, a source | The human — rule 25 makes this a judgement, not a repair |
+
+   Where a finding has an owning skill, say so and stop. Do not run it: this skill validates, and
+   a validator that repairs cannot be trusted about what it found.

@@ -159,3 +159,11 @@ the plugin — see root `RULES.md`, Version Management. Bump it here and add a
     they did not make and did not review. Where an owned path already carried uncommitted changes
     that this run did not write, **stop and report** rather than committing them — the human may be
     mid-edit on the same file. Where nothing owned changed, make no commit and say so.
+30. **A link inside captured material is relative to the file that holds it.** Never
+    brain-root-relative — `youtube/talk.md`, not `raw/youtube/talk.md`. The digest moves captures
+    from `raw/` to `archive/`, and a root-relative link written before the move resolves from the
+    wrong place after it, while rule 1 bars ever editing the archived file to repair it. A
+    file-relative link survives the move whenever its target moved with it, which is the ordinary
+    case. Where a capture arrives with root-relative links, the digest rewrites them **before**
+    moving the file — the file is still in `raw/` and rule 1 does not yet apply — and reports each
+    rewrite. After the move nobody may touch it, so before the move is the only window there is.

@@ -37,6 +37,9 @@ asking anything further. Otherwise capture whatever the user just supplied in co
    never being read: the digest and `consult-brain` read it, so its content does reach the model.
 4. If the topic is genuinely unclear, ask **one** short question; otherwise just file it.
 5. Do not digest — that's `digest-brain`'s job. Just confirm what was saved and where.
+   Where the capture links to another file in the brain, **write the link relative to the capture
+   itself, never brain-root-relative** (rule 30) — the digest will move this file to `archive/`,
+   and a root-relative link breaks when it does.
 6. Committing is optional here, and only applies where the brain is inside a git working tree. If
    the user asks to commit, **stage only the capture files this run wrote** — rule 29: read
    `git status` first, stage them by explicit path, and re-read the staged diff before committing.
