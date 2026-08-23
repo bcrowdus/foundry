@@ -23,6 +23,21 @@ where this file explicitly overrides a rule.
 | L2 [integration name] | project | `rubrics/L2-[slug].md` |
 | L3 feature rubrics | project | `rubrics/L3/` |
 
+### Audit scopes
+
+*Which layers apply to which paths. A stack rubric written for one kind of code produces false
+failures when applied to another — L1 requires async database, HTTP, queue, and file I/O, which
+ordinary Streamlit code does not do. Declare the boundary instead of arguing it every audit.*
+
+| Scope | Paths | Layers in force | Exceptions |
+|---|---|---|---|
+| [API] | [`src/api/`, `src/services/`] | [L0, L1, L2, L3] | [none] |
+| [UI] | [`src/ui/`] | [L0, L3] | [L1-05, L1-25 — synchronous by design; the UI calls the API over HTTP and never touches the database] |
+
+- Every exception names the item **and the concrete reason**. "Streamlit is synchronous" is a
+  reason; "does not apply" is not.
+- A path in no scope is **not audited**. Say so in the audit rather than grading it by default.
+
 ### Gate
 
 *Commands the audit reads instead of judging `verify: gate` items by eye. Each must exit non-zero
@@ -34,8 +49,12 @@ on failure and print machine-readable output.*
 | Types | `[pyright]` |
 | Tests | `[pytest -q]` |
 | Coverage | `[pytest --cov=src --cov-report=term-missing --cov-fail-under=80]` |
+| Lockfile | `[git ls-files --error-unmatch uv.lock]` |
 
 - **Coverage floor:** [80] — governs L1-14
+- **Lockfile check:** governs L0-11 and L1-19. It asserts the lockfile is *tracked*, not merely
+  present — an untracked lockfile satisfies neither item. Name your own file (`poetry.lock`,
+  `requirements.lock`); the command is the project's, the obligation is the framework's
 - **Source root:** [`src/`]
 - **Test root:** [`tests/`]
 
@@ -60,6 +79,9 @@ speaks for itself.*
 
 - Only the **Rubric layers** and **Gate** sections are strictly required. The rest sharpen the
   skills' judgment.
+- **Audit scopes** become required the moment a repository holds more than one kind of Python — a
+  FastAPI service and a Streamlit UI in one tree is the common case. A single-scope project can
+  delete the section; the audit then treats the declared layers as applying everywhere.
 - Do **not** restate framework rules here — the plugin already carries them, and a stale copy is
   worse than no copy. Reference them by ID.
 - L2 and L3 rubrics belong to the project, not the plugin. See

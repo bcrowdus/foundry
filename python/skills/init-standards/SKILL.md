@@ -27,6 +27,19 @@ stay in the plugin, where one update reaches every project.
    `pyproject.toml` exists, which of ruff / pyright / pytest / coverage are already configured, and
    the dependency manager in use. Say what you found; do not ask about anything you can see.
 
+   **Record separately whether the gate could run today.** A greenfield project can take the
+   declaration and the tool config before it has anything to run them against. Check each, and keep
+   the list for step 7:
+
+   | Prerequisite | How to check |
+   |---|---|
+   | A `[project]` table in `pyproject.toml` | Read it |
+   | A dependency manager in use | `uv.lock`, `poetry.lock`, or a `[tool.uv]` / `[tool.poetry]` table |
+   | A committed lockfile | The lockfile exists and is not gitignored — L0-11 and L1-19 both require it |
+   | An importable package at the source root | A directory with `__init__.py`, or a declared package in `[project]` |
+   | The gate tools installed | `ruff --version`, `pyright --version`, `pytest --version` |
+   | At least one test | Any `test_*.py` under the test root |
+
 3. **Vendor the gate config.** Merge
    [${CLAUDE_PLUGIN_ROOT}/python/templates/pyproject-tooling.toml](${CLAUDE_PLUGIN_ROOT}/python/templates/pyproject-tooling.toml)
    into the project's `pyproject.toml`, and copy
@@ -55,6 +68,13 @@ stay in the plugin, where one update reaches every project.
    declaration, and what comes next — design with
    [`architect-feature`](../architect-feature/SKILL.md), grade with
    [`rubric-audit`](../rubric-audit/SKILL.md).
+
+   **Where any step 2 prerequisite is missing, say the gate cannot run yet, and list what is
+   missing before you say what comes next.** Writing the declaration is not the same as having a
+   working gate, and a report that implies otherwise sends someone to `rubric-audit` to be told the
+   command failed. Name each gap and what would close it; do not choose the dependency manager, do
+   not run `uv init` or `poetry init`, and do not install anything. The choice is the project's, and
+   the point of the list is to hand it over informed.
 
 ## Optional, only when asked
 

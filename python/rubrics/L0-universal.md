@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Layer | 0 |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Applies to | All projects, all languages, all stacks |
 | Owned by | The framework — a consuming project never edits this file |
 
@@ -27,7 +27,7 @@ advisory review instead. See [README.md](README.md) for the layer model.
 | L0-05 | Bounded retries with backoff | major | review |
 | L0-06 | Idempotent external mutations | blocker | review |
 | L0-07 | Structured boundary logging, no sensitive data | major | review |
-| L0-08 | Tests for happy path and each failure mode | blocker | gate |
+| L0-08 | Tests exist and pass | blocker | gate |
 | L0-09 | Batch failure isolation | major | test |
 | L0-10 | Externalized configuration | major | review |
 | L0-11 | Pinned dependencies | major | gate |
@@ -37,6 +37,7 @@ advisory review instead. See [README.md](README.md) for the layer model.
 | L0-15 | Public interfaces documented | minor | review |
 | L0-16 | Guaranteed resource cleanup | major | review |
 | L0-17 | Least-privilege integrations | major | review |
+| L0-18 | A test per named failure mode | blocker | test |
 
 ---
 
@@ -70,9 +71,14 @@ deduplication key, so that a retry or replay cannot duplicate the effect.
 externally-triggered operation is logged with a correlation identifier. Logs never contain
 credentials, full financial account numbers, or personal data beyond what the log's purpose requires.
 
-**L0-08 — Tests for happy path and each failure mode.** Every new module ships with automated tests
-covering the happy path and each failure mode named in the feature's Layer 3 rubric. Tests run in the
-mechanical gate.
+**L0-08 — Tests exist and pass.** Every new module ships with automated tests covering its happy
+path, and the whole suite passes in the mechanical gate. Decided from the test runner's output.
+
+> **Split 2026-08-23.** This item previously also required a test for "each failure mode named in
+> the feature's Layer 3 rubric," which a passing test process cannot demonstrate — a green run
+> proves the tests that exist pass, never that the required ones were written. That obligation is
+> now **L0-18**, verified as a test rather than from gate output. Nothing was relaxed; one item that
+> could only be half-decided became two that can each be decided fully.
 
 **L0-09 — Batch failure isolation.** In batch processing, one failing item does not abort the batch.
 Failed items are recorded with enough context to reprocess, and the batch reports partial-success
@@ -83,7 +89,8 @@ identifiers, feature toggles) are hardcoded. All configuration is externalized a
 defaults where safe.
 
 **L0-11 — Pinned dependencies.** All third-party dependencies are version-pinned via a lockfile
-committed to the repository.
+committed to the repository. Decided from the **Lockfile** gate command, which asserts the file is
+tracked by the repository — not merely present on the machine running the audit.
 
 **L0-12 — UTC internally.** Timestamps are stored and computed in UTC with explicit timezone
 information. Conversion to local time happens only at presentation or export boundaries.
@@ -106,10 +113,16 @@ the error path.
 the permissions the feature requires. Broad or admin-scoped tokens require a documented
 justification.
 
+**L0-18 — A test per named failure mode.** Every failure mode named in the feature's Layer 3 rubric
+has a test that exercises it and asserts the defined behaviour. A failure mode named with no test,
+or with a test that asserts something else, is a Fail — the audit confirms the assertion, not just
+the name.
+
 ---
 
 ## Change log
 
 | Date | Change |
 |---|---|
+| 2026-08-23 | v1.2.0. L0-08 split: it keeps "tests exist and pass" as `verify: gate`, and its failure-mode obligation becomes new item **L0-18** as `verify: test`. L0-11 unchanged in substance; it now names the **Lockfile** gate command that decides it, because the previous gate had no repository-state check. No ID reused, no obligation dropped. |
 | 2026-08-16 | Converted from `L0-universal.json` v1.0.0. Item IDs, requirement text, severities, and verify modes are unchanged — only the format and the framing sections are new. |

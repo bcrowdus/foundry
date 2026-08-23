@@ -56,8 +56,9 @@ Without it the skills fall back to L0 + L1 and say so. With it they know:
 Merged, not replaced: an existing `ruff` select list is a decision someone made, and `init-standards`
 reports every difference rather than overwriting it.
 
-Required because ten rubric items are `verify: gate` — L0-08, L0-11, L1-01, L1-02, L1-13, L1-14,
-L1-16, L1-19, L1-20, L1-24. If the gate cannot run, the audit cannot decide them, and an LLM
+Required because nine rubric items are `verify: gate` — L0-08, L0-11, L1-01, L1-02, L1-14, L1-16,
+L1-19, L1-20, L1-24 — and one of the gate commands (**Lockfile**) exists only to decide L0-11 and
+L1-19. If the gate cannot run, the audit cannot decide them, and an LLM
 eyeballing "is coverage ≥ 80%?" is strictly worse than reading `pytest --cov`.
 
 ### 3. `rubrics/` and `rubrics/L3/` — required

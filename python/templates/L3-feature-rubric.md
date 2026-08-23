@@ -4,7 +4,7 @@
 |---|---|
 | Layer | 3 |
 | Feature | [slug] |
-| Blueprint | [`docs/architecture/[slug].md`](../docs/architecture/) |
+| Blueprint | [`docs/architecture/[slug].md`](../../docs/architecture/) |
 | Created | YYYY-MM-DD |
 | Owned by | This project — committed with the feature, retired with it |
 

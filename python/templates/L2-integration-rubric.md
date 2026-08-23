@@ -8,7 +8,8 @@
 | Owned by | This project |
 
 Items unique to this integration. **Never restate an inherited obligation** — reference it with
-`applies:` instead. See [the layer model](${CLAUDE_PLUGIN_ROOT}/python/rubrics/README.md).
+`applies:` instead. The layer model is `python/rubrics/README.md` in the framework; ask any Foundry
+Python skill for it rather than storing a path here, which would go stale on the next upgrade.
 
 Every item must be Pass/Fail decidable and carry a severity and a verify mode.
 

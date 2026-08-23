@@ -59,10 +59,19 @@ The board shows work and handoffs, not every internal event. A normal item moves
 
 ### Setup (30 minutes)
 
+**The ordinary path is `/init-foundry`.** It generates the role agents into `.claude/agents/` and
+leaves these documents where they are — the agents reach them in place, so there is nothing to keep
+in sync. Configure the board with the stages in [agentic-flow.md](docs/sdlc/agentic-flow.md), and
+choose the actual models, tools, test commands, and deployment rules in the project—not here.
+
+**The pinned alternative**, for a project that must hold its own copy of the process (an audit
+requirement, a runtime that is not Claude Code, or a deliberate version pin):
+
 1. Copy or mount `docs/sdlc/` wherever the project keeps shared process documentation.
 2. Tell agents where these documents live in the project's instruction file.
-3. Configure the board with the stages in [agentic-flow.md](docs/sdlc/agentic-flow.md).
-4. Choose the actual models, tools, test commands, and deployment rules in the project—not here.
+3. Accept the maintenance duty a copy creates — it does not follow this repository's changes.
+
+[mount-contract.md](docs/sdlc/mount-contract.md) defines that copy's obligations.
 
 ### First issue
 

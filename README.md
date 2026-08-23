@@ -17,11 +17,11 @@ project that only wants a brain runs `/init-brain` and ignores the rest.
 
 | Component | Owns | Skills |
 |---|---|---|
-| **brain** | Durable knowledge: capture, query, digest, review | `init-brain`, `query-brain`, `brain-dump`, `interview-brain`, `digest-brain`, `review-brain`, `validate-brain`, `absorb-projects` |
+| **brain** | Durable knowledge: capture, query, digest, review | `init-brain`, `query-brain`, `brain-dump`, `interview-brain`, `digest-brain`, `review-brain`, `validate-brain`, `absorb-projects`, `upgrade-brain`, `consult-brain` |
 | **python** | Python/FastAPI standards, guides, layered rubrics | `init-standards`, `architect-feature`, `rubric-audit`, `rubric-remediate`, `promote-finding`, `review-python` |
 | **sdlc** | Delivery flow, roles, work-item contract, High-risk gates | `architect`, `developer`, `code-reviewer`, `qa`, `story-editor`, `re-explain`, `create-agent`, `init-tracker`, `init-foundry` |
 
-Twenty-two skills and one agent (`python-auditor`). Every skill is invocable on its own — the
+Twenty-five skills and one agent (`python-auditor`). Every skill is invocable on its own — the
 components compose, they do not depend on each other. A missing component degrades to a skipped
 section and a warning, never an error.
 

@@ -15,7 +15,8 @@ Confirm it loaded:
 /plugin list
 ```
 
-You should see `foundry` with 22 skills. If skills are missing, the plugin did not load — check
+You should see `foundry` with 25 skills — 10 brain, 6 Python, 9 SDLC. If skills are missing, the
+plugin did not load — check
 `/doctor` rather than continuing.
 
 If you previously installed `brain-kernel` or `python-pattern-practices` separately, **uninstall
@@ -68,9 +69,13 @@ disallowedTools: Skill
 ```
 
 The role skill is loaded into the agent at startup, and the `Skill` tool is denied so the agent
-stays inside its role instead of reaching for others. It keeps `Read`, `Grep`, `Glob` — it can read
-anything, it just cannot invoke skills. If a role needs a second skill, it is preloaded alongside
-the first rather than fetched.
+stays inside its role instead of reaching for others. It keeps `Read` and `Bash` — and `Edit` or
+`Write` where the role writes — so it can read anything and search with ordinary commands; it just
+cannot invoke skills. If a role needs a second skill, it is preloaded alongside the first rather
+than fetched.
+
+`Grep` and `Glob` are deliberately absent: Claude Code 2.1.224 exposes neither as an agent tool, and
+declaring one is a validation failure here (`scripts/validate_repo.py` checks for it).
 
 Edit these files freely. They are yours; regenerating overwrites them, and `create-agent` asks
 first.

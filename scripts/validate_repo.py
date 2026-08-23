@@ -116,6 +116,50 @@ def check_skills() -> None:
                 seen[name] = rel
 
 
+# Prose that counts the skills goes stale the moment one is added — the README and Getting Started
+# both claimed 22 for the three releases after the 23rd shipped. Spelled-out forms are checked too,
+# because that is how the README writes it.
+NUMBER_WORDS = {
+    "twenty-two": 22, "twenty-three": 23, "twenty-four": 24, "twenty-five": 25,
+    "twenty-six": 26, "twenty-seven": 27, "twenty-eight": 28, "twenty-nine": 29, "thirty": 30,
+}
+SKILL_COUNT_RE = re.compile(r"\b(\d+|twenty-\w+|thirty)\s+skills\b", re.IGNORECASE)
+COUNTING_DOCS = ("README.md", "docs/getting-started.md")
+
+
+def check_skill_counts() -> None:
+    """Every prose skill count matches reality, and the manifest registry lists every skill."""
+    plugin = load_json(PLUGIN_JSON) or {}
+    manifest = load_json(MANIFEST_JSON) or {}
+    per_component: dict[str, set[str]] = {}
+    for entry in plugin.get("skills", []):
+        component = Path(entry).parts[0] if Path(entry).parts else entry
+        directory = ROOT / entry
+        if directory.is_dir():
+            per_component[component] = {p.parent.name for p in directory.glob("*/SKILL.md")}
+    total = sum(len(names) for names in per_component.values())
+
+    for component in manifest.get("registry", []):
+        name = component.get("component")
+        declared = set(component.get("skills", []))
+        actual = per_component.get(name)
+        if actual is None:
+            continue
+        for missing in sorted(actual - declared):
+            fail(f"manifest.json: component '{name}' does not list skill '{missing}'")
+        for extra in sorted(declared - actual):
+            fail(f"manifest.json: component '{name}' lists '{extra}', which has no SKILL.md")
+
+    for rel in COUNTING_DOCS:
+        path = ROOT / rel
+        if not path.is_file():
+            continue
+        for raw in SKILL_COUNT_RE.findall(path.read_text()):
+            claimed = int(raw) if raw.isdigit() else NUMBER_WORDS.get(raw.lower())
+            if claimed is not None and claimed != total:
+                fail(f"{rel}: claims {raw} skills; the plugin ships {total}")
+
+
 def check_agent_templates() -> None:
     """Every generated role agent must keep the narrowing contract and carry no plugin paths.
 
@@ -185,9 +229,70 @@ def check_contract_schema() -> None:
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 SKIP_PREFIXES = ("http://", "https://", "mailto:", "#", "${")
 
+# A template is copied into a consuming project, so its links resolve against where it *lands*,
+# not against this repository. Checking them here needs that destination declared. The L3 template
+# linked `../docs/architecture/` while landing in `rubrics/L3/`, one level short, and survived
+# because templates/ was skipped wholesale.
+TEMPLATE_DESTINATIONS = {
+    "python/templates/L3-feature-rubric.md": "rubrics/L3",
+    "python/templates/L2-integration-rubric.md": "rubrics",
+}
+
+# Files another runtime consumes, or that get copied into a project. `${CLAUDE_PLUGIN_ROOT}` is a
+# Claude Code construct expanded only by the skill loader: written as a path in one of these it is
+# dead text at best, and unusable outside Claude Code at worst. See AGENTS.md, "adapter layer".
+PORTABLE_DIRS = (
+    "python/guides",
+    "python/rubrics",
+    "python/templates",
+    "brain/templates",
+    "brain/migrations",
+    "brain/prompts",
+    "sdlc/docs",
+)
+
+
+def check_template_links() -> None:
+    """A template's links must resolve from where the template *lands*, not from where it lives.
+
+    Only depth is checkable here — the consuming project does not exist yet — so this asserts that
+    a link climbing out of the destination stays inside the project rather than escaping above it.
+    """
+    for rel, destination in TEMPLATE_DESTINATIONS.items():
+        template = ROOT / rel
+        if not template.is_file():
+            fail(f"{rel}: declared in TEMPLATE_DESTINATIONS but does not exist")
+            continue
+        depth = len(Path(destination).parts)
+        for target in LINK_RE.findall(template.read_text()):
+            target = target.strip()
+            if target.startswith(SKIP_PREFIXES) or not target:
+                continue
+            climbs = len([p for p in Path(target.split("#", 1)[0]).parts if p == ".."])
+            if climbs > depth:
+                fail(
+                    f"{rel}: link '{target}' climbs {climbs} level(s) from '{destination}/', "
+                    f"which is only {depth} deep — it escapes the consuming project"
+                )
+
+
+def check_portability() -> None:
+    """`${CLAUDE_PLUGIN_ROOT}/<path>` must not appear in a file another runtime consumes."""
+    for directory in PORTABLE_DIRS:
+        base = ROOT / directory
+        if not base.is_dir():
+            fail(f"{directory}: declared portable but does not exist")
+            continue
+        for md in sorted(base.rglob("*.md")):
+            for target in set(PLUGIN_ROOT_RE.findall(md.read_text())):
+                fail(
+                    f"{md.relative_to(ROOT)}: ${{CLAUDE_PLUGIN_ROOT}}/{target} in a portable file "
+                    "— use a repository-relative link (AGENTS.md, adapter layer)"
+                )
+
 
 def check_relative_links() -> None:
-    """Relative links must resolve — except inside templates/.
+    """Relative links must resolve — except inside templates/, which check_template_links owns.
 
     A template's links describe paths in the *consuming* project (`../archive/<date>-topic.md`),
     not paths in this repository, so resolving them here would be meaningless.
@@ -321,9 +426,12 @@ def check_brain_invariants() -> None:
 def main() -> int:
     check_manifests()
     check_skills()
+    check_skill_counts()
     check_agent_templates()
     check_contract_schema()
     check_relative_links()
+    check_template_links()
+    check_portability()
     check_brain_invariants()
     if errors:
         print(f"✘ {len(errors)} problem(s):\n")

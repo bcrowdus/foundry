@@ -13,6 +13,19 @@ previously separate repositories. See [FOUNDRY.md](FOUNDRY.md) for how they fit 
   `${CLAUDE_PLUGIN_ROOT}/RULES.md` — that resolves to the arbitration document, not a component
   ruleset. `${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_PROJECT_DIR}` are the only variables Claude Code
   substitutes.
+- **`${CLAUDE_PLUGIN_ROOT}/<path>` belongs only in the adapter layer.** The variable is a Claude
+  Code construct that only the skill loader expands, so a portable document carrying one is either
+  dead text or unusable in another runtime. Two tiers:
+
+  | Tier | Files | The variable |
+  |---|---|---|
+  | **Adapter** — Claude Code specific | `*/skills/`, `*/agents/`, `.claude-plugin/` | Allowed, and usually required: a skill runs with the consuming project as its working directory, so it has no other way to name a framework file |
+  | **Portable** — any runtime, or copied into a project | `python/guides/`, `python/rubrics/`, `python/templates/`, `brain/templates/`, `brain/migrations/`, `brain/prompts/`, `sdlc/docs/` | **Forbidden as a path.** Link with repository-relative paths, which resolve under every delivery mechanism. `validate_repo.py` enforces this |
+
+  Naming the variable in prose to explain the Claude binding is fine anywhere; writing it as a
+  *path* in a portable file is the defect. Where a portable document needs the install location,
+  call it "the framework" and let the adapter layer supply the resolved path — the installed cache
+  path contains the plugin version, so a baked absolute path breaks on the next upgrade.
 - **Do not add tracker, stack, product, or project-specific examples to core SDLC documents.**
 - **Prefer clarifying an existing rule over adding a new one.**
 - **A skill's frontmatter needs `name` and `description`.** Without a description the model cannot

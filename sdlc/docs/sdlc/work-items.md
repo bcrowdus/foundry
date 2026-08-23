@@ -27,7 +27,7 @@ Aim for two to four acceptance criteria. One is valid when it is honestly the on
 
 ## Intake template
 
-The included [Work item Issue Form](${CLAUDE_PLUGIN_ROOT}/.github/ISSUE_TEMPLATE/work-item.yml) is intentionally short. It captures only a plain-language summary and any helpful context. The Architect turns that intake into this packet; the person opening an issue does not need to supply a plan or acceptance criteria.
+The included [Work item Issue Form](../../../.github/ISSUE_TEMPLATE/work-item.yml) is intentionally short. It captures only a plain-language summary and any helpful context. The Architect turns that intake into this packet; the person opening an issue does not need to supply a plan or acceptance criteria.
 
 ## Write the story for the Product Owner
 

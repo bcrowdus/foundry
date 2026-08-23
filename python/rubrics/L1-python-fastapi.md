@@ -3,11 +3,14 @@
 | Field | Value |
 |---|---|
 | Layer | 1 |
-| Version | 2.0.1 |
+| Version | 2.1.0 |
 | Applies to | Python 3.12+, FastAPI backends |
 | Owned by | The framework — a consuming project never edits this file |
 
-A future Next.js or C# adoption gets its own Layer 1 file; this one never mixes stacks.
+A future Next.js or C# adoption gets its own Layer 1 file; this one never mixes stacks. A second
+*kind of Python* in the same repository — a Streamlit or other synchronous UI — is not a second
+stack: it is this rubric applied to a narrower set of paths. See
+[README.md](README.md#how-scope-is-decided).
 
 **Deliberately language-specific** — enforceability requires concreteness. Prefer `verify: gate`
 wherever a linter, type checker, or test runner can decide the item mechanically; the audit skill
@@ -35,10 +38,10 @@ clauses, single responsibility, meaningful names, small functions — stay in
 | L1-10 | No long work in request handlers | major | review | v1.0.0 |
 | L1-11 | Settings via pydantic-settings | major | review | v1.0.0 |
 | L1-12 | Timezone-aware datetimes only | major | review | v1.0.0 |
-| L1-13 | Rubric-named test cases, mocked boundaries | blocker | gate | v1.0.0 |
+| L1-13 | Rubric-named test cases exist | blocker | test | v1.0.0, split 2026-08-23 |
 | L1-14 | Coverage floor | major | gate | v1.0.0 |
 | L1-15 | pathlib for paths | minor | review | v1.0.0 |
-| L1-16 | Module loggers, no print | minor | gate | v1.0.0 |
+| L1-16 | No `print()` outside entry points | minor | gate | v1.0.0, split 2026-08-23 |
 | L1-17 | Parameterized queries | blocker | review | v1.0.0 |
 | L1-18 | Safe subprocess and automation input | blocker | review | v1.0.0 |
 | L1-19 | Locked environment | major | gate | v1.0.0 |
@@ -48,6 +51,9 @@ clauses, single responsibility, meaningful names, small functions — stay in
 | L1-23 | Named constants for meaningful literals | major | review | non-negotiable 4 |
 | L1-24 | No mutable default arguments | blocker | gate | non-negotiable 11 |
 | L1-25 | `async def` for I/O | blocker | review | non-negotiable 10 |
+| L1-26 | Justified `Any` | major | review | split from L1-02, 2026-08-23 |
+| L1-27 | Mocked boundaries, no live network in unit tests | blocker | review | split from L1-13, 2026-08-23 |
+| L1-28 | Module loggers with deferred formatting | minor | review | split from L1-16, 2026-08-23 |
 
 **IDs L1-01 through L1-19 are stable across the v1.0.0 → v2.0.0 conversion.** Only L1-02's target
 changed. Existing Layer 2 and Layer 3 rubrics that reference them stay valid.
@@ -61,8 +67,8 @@ warnings. No inline `noqa` without a justification comment.
 → [../guides/12-tooling.md](../guides/12-tooling.md)
 
 **L1-02 — Strict typing (pyright).** `pyright` passes with `typeCheckingMode` set explicitly to
-`strict` in the committed configuration. No untyped function definitions. Any use of `typing.Any`
-carries a justification comment on the same line.
+`strict` in the committed configuration. No untyped function definitions. Decided from pyright's
+output plus the committed configuration; the `Any` justification is **L1-26**.
 → [../guides/12-tooling.md](../guides/12-tooling.md)
 
 > **Corrected 2026-08-16.** v1.0.0 of this item read *"mypy passes in strict mode."* That
@@ -117,9 +123,10 @@ parsing, browser automation) is not executed inside a request handler. It is que
 `DateTime(timezone=True)`. Naive datetimes are prohibited. Concretely satisfies L0-12.
 → [../guides/04-data-access.md](../guides/04-data-access.md)
 
-**L1-13 — Rubric-named test cases, mocked boundaries.** Every test case enumerated in the feature's
-Layer 3 rubric exists in pytest with the specified name. External services are mocked at the client
-boundary (`respx`, `monkeypatch`); unit tests make no live network calls.
+**L1-13 — Rubric-named test cases exist.** Every test case enumerated in the feature's Layer 3
+rubric exists in pytest with the specified name and asserts what the rubric says it asserts. Decided
+by inspecting the tests, not by the runner's exit status — a green suite says nothing about tests
+that were never written. Mocked boundaries are **L1-27**.
 → [../guides/08-testing.md](../guides/08-testing.md)
 
 **L1-14 — Coverage floor.** Project-wide line coverage is at least the floor declared in the
@@ -137,9 +144,9 @@ consuming project's `CLAUDE.md`, defaulting to 80%, enforced in the mechanical g
 **L1-15 — pathlib for paths.** Filesystem paths use `pathlib.Path`. String concatenation or
 `os.path` joining for new code is prohibited.
 
-**L1-16 — Module loggers, no print.** All logging goes through a module-level logger (`logging` or
-`structlog`) with deferred `%s` formatting. `print()` is prohibited outside executable script entry
-points.
+**L1-16 — No `print()` outside entry points.** `print()` is prohibited outside executable script
+entry points. Decided from ruff's output — the `T20` rules are selected in the gate config. The
+logger and formatting obligations are **L1-28**.
 → [../guides/01-style.md](../guides/01-style.md)
 
 **L1-17 — Parameterized queries.** Where a database is used, all queries are parameterized —
@@ -152,7 +159,8 @@ interpolated input. Browser automation never injects unsanitized external string
 `page.evaluate` or selectors.
 
 **L1-19 — Locked environment.** Python version is pinned and dependencies are managed through a
-lockfile tool (`uv` or `poetry`) committed to the repo. Concretely satisfies L0-11.
+lockfile tool (`uv` or `poetry`) committed to the repo. Concretely satisfies L0-11, and is decided
+the same way — from the **Lockfile** gate command, which asserts the file is tracked.
 → [../guides/12-tooling.md](../guides/12-tooling.md)
 
 **L1-20 — Type hints on every signature.** Every function parameter and return type is annotated,
@@ -186,6 +194,22 @@ declared `async def` and awaited by its callers. A synchronous I/O function requ
 reason — a CLI entry point or a sync-only third-party library with no async equivalent.
 → [../guides/07-async.md](../guides/07-async.md)
 
+**L1-26 — Justified `Any`.** Every use of `typing.Any` carries a justification comment on the same
+line. No tool decides this: pyright accepts `Any` by construction, and the gate config ignores ruff's
+`ANN401` precisely so that a deliberate `Any` is possible. An unjustified `Any` is a Fail.
+→ [../guides/01-style.md](../guides/01-style.md)
+
+**L1-27 — Mocked boundaries, no live network in unit tests.** External services are mocked at the
+client boundary (`respx`, `monkeypatch`); unit tests make no live network calls. A test that reaches
+the network is a Fail even when it passes — it passes for reasons the suite does not control.
+→ [../guides/08-testing.md](../guides/08-testing.md)
+
+**L1-28 — Module loggers with deferred formatting.** All logging goes through a module-level logger
+(`logging` or `structlog`) with deferred `%s` formatting, never an f-string or `%` applied before the
+call. Decided by reading the code; ruff's `G` rules catch some of this and are not relied on for the
+verdict.
+→ [../guides/01-style.md](../guides/01-style.md)
+
 ---
 
 ## Non-negotiables that are deliberately not rubric items
@@ -207,5 +231,6 @@ would make the rubric less trustworthy, not more.
 
 | Date | Change |
 |---|---|
+| 2026-08-23 | v2.1.0. Three `verify: gate` items carried obligations no gate command could decide, so each was split rather than reclassified — the mechanical half keeps its ID and its gate verdict, the judged half becomes a new item. L1-02 → **L1-26** (justified `Any`, review). L1-13 → **L1-27** (mocked boundaries, review); L1-13 itself moves from `gate` to `test`, which is what it always was. L1-16 → **L1-28** (module loggers and deferred formatting, review); L1-16 keeps the `print()` half, which ruff's `T20` does decide. L1-19 unchanged in substance; it now names the **Lockfile** gate command. No ID reused, no obligation dropped, no severity lowered. |
 | 2026-08-16 | v2.0.1. L1-14 reworded from coverage "of new or changed code" to a project-wide floor, matching the `--cov-fail-under` gate it is verified by. No item added, removed, or renumbered. |
 | 2026-08-16 | v2.0.0. Converted from `L1-python-fastapi.json` v1.0.0. L1-01..L1-19 keep their IDs and requirement text. L1-02 retargeted from mypy to pyright (see the correction note on that item). L1-20..L1-25 added, absorbing the six Pass/Fail-decidable non-negotiable rules from `CLAUDE.md`. Guide cross-links added to every item. |

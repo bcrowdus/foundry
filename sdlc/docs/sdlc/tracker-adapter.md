@@ -26,7 +26,7 @@ Use a single optional **Risk** field with `Normal` and `High-risk`. It identifie
 
 Create one single-select field named **Stage** with the values above. Optionally add **Risk**. Use the Stage field for the board columns and the issue body for all rich content.
 
-Use the included [Work item Issue Form](${CLAUDE_PLUGIN_ROOT}/.github/ISSUE_TEMPLATE/work-item.yml) to collect a title, a short problem statement, and optional context. The Architect fills the rest of the packet. Keep this single intake template for features, bugs, chores, and research until a real group of submitters repeatedly needs different questions. Avoid automations that mark an item Complete merely because a pull request merged; QA must confirm what actually happened first.
+Use the included [Work item Issue Form](../../../.github/ISSUE_TEMPLATE/work-item.yml) to collect a title, a short problem statement, and optional context. The Architect fills the rest of the packet. Keep this single intake template for features, bugs, chores, and research until a real group of submitters repeatedly needs different questions. Avoid automations that mark an item Complete merely because a pull request merged; QA must confirm what actually happened first.
 
 ## Local file tracking
 

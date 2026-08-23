@@ -34,6 +34,42 @@ A project that adds a Layer 2 rubric and forgets to declare it gets a warning fr
 
 ---
 
+## How scope is decided
+
+A layer says *what* is graded. A scope says *where*. They are different questions, and conflating
+them is how a rubric written for one kind of code starts producing false failures against another.
+
+L1 is a **stack** layer: Python 3.12+ FastAPI backends, requiring async database, HTTP, queue, and
+file I/O. A repository that also holds a Streamlit UI holds Python that is synchronous and
+rerun-driven by design. Grading the UI against L1 yields either invented failures or an awkward
+event-loop bridge written to satisfy an audit rather than a user.
+
+**The boundary is declared, like the layers themselves.** The consuming project's
+`## Python Standards` block carries an **Audit scopes** table — paths, the layers in force for
+them, and any item excepted with a concrete reason. The reference shape for a Python web project:
+
+```text
+Streamlit UI → FastAPI API → services → async SQLAlchemy → PostgreSQL
+                         ↘ external clients / background work
+```
+
+- The UI never reaches the database directly. That single constraint is what makes the split
+  honest — the UI is exempt from the async I/O items because it does no I/O those items govern.
+- The API package receives the complete L0/L1 audit.
+- The UI package is a separate scope, keeping L0 and its own L3 items.
+- A synchronous-I/O exception is written down as an override with a reason, never assumed.
+
+An unscoped path is **not audited**, and [`rubric-audit`](../skills/rubric-audit/SKILL.md) says so
+rather than grading it by default. Silence about what was skipped reads as coverage.
+
+**Why this is not a new layer.** A second stack — TypeScript, C# — gets its own L1 file, as this
+one's header says. A second *kind of Python* is not a second stack; it is the same stack rubric
+applied to a narrower set of paths. If the exception list for a scope grows past about three items,
+that is the signal to split L1 into composable layers (Python core / FastAPI / UI) instead, and the
+signal is worth waiting for: the split costs a schema change, an audit change, and a migration.
+
+---
+
 ## ID conventions
 
 - `L0-NN`, `L1-NN` — framework layers, zero-padded, **stable forever**. An obsolete item is marked
