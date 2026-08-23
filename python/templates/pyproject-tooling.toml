@@ -63,6 +63,9 @@ ignore = [
     "ARG001",   # pytest fixtures arrive as unused-looking arguments
 ]
 "**/__init__.py" = ["F401"]           # re-exports
+# An executable entry point that legitimately prints declares itself here, so L1-16's exemption
+# lives in the config the audit reads rather than in prose it is forbidden to interpret.
+# "src/**/cli.py" = ["T20"]
 "alembic/versions/*.py" = ["ALL"]     # generated code
 
 [tool.ruff.lint.pylint]

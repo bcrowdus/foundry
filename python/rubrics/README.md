@@ -34,6 +34,32 @@ A project that adds a Layer 2 rubric and forgets to declare it gets a warning fr
 
 ---
 
+## Which command decides each `verify: gate` item
+
+**Every `gate` item names the command that settles it, and the list is checked.** An item whose text
+outgrows its command is the failure mode this table exists to prevent: the audit reads a green run
+and reports Pass for an obligation the run never examined. It has happened three times — L0-08 twice
+and L1-19 once — so the mapping is written down rather than assumed.
+
+| Item | Decided by | What that command actually observes |
+|---|---|---|
+| L0-08 | Tests | The suite passed. Not which modules have tests — that is L0-19, `verify: test` |
+| L0-11 | Lockfile | A named file is tracked. Not whether it pins every dependency — that is L0-20, `verify: review` |
+| L1-01 | Lint | ruff exited clean over the paths it lints, `RUF100` included. Not whether a `noqa` is *explained* — that is L1-30, `verify: review` |
+| L1-02 | Types | pyright exited clean, and the committed config reads `strict` |
+| L1-14 | Coverage | Line coverage met `--cov-fail-under` |
+| L1-16 | Lint | ruff's `T20` found no `print()` anywhere it lints. An entry point that prints declares a `per-file-ignores` entry, so the exemption is in the config rather than in prose |
+| L1-19 | Lockfile | A named file is tracked. Not which tool produced it (L1-31) or which interpreter runs (L1-29), both `verify: review` |
+| L1-20 | Lint + Types | ruff `ANN` and pyright, **over the paths the config lints**; the template exempts `tests/` return annotations and `alembic/versions/` entirely |
+| L1-24 | Lint | ruff `B006` found no mutable default |
+
+`check_gate_coverage()` in `scripts/validate_repo.py` fails the build if a `gate` item is missing
+from this table, or the table names an item that is no longer `gate`. It cannot judge whether the
+prose has outgrown the command — a person does that when adding the row, which is the point of
+making the row mandatory.
+
+---
+
 ## How scope is decided
 
 A layer says *what* is graded. A scope says *where*. They are different questions, and conflating

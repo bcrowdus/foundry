@@ -451,6 +451,124 @@ passed vacuously. Rendering first is what exposed it.
 
 ---
 
+## Second-round review — 2026-08-23
+
+An independent review of the completed work found six issues. All six reproduce; five are fixed
+here, and one is a status rather than a defect. **Nothing was declined.**
+
+| # | Finding | Verdict | State |
+|---:|---|---|---|
+| 1 | Contract accepts invalid completion states | **Agree — High.** It contradicted `work-items.md` | Fixed |
+| 2 | Finding 2 incomplete: L0-08, L1-19, L1-20 still exceed their gate | **Agree — High, and worse than stated.** The check that should have caught it was marked done and never written | Fixed |
+| 3 | Release/cache integrity open: 1.4.0 untagged, no clean-cache evidence | **Agree — accurate status, not a defect.** Both steps are yours; the bump and checklist are in | Yours |
+| 4 | Commit-scope hardening misses `brain-dump`, `consult-brain`, the digest prompt | **Agree — Medium.** My check enumerated three committers and failed open | Fixed |
+| 5 | `_previous_state` documented but rejected by the schema | **Agree — Medium.** The two checks contradicted each other on one file | Fixed |
+| 6 | Renderer silently accepts a second `{% else %}` | **Agree — Medium.** Its own docstring claims it rejects everything loudly | Fixed |
+
+### 1 — completion states
+
+Two holes, both reproduced against schema and validator:
+
+- An `objective` criterion could sit at `awaiting_product_owner`. That is a category error: an
+  objective criterion is settled by evidence, not by a person. The schema now forbids the pairing.
+- A **Normal** item could reach Complete with a passing `product_judgement` criterion and no Product
+  Owner decision — directly contrary to [work-items.md:47](../sdlc/docs/sdlc/work-items.md#L47):
+  *"Product judgement … is High-risk and requires a Product Owner decision before completion."* The
+  schema now requires `high_risk` wherever such a criterion appears, and the semantic check requires
+  the recorded decision. **This was the machine-readable contract silently disagreeing with the core
+  document it serializes** — the worst kind, because both look authoritative.
+
+### 2 — the split that did not finish, and the check that did not exist
+
+The reviewer is right, and the underlying failure is worse than the three items:
+
+| Item | What the gate actually observed | Residue | Now |
+|---|---|---|---|
+| L0-08 | The suite passed | "every new module ships with a happy-path test" — a module with no test is invisible to the runner | Split again → **L0-19** (`test`) |
+| L1-19 | The lockfile is tracked | "Python version is pinned" — no repository-state command observes the interpreter | Split → **L1-29** (`review`) |
+| L1-20 | ruff + pyright over the linted paths | "every signature", while the shipped config exempts `tests/` `ANN201` and `alembic/versions/` entirely | Text scoped to the gate's reach, exemptions named |
+
+**The systemic part.** Phase 1 recorded a checkbox — *"add a `validate_repo.py` check that no
+`verify: gate` item names an obligation outside the declared gate commands"* — and marked it `[x]`.
+It was never written. Had it existed, it would have caught all three at the moment they were edited.
+That is now [`check_gate_coverage()`](../scripts/validate_repo.py), backed by a mapping table in
+[rubrics/README.md](../python/rubrics/README.md) that names, for every `gate` item, the command that
+decides it and what that command actually observes. A `gate` item missing from the table fails the
+build; a table row for an item that is no longer `gate` fails too. It cannot judge whether prose has
+outgrown a command — a person does that when writing the row, which is the point of making the row
+mandatory. L0 → v1.3.0, L1 → v2.2.0.
+
+### 4 — a check that failed open
+
+`COMMITTING_SKILLS` enumerated three files. Enumeration fails open: the three the reviewer found
+were commit-capable the whole time and simply were not on the list.
+
+The check now **discovers** commit-capable files across every skill, prompt, and agent, and fails
+**closed**: a file that mentions committing must carry the staging invariant, state an unqualified
+refusal, or appear in a short exemption list with a reason. A refusal *with an exception* —
+"do not commit unless asked" — does not count, which is precisely how `brain-dump` and
+`consult-brain` slipped through. Verified by adding a new committing skill and watching it fail.
+
+`brain-dump`, `consult-brain`, and `brain/prompts/digest.md` now carry rule 29, each naming the files
+that run owns — captures, proposals, and curated pages respectively.
+
+### 5 — a document that could not pass both checks
+
+The doc said to pass `_previous_state` inside the contract; the schema's `additionalProperties: false`
+rejected it. A transition-bearing file could not clear shape validation, so the documented
+shape-then-semantics order was impossible to follow.
+
+Fixed by moving it out of the document: `--previous-state qa` is a CLI flag. Where an item came from
+is the caller's knowledge, not the item's, so it never belonged in the file.
+
+### 6 — a renderer that swallowed a block
+
+`{% if x %}1{% else %}2{% else %}3{% endif %}` rendered `1` or `2` and silently dropped `3`. The
+second `else` overwrote the frame's "branch taken" flag rather than erroring, contradicting the
+module docstring's claim to reject unknown constructs loudly. Each frame now tracks whether an
+`else` was seen and raises on the second. No current template has one; this was latent.
+
+
+---
+
+## Third-round review — 2026-08-23
+
+Three residual mismatches reported against finding 2's fix, all reproduced and all fixed. Sweeping
+the remaining `gate` items afterward turned up two more of the same shape, fixed in the same pass.
+
+| # | Item | The claim | What its command observes | Now |
+|---:|---|---|---|---|
+| 1 | L1-01 | A justification comment on every `noqa` | ruff's exit status. `RUF100` catches an *unused* suppression; nothing reads whether one is *explained* | Split → **L1-30** (`review`) |
+| 2 | L1-19 | Dependencies managed by `uv` or `poetry` | A named file is tracked — never which tool produced it | Split → **L1-31** (`review`) |
+| 3 | `python/RULES.md` rule 1 | Annotations "always", enforced as L1-20 | L1-20 is scoped to the paths the gate lints | Enforcement column narrowed, and the rule/rubric relationship stated |
+| 4 | L0-11 | "All third-party dependencies are version-pinned" | A named file is tracked — the command never opens it | Split → **L0-20** (`review`) |
+| 5 | L1-16 | `print()` allowed in entry points | ruff selects `T20` everywhere, with no exemption | Corrected; the exemption moved into `per-file-ignores` |
+
+**#2 also exposed a contradiction between two shipped files.** The rubric named `uv` or `poetry`
+while [consuming-CLAUDE.md](../python/templates/consuming-CLAUDE.md) offered `requirements.lock` as
+an example — a lockfile the rubric would fail. The template no longer suggests it, and says plainly
+that a hand-maintained requirements file is a project override with a stated reason, not a silent
+substitution.
+
+**#5 is the inverse of the others, which is why it survived four rounds.** Every other mismatch had
+the item claiming *more* than its command decides — the audit reports Pass for something unchecked.
+L1-16 claimed *less*: a `print` in a CLI entry point failed a gate the item said permitted it. That
+fails closed, so it never produced a false Pass — but it put the audit in an impossible position,
+since `rubric-audit` is forbidden from re-judging a gate item by eye **in either direction**. The
+exemption now lives in the committed ruff config, the one place the audit is allowed to read.
+
+**On why `check_gate_coverage()` did not catch any of these.** It verifies that every `gate` item
+*names* a deciding command and that no stale row lingers. It cannot judge whether an item's prose has
+outgrown its command — that is a reading task, and the check's own documentation says so. The
+mapping table's value is forcing the question at edit time; a reviewer still has to answer it. Three
+of these five were caught by review and two by sweeping the rest afterward, which is the right
+division of labour and worth not pretending otherwise.
+
+Layer versions after this pass: **L0 v1.4.0**, **L1 v2.4.0**.
+
+
+---
+
 ## Phase 4 — cannot be completed in this session
 
 These need something run outside a repository edit. Each has a piece I can do and a piece I cannot.

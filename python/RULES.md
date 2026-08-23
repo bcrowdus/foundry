@@ -50,9 +50,16 @@ as-is," it is a guide rule, not a rubric item.
 Apply these without being asked, at generation time. The right-hand column says how each is
 enforced afterward.
 
+**A rule is what you do; the rubric item is what blocks a merge. They are allowed to differ, and
+where they do the difference is stated in the right-hand column.** Rule 1 says "always" and means
+it — annotate every signature you write, including in tests. Its enforcement is narrower because the
+shipped gate config deliberately exempts test return annotations and generated Alembic migrations.
+Reading the narrower enforcement as permission to skip the rule inverts the relationship: the gate
+is a floor, never a specification.
+
 | # | Rule | Enforced as |
 |---|---|---|
-| 1 | **Type hints on every function signature** — every parameter and the return type, always | L1-20 (gate) |
+| 1 | **Type hints on every function signature** — every parameter and the return type, always | L1-20 (gate, over the paths the gate lints) |
 | 2 | **Constructor injection** — never construct a concrete dependency inside the class that uses it | L1-21 (review) |
 | 3 | **Define the interface first** — a `Protocol` or `ABC` before the concrete class, when the dependency will be injected or faked | L1-22 (review) |
 | 4 | **No magic numbers or strings** — any literal carrying meaning becomes a named constant or an `Enum` | L1-23 (review) |

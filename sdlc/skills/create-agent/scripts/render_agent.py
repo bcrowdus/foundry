@@ -78,9 +78,10 @@ def _substitute(text: str, variables: dict[str, object]) -> str:
 def render(template: str, variables: dict[str, object]) -> str:
     """Render the template, or raise TemplateError naming the defect."""
     out: list[str] = []
-    # Each frame is (emitting_here, any_branch_taken_yet). The second element makes `else` decidable
-    # without re-evaluating the condition, and makes a stray `else` detectable.
-    stack: list[tuple[bool, bool]] = []
+    # Each frame is (emitting_here, any_branch_taken_yet, else_seen). The second element makes
+    # `else` decidable without re-evaluating the condition; the third rejects a second `else`,
+    # which would otherwise render as a silently dropped block.
+    stack: list[tuple[bool, bool, bool]] = []
     position = 0
 
     def emitting() -> bool:
@@ -94,12 +95,14 @@ def render(template: str, variables: dict[str, object]) -> str:
 
         if directive.startswith("if "):
             taken = evaluate(directive[3:].strip(), variables) if emitting() else False
-            stack.append((taken, taken))
+            stack.append((taken, taken, False))
         elif directive == "else":
             if not stack:
                 raise TemplateError("'else' with no open 'if'")
-            _, taken_before = stack[-1]
-            stack[-1] = (not taken_before, True)
+            _, taken_before, else_seen = stack[-1]
+            if else_seen:
+                raise TemplateError("a second 'else' in one 'if' block")
+            stack[-1] = (not taken_before, True, True)
         elif directive == "endif":
             if not stack:
                 raise TemplateError("'endif' with no open 'if'")

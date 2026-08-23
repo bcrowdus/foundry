@@ -34,19 +34,32 @@ reviewer used a fresh context, that evidence is genuine, or that a named Product
 | Check | What it decides | How to run |
 |---|---|---|
 | **Shape** — [task-contract.schema.json](task-contract.schema.json) | Which fields exist, what they may contain, unknown fields rejected, and the state-specific requirements a schema can state: High-risk carries a reason, `product_owner_decision` state carries a decision object, `complete` carries a passed review and no unfinished criterion | Any JSON Schema 2020-12 implementation |
-| **Semantics** — [../../tools/validate_task_contract.py](../../tools/validate_task_contract.py) | What a schema cannot state cleanly: evidence pointing at a criterion that exists, every objectively-verified criterion carrying evidence at Complete, a High-risk item recording how its decision resolved, an open decision holding the item at its gate, and whether a state was reached by a legitimate route | `python3 sdlc/tools/validate_task_contract.py contract.json` |
+| **Semantics** — [../../tools/validate_task_contract.py](../../tools/validate_task_contract.py) | What a schema cannot state cleanly: evidence pointing at a criterion that exists, every objectively-verified criterion carrying evidence at Complete, any item with a product-judgement criterion recording how its decision resolved, an open decision holding the item at its gate, and whether a state was reached by a legitimate route | `python3 sdlc/tools/validate_task_contract.py contract.json` |
 
 The semantic script is standard-library Python with no dependencies and no JSON Schema import, so it
-runs under any agent runtime or none. Pass `_previous_state` alongside the contract to have the
-transition checked:
+runs under any agent runtime or none.
 
 ```bash
-python3 sdlc/tools/validate_task_contract.py item.json     # exit 0 pass, 1 fail, 2 usage error
+python3 sdlc/tools/validate_task_contract.py item.json                        # exit 0 pass, 1 fail
+python3 sdlc/tools/validate_task_contract.py item.json --previous-state qa    # also check the move
 ```
+
+**Where the item came from is a flag, not a field.** The transition check needs the previous state,
+but putting it *in* the contract would make the file fail shape validation, which forbids unknown
+properties — the two checks would contradict each other on the same document. Where the item was is
+the caller's knowledge anyway, not the item's.
 
 **Unknown fields are now rejected.** A contract carrying an extra key fails shape validation rather
 than being silently ignored — a `statte` typo used to validate cleanly while the real `state` stayed
 at its default.
+
+**Two completion rules the contract used to permit, corrected 2026-08-23.** An `objective` criterion
+could sit at `awaiting_product_owner` — a category error, since an objective criterion is settled by
+evidence rather than by a person. And a **Normal** item could reach Complete carrying a passing
+`product_judgement` criterion with no Product Owner decision, which contradicts
+[work-items.md](work-items.md): a product judgement *"is High-risk and requires a Product Owner
+decision before completion."* The schema now requires High-risk wherever a product-judgement
+criterion appears, and the semantic check requires the recorded decision.
 
 ## Example
 

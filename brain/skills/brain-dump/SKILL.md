@@ -38,7 +38,10 @@ asking anything further. Otherwise capture whatever the user just supplied in co
 4. If the topic is genuinely unclear, ask **one** short question; otherwise just file it.
 5. Do not digest — that's `digest-brain`'s job. Just confirm what was saved and where.
 6. Committing is optional here, and only applies where the brain is inside a git working tree. If
-   the user asks to commit, use the consuming project's capture convention (see
+   the user asks to commit, **stage only the capture files this run wrote** — rule 29: read
+   `git status` first, stage them by explicit path, and re-read the staged diff before committing.
+   A capture is one or two new files; everything else in the worktree belongs to the human. Then
+   use the consuming project's capture convention (see
    [${CLAUDE_PLUGIN_ROOT}/brain/RULES.md](${CLAUDE_PLUGIN_ROOT}/brain/RULES.md) rule 13) — e.g.
    `capture <topic>` or `brain: capture <topic>`. Never `git init` a brain that isn't already a
    repository.

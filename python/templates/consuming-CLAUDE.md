@@ -53,8 +53,10 @@ on failure and print machine-readable output.*
 
 - **Coverage floor:** [80] — governs L1-14
 - **Lockfile check:** governs L0-11 and L1-19. It asserts the lockfile is *tracked*, not merely
-  present — an untracked lockfile satisfies neither item. Name your own file (`poetry.lock`,
-  `requirements.lock`); the command is the project's, the obligation is the framework's
+  present — an untracked lockfile satisfies neither item. Name your own file (`uv.lock`,
+  `poetry.lock`); the command is the project's, the obligation is the framework's. **L1-31 requires
+  a lockfile tool**, so a hand-maintained `requirements.txt` fails that item even where this command
+  passes — using one anyway is a project override with a stated reason, not a silent substitution
 - **Source root:** [`src/`]
 - **Test root:** [`tests/`]
 

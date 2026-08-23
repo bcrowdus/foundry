@@ -91,8 +91,11 @@ govern this skill**.
    **standalone**: the digest never sees the proposal, so "yes, both of those" is unusable — write
    "likes garlic sautéed with butter, in green beans." Rule 8 binds both files; a credential is
    `(credential omitted)` and nothing more.
-11. **Do not digest, and do not commit unless asked.** Same boundary as `brain-dump`. If asked, use
-    the project's capture convention (see
+11. **Do not digest, and do not commit unless asked.** Same boundary as `brain-dump`. If asked,
+    stage only the proposal files this run wrote — rule 29: read `git status` first, stage by
+    explicit path, and re-read the staged diff. A consultation writes into `proposals/` and nowhere
+    else, so anything staged from outside it is a mistake. Then use the project's capture
+    convention (see
     [${CLAUDE_PLUGIN_ROOT}/brain/RULES.md](${CLAUDE_PLUGIN_ROOT}/brain/RULES.md) rule 13).
 12. **Close honestly.** Say what was proposed and what was captured, in a sentence each. Do not
     promise that a proposal will change anything — nothing in `proposals/` is fact, and only a human

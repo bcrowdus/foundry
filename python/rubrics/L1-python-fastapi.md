@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Layer | 1 |
-| Version | 2.1.0 |
+| Version | 2.4.0 |
 | Applies to | Python 3.12+, FastAPI backends |
 | Owned by | The framework — a consuming project never edits this file |
 
@@ -26,7 +26,7 @@ clauses, single responsibility, meaningful names, small functions — stay in
 
 | ID | Title | Severity | Verify | Source |
 |---|---|---|---|---|
-| L1-01 | Ruff clean | blocker | gate | v1.0.0 |
+| L1-01 | Ruff clean | blocker | gate | v1.0.0, split 2026-08-23 |
 | L1-02 | Strict typing (pyright) | blocker | gate | v1.0.0, retargeted 2026-08-16 |
 | L1-03 | Pydantic at the API boundary | blocker | review | v1.0.0 |
 | L1-04 | Inbound models forbid extras | major | review | v1.0.0 |
@@ -44,8 +44,8 @@ clauses, single responsibility, meaningful names, small functions — stay in
 | L1-16 | No `print()` outside entry points | minor | gate | v1.0.0, split 2026-08-23 |
 | L1-17 | Parameterized queries | blocker | review | v1.0.0 |
 | L1-18 | Safe subprocess and automation input | blocker | review | v1.0.0 |
-| L1-19 | Locked environment | major | gate | v1.0.0 |
-| L1-20 | Type hints on every signature | blocker | gate | non-negotiable 1 |
+| L1-19 | Declared lockfile tracked | major | gate | v1.0.0, split twice 2026-08-23 |
+| L1-20 | Type hints on every signature the gate lints | blocker | gate | non-negotiable 1, scoped 2026-08-23 |
 | L1-21 | Constructor injection | blocker | review | non-negotiable 2 |
 | L1-22 | Interface declared for injected dependencies | major | review | non-negotiable 3 |
 | L1-23 | Named constants for meaningful literals | major | review | non-negotiable 4 |
@@ -54,6 +54,9 @@ clauses, single responsibility, meaningful names, small functions — stay in
 | L1-26 | Justified `Any` | major | review | split from L1-02, 2026-08-23 |
 | L1-27 | Mocked boundaries, no live network in unit tests | blocker | review | split from L1-13, 2026-08-23 |
 | L1-28 | Module loggers with deferred formatting | minor | review | split from L1-16, 2026-08-23 |
+| L1-29 | Python version pinned | major | review | split from L1-19, 2026-08-23 |
+| L1-30 | Justified `noqa` | minor | review | split from L1-01, 2026-08-23 |
+| L1-31 | Dependencies managed by a lockfile tool | major | review | split from L1-19, 2026-08-23 |
 
 **IDs L1-01 through L1-19 are stable across the v1.0.0 → v2.0.0 conversion.** Only L1-02's target
 changed. Existing Layer 2 and Layer 3 rubrics that reference them stay valid.
@@ -63,7 +66,9 @@ changed. Existing Layer 2 and Layer 3 rubrics that reference them stay valid.
 ## Requirements
 
 **L1-01 — Ruff clean.** `ruff check` passes with the repository's committed configuration and zero
-warnings. No inline `noqa` without a justification comment.
+warnings. Decided from ruff's exit status. The selected `RUF` rules include `RUF100`, so an unused
+`noqa` fails here; whether a *used* one carries a justification is **L1-30**, which no linter can
+decide.
 → [../guides/12-tooling.md](../guides/12-tooling.md)
 
 **L1-02 — Strict typing (pyright).** `pyright` passes with `typeCheckingMode` set explicitly to
@@ -144,9 +149,16 @@ consuming project's `CLAUDE.md`, defaulting to 80%, enforced in the mechanical g
 **L1-15 — pathlib for paths.** Filesystem paths use `pathlib.Path`. String concatenation or
 `os.path` joining for new code is prohibited.
 
-**L1-16 — No `print()` outside entry points.** `print()` is prohibited outside executable script
-entry points. Decided from ruff's output — the `T20` rules are selected in the gate config. The
-logger and formatting obligations are **L1-28**.
+**L1-16 — No `print()`.** Decided from ruff's output — the `T20` rules are selected in the gate
+config, with no exemption. An executable script entry point that legitimately prints declares a
+`per-file-ignores` entry for `T20` naming that file, which makes the exemption reviewable in the
+committed config rather than asserted in prose. The logger and formatting obligations are **L1-28**.
+
+> **Corrected 2026-08-23.** This item read *"prohibited outside executable script entry points"*
+> while the shipped ruff config selects `T20` everywhere. The mismatch ran the safe direction — the
+> gate was stricter than the rule — but it still put the audit in an impossible position: a `print`
+> in a CLI entry point fails the gate, and `rubric-audit` is forbidden from re-judging a gate item
+> by eye *in either direction*. The exemption now lives where the gate can see it.
 → [../guides/01-style.md](../guides/01-style.md)
 
 **L1-17 — Parameterized queries.** Where a database is used, all queries are parameterized —
@@ -158,13 +170,22 @@ prohibited.
 interpolated input. Browser automation never injects unsanitized external strings into
 `page.evaluate` or selectors.
 
-**L1-19 — Locked environment.** Python version is pinned and dependencies are managed through a
-lockfile tool (`uv` or `poetry`) committed to the repo. Concretely satisfies L0-11, and is decided
-the same way — from the **Lockfile** gate command, which asserts the file is tracked.
+**L1-19 — Declared lockfile tracked.** The lockfile the project declares is committed and tracked.
+Concretely satisfies L0-11, and is decided the same way — from the **Lockfile** gate command. That
+command proves one thing: a named file is tracked. It says nothing about which tool produced it
+(**L1-31**) or which interpreter will run (**L1-29**).
 → [../guides/12-tooling.md](../guides/12-tooling.md)
 
-**L1-20 — Type hints on every signature.** Every function parameter and return type is annotated,
-including `-> None`. Enforced by ruff's `ANN` rules plus pyright.
+**L1-20 — Type hints on every signature the gate lints.** Every function parameter and return type
+is annotated, including `-> None`, across every path the gate's linter covers. Enforced by ruff's
+`ANN` rules plus pyright.
+
+> **Scoped 2026-08-23.** The item read "every signature" while the shipped gate config exempts two
+> paths — `ANN201` under `tests/`, so a test function needs no return annotation, and `ALL` under
+> `alembic/versions/`, which is generated code. Both exemptions are deliberate and stated in
+> [../templates/pyproject-tooling.toml](../templates/pyproject-tooling.toml); the item's text now
+> matches them instead of claiming a reach the gate does not have. A project that narrows its own
+> exemptions widens this item with them, automatically.
 → [../guides/01-style.md](../guides/01-style.md)
 
 **L1-21 — Constructor injection.** No class constructs a concrete dependency inside itself. Every
@@ -210,6 +231,22 @@ call. Decided by reading the code; ruff's `G` rules catch some of this and are n
 verdict.
 → [../guides/01-style.md](../guides/01-style.md)
 
+**L1-29 — Python version pinned.** The interpreter version is pinned somewhere the project declares
+— a `.python-version` file, a `requires-python` bound narrow enough to be a pin rather than a floor,
+or a container base image. Decided by reading the declaration: no linter, type checker, or
+repository-state command observes which interpreter a contributor will actually run.
+→ [../guides/12-tooling.md](../guides/12-tooling.md)
+
+**L1-30 — Justified `noqa`.** Every inline `noqa` carries a justification comment saying why the
+rule is being suppressed here. Ruff decides whether a suppression is *used* (`RUF100`); no tool can
+decide whether it is *explained*, which is the part that matters when someone reads it a year later.
+
+**L1-31 — Dependencies managed by a lockfile tool.** Dependencies are resolved and pinned by a
+lockfile tool — `uv` or `poetry` — rather than by a hand-maintained list. Decided by reading the
+project's dependency configuration: a tracked file proves a file exists, never how it was produced
+or whether it is complete.
+→ [../guides/12-tooling.md](../guides/12-tooling.md)
+
 ---
 
 ## Non-negotiables that are deliberately not rubric items
@@ -231,6 +268,9 @@ would make the rubric less trustworthy, not more.
 
 | Date | Change |
 |---|---|
+| 2026-08-23 | v2.4.0. L1-16 corrected: it exempted entry points in prose while the gate config selects `T20` with no exemption, so a legitimate `print` in a CLI failed a gate the item said it passed. The exemption is now a declared `per-file-ignores` entry — the one place the audit is allowed to read. This is the inverse of the other gate mismatches: the item claimed *less* than the command enforced, which fails closed and is why it survived four rounds. |
+| 2026-08-23 | v2.3.0. Two more items claimed more than their command decides — found by review, not by `check_gate_coverage`, which verifies that a gate item *names* a command and cannot judge whether its prose has outgrown one. L1-01 asserted a justification comment on every `noqa`, which ruff cannot read; that half is **L1-30** (`review`), and L1-01 is exactly "ruff exits clean". L1-19 asserted `uv` or `poetry` specifically, which "a named file is tracked" cannot establish — and the consuming template contradicted it by offering `requirements.lock`; the tool obligation is **L1-31** (`review`), L1-19 is exactly "the declared lockfile is tracked", and the template no longer suggests a lockfile the rubric would fail. |
+| 2026-08-23 | v2.2.0. Two items still claimed more than their gate could decide, missed by the v2.1.0 pass. L1-19 asserted a pinned Python version, which the Lockfile command cannot observe — that half is now **L1-29** at `verify: review`, and L1-19 is exactly "the lockfile is tracked". L1-20 said "every signature" while the shipped ruff config exempts test return annotations and generated Alembic migrations; its text is now scoped to what the gate lints, with the exemptions named. No ID reused, no obligation dropped. |
 | 2026-08-23 | v2.1.0. Three `verify: gate` items carried obligations no gate command could decide, so each was split rather than reclassified — the mechanical half keeps its ID and its gate verdict, the judged half becomes a new item. L1-02 → **L1-26** (justified `Any`, review). L1-13 → **L1-27** (mocked boundaries, review); L1-13 itself moves from `gate` to `test`, which is what it always was. L1-16 → **L1-28** (module loggers and deferred formatting, review); L1-16 keeps the `print()` half, which ruff's `T20` does decide. L1-19 unchanged in substance; it now names the **Lockfile** gate command. No ID reused, no obligation dropped, no severity lowered. |
 | 2026-08-16 | v2.0.1. L1-14 reworded from coverage "of new or changed code" to a project-wide floor, matching the `--cov-fail-under` gate it is verified by. No item added, removed, or renumbered. |
 | 2026-08-16 | v2.0.0. Converted from `L1-python-fastapi.json` v1.0.0. L1-01..L1-19 keep their IDs and requirement text. L1-02 retargeted from mypy to pyright (see the correction note on that item). L1-20..L1-25 added, absorbing the six Pass/Fail-decidable non-negotiable rules from `CLAUDE.md`. Guide cross-links added to every item. |

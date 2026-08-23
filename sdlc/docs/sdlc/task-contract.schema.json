@@ -96,7 +96,21 @@
             ]
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "not": {
+          "properties": {
+            "verification": {
+              "const": "objective"
+            },
+            "status": {
+              "const": "awaiting_product_owner"
+            }
+          },
+          "required": [
+            "verification",
+            "status"
+          ]
+        }
       }
     },
     "review": {
@@ -278,6 +292,34 @@
               "decided_by",
               "status"
             ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "acceptance_criteria": {
+            "contains": {
+              "properties": {
+                "verification": {
+                  "const": "product_judgement"
+                }
+              },
+              "required": [
+                "verification"
+              ]
+            }
+          }
+        },
+        "required": [
+          "acceptance_criteria"
+        ]
+      },
+      "then": {
+        "properties": {
+          "risk": {
+            "const": "high_risk"
           }
         }
       }

@@ -11,6 +11,7 @@ or an orchestrator runs, under any agent runtime. Validate shape first with any 
 implementation, then run this.
 
 Run:  python3 validate_task_contract.py <contract.json> [more.json ...]
+      python3 validate_task_contract.py <contract.json> --previous-state qa
       cat contract.json | python3 validate_task_contract.py -
 
 Exit code 0 when every contract passes, 1 when any fails, 2 on a usage or parse error.
@@ -18,6 +19,7 @@ Exit code 0 when every contract passes, 1 when any fails, 2 on a usage or parse 
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -76,12 +78,24 @@ def check(contract: dict, *, previous_state: str | None = None) -> list[str]:
                     f"criterion {position} still awaits the Product Owner, but the item is Complete"
                 )
 
-    # 3. A High-risk item that reached Complete records how the decision was resolved.
-    if state == "complete" and contract.get("risk") == "high_risk":
+    # 3. A High-risk item that reached Complete records how the decision was resolved. So does any
+    #    item carrying a product-judgement criterion: work-items.md makes that High-risk precisely
+    #    because a person has to answer it, and "passing" is not that answer.
+    judged = [
+        position
+        for position, criterion in enumerate(criteria, start=1)
+        if criterion.get("verification") == PRODUCT_JUDGEMENT
+    ]
+    if state == "complete" and (contract.get("risk") == "high_risk" or judged):
         decision = contract.get("product_owner_decision") or {}
         if decision.get("status") != "recorded":
+            reason = (
+                f"criterion {judged[0]} needs a product judgement"
+                if judged
+                else "the item is High-risk"
+            )
             problems.append(
-                "High-risk item is Complete with no recorded Product Owner decision"
+                f"Complete with no recorded Product Owner decision, but {reason}"
             )
 
     # 4. An open decision and a moving item are contradictory: the point of the gate is that work
@@ -113,19 +127,23 @@ def _load(argument: str) -> tuple[str, dict]:
 
 
 def main(argv: list[str]) -> int:
-    if not argv:
-        print(__doc__.strip().splitlines()[-3].strip(), file=sys.stderr)
-        return 2
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("contracts", nargs="+", metavar="CONTRACT",
+                        help="paths to contract JSON files, or '-' for stdin")
+    # Where the item came from is the caller's knowledge, not the document's. Keeping it out of the
+    # file is what lets the same file pass shape validation, which forbids unknown properties.
+    parser.add_argument("--previous-state", default=None,
+                        help="the state this item moved from, to check the transition")
+    args = parser.parse_args(argv)
 
     failed = False
-    for argument in argv:
+    for argument in args.contracts:
         try:
             name, contract = _load(argument)
         except (OSError, json.JSONDecodeError) as exc:
             print(f"✘ {argument}: {exc}", file=sys.stderr)
             return 2
-        previous = contract.pop("_previous_state", None)
-        problems = check(contract, previous_state=previous)
+        problems = check(contract, previous_state=args.previous_state)
         if problems:
             failed = True
             print(f"✘ {name}: {len(problems)} problem(s)")

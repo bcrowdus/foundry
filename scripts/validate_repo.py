@@ -413,14 +413,36 @@ def check_portability() -> None:
 # Matched as whole arguments: `git add .standards/python` stages one explicit path and is fine,
 # while `git add .` stages the worktree. Substring matching cannot tell them apart.
 BROAD_STAGE_RE = re.compile(r"git\s+(?:add\s+(?:-A\b|--all\b|\.(?=[\s`'\"]|$))|commit\s+-a[m]?\b)")
-# Skills that commit. Each must carry the inspect-then-stage-by-path invariant, not merely avoid
-# the broad form — silence about staging is how the broad form gets chosen by default.
-COMMITTING_SKILLS = (
-    ROOT / "brain" / "skills" / "digest-brain" / "SKILL.md",
-    ROOT / "brain" / "skills" / "upgrade-brain" / "SKILL.md",
-    ROOT / "sdlc" / "skills" / "developer" / "SKILL.md",
-)
+# Anything that instructs a commit must carry the inspect-then-stage-by-path invariant, not merely
+# avoid the broad form — silence about staging is how the broad form gets chosen by default. This
+# is DISCOVERED rather than enumerated: a hand-maintained list of three skills missed three more
+# commit-capable paths (brain-dump, consult-brain, the digest prompt) for a whole release.
+# Chasing phrasings with a regex is a losing game — "if the user asks to commit, use…" and
+# "finish with a commit" read nothing alike. The rule instead: a document that mentions committing
+# at all must either carry the staging invariant or say plainly that it does not commit. Both are
+# cheap to write, and the second is already true of most skills.
+# Distinguishing "commit" the verb from "commit" the noun by regex is a losing game — "one commit
+# from being published" and "do not edit, archive, delete, or commit anything" both match anything
+# loose enough to catch "if the user asks to commit, use…". So the rule fails CLOSED instead: every
+# agent-facing file that mentions committing must either carry the staging invariant or appear
+# below with a reason. A hand-maintained list of committers failed open and missed three paths for
+# a release; a list of exemptions cannot, because a new file is caught until someone accounts for it.
+COMMIT_MENTION_RE = re.compile(r"\bcommit(?:s|ting)?\b", re.I)
 STAGE_INVARIANT = ("git status", "explicit path")
+COMMIT_SEARCH_DIRS = ("brain", "python", "sdlc")
+# An unqualified refusal exempts a file on its own — most read-only skills already say it.
+DISCLAIMS_COMMIT = ("do not commit", "does not commit", "never commit", "do not `git init`, and do not commit")
+# ...but a refusal with an exception is not a refusal. "Do not commit unless asked" describes a
+# skill that commits, and that phrasing is exactly how brain-dump and consult-brain went unnoticed.
+DISCLAIMER_EXCEPTIONS = ("unless asked", "if asked", "asks to commit", "asks you to commit")
+# Files reviewed and confirmed not to commit, where the wording does not match either pattern.
+COMMIT_EXEMPT = {
+    "brain/skills/review-brain/SKILL.md": "read-only; states it never commits",
+    "brain/skills/validate-brain/SKILL.md": "read-only preflight; states it never commits",
+    "brain/skills/query-brain/SKILL.md": "read-only; mentions the archive, does not write",
+    "sdlc/skills/foundry-doctor/SKILL.md": "read-only; 'commit' appears as a noun in its findings",
+    "python/agents/python-auditor.md": "states 'Never commit, push, or open a pull request'",
+}
 
 
 def check_commit_scope() -> None:
@@ -442,17 +464,34 @@ def check_commit_scope() -> None:
                         "explicit path (brain/RULES.md rule 29)"
                     )
 
-    for path in COMMITTING_SKILLS:
-        if not path.is_file():
-            fail(f"{path.relative_to(ROOT)}: missing")
+    agent_facing: list[Path] = []
+    for directory in COMMIT_SEARCH_DIRS:
+        base = ROOT / directory
+        if not base.is_dir():
             continue
-        text = flat(path.read_text())
-        missing = [token for token in STAGE_INVARIANT if token not in text]
-        if missing:
-            fail(
-                f"{path.relative_to(ROOT)}: commits without the staging invariant "
-                f"(missing {missing}) — see brain/RULES.md rule 29"
-            )
+        agent_facing.extend(sorted(base.glob("*/skills/*/SKILL.md")))
+        agent_facing.extend(sorted(base.glob("skills/*/SKILL.md")))
+        agent_facing.extend(sorted((base / "prompts").glob("*.md")))
+        agent_facing.extend(sorted((base / "agents").glob("*.md")))
+
+    for md in agent_facing:
+            text = flat(md.read_text())
+            if not COMMIT_MENTION_RE.search(text):
+                continue
+            if str(md.relative_to(ROOT)) in COMMIT_EXEMPT:
+                continue
+            lowered = text.lower()
+            if any(p in lowered for p in DISCLAIMS_COMMIT) and not any(
+                p in lowered for p in DISCLAIMER_EXCEPTIONS
+            ):
+                continue
+            missing = [token for token in STAGE_INVARIANT if token not in text]
+            if missing:
+                fail(
+                    f"{md.relative_to(ROOT)}: mentions committing without the staging invariant "
+                    f"(missing {missing}) — carry brain/RULES.md rule 29, or say plainly that "
+                    "this skill does not commit"
+                )
 
 
 # `${CLAUDE_PLUGIN_ROOT}` is an environment variable only inside the skill loader. In a Bash
@@ -477,6 +516,52 @@ def check_shell_commands() -> None:
                         "${CLAUDE_PLUGIN_ROOT}, which is empty outside the skill loader — "
                         "write the resolved path into the command instead"
                     )
+
+
+# A `verify: gate` item is decided by reading tool output. When such an item's text grows past what
+# the tool observes, the audit reports Pass for an obligation nothing examined — measured three
+# times (L0-08 twice, L1-19 once). Every gate item must appear in the mapping table in
+# rubrics/README.md, which forces the question "which command decides this?" at edit time.
+RUBRIC_FILES = ("python/rubrics/L0-universal.md", "python/rubrics/L1-python-fastapi.md")
+RUBRIC_README = ROOT / "python" / "rubrics" / "README.md"
+ITEM_ROW_RE = re.compile(r"^\|\s*(L[01]-\d{2})\s*\|[^|]*\|[^|]*\|\s*(gate|test|review)\s*\|", re.M)
+COVERAGE_HEADING = "## Which command decides each `verify: gate` item"
+
+
+def check_gate_coverage() -> None:
+    """Every `verify: gate` item names the command that decides it, and vice versa."""
+    gate_items: set[str] = set()
+    for name in RUBRIC_FILES:
+        path = ROOT / name
+        if not path.is_file():
+            fail(f"{name}: missing")
+            continue
+        rows = ITEM_ROW_RE.findall(path.read_text())
+        if not rows:
+            fail(f"{name}: no rubric item rows parsed — has the item table changed shape?")
+        gate_items.update(item for item, mode in rows if mode == "gate")
+
+    if not RUBRIC_README.is_file():
+        fail("python/rubrics/README.md: missing")
+        return
+    text = RUBRIC_README.read_text()
+    if COVERAGE_HEADING not in text:
+        fail(f"python/rubrics/README.md: no '{COVERAGE_HEADING}' section")
+        return
+    section = text[text.index(COVERAGE_HEADING):]
+    section = section[: section.index("\n---")] if "\n---" in section else section
+    mapped = set(re.findall(r"^\|\s*(L[01]-\d{2})\s*\|", section, re.M))
+
+    for item in sorted(gate_items - mapped):
+        fail(
+            f"python/rubrics/README.md: {item} is `verify: gate` but names no deciding command "
+            "— add a row saying which command settles it and what that command observes"
+        )
+    for item in sorted(mapped - gate_items):
+        fail(
+            f"python/rubrics/README.md: the gate-coverage table lists {item}, which is no longer "
+            "`verify: gate` — remove the row"
+        )
 
 
 def check_relative_links() -> None:
@@ -622,6 +707,7 @@ def main() -> int:
     check_portability()
     check_commit_scope()
     check_shell_commands()
+    check_gate_coverage()
     check_brain_invariants()
     if errors:
         print(f"✘ {len(errors)} problem(s):\n")

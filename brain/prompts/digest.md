@@ -79,5 +79,9 @@ the working summary):
   YYYY-MM-DD.` — rather than deleting the file (rule 1). Where none exists and no `gaps.md` exists
   either, create nothing (rule 12). No secrets in it, same as any page (rule 8).
 - Where the brain is inside a git working tree, finish with a commit: `digest YYYY-MM-DD` (or the
-  consuming project's prefixed variant). Where it isn't, skip the commit and say so in the report;
-  never `git init` on the human's behalf.
+  consuming project's prefixed variant). **Commit only what the digest wrote** — rule 29: read
+  `git status` first, stage the curated pages, the moved captures, the gap sheet, and the ledger by
+  explicit path, and re-read the staged diff before committing. Where a page you own already carried
+  uncommitted changes this run did not write, leave everything unstaged and report it. Where the
+  brain isn't in a working tree, skip the commit and say so in the report; never `git init` on the
+  human's behalf.
