@@ -8,8 +8,10 @@ recommended fixes"
 Every finding below was re-checked against the files before it was planned. Where the review's claim
 was confirmed, the verifying file and line is cited. No finding was found to be wrong.
 
-**Status:** Phases 1, 2, and 3 are **complete** (2026-08-23). Phase 4 findings 13 and 14 are closed;
-finding 1 (the release cut) is the only one left, and is now the highest-priority item in the file. Completed steps are marked `[x]`; the
+**Status:** All 15 findings are addressed (2026-08-23). Phases 1–3 are complete; Phase 4 findings 13
+and 14 are closed, and finding 1 is bumped to `1.4.0` with a release checklist — the tag and the
+clean-cache reinstall are yours to run. Two things are deliberately not built: the consuming-project
+fixture (finding 12) and the role-card prose comparison (finding 10). Completed steps are marked `[x]`; the
 Summary table carries a Status column per finding.
 
 ## Decisions recorded
@@ -73,7 +75,7 @@ different ruleset to a different project in the same solution.
 | 12 | No consuming-project doctor | ✅ Done — Phase 3 | 3 | Yes | Answered: `foundry-doctor`, six areas |
 | 15 | Descriptive plugin-root mentions in governance docs | ✅ Done — Phase 3 | 3 | Yes | Answered: yes, with a change-log exemption |
 | 10 | Generated-agent rendering is model-interpreted | ✅ Done — Phase 3 | 3 | Yes | Answered: stdlib renderer, no dependency |
-| 1 | Release version and installed-cache integrity | ⛔ **Now urgent** — stale cache confirmed | 4 | Version bump only | **Open** — your release call |
+| 1 | Release version and installed-cache integrity | 🔨 Bumped to `1.4.0` — awaiting tag and reinstall | 4 | Bump and checklist done | Answered: `1.4.0` |
 | 14 | Plugin-agent path expansion unproven | ✅ Done — Phase 4 | 4 | Yes, once you ran it | Answered: it resolves; no change needed |
 | 13 | `claude plugin validate --strict` not a hard gate | ✅ Done — Phase 4 | 4 | Yes, once you supplied the run | Answered by evidence |
 
@@ -475,15 +477,24 @@ it." Refreshing helps only if the version string changes: Claude caches by versi
 that still reads `1.3.0` can legitimately keep the directory it already has. That is the 1.0.0 →
 1.0.1 lesson repeating. The fix is **bump first, then reinstall** — in that order.
 
-| Step | Who |
-|---|---|
-| Bump both manifests to `1.4.0` — three phases of changes, including new rubric items and a new skill, is a minor bump rather than a patch | Me, on your word |
-| `git tag v1.4.0` and push | **You** — releasing is yours to authorize |
-| Reinstall and re-run the M6 check against the refreshed cache | **You** |
+| # | Step | Who | State |
+|---:|---|---|---|
+| 1 | Bump both manifests to `1.4.0` — new rubric items and a new skill make this a minor bump, not a patch | Me | ✅ done |
+| 2 | Run both validators | Me | ✅ both pass |
+| 3 | Tag the bump commit and push the tag | **You** — releasing is outward-facing | ⬜ |
+| 4 | Install into a clean cache and diff it against the working tree | **You** | ⬜ |
 
-- [ ] A release checklist in the repo — bump both manifests, run `validate_repo.py`, tag,
-      clean-cache install, smoke check. The same class of defect has now occurred three times
-      (1.0.0→1.0.1, the 1.3.0 fix commits, and this).
+- [x] A release checklist in the repo — [releasing.md](releasing.md). The same class of defect has
+      now occurred three times (1.0.0→1.0.1, the 1.3.0 fix commits, and the stale cache measured
+      2026-08-23), so the order is written down with the incident behind each step.
+
+**The tag is not what refreshes an installed copy — the version field is.** Worth stating plainly,
+because conflating them is how someone tags a release, reinstalls, and finds the cache unchanged.
+The tag is for people: diffing two releases, checking out what a machine runs, answering "what was
+in 1.3.0?" later. Both are worth doing, for different reasons.
+
+`v1.2.0` and `v1.3.0` are deliberately not backfilled — `1.3.0` was carried by three different
+trees, so a retroactive tag would have to pick one and imply a boundary that never existed.
 
 ### 14. Prove the plugin-owned auditor's path behavior — done, and the fix is not needed
 
@@ -571,17 +582,16 @@ and a sentence explaining the Claude binding is exactly where the binding *shoul
 
 ## Decisions needed from you
 
-Every decision blocking Phases 1–3 is answered and recorded in the table at the top. One remains:
+**None.** Every decision is answered and recorded in the table at the top.
 
-| # | Question | Blocks |
-|---:|---|---|
-| 1 | Cut `1.3.1` now so the pilot can start, or hold one release covering Phases 1–3? Phases 1–3 are all in, so a single `1.4.0` is now the cleaner cut | Finding 1 |
-
-Also outstanding, and yours rather than mine:
+Outstanding actions, all yours rather than mine:
 
 | # | Action | Why it needs you |
 |---:|---|---|
-| 2 | Decide whether the consuming-project fixture (finding 12) is worth building | It is the one deliberate gap left in Phase 3 |
+| 1 | Tag `v1.4.0` on the bump commit and push it | Releasing is outward-facing |
+| 2 | Reinstall into a clean cache and diff it against the working tree — [releasing.md](releasing.md) step 4 | Needs the installed copy; it is what closes the stale-cache defect |
+| 3 | Settle the M6 mechanism: ask the auditor whether its own system prompt holds the literal `CLAUDE_PLUGIN_ROOT` or a path starting `/Users/` | One question in an interactive session, and it decides whether the path works or was recovered by inference |
+| 4 | Decide whether the consuming-project fixture (finding 12) is worth building | It is the one deliberate gap left in Phase 3 |
 
 ## What I cannot do, and why
 
