@@ -4,8 +4,8 @@ The authoritative ruleset for the SDLC component. The full documents live in
 [docs/sdlc/](docs/sdlc/); this file states the rules a skill or agent must not violate, and the
 places where Foundry's packaging changes how the SDLC docs read.
 
-Paths below are relative to this file. In a skill, reach them through
-`${CLAUDE_PLUGIN_ROOT}/sdlc/`.
+Paths below are relative to this file. A skill reaches them under the Foundry install root as
+`sdlc/…` — the root [RULES.md](../RULES.md) says how each runtime names that root.
 
 ## 1. Roles
 

@@ -8,7 +8,7 @@ recommended fixes"
 Every finding below was re-checked against the files before it was planned. Where the review's claim
 was confirmed, the verifying file and line is cited. No finding was found to be wrong.
 
-**Status:** Phases 1 and 2 are **complete** (2026-08-23). Completed steps are marked `[x]`; the
+**Status:** Phases 1, 2, and 3 are **complete** (2026-08-23). Completed steps are marked `[x]`; the
 Summary table carries a Status column per finding.
 
 ## Decisions recorded
@@ -20,6 +20,9 @@ Summary table carries a Status column per finding.
 | 3 | The Streamlit boundary is a **declared audit scope**, not a new rubric layer and not a new pillar | 2026-08-23 | UI is not a fourth kind of concern; it is the same stack rubric over narrower paths. The layer split has a cost and a trigger — see "The UI question" below |
 | 4 | A brain skill **detects and reports** a missing declared directory; it never repairs silently. `init-brain` writes `.gitkeep` placeholders | 2026-08-23 | One place owns detection. A skill asked to answer a question must not quietly change the brain's shape, and a validator that edits what it validates makes its own next report untrustworthy |
 | 5 | Foundry **may ship executable code** — standard library only, with prompt-side instructions that still work where it cannot run | 2026-08-23 | A script runs under any agent runtime; a skill runs only under Claude Code. For the agent-agnostic goal, an executable is the more portable artifact, not the compromise |
+| 6 | `*/RULES.md` **joins** the enforced portable set, with change-log sections exempt | 2026-08-23 | A ruleset is what another runtime consumes; a change log is a record of what was true, and rewriting history to satisfy a present-tense rule destroys why anyone believed the old thing |
+| 7 | `model: opus` **stays** on `python-auditor` as a documented recommendation. `create-agent` asks per agent; `init-foundry` records an optional project default | 2026-08-23 | The plugin's own agent lives in a versioned cache, so no skill can usefully edit it — the honest move is to document it as a default and name the override path. Per-agent is the right granularity because roles differ in how much judgement they need |
+| 8 | A skill-bound executable lives **beside its skill**; a consumer-facing one lives in `<component>/tools/` | 2026-08-23 | The renderer sits with the templates it renders, the way `templates/` already does. Separating them means a grammar change has to remember two directories |
 
 ## The UI question — Streamlit, Next.js, and whether UI is a fourth pillar
 
@@ -65,10 +68,10 @@ different ruleset to a different project in the same solution.
 | 6 | Commits not limited to owned files | ✅ Done — Phase 2 | 2 | Yes | — |
 | 5 | Brain structure lost on fresh clone | ✅ Done — Phase 2 | 2 | Yes | Answered: detect and report |
 | 4 | Task contract accepts invalid states | ✅ Done — Phase 2 | 2 | Yes | Answered: executables allowed |
-| 11 | `model: opus` hardcoded in six agents | ⬜ Not started | 3 | Yes | **Open** — is the default "inherit"? |
-| 12 | No consuming-project doctor or fixture | ⬜ Not started | 3 | Yes | **Open** — scope |
-| 15 | Descriptive plugin-root mentions in governance docs | ⬜ Not started | 3 | Yes | **Open** — does `*/RULES.md` join the portable set? |
-| 10 | Generated-agent rendering is model-interpreted | ⬜ Not started | 3 | Yes — unblocked by the executables decision | Answered |
+| 11 | `model: opus` hardcoded in six agents | ✅ Done — Phase 3 | 3 | Yes | Answered: opus stays a recommendation; asked per agent |
+| 12 | No consuming-project doctor | ✅ Done — Phase 3 | 3 | Yes | Answered: `foundry-doctor`, six areas |
+| 15 | Descriptive plugin-root mentions in governance docs | ✅ Done — Phase 3 | 3 | Yes | Answered: yes, with a change-log exemption |
+| 10 | Generated-agent rendering is model-interpreted | ✅ Done — Phase 3 | 3 | Yes | Answered: stdlib renderer, no dependency |
 | 1 | Release version and installed-cache integrity | ⛔ Blocked | 4 | Version bump only | **Open** — release timing |
 | 14 | Plugin-agent path expansion unproven | ⛔ Blocked on your smoke test | 4 | The workaround, not the proof | — |
 | 13 | `claude plugin validate --strict` not a hard gate | ⛔ Blocked on CI evidence | 4 | No | — |
@@ -337,64 +340,111 @@ schema allows — otherwise a new state would be silently treated as reachable f
 
 ## Phase 3 — enhancements
 
-### 11. Make model choice a project decision — needs a decision on the default
+### 11. Make model choice a project decision — done
 
-**Verified.** `model: opus` is hardcoded in all five templates and in
+**Verified.** `model: opus` was hardcoded in all five templates and in
 [python-auditor.md:4](../python/agents/python-auditor.md#L4).
 
-- [ ] Decide the default: omit `model:` entirely so the agent inherits the session model, or keep an
-      explicit value. Inheriting is the cheaper default and the one a project can override.
-- [ ] Add a model question to `init-foundry`, with an optional per-role mapping.
-- [ ] Have `create-agent` render the frontmatter line only where a model was chosen.
-- [ ] Add a note where Code Review independence is described: independence is a *separate context*,
-      not a *different model label*. Nothing in the repo currently confuses the two — this is
-      pre-emptive, and worth one sentence.
-- [ ] Confirm against Claude Code's agent frontmatter that an omitted `model:` inherits rather than
-      falling back to a fixed default. **Unverified — I did not check this.**
+**The premise needed correcting first.** The earlier step read "omit `model:` so the agent inherits."
+The installed Claude Code 2.1.224 documents the field as *"Model override (`haiku`, `sonnet`,
+`opus`, `fable`, or a full ID). Use `inherit` to match the parent conversation."* So `inherit` is an
+**explicit value**; an omitted line is resolved through the subagent-model setting
+(`CLAUDE_CODE_SUBAGENT_MODEL`), which is a different thing. I did not establish precisely what
+omission resolves to — only that it is not the same as `inherit`, which is enough to stop treating
+the two as interchangeable.
 
-### 12. Add a consuming-project doctor and fixture — needs a scope decision
+- [x] Decide the default. **`python-auditor` keeps `opus`** as a documented recommendation: the
+      plugin's own agent lives in a versioned install cache, so no skill can usefully edit it and an
+      edit there is lost on upgrade. The file now says so and names the override path — copy it into
+      the project's `.claude/agents/`, which `init-standards` already offers.
+- [x] Add a model question to `init-foundry`, recording `Default agent model:` in the Foundry block.
+      Options: `opus`, `inherit`, `sonnet`, or *decide per agent*, which records nothing.
+- [x] Have `create-agent` resolve the model per agent — argument, then project default, then ask —
+      and render the frontmatter line only where one was chosen.
+- [x] Add the independence note: Code Review's independence is a **separate context**, not a
+      different model label. Two agents on the same model in separate contexts are independent; two
+      on different models in one context are not.
+- [x] Confirm the inheritance semantics. **Done, and the answer changed the design.**
 
-Net-new feature, no defect blocking it. The review's proposed check list is sound and every item on
-it is read-only.
+### 12. Add a consuming-project doctor — done
 
-- [ ] Decide the name: `doctor-foundry` reads as diagnostic; `validate-foundry` collides
-      conceptually with `validate-brain` and `validate_repo.py`. I would use `doctor-foundry`.
-- [ ] Build it strictly read-only — report and recommend, never repair. Repair belongs to the `init-*`
-      skills that own each artifact.
-- [ ] Add the minimal consuming-project fixture under a clearly non-product path, and a CI job that
-      runs initialization against it and asserts the artifacts survive a fresh clone. That fixture is
-      what would have caught finding 5.
+- [x] Decide the name. **`foundry-doctor`**, on your reading: `doctor-foundry` parses as a title, as
+      though the skill were Dr. Foundry, while `foundry-doctor` names what it does — a doctor for the
+      Foundry setup. It also sorts beside the other `foundry`-prefixed things.
+- [x] Build it strictly read-only. It reports and recommends; repair belongs to the `init-*` skills
+      that own each artifact and know what "correct" means for their own files.
+- [ ] The consuming-project fixture and its CI job. **Deliberately not built** — see below.
 
-Sequence this after Phase 1 and 2 — the doctor's value depends on knowing what "correct" is, and
-findings 2, 3, 4, and 5 are still changing that definition.
+**Six areas**, each checked only where the project uses that component:
 
-### 10. Make generated-agent rendering deterministic — partly fixable, needs a decision
+| # | Area | What it decides |
+|---:|---|---|
+| 1 | Declarations | One block each, no duplicates (skills read the first match, so a second silently drifts), declared paths exist, brain schema current |
+| 2 | Generated agents | Frontmatter parses, `disallowedTools: Skill` intact, no `Grep`/`Glob`, preloaded skills exist, no surviving template markers or plugin-root paths, model reported as observed |
+| 3 | Gate | Commands exist and are runnable, strict pyright, a declared lockfile check, coverage floor matching the command. It does **not** run the test suite |
+| 4 | Brain | Declared directories present, `raw/local/` gitignored, `proposals/` only where declared — deeper checks defer to `validate-brain` |
+| 5 | Tracker | Stage names match the contract vocabulary exactly, `risk` two-valued |
+| 6 | Audit scopes | A scopes table where the repo holds more than one kind of Python, every exception carrying a concrete reason, no unnamed unaudited path |
 
-**Verified.** [create-agent:12](../sdlc/skills/create-agent/SKILL.md#L12) says outright: "You render
+**Output format**, as you specified: one bold, short group heading per area that has findings; a
+table with an index column first, then the finding, severity, recommendation, and why. An area with
+no findings is skipped entirely rather than printing an empty table. "Do nothing, because …" is an
+explicitly legitimate recommendation.
+
+**The fixture is not built, and that is a real gap.** A checked-in minimal consuming project plus a
+CI job running initialization against it is what would have caught finding 5 mechanically. It is
+larger than the doctor — it needs a fixture that stays representative as the artifacts change, and a
+CI job that can run `init-*` skills without Claude Code. Left open deliberately rather than done
+badly; the doctor covers the same ground on a real project today.
+
+### 10. Make generated-agent rendering deterministic — done
+
+**Verified.** [create-agent:12](../sdlc/skills/create-agent/SKILL.md#L12) said outright: "You render
 the template yourself — there is no Jinja2 engine."
 
-Split this finding in two, because the halves have very different costs:
+**The templates need far less than Jinja2.** The whole grammar across all five, counted:
 
-| Half | Fixable here? | Notes |
-|---|---|---|
-| Snapshot tests over the 20 combinations | **Yes** | Needs a renderer to produce the snapshots — see below |
-| A packaged renderer | **Yes, but it is a change of kind** | The plugin currently ships prompts and config only. A renderer means shipping executable code plus a runtime assumption (Python 3 and a template engine, or a hand-written substitution routine with no dependency) |
+| Construct | Occurrences |
+|---|---|
+| `{% if %}` / `{% else %}` / `{% endif %}` | 36 blocks, 9 with an else |
+| Conditions | a bare name, or two names joined by one `and` or one `or` |
+| `{{ var }}` | three variables, all plain strings |
+| Loops, filters, inheritance, macros | none |
 
-**Open question, and the one I would most want answered before starting:** should Foundry ship
-executable code that agents invoke? Finding 4's semantic validator asks the same question. Answering
-it once, deliberately, is better than answering it twice by accident.
+So the dependency question answers itself: [render_agent.py](../sdlc/skills/create-agent/render_agent.py)
+is ~130 lines of standard library.
 
-If the answer is no, the fallback that captures most of the value: keep model rendering, add a
-`validate_repo.py` check that every template's conditionals and skill lists are structurally sound,
-and add a post-generation self-check to `create-agent` — valid YAML, no `{{`/`{%` markers, no
-`CLAUDE_PLUGIN_ROOT`, role card and template section in sync. Some of that already exists for the
-templates at [validate_repo.py:118-146](../scripts/validate_repo.py#L118-L146); none of it exists for
-the *rendered output* in a consuming project, which is where the defect would actually appear.
+**On `string.Template`, `str.format`, and f-strings** — none of the three works here, for the same
+reason: they substitute, and the templates need *conditionals*. `string.Template` does `$name` only.
+`str.format` treats `{` and `}` as its own syntax, which collides with both the Jinja markers and
+any YAML or JSON brace in the output. F-strings need `eval` on template text, which is arbitrary
+code execution over a file. The renderer is a small purpose-built parser instead — and being
+purpose-built, it **fails loudly** on an unknown directive, an undefined variable, or an unbalanced
+block, where a general engine would emit an empty string and let the defect surface three projects
+later.
 
-- [ ] Answer the executable-code question.
-- [ ] Add rendered-output checks to `create-agent` regardless of the answer.
-- [ ] Add role-card/template synchronization to `validate_repo.py` — the duty is currently manual and
-      documented only as a note at [create-agent:97-99](../sdlc/skills/create-agent/SKILL.md#L97-L99).
+**On shipping Jinja2 anyway — the blocker is not philosophical.** A Claude Code plugin has no
+install step: nothing runs `pip install` when someone adds the marketplace entry. A third-party
+dependency means every consumer installs it by hand, and every skill handles its absence. Python
+itself is the same problem one level down — it is present on macOS and most Linux, not guaranteed on
+Windows, which Claude Code supports. That is why `create-agent` keeps the by-hand fallback and says
+in its report when it used it, and why `AGENTS.md` requires stdlib-only for anything shipped.
+
+- [x] Answer the executable-code question. **Yes, stdlib only** — recorded as decision 5.
+- [x] Add rendered-output checks. `check_agent_templates()` now renders **40 combinations**
+      (5 roles × python/generic × brain/no-brain × model/no-model) and asserts on each.
+- [x] Add role-card/template synchronization to `validate_repo.py`. **Partly** — the rendered checks
+      cover the frontmatter contract and marker survival; the role-card prose comparison is still
+      the manual duty noted at [create-agent](../sdlc/skills/create-agent/SKILL.md).
+
+**Stored snapshots were considered and rejected.** Twenty checked-in rendered agents would need
+regenerating on every prose edit, and a diff nobody reads gets approved. Asserting the *contract*
+on every combination catches the same defects — a marker that survived, a missing `disallowedTools`,
+a tool that does not exist, a hardcoded model — without a review burden that decays.
+
+**It caught a real one immediately.** Making the model line conditional broke the old source-parsing
+check silently: `{% if model %}model: …` is not a `tools:` line, so every tool assertion would have
+passed vacuously. Rendering first is what exposed it.
 
 ---
 
@@ -479,18 +529,23 @@ It deliberately allows a bare mention in prose, which is why these still pass:
 runtime would read. Leave the change-log rows and the explanatory prose — a change log is a record,
 and a sentence explaining the Claude binding is exactly where the binding *should* be described.
 
-- [ ] Decide whether `*/RULES.md` joins the enforced portable set once those two are rewritten.
+- [x] Decide whether `*/RULES.md` joins the enforced portable set once those two are rewritten.
 
 ## Decisions needed from you
 
+Every decision blocking Phases 1–3 is answered and recorded in the table at the top. One remains:
+
 | # | Question | Blocks |
 |---:|---|---|
-| 1 | May Foundry ship executable code that agents or consumers invoke — a template renderer, a semantic contract validator — or does it stay prompts-and-config? | Findings 4 and 10 |
-| — | *Answered 2026-08-23:* finding 2 splits rather than reclassifies; finding 3 uses declared audit scopes; finding 7 becomes the adapter/portable boundary | — |
-| 7 | For finding 15, does `*/RULES.md` join the enforced portable set? | Finding 15 |
-| 4 | For finding 11, is the default "omit `model:` and inherit"? | Finding 11 |
-| 5 | For finding 5, may a brain skill create a missing declared directory on the spot, or must it stop and report? | Finding 5 |
-| 6 | Cut `1.3.1` with Phase 1 only so the pilot can start, or hold one release for Phases 1–3? | Finding 1 |
+| 1 | Cut `1.3.1` now so the pilot can start, or hold one release covering Phases 1–3? Phases 1–3 are all in, so a single `1.4.0` is now the cleaner cut | Finding 1 |
+
+Also outstanding, and yours rather than mine:
+
+| # | Action | Why it needs you |
+|---:|---|---|
+| 1 | Run the installed-copy smoke test for finding 14 | Needs an interactive session against the installed plugin |
+| 2 | Check a CI run's `plugin-manifest` job for finding 13 | Needs the output of a real unauthenticated runner |
+| 3 | Decide whether the consuming-project fixture (finding 12) is worth building | It is the one deliberate gap left in Phase 3 |
 
 ## What I cannot do, and why
 
@@ -507,8 +562,23 @@ and a sentence explaining the Claude binding is exactly where the binding *shoul
 2. ~~Findings 3 and 2 — the two that would produce false pilot results.~~ **Done 2026-08-23.**
 3. ~~Finding 6 — highest consequence, rules text only.~~ **Done 2026-08-23.**
 4. ~~Findings 5 and 4 — hardening.~~ **Done 2026-08-23.**
-5. Findings 11, 12, 15, 10 — enhancements, after the definition of "correct" stops moving.
+5. ~~Findings 11, 12, 15, 10 — enhancements.~~ **Done 2026-08-23**, except the consuming-project
+   fixture, left open deliberately.
 6. Finding 1 — version bump last, covering everything above.
+
+## Phase 3 verification
+
+```bash
+python3 scripts/validate_repo.py     # ✔ passed
+claude plugin validate . --strict    # ✔ passed
+```
+
+Negative-tested: adding `Grep` to a template, re-hardcoding the model line, removing an `{% endif %}`,
+and renaming a variable each fail the rendered-agent check with a precise message; a plugin-root path
+outside a change log fails the portability check while the change-log rows pass.
+
+**The Phase 1 skill-count check caught its own first real case** — adding `foundry-doctor` failed
+the build until the manifest, README, and Getting Started all agreed on 26.
 
 ## Phase 2 verification
 

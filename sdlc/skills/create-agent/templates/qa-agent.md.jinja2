@@ -1,8 +1,8 @@
 ---
 name: {{ role_name }}
 description: "{{ role_display_name }}: verify acceptance criteria have evidence and decide whether the item can complete."
-model: opus
-tools: Read, Bash
+{% if model %}model: {{ model }}
+{% endif %}tools: Read, Bash
 disallowedTools: Skill
 skills:
   - foundry:qa

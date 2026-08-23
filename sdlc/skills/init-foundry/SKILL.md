@@ -38,6 +38,11 @@ Use `AskUserQuestion`. Do not ask about a component that is not installed.
 - **Brain** (single): set up knowledge capture, or not.
 - **Project context** (free text): domain, constraints, testing approach. Skip if the user already
   supplied it in `$ARGUMENTS`.
+- **Default agent model** (single): `opus` — the framework's recommendation, and the right default
+  for judgement-heavy roles; `inherit` — every agent matches whatever model the session runs;
+  `sonnet` — cheaper, reasonable for mechanical roles; or **decide per agent**, which records no
+  default and makes `create-agent` ask each time. This is a default, not a lock: `create-agent`
+  takes a model per agent, and any generated file can be edited afterwards.
 
 ## 3. Act, in this order
 
@@ -47,7 +52,8 @@ Use `AskUserQuestion`. Do not ask about a component that is not installed.
    the gitignore line, and the `CLAUDE.md` brain-root declaration; do not create `raw/`, `wiki/`,
    or `archive/` by hand.
 3. **Agents** — invoke `create-agent` once per selected role, passing the stack, the brain choice,
-   and the project context.
+   the project context, and the default model where one was chosen. Where the user chose *decide
+   per agent*, pass nothing and let `create-agent` ask.
 4. **Project configuration** — merge the block below into the project's `CLAUDE.md`. Merge; never
    overwrite a file that already has content.
 5. **Tracker** — mention `/init-tracker` in the report if the project uses a GitHub Project board.
@@ -68,11 +74,18 @@ This project uses Foundry for agentic SDLC.
 
 **Project context:** <context>
 
+**Default agent model:** <model, or "per agent" where the user chose to decide each time>
+
 Precedence: this file outranks Foundry's own rules. See `RULES.md` in the plugin for how the
 brain, python, and sdlc components arbitrate between themselves.
 
 Generated agents are in `.claude/agents/`. Each has its role skill preloaded and the `Skill` tool
 denied, so an agent follows its own role and cannot reach for another.
+
+The model on each agent is a project decision and can be edited in the file. Code Review's
+independence comes from running in a **separate context**, not from a different model — two agents
+on the same model in separate contexts are independent; two on different models in one context are
+not.
 
 To regenerate an agent or add a role: `/create-agent <role> <stack>`
 ```

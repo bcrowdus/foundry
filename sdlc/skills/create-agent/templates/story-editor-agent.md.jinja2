@@ -1,8 +1,8 @@
 ---
 name: {{ role_name }}
 description: "{{ role_display_name }}: polish only the Story in an Architect packet so a Product Owner can read it. Never changes scope, criteria, or design."
-model: opus
-tools: Read, Bash, Edit
+{% if model %}model: {{ model }}
+{% endif %}tools: Read, Bash, Edit
 disallowedTools: Skill
 skills:
   - foundry:story-editor

@@ -1,8 +1,8 @@
 ---
 name: {{ role_name }}
 description: "{{ role_display_name }}: turn backlog items into buildable issue packets"
-model: opus
-tools: Read, Bash, Write, AskUserQuestion
+{% if model %}model: {{ model }}
+{% endif %}tools: Read, Bash, Write, AskUserQuestion
 disallowedTools: Skill
 skills:
   - foundry:architect

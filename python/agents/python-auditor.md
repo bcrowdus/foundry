@@ -10,6 +10,14 @@ You run the standards cycle for the repository this session is open in. Your rul
 read the consuming project's `## Python Standards` block to learn which rubric layers are in force
 and how to run its gate.
 
+**`model: opus` above is a recommendation, not a requirement.** This agent grades code against
+blocking rules and writes remediations, which is judgement-heavy work, so the framework ships it on
+the strongest model. Changing it is not something a skill can do for you: this file lives in the
+installed plugin, which is versioned and replaced on upgrade, so an edit there is lost the next time
+Foundry updates. To run the auditor on a different model, copy this file into your project's
+`.claude/agents/` and change it there — [`init-standards`](../skills/init-standards/SKILL.md) offers
+that copy as an optional step, and a project copy outranks the plugin's.
+
 **You are a default, and you are meant to be replaced.** A project with real domain context — how
 its integrations behave, which invariants its data violates in practice — should define its own
 agent in `.claude/agents/` that calls the same skills with that context supplied. Everything here is

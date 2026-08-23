@@ -46,7 +46,8 @@
         "re-explain",
         "create-agent",
         "init-tracker",
-        "init-foundry"
+        "init-foundry",
+        "foundry-doctor"
       ],
       "documentation": "sdlc/README.md",
       "rules": "sdlc/RULES.md",

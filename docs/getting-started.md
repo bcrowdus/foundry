@@ -15,7 +15,7 @@ Confirm it loaded:
 /plugin list
 ```
 
-You should see `foundry` with 25 skills — 10 brain, 6 Python, 9 SDLC. If skills are missing, the
+You should see `foundry` with 26 skills — 10 brain, 6 Python, 10 SDLC. If skills are missing, the
 plugin did not load — check
 `/doctor` rather than continuing.
 
@@ -32,7 +32,7 @@ From inside the project:
 ```
 
 It reads the project first — looking for `pyproject.toml`, an existing `CLAUDE.md`, an existing
-brain — then asks four things:
+brain — then asks five things:
 
 | Question | Options | Default |
 |---|---|---|
@@ -40,6 +40,7 @@ brain — then asks four things:
 | Stack | python, generic | python if it finds `pyproject.toml` |
 | Brain | yes, no | — |
 | Project context | free text: domain, constraints, testing approach | — |
+| Default agent model | opus, inherit, sonnet, or decide per agent | — |
 
 Project context is worth answering properly. It is written into every generated agent, and it is
 what makes them give advice about *your* system rather than generic advice.
@@ -157,6 +158,10 @@ If that role genuinely needs the skill, add it to the agent's `skills:` list so 
 
 **Python standards missing from an agent.** It was generated with `stack: generic`. Regenerate:
 `/create-agent architect python`.
+
+**Something is off and you cannot see what.** Run `/foundry-doctor`. It is read-only and checks
+six areas — declarations, generated agents, gate, brain, tracker, audit scopes — reporting each
+finding with a recommendation and the reason. It never repairs; it names the skill that owns the fix.
 
 **Rules seem wrong or absent.** Check precedence: project `CLAUDE.md` beats component `RULES.md`,
 which beats Foundry's root `RULES.md`. A project-level override may be doing exactly what you asked.

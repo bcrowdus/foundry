@@ -30,8 +30,16 @@ previously separate repositories. See [FOUNDRY.md](FOUNDRY.md) for how they fit 
   script runs under any agent runtime while a skill runs only under Claude Code — so for anything
   deterministic (rendering, validation), a script is the more portable artifact, not the compromise.
   It must be **standard library only**, and the prompt-side instructions must still work where it
-  cannot run. `sdlc/tools/validate_task_contract.py` is the reference example; `scripts/` stays a
-  development tool for this repository and ships to nobody.
+  cannot run. Where it lives follows what invokes it:
+
+  | Invoked by | Lives in | Example |
+  |---|---|---|
+  | A consuming project or another runtime, directly | `<component>/tools/` | `sdlc/tools/validate_task_contract.py` |
+  | One skill, and only that skill | Beside that skill's `SKILL.md` | `sdlc/skills/create-agent/render_agent.py` |
+  | This repository's own development | `scripts/` — ships to nobody | `scripts/validate_repo.py` |
+
+  A skill-bound script sits with the assets it operates on, the way `templates/` already does.
+  Separating a renderer from its templates means a grammar change has to remember two directories.
 - **Do not add tracker, stack, product, or project-specific examples to core SDLC documents.**
 - **Prefer clarifying an existing rule over adding a new one.**
 - **A skill's frontmatter needs `name` and `description`.** Without a description the model cannot

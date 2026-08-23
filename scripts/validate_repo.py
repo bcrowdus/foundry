@@ -23,6 +23,8 @@ CONTRACT_SCHEMA = ROOT / "sdlc" / "docs" / "sdlc" / "task-contract.schema.json"
 CONTRACT_DOC = ROOT / "sdlc" / "docs" / "sdlc" / "task-contract.md"
 TEMPLATE_DIR = ROOT / "sdlc" / "skills" / "create-agent" / "templates"
 CONTRACT_TOOL = ROOT / "sdlc" / "tools" / "validate_task_contract.py"
+RENDERER = TEMPLATE_DIR.parent / "render_agent.py"
+EXPECTED_ROLES = 5
 
 # marketplace.json accepts these at the top level; anything else is ignored at load time and
 # is reported as a warning by `claude plugin validate --strict`.
@@ -122,7 +124,8 @@ def check_skills() -> None:
 # because that is how the README writes it.
 NUMBER_WORDS = {
     "twenty-two": 22, "twenty-three": 23, "twenty-four": 24, "twenty-five": 25,
-    "twenty-six": 26, "twenty-seven": 27, "twenty-eight": 28, "twenty-nine": 29, "thirty": 30,
+    "twenty-six": 26,
+    "twenty-seven": 27, "twenty-eight": 28, "twenty-nine": 29, "thirty": 30,
 }
 SKILL_COUNT_RE = re.compile(r"\b(\d+|twenty-\w+|thirty)\s+skills\b", re.IGNORECASE)
 COUNTING_DOCS = ("README.md", "docs/getting-started.md")
@@ -162,36 +165,102 @@ def check_skill_counts() -> None:
 
 
 def check_agent_templates() -> None:
-    """Every generated role agent must keep the narrowing contract and carry no plugin paths.
+    """Render every role template in every combination, and assert on the rendered agent.
 
-    Both rules exist because they were broken: templates once emitted @${CLAUDE_PLUGIN_ROOT}
-    imports that silently resolved to nothing inside a project's .claude/agents/ file.
+    The assertions run against **rendered output**, not template source. Parsing the source would
+    read `{% if model %}model: ...` as no `tools:` line at all and pass every tool check vacuously —
+    which is what happened the moment the model line became conditional.
     """
     templates = sorted(TEMPLATE_DIR.glob("*-agent.md.jinja2"))
     if not templates:
         fail(f"{TEMPLATE_DIR.relative_to(ROOT)}: no agent templates found")
+        return
+    if len(templates) != EXPECTED_ROLES:
+        fail(f"{TEMPLATE_DIR.relative_to(ROOT)}: {len(templates)} templates, expected {EXPECTED_ROLES}")
+
+    sys.path.insert(0, str(RENDERER.parent))
+    try:
+        from render_agent import TemplateError, render
+    except ImportError as exc:
+        fail(f"{RENDERER.relative_to(ROOT)}: cannot be imported — {exc}")
+        return
+
     for template in templates:
         rel = template.relative_to(ROOT)
-        text = template.read_text()
-        meta = frontmatter(template)
-        if meta.get("disallowedTools") != "Skill":
-            fail(f"{rel}: frontmatter must keep 'disallowedTools: Skill'")
-        if "skills:" not in text.split("---\n", 2)[1]:
-            fail(f"{rel}: frontmatter must declare a 'skills:' list")
-        tools = [t.strip() for t in meta.get("tools", "").split(",") if t.strip()]
-        if "Skill" in tools:
-            fail(f"{rel}: 'Skill' must not appear in tools:")
-        for absent in ("Grep", "Glob"):
-            if absent in tools:
-                fail(f"{rel}: declares '{absent}', which is not a tool in Claude Code 2.1.x")
-        if "CLAUDE_PLUGIN_ROOT" in text:
+        source = template.read_text()
+        # The templates once emitted @${CLAUDE_PLUGIN_ROOT} imports that silently resolved to
+        # nothing inside a project's .claude/agents/ file.
+        if "CLAUDE_PLUGIN_ROOT" in source:
             fail(
                 f"{rel}: contains ${{CLAUDE_PLUGIN_ROOT}} — the variable is not expanded in a "
                 "project's agent definition, so the path would be dead text"
             )
-        for opener, closer in (("{%", "%}"), ("{{", "}}")):
-            if text.count(opener) != text.count(closer):
-                fail(f"{rel}: unbalanced {opener} … {closer} markers")
+        role = template.name[: -len("-agent.md.jinja2")]
+
+        # 5 roles x python/generic x brain/no-brain x model/no-model. Every combination must
+        # produce a loadable agent; a conditional that only works in the common case is a defect
+        # that surfaces in whichever project happens to take the other branch.
+        for python in (True, False):
+            for brain in (True, False):
+                for model in ("opus", ""):
+                    variables = {
+                        "role_name": role,
+                        "role_display_name": role.replace("-", " ").title(),
+                        "has_python_standards": python,
+                        "has_brain_integration": brain,
+                        "project_context": "Example project context." if python else "",
+                        "model": model,
+                    }
+                    combination = f"python={python}, brain={brain}, model={model or 'none'}"
+                    try:
+                        rendered = render(source, variables)
+                    except TemplateError as exc:
+                        fail(f"{rel} [{combination}]: {exc}")
+                        continue
+                    check_rendered_agent(rel, combination, rendered, model)
+
+
+def check_rendered_agent(rel: Path, combination: str, rendered: str, model: str) -> None:
+    """The contract every generated agent must satisfy, whatever it was rendered from."""
+    where = f"{rel} [{combination}]"
+    if not rendered.startswith("---\n") or rendered.count("---\n") < 2:
+        fail(f"{where}: rendered output has no frontmatter block")
+        return
+    block = rendered.split("---\n", 2)[1]
+    meta: dict[str, str] = {}
+    for line in block.splitlines():
+        match = re.match(r"^([A-Za-z][\w-]*):\s*(.*)$", line)
+        if match:
+            meta[match.group(1)] = match.group(2).strip()
+
+    for marker in ("{{", "}}", "{%", "%}"):
+        if marker in rendered:
+            fail(f"{where}: template marker {marker!r} survived rendering")
+    if "CLAUDE_PLUGIN_ROOT" in rendered:
+        fail(f"{where}: rendered agent carries a plugin-root path, which does not expand there")
+    if meta.get("disallowedTools") != "Skill":
+        fail(f"{where}: rendered agent must keep 'disallowedTools: Skill'")
+    if "skills:" not in block:
+        fail(f"{where}: rendered agent must declare a 'skills:' list")
+    for field in ("name", "description"):
+        if not meta.get(field):
+            fail(f"{where}: rendered agent has no '{field}'")
+
+    tools = [item.strip() for item in meta.get("tools", "").split(",") if item.strip()]
+    if not tools:
+        fail(f"{where}: rendered agent declares no tools")
+    if "Skill" in tools:
+        fail(f"{where}: 'Skill' must not appear in tools:")
+    for absent in ("Grep", "Glob"):
+        if absent in tools:
+            fail(f"{where}: declares '{absent}', which is not a tool in Claude Code 2.1.x")
+
+    # The model line is a project decision: present when one was chosen, absent otherwise. An
+    # absent line is not the same as `model: inherit` — see AGENTS.md.
+    if model and meta.get("model") != model:
+        fail(f"{where}: model chosen as {model!r} but the agent says {meta.get('model')!r}")
+    if not model and "model" in meta:
+        fail(f"{where}: no model was chosen, but the agent hardcodes {meta['model']!r}")
 
 
 def check_contract_schema() -> None:
@@ -271,6 +340,14 @@ PORTABLE_DIRS = (
     "sdlc/docs",
 )
 
+# The rulesets are portable too — another runtime consuming Foundry reads the precedence chain and
+# the component rules. They are files rather than a directory, and they carry one exemption.
+PORTABLE_FILES = ("RULES.md", "brain/RULES.md", "python/RULES.md", "sdlc/RULES.md")
+
+# A change log records what was true, including a defect specific to one runtime. Rewriting history
+# to satisfy a rule about the present destroys the reason anyone believed the old thing.
+HISTORY_HEADINGS = ("## Change log", "## Changelog", "## 6. What Foundry changed")
+
 
 def check_template_links() -> None:
     """A template's links must resolve from where the template *lands*, not from where it lives.
@@ -296,19 +373,38 @@ def check_template_links() -> None:
                 )
 
 
+def _before_history(text: str) -> str:
+    """Everything up to the change log. History is quoted, not instructed."""
+    cuts = [text.index(heading) for heading in HISTORY_HEADINGS if heading in text]
+    return text[: min(cuts)] if cuts else text
+
+
 def check_portability() -> None:
-    """`${CLAUDE_PLUGIN_ROOT}/<path>` must not appear in a file another runtime consumes."""
+    """`${CLAUDE_PLUGIN_ROOT}/<path>` must not appear in a file another runtime consumes.
+
+    A bare mention in prose is fine anywhere — explaining the Claude binding is exactly what a
+    portable document should do. It is the *path* that does not survive leaving Claude Code.
+    """
+    portable: list[Path] = []
     for directory in PORTABLE_DIRS:
         base = ROOT / directory
         if not base.is_dir():
             fail(f"{directory}: declared portable but does not exist")
             continue
-        for md in sorted(base.rglob("*.md")):
-            for target in set(PLUGIN_ROOT_RE.findall(md.read_text())):
-                fail(
-                    f"{md.relative_to(ROOT)}: ${{CLAUDE_PLUGIN_ROOT}}/{target} in a portable file "
-                    "— use a repository-relative link (AGENTS.md, adapter layer)"
-                )
+        portable.extend(sorted(base.rglob("*.md")))
+    for name in PORTABLE_FILES:
+        path = ROOT / name
+        if not path.is_file():
+            fail(f"{name}: declared portable but does not exist")
+        else:
+            portable.append(path)
+
+    for md in portable:
+        for target in set(PLUGIN_ROOT_RE.findall(_before_history(md.read_text()))):
+            fail(
+                f"{md.relative_to(ROOT)}: ${{CLAUDE_PLUGIN_ROOT}}/{target} in a portable file "
+                "— use a repository-relative link (AGENTS.md, adapter layer)"
+            )
 
 
 # A skill that stages broadly commits whatever else was dirty in the worktree — a human's

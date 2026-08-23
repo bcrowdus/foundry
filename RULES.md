@@ -18,17 +18,21 @@ override a specific rule that a skill reads by index.
 
 ## Reaching component content
 
-`${CLAUDE_PLUGIN_ROOT}` resolves to the Foundry install directory. Every component path is one
-segment below it:
+Every component is one directory below the Foundry install root:
 
-| Path | Contents |
+| Directory | Contents |
 |------|----------|
-| `${CLAUDE_PLUGIN_ROOT}/brain/` | `RULES.md`, `prompts/`, `templates/`, `skills/` |
-| `${CLAUDE_PLUGIN_ROOT}/python/` | `RULES.md`, `guides/`, `rubrics/`, `templates/`, `agents/`, `skills/` |
-| `${CLAUDE_PLUGIN_ROOT}/sdlc/` | `RULES.md`, `docs/sdlc/`, `skills/` |
+| `brain/` | `RULES.md`, `prompts/`, `templates/`, `skills/` |
+| `python/` | `RULES.md`, `guides/`, `rubrics/`, `templates/`, `agents/`, `skills/` |
+| `sdlc/` | `RULES.md`, `docs/sdlc/`, `skills/` |
 
-`${CLAUDE_PROJECT_DIR}` resolves to the consuming project root. These two are the only variables
-Claude Code substitutes. Nothing resolves a `${FOUNDRY_*}` token.
+**How the install root is named is the runtime's business, not this file's.** Under Claude Code it is
+the variable `CLAUDE_PLUGIN_ROOT`, expanded by the skill loader — a skill runs with the consuming
+project as its working directory, so it needs the root spelled out; the consuming project root is
+`CLAUDE_PROJECT_DIR`. Those two are the only variables Claude Code substitutes, and nothing resolves
+a `FOUNDRY_*` token. Another runtime binds its own equivalent. Keeping the binding here and the
+paths above runtime-neutral is what lets a second runtime consume this precedence chain unchanged;
+see [AGENTS.md](AGENTS.md) for which files may name the variable as a path and which may not.
 
 ## Ownership boundaries
 
