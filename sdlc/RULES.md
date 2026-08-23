@@ -32,6 +32,16 @@ approach, and risk classification. Each criterion states how QA can verify it.
 An item does not enter Development without a packet. An item does not reach Complete on a
 disclaimer.
 
+### Commit only what the work item owns
+
+The Developer inspects `git status` before staging, enumerates the exact paths the item's
+implementation touched, stages those by name, and re-reads the staged diff before committing.
+Never `git add -A`, `git add .`, or `git commit -a` — a human's unrelated work-in-progress lives in
+the same worktree, and a broad stage puts their changes into a commit they never reviewed and
+attributes it to the item. Where a file the item owns already carried changes this run did not
+write, stop and ask rather than committing them. This mirrors `brain/RULES.md` rule 29; both
+components write to the same worktree, so both carry the rule.
+
 ## 3. High-risk
 
 [quality-and-risk.md](docs/sdlc/quality-and-risk.md) owns the definition. Two rules govern how
@@ -84,6 +94,7 @@ Recorded so the difference from the standalone SDLC repository is visible:
 | 2026-08-16 | The five agent templates carry the role card's text inlined, and no `${CLAUDE_PLUGIN_ROOT}` paths: the variable is not expanded inside a project's `.claude/agents/` file, so the previous `@`-import silently imported nothing. Role agents generated before this change ran without their role card. See [../FOUNDRY.md](../FOUNDRY.md#verified-mechanics). |
 | 2026-08-16 | Escalation lists in all five templates replaced with the four High-risk conditions from [agentic-flow.md](docs/sdlc/agentic-flow.md). "Architecture violates established patterns" and "Performance SLA at risk" are no longer Product Owner triggers on their own — a pattern departure returns to Architecture & Design. |
 | 2026-08-16 | The `developer` role commits on a feature branch and opens a pull request; it never commits to the default branch and never merges. Recorded because the Python component's skills never commit at all, and the two rules were being read as one. |
+| 2026-08-23 | The Developer stages by explicit path and never `git add -A`. Recorded because nothing previously required inspecting dirty state first: in a worktree holding a human's uncommitted work, a broad stage committed changes nobody reviewed. Mirrors `brain/RULES.md` rule 29. |
 | 2026-08-16 | `init-tracker` added: applies the [tracker-adapter.md](docs/sdlc/tracker-adapter.md) board mapping to a GitHub Project and records it in the consuming project's `CLAUDE.md`. The `risk` field stays two-valued — `Normal` / `High-risk`. A third "Lite" tier existed before the 2026-08-14 simplification and is **not** being restored: no role branches on it, so it would be a label nothing acts on. |
 
 ## Precedence

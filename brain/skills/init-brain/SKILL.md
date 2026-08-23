@@ -27,6 +27,12 @@ project other than this one.
    capture skills create it when there is something sensitive to put in it. Do not create
    `proposals/`: it appears on the first proposal, and only where the project declares
    `Proposals: on` (rule 25).
+
+   **Write an empty `.gitkeep` in each of the three**, where the project is inside a git working
+   tree. Git stores no empty directory, so without this a fresh clone carries the `CLAUDE.md`
+   declaration but not the structure it declares — the brain then looks configured and is not.
+   Step 6 replaces the placeholder with a README where the register calls for one; a `.gitkeep`
+   beside a real file is harmless and costs nothing to leave.
 4. **Add `raw/local/` to `.gitignore`** where the project is inside a git working tree, with the
    path written relative to the repository root (so `brain/raw/local/` for a subfolder brain).
    Append to an existing `.gitignore` rather than replacing it. Where the project is not

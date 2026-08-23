@@ -46,7 +46,12 @@ Working summary:
    grouped `askable` / `in-the-doing` / `blocked`, each entry linking the page it came from. Wholly
    rewritten each digest — it is derived, never hand-maintained. Where no markers exist, write
    `No open gaps as of YYYY-MM-DD.` if the file exists, and create nothing if it does not.
-8. Where the brain is version-controlled, commit using the consuming project's convention (see
+8. Where the brain is version-controlled, commit **only the files this digest wrote** — rule 29:
+   read `git status` first, stage the curated pages, the moved captures, the gap sheet, and the
+   ledger by explicit path, and re-read the staged diff before committing. Never `git add -A`; the
+   worktree may hold a human's unrelated edits. Where a page you own already carried uncommitted
+   changes this run did not write, leave everything unstaged and report it. Commit using the
+   consuming project's convention (see
    [${CLAUDE_PLUGIN_ROOT}/brain/RULES.md](${CLAUDE_PLUGIN_ROOT}/brain/RULES.md) rule 13). Where it isn't, skip
    the commit and say so in the report — never `git init` on the human's behalf.
 9. Report back briefly: which pages were created or updated, what moved to archive, **any file

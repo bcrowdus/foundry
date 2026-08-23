@@ -13,9 +13,18 @@ preflight: do not edit, archive, delete, or commit anything.
    optional. A newly initialized brain whose `wiki/` or `archive/` is empty or absent is valid,
    not broken — report that as a note saying it has not been digested yet. Treat a missing folder
    as an error only where other content shows the brain is in use (captures in `raw/`, pages in
-   `wiki/`). Where the brain is inside a git working tree and `raw/local/` exists, confirm it is
-   gitignored — and report it as an error if it is not. A brain outside a git working tree is
-   valid; note that git-dependent checks were skipped rather than failing them.
+   `wiki/`).
+
+   **Where a declared folder is missing, name it and offer the repair — never perform it.** The
+   common cause is a fresh clone: Git stores no empty directory, so a brain initialized before
+   `init-brain` wrote `.gitkeep` placeholders arrives with its declaration intact and its structure
+   gone. Say which folders are absent, say that creating them is safe and empty, and let the human
+   run it. This skill stays read-only; a validation that silently changed the thing it validated
+   would make its own next report untrustworthy.
+
+   Where the brain is inside a git working tree and `raw/local/` exists, confirm it is gitignored —
+   and report it as an error if it is not. A brain outside a git working tree is valid; note that
+   git-dependent checks were skipped rather than failing them.
 2. Check relative Markdown links in the brain's tracked Markdown files. Report the source file
    and broken target; ignore external URLs and anchors after confirming their base file exists.
 3. Flag raw files that look already processed but are still in `raw/`, and local files already

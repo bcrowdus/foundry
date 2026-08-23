@@ -152,3 +152,10 @@ the plugin — see root `RULES.md`, Version Management. Bump it here and add a
     behaviour, acceptance criteria, a new capability — is escalated to whoever owns scope, never
     acted on. A suggestion about how the work is done may be acted on by whoever owns that stage.
     Size is not the test: a small change to what is still a change to what.
+29. **Commit only what the operation owns.** A skill that commits inspects `git status` first,
+    enumerates the exact paths its own run wrote, stages those paths by name, and re-reads the
+    staged diff before committing. Never `git add -A`, `git add .`, or `git commit -a`: a human's
+    unrelated work-in-progress sits in the same worktree, and a broad stage sweeps it into a commit
+    they did not make and did not review. Where an owned path already carried uncommitted changes
+    that this run did not write, **stop and report** rather than committing them — the human may be
+    mid-edit on the same file. Where nothing owned changed, make no commit and say so.

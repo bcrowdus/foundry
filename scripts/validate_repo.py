@@ -22,6 +22,7 @@ MANIFEST_JSON = ROOT / ".claude-plugin" / "manifest.json"
 CONTRACT_SCHEMA = ROOT / "sdlc" / "docs" / "sdlc" / "task-contract.schema.json"
 CONTRACT_DOC = ROOT / "sdlc" / "docs" / "sdlc" / "task-contract.md"
 TEMPLATE_DIR = ROOT / "sdlc" / "skills" / "create-agent" / "templates"
+CONTRACT_TOOL = ROOT / "sdlc" / "tools" / "validate_task_contract.py"
 
 # marketplace.json accepts these at the top level; anything else is ignored at load time and
 # is reported as a warning by `claude plugin validate --strict`.
@@ -218,12 +219,31 @@ def check_contract_schema() -> None:
         return
     for error in jsonschema.Draft202012Validator(schema).iter_errors(example):
         fail(f"task-contract.md example: {error.message} (at {list(error.path) or 'root'})")
-    # The schema cannot express this: evidence points at criteria by 1-based index.
-    criteria = example.get("acceptance_criteria", [])
-    for entry in example.get("evidence", []):
-        index = entry.get("criterion")
-        if isinstance(index, int) and not 1 <= index <= len(criteria):
-            fail(f"task-contract.md example: evidence criterion {index} is out of range")
+    # What the schema cannot express is the semantic script's job, and the documented example is
+    # what proves the two agree. Importing it here also keeps the script honest: a syntax error or
+    # a stdlib-only violation fails this run.
+    sys.path.insert(0, str(CONTRACT_TOOL.parent))
+    try:
+        from validate_task_contract import check as semantic_check
+    except ImportError as exc:
+        fail(f"{CONTRACT_TOOL.relative_to(ROOT)}: cannot be imported — {exc}")
+        return
+    for problem in semantic_check(dict(example)):
+        fail(f"task-contract.md example: {problem}")
+
+    # The transition table must name every state the schema allows, or a state exists that the
+    # semantic check silently treats as reachable from nothing.
+    from validate_task_contract import LEGITIMATE_PREDECESSORS
+
+    declared = set(schema["properties"]["state"]["enum"])
+    missing = declared - set(LEGITIMATE_PREDECESSORS)
+    if missing:
+        fail(
+            f"{CONTRACT_TOOL.relative_to(ROOT)}: no transition rule for state(s) {sorted(missing)}"
+        )
+    unknown = set(LEGITIMATE_PREDECESSORS) - declared
+    if unknown:
+        fail(f"{CONTRACT_TOOL.relative_to(ROOT)}: transition rule for unknown state(s) {sorted(unknown)}")
 
 
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
@@ -289,6 +309,54 @@ def check_portability() -> None:
                     f"{md.relative_to(ROOT)}: ${{CLAUDE_PLUGIN_ROOT}}/{target} in a portable file "
                     "— use a repository-relative link (AGENTS.md, adapter layer)"
                 )
+
+
+# A skill that stages broadly commits whatever else was dirty in the worktree — a human's
+# work-in-progress included. brain/RULES.md rule 29 and sdlc/RULES.md both forbid it; these are the
+# spellings that would slip past a prose rule.
+# Matched as whole arguments: `git add .standards/python` stages one explicit path and is fine,
+# while `git add .` stages the worktree. Substring matching cannot tell them apart.
+BROAD_STAGE_RE = re.compile(r"git\s+(?:add\s+(?:-A\b|--all\b|\.(?=[\s`'\"]|$))|commit\s+-a[m]?\b)")
+# Skills that commit. Each must carry the inspect-then-stage-by-path invariant, not merely avoid
+# the broad form — silence about staging is how the broad form gets chosen by default.
+COMMITTING_SKILLS = (
+    ROOT / "brain" / "skills" / "digest-brain" / "SKILL.md",
+    ROOT / "brain" / "skills" / "upgrade-brain" / "SKILL.md",
+    ROOT / "sdlc" / "skills" / "developer" / "SKILL.md",
+)
+STAGE_INVARIANT = ("git status", "explicit path")
+
+
+def check_commit_scope() -> None:
+    """No skill stages broadly, and every skill that commits says how it stages."""
+    for md in sorted(ROOT.rglob("*.md")):
+        if ".git" in md.parts:
+            continue
+        lines = md.read_text().splitlines()
+        for number, line in enumerate(lines):
+            for match in BROAD_STAGE_RE.finditer(line):
+                phrase = match.group(0)
+                # A prohibition quotes the phrase in order to forbid it, which is the opposite of
+                # instructing it. Look only at the sentence around it, not the whole document — a
+                # stray "never" three sections away is not a prohibition of this line.
+                window = " ".join(lines[max(0, number - 1):number + 2]).lower()
+                if not any(word in window for word in ("never", "not ", "forbid", "instead of")):
+                    fail(
+                        f"{md.relative_to(ROOT)}:{number + 1}: instructs '{phrase}' — stage by "
+                        "explicit path (brain/RULES.md rule 29)"
+                    )
+
+    for path in COMMITTING_SKILLS:
+        if not path.is_file():
+            fail(f"{path.relative_to(ROOT)}: missing")
+            continue
+        text = flat(path.read_text())
+        missing = [token for token in STAGE_INVARIANT if token not in text]
+        if missing:
+            fail(
+                f"{path.relative_to(ROOT)}: commits without the staging invariant "
+                f"(missing {missing}) — see brain/RULES.md rule 29"
+            )
 
 
 def check_relative_links() -> None:
@@ -432,6 +500,7 @@ def main() -> int:
     check_relative_links()
     check_template_links()
     check_portability()
+    check_commit_scope()
     check_brain_invariants()
     if errors:
         print(f"✘ {len(errors)} problem(s):\n")

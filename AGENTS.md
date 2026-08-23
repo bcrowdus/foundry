@@ -26,6 +26,12 @@ previously separate repositories. See [FOUNDRY.md](FOUNDRY.md) for how they fit 
   *path* in a portable file is the defect. Where a portable document needs the install location,
   call it "the framework" and let the adapter layer supply the resolved path — the installed cache
   path contains the plugin version, so a baked absolute path breaks on the next upgrade.
+- **Executable code may ship, under two constraints.** Foundry is mostly prompts and config, but a
+  script runs under any agent runtime while a skill runs only under Claude Code — so for anything
+  deterministic (rendering, validation), a script is the more portable artifact, not the compromise.
+  It must be **standard library only**, and the prompt-side instructions must still work where it
+  cannot run. `sdlc/tools/validate_task_contract.py` is the reference example; `scripts/` stays a
+  development tool for this repository and ships to nobody.
 - **Do not add tracker, stack, product, or project-specific examples to core SDLC documents.**
 - **Prefer clarifying an existing rule over adding a new one.**
 - **A skill's frontmatter needs `name` and `description`.** Without a description the model cannot

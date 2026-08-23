@@ -26,6 +26,28 @@ backlog → architecture → development → code_review → qa → complete
 
 An implementation should refuse a High-risk item from advancing when a required Product Owner decision is open. `risk_reason` for High-risk work should state the proposed action or decision, its potential effect, and the missing authority, safeguard, or recovery evidence. It should also refuse `complete` until objective criteria have passing evidence and every required human decision is recorded. Those are policy checks, not JSON Schema checks.
 
+## Validating a contract
+
+Two checks, in this order. Neither replaces reading the core documents, and neither can prove a
+reviewer used a fresh context, that evidence is genuine, or that a named Product Owner is a human.
+
+| Check | What it decides | How to run |
+|---|---|---|
+| **Shape** — [task-contract.schema.json](task-contract.schema.json) | Which fields exist, what they may contain, unknown fields rejected, and the state-specific requirements a schema can state: High-risk carries a reason, `product_owner_decision` state carries a decision object, `complete` carries a passed review and no unfinished criterion | Any JSON Schema 2020-12 implementation |
+| **Semantics** — [../../tools/validate_task_contract.py](../../tools/validate_task_contract.py) | What a schema cannot state cleanly: evidence pointing at a criterion that exists, every objectively-verified criterion carrying evidence at Complete, a High-risk item recording how its decision resolved, an open decision holding the item at its gate, and whether a state was reached by a legitimate route | `python3 sdlc/tools/validate_task_contract.py contract.json` |
+
+The semantic script is standard-library Python with no dependencies and no JSON Schema import, so it
+runs under any agent runtime or none. Pass `_previous_state` alongside the contract to have the
+transition checked:
+
+```bash
+python3 sdlc/tools/validate_task_contract.py item.json     # exit 0 pass, 1 fail, 2 usage error
+```
+
+**Unknown fields are now rejected.** A contract carrying an extra key fails shape validation rather
+than being silently ignored — a `statte` typo used to validate cleanly while the real `state` stayed
+at its default.
+
 ## Example
 
 ```json

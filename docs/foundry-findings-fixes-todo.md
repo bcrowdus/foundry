@@ -8,7 +8,8 @@ recommended fixes"
 Every finding below was re-checked against the files before it was planned. Where the review's claim
 was confirmed, the verifying file and line is cited. No finding was found to be wrong.
 
-**Status:** Phase 1 is **complete** (2026-08-23). Completed steps are marked `[x]`.
+**Status:** Phases 1 and 2 are **complete** (2026-08-23). Completed steps are marked `[x]`; the
+Summary table carries a Status column per finding.
 
 ## Decisions recorded
 
@@ -17,6 +18,8 @@ was confirmed, the verifying file and line is cited. No finding was found to be 
 | 1 | `${CLAUDE_PLUGIN_ROOT}/<path>` is confined to the **adapter layer** — `*/skills/`, `*/agents/`, `.claude-plugin/`. Portable files link repository-relative, enforced by `validate_repo.py` | 2026-08-23 | The repository must be able to become runtime-agnostic. A portable file carrying a Claude-only variable is dead text in Claude and unusable elsewhere. See [AGENTS.md](../AGENTS.md) |
 | 2 | Undecidable `verify: gate` items are **split**, never reclassified. The mechanical half keeps its ID and gate verdict; the judged half becomes a new item | 2026-08-23 | A blocker that silently degrades to a judgement call loses the property that made it a rubric item |
 | 3 | The Streamlit boundary is a **declared audit scope**, not a new rubric layer and not a new pillar | 2026-08-23 | UI is not a fourth kind of concern; it is the same stack rubric over narrower paths. The layer split has a cost and a trigger — see "The UI question" below |
+| 4 | A brain skill **detects and reports** a missing declared directory; it never repairs silently. `init-brain` writes `.gitkeep` placeholders | 2026-08-23 | One place owns detection. A skill asked to answer a question must not quietly change the brain's shape, and a validator that edits what it validates makes its own next report untrustworthy |
+| 5 | Foundry **may ship executable code** — standard library only, with prompt-side instructions that still work where it cannot run | 2026-08-23 | A script runs under any agent runtime; a skill runs only under Claude Code. For the agent-agnostic goal, an executable is the more portable artifact, not the compromise |
 
 ## The UI question — Streamlit, Next.js, and whether UI is a fourth pillar
 
@@ -52,23 +55,27 @@ different ruleset to a different project in the same solution.
 
 ## Summary
 
-| # | Finding | Fixable in this repo? | Needs a decision first? | Phase |
-|---:|---|---|---|---|
-| 8 | Stale setup documentation | Yes — mechanical | No | 1 |
-| 7 | Dead paths in copied/read documents | Yes — mechanical, one open choice | Partly | 1 |
-| 9 | Incomplete greenfield setup reported as complete | Yes — text only | No | 1 |
-| 3 | Streamlit applicability boundary | Yes | Yes — scope mechanism | 1 |
-| 2 | `verify: gate` items not decidable from gate output | Yes | Yes — per item | 1 |
-| 5 | Brain structure lost on fresh clone | Yes | Yes — two viable designs | 2 |
-| 6 | Commits not limited to owned files | Yes — rules text | No | 2 |
-| 4 | Task contract accepts invalid states | Yes | Yes — validator ownership | 2 |
-| 11 | `model: opus` hardcoded in six agents | Yes | Yes — default behavior | 3 |
-| 12 | No consuming-project doctor or fixture | Yes — net-new feature | Yes — scope | 3 |
-| 10 | Generated-agent rendering is model-interpreted | **Partly** | Yes — renderer runtime | 3 |
-| 1 | Release version and installed-cache integrity | **Partly** — version bump only | No | 4 |
-| 14 | Plugin-agent path expansion unproven | **Partly** — workaround yes, proof no | No | 4 |
-| 13 | `claude plugin validate --strict` not a hard gate | **No** — blocked on CI evidence | No | 4 |
-| 15 | Descriptive plugin-root mentions in governance docs | Yes — two files | Yes — scope of the sweep | 3 |
+| # | Finding | Status | Phase | Fixable here? | Decision |
+|---:|---|---|---|---|---|
+| 8 | Stale setup documentation | ✅ Done — `ff2dd0e` | 1 | Yes | — |
+| 7 | Dead paths in copied/read documents | ✅ Done — `ff2dd0e` | 1 | Yes | Answered: adapter/portable tiers |
+| 9 | Incomplete greenfield setup reported as complete | ✅ Done — `ff2dd0e` | 1 | Yes | — |
+| 3 | Streamlit applicability boundary | ✅ Done — `ff2dd0e` | 1 | Yes | Answered: declared audit scopes |
+| 2 | `verify: gate` items not decidable from gate output | ✅ Done — `ff2dd0e` | 1 | Yes | Answered: split, never reclassify |
+| 6 | Commits not limited to owned files | ✅ Done — Phase 2 | 2 | Yes | — |
+| 5 | Brain structure lost on fresh clone | ✅ Done — Phase 2 | 2 | Yes | Answered: detect and report |
+| 4 | Task contract accepts invalid states | ✅ Done — Phase 2 | 2 | Yes | Answered: executables allowed |
+| 11 | `model: opus` hardcoded in six agents | ⬜ Not started | 3 | Yes | **Open** — is the default "inherit"? |
+| 12 | No consuming-project doctor or fixture | ⬜ Not started | 3 | Yes | **Open** — scope |
+| 15 | Descriptive plugin-root mentions in governance docs | ⬜ Not started | 3 | Yes | **Open** — does `*/RULES.md` join the portable set? |
+| 10 | Generated-agent rendering is model-interpreted | ⬜ Not started | 3 | Yes — unblocked by the executables decision | Answered |
+| 1 | Release version and installed-cache integrity | ⛔ Blocked | 4 | Version bump only | **Open** — release timing |
+| 14 | Plugin-agent path expansion unproven | ⛔ Blocked on your smoke test | 4 | The workaround, not the proof | — |
+| 13 | `claude plugin validate --strict` not a hard gate | ⛔ Blocked on CI evidence | 4 | No | — |
+
+**Legend:** ✅ done and pushed · 🔨 in progress this session · ⬜ ready, not started · ⛔ blocked on
+something outside this repository. Individual steps are checkboxes within each finding: `[x]` done,
+`[ ]` outstanding.
 
 Phase 1 is the pilot blocker set. Phase 4 items depend on running something this session cannot run.
 
@@ -232,17 +239,31 @@ lockfile seen on disk. [FRAMEWORK.md](../python/FRAMEWORK.md) now says nine gate
 dirty state first or to stage only owned paths. `upgrade-brain` comes closest — it requires one
 reviewable diff — but that is about diff shape, not about which files entered it.
 
-- [ ] Write the invariant once: inspect `git status` first; enumerate the exact paths this operation
+- [x] Write the invariant once: inspect `git status` first; enumerate the exact paths this operation
       owns; stage those paths only, never `git add -A` or `git add .`; re-read the staged diff before
       committing; where an owned path already carried unrelated uncommitted changes, stop and report
       rather than committing them.
-- [ ] Put it in [RULES.md](../RULES.md) so all three components inherit it, and reference it by name
+- [x] Put it in [RULES.md](../RULES.md) so all three components inherit it, and reference it by name
       from the three skills.
-- [ ] Add a `validate_repo.py` check that no skill text contains `git add -A`, `git add .`, or
-      `git commit -a`.
+- [x] Add a `validate_repo.py` check that never lets a broad stage instruction into any document —
+      the whole-worktree forms of `git add` and `git commit`.
 
-This is the highest-consequence item in Phase 2 — it is the one that can destroy a human's
-uncommitted work.
+**Done.** The invariant is stated as `brain/RULES.md` **rule 29** and again in `sdlc/RULES.md` for
+the Developer — not in the root `RULES.md`, because [AGENTS.md](../AGENTS.md) forbids putting
+component rules there and the root file's own scope line says it adds no rules of its own. Both
+components write to the same worktree, so both carry it. The three skills that commit —
+[digest-brain](../brain/skills/digest-brain/SKILL.md),
+[upgrade-brain](../brain/skills/upgrade-brain/SKILL.md),
+[developer](../sdlc/skills/developer/SKILL.md) — now say to read `git status` first, stage by
+explicit path, and re-read the staged diff.
+
+`check_commit_scope()` enforces both halves: no document may instruct a whole-worktree stage, and
+every skill that commits must carry the invariant rather than merely omitting the broad form.
+
+**It found a live false positive worth recording:** `python/README.md` runs
+`git add .standards/python`, which stages one explicit path and is correct. Substring matching
+flagged it because the bare-dot form is a prefix of that path. The check matches whole
+arguments now.
 
 ### 5. Preserve initialized brain structure across a fresh clone — needs a decision
 
@@ -260,10 +281,16 @@ while the `CLAUDE.md` declaration does.
 in `validate-brain` rather than in all nine skills — one place that detects and reports, with repair
 offered rather than performed silently.
 
-- [ ] Add `.gitkeep` creation to `init-brain` for the technical register.
-- [ ] Add a missing-declared-directory check to `validate-brain`, reporting rather than repairing.
-- [ ] Decide whether any skill may create a missing directory on the spot, or whether all of them
-      stop and point at `validate-brain`.
+- [x] Add `.gitkeep` creation to `init-brain` for the technical register.
+- [x] Add a missing-declared-directory check to `validate-brain`, reporting rather than repairing.
+- [x] Decide whether any skill may create a missing directory on the spot, or whether all of them
+      stop and point at `validate-brain`. **Decided: detect and report, never silent repair.**
+
+**Done.** [init-brain step 3](../brain/skills/init-brain/SKILL.md) writes an empty `.gitkeep` in
+`raw/`, `wiki/`, and `archive/` where the project is in a git working tree, so the declared structure
+survives a clone. [validate-brain step 1](../brain/skills/validate-brain/SKILL.md) names any missing
+declared folder, says the repair is safe and empty, and leaves it to the human — the skill stays
+read-only.
 
 ### 4. Strengthen the task contract — needs a decision on validator ownership
 
@@ -275,27 +302,36 @@ High-risk work passes with `""`; `product_owner_decision` has no `required`, so 
 
 Mechanically expressible in JSON Schema:
 
-- [ ] `additionalProperties: false` on the root and on every nested object.
-- [ ] `minLength: 1` on `risk_reason`, `review.reviewer`, `evidence[].location`,
+- [x] `additionalProperties: false` on the root and on every nested object.
+- [x] `minLength: 1` on `risk_reason`, `review.reviewer`, `evidence[].location`,
       `product_owner_decision.*`.
-- [ ] `required` on `product_owner_decision` (`question`, `status`) and on `review`.
-- [ ] A conditional for `state: complete`: `review.status` must be `passed`, and no acceptance
+- [x] `required` on `product_owner_decision` (`question`, `status`) and on `review`.
+- [x] A conditional for `state: complete`: `review.status` must be `passed`, and no acceptance
       criterion may be `unverified` or `failing`.
 
 Not expressible cleanly — needs a small semantic validator:
 
-- [ ] Evidence-to-criterion completeness: every objectively-verified criterion has at least one
+- [x] Evidence-to-criterion completeness: every objectively-verified criterion has at least one
       evidence entry, and every `evidence[].criterion` is in range. The in-range half already exists
       for the doc example at [validate_repo.py:172-178](../scripts/validate_repo.py#L172-L178) —
       it needs to become a reusable check, not one hard-wired to the example.
-- [ ] Legitimate state transitions: which prior state each state may be reached from.
+- [x] Legitimate state transitions: which prior state each state may be reached from.
 
-**Open question — where does the semantic validator live?** The contract is *optional* and consumed
-by projects and orchestrators, not by this repo. Three options: (a) ship it as a script under
-`sdlc/` that a consuming project runs, (b) keep it in `scripts/` and validate only the documented
-example, (c) express the rules as prose in `task-contract.md` and let agents apply them. I would pick
-(a) — the contract exists for machine consumers, so the check should be runnable by them. That is a
-real scope increase: it makes this repo ship executable code for consumers for the first time.
+**Resolved: option (a).** [sdlc/tools/validate_task_contract.py](../sdlc/tools/validate_task_contract.py)
+is standard-library Python with no JSON Schema import, so it runs under any agent runtime or none.
+The contract exists for machine consumers, so its check has to be runnable by them.
+
+**Both halves verified.** The schema now rejects every hole the review found — a `statte` typo, an
+empty `risk_reason` on High-risk work, an empty `product_owner_decision` object at that gate, and
+`complete` with an unverified criterion or a review that is not `passed`. The script decides the
+five rules a schema cannot state cleanly: evidence pointing at a criterion that exists, every
+objectively-verified criterion carrying evidence at Complete, a High-risk item recording how its
+decision resolved, an open decision holding the item at its gate, and whether a state was reached by
+a legitimate route.
+
+`check_contract_schema()` imports the script and runs it against the documented example, so a syntax
+error or a stdlib violation fails CI. It also asserts the transition table names every state the
+schema allows — otherwise a new state would be silently treated as reachable from nothing.
 
 ---
 
@@ -469,10 +505,23 @@ and a sentence explaining the Claude binding is exactly where the binding *shoul
 
 1. ~~Findings 8, 7, 9 — mechanical, no decisions, immediate.~~ **Done 2026-08-23.**
 2. ~~Findings 3 and 2 — the two that would produce false pilot results.~~ **Done 2026-08-23.**
-3. Finding 6 — highest consequence, rules text only. **Next.**
-4. Findings 5 and 4 — hardening.
+3. ~~Finding 6 — highest consequence, rules text only.~~ **Done 2026-08-23.**
+4. ~~Findings 5 and 4 — hardening.~~ **Done 2026-08-23.**
 5. Findings 11, 12, 15, 10 — enhancements, after the definition of "correct" stops moving.
 6. Finding 1 — version bump last, covering everything above.
+
+## Phase 2 verification
+
+```bash
+python3 scripts/validate_repo.py     # ✔ passed, including two more new checks
+claude plugin validate . --strict    # ✔ passed
+```
+
+Negative-tested rather than assumed: the commit-scope check flags the whole-worktree `-A` form
+and allows
+`git add .standards/python`; the hardened schema rejects all four documented holes and still accepts
+the documented example; every semantic rule fires on a crafted contract; and adding a bogus state to
+the schema makes the transition-alignment check fail.
 
 ## Phase 1 verification
 

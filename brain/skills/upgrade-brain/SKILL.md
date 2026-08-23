@@ -39,7 +39,10 @@ this skill.
    section heading. You may not rewrite, reflow, retitle, or summarize curated prose, merge pages,
    resolve a contradiction, move or archive anything, or regenerate a derived file. The testable
    line: you may add an empty section header; you may not write its content.
-8. **Commit separately**, where the brain is inside a git working tree: `upgrade brain schema <from>
+8. **Commit separately, and only what the migration wrote** — rule 29: read `git status` first,
+   stage the migrated files by explicit path, and re-read the staged diff. A migration touching an
+   unrelated dirty file stops and reports instead of committing it.
+   Where the brain is inside a git working tree: `upgrade brain schema <from>
    to <to>`, with the consuming project's prefix (rule 13). Never fold an upgrade into a digest
    commit — it must be one reviewable diff. Where the brain is not version-controlled, skip the
    commit and say so; never `git init` on the human's behalf.
