@@ -411,7 +411,7 @@ the template yourself — there is no Jinja2 engine."
 | `{{ var }}` | three variables, all plain strings |
 | Loops, filters, inheritance, macros | none |
 
-So the dependency question answers itself: [render_agent.py](../sdlc/skills/create-agent/render_agent.py)
+So the dependency question answers itself: [render_agent.py](../sdlc/skills/create-agent/scripts/render_agent.py)
 is ~130 lines of standard library.
 
 **On `string.Template`, `str.format`, and f-strings** — none of the three works here, for the same

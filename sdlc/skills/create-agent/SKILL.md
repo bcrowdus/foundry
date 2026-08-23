@@ -10,13 +10,13 @@ author: Brinn Crowdus
 Write one `.claude/agents/<role>.md` into the current project by filling in a role template.
 
 **Render with the packaged renderer, not by hand.**
-`${CLAUDE_PLUGIN_ROOT}/sdlc/skills/create-agent/render_agent.py` is standard-library Python that substitutes
+`${CLAUDE_PLUGIN_ROOT}/sdlc/skills/create-agent/scripts/render_agent.py` is standard-library Python that substitutes
 `{{ var }}` and resolves `{% if %}` / `{% else %}` / `{% endif %}` deterministically. Rendering by
 hand produces a slightly different agent on each run and in each project, which is the opposite of
 what a standards framework is for.
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/sdlc/skills/create-agent/render_agent.py" \
+python3 "${CLAUDE_PLUGIN_ROOT}/sdlc/skills/create-agent/scripts/render_agent.py" \
   "${CLAUDE_PLUGIN_ROOT}/sdlc/skills/create-agent/templates/<role>-agent.md.jinja2" \
   --json '{"role_name":"...","role_display_name":"...","has_python_standards":true,
            "has_brain_integration":false,"project_context":"...","model":"opus"}'

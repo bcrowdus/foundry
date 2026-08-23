@@ -35,11 +35,13 @@ previously separate repositories. See [FOUNDRY.md](FOUNDRY.md) for how they fit 
   | Invoked by | Lives in | Example |
   |---|---|---|
   | A consuming project or another runtime, directly | `<component>/tools/` | `sdlc/tools/validate_task_contract.py` |
-  | One skill, and only that skill | Beside that skill's `SKILL.md` | `sdlc/skills/create-agent/render_agent.py` |
+  | One skill, and only that skill | A `scripts/` folder in that skill | `sdlc/skills/create-agent/scripts/render_agent.py` |
   | This repository's own development | `scripts/` — ships to nobody | `scripts/validate_repo.py` |
 
-  A skill-bound script sits with the assets it operates on, the way `templates/` already does.
-  Separating a renderer from its templates means a grammar change has to remember two directories.
+  A skill-bound script sits with the assets it operates on, in its own `scripts/` folder beside
+  `templates/`. Separating a renderer from its templates means a grammar change has to remember two
+  directories; keeping each kind of asset in its own named folder keeps the skill directory legible
+  as it grows.
 - **Do not add tracker, stack, product, or project-specific examples to core SDLC documents.**
 - **Prefer clarifying an existing rule over adding a new one.**
 - **A skill's frontmatter needs `name` and `description`.** Without a description the model cannot

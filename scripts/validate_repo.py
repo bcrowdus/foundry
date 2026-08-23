@@ -23,7 +23,7 @@ CONTRACT_SCHEMA = ROOT / "sdlc" / "docs" / "sdlc" / "task-contract.schema.json"
 CONTRACT_DOC = ROOT / "sdlc" / "docs" / "sdlc" / "task-contract.md"
 TEMPLATE_DIR = ROOT / "sdlc" / "skills" / "create-agent" / "templates"
 CONTRACT_TOOL = ROOT / "sdlc" / "tools" / "validate_task_contract.py"
-RENDERER = TEMPLATE_DIR.parent / "render_agent.py"
+RENDERER = TEMPLATE_DIR.parent / "scripts" / "render_agent.py"
 EXPECTED_ROLES = 5
 
 # marketplace.json accepts these at the top level; anything else is ignored at load time and
