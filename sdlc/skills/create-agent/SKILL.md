@@ -16,11 +16,21 @@ hand produces a slightly different agent on each run and in each project, which 
 what a standards framework is for.
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/sdlc/skills/create-agent/scripts/render_agent.py" \
-  "${CLAUDE_PLUGIN_ROOT}/sdlc/skills/create-agent/templates/<role>-agent.md.jinja2" \
+python3 "<plugin-root>/sdlc/skills/create-agent/scripts/render_agent.py" \
+  "<plugin-root>/sdlc/skills/create-agent/templates/<role>-agent.md.jinja2" \
   --json '{"role_name":"...","role_display_name":"...","has_python_standards":true,
            "has_brain_integration":false,"project_context":"...","model":"opus"}'
 ```
+
+**Substitute the real absolute path yourself; the shell will not.** `CLAUDE_PLUGIN_ROOT` is an
+environment variable *only inside the skill loader* — it is empty in a Bash session, verified
+directly (`echo "[${CLAUDE_PLUGIN_ROOT}]"` prints `[]`). Passing it in a command therefore yields
+`/sdlc/skills/...`, which does not exist. Take the resolved root from the plugin paths in this
+skill's text above, which the loader has already expanded for you, and write it into the command.
+
+**Before running, check the command you built.** If it still contains the literal text
+`CLAUDE_PLUGIN_ROOT`, the loader did not expand that occurrence — do not run it, and use the
+by-hand fallback instead, saying so.
 
 It fails loudly on an undefined variable, an unknown directive, or an unbalanced block rather than
 emitting a half-rendered agent. **Where `python3` is unavailable**, fall back to rendering the text

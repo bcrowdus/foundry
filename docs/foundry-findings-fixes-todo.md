@@ -8,7 +8,8 @@ recommended fixes"
 Every finding below was re-checked against the files before it was planned. Where the review's claim
 was confirmed, the verifying file and line is cited. No finding was found to be wrong.
 
-**Status:** Phases 1, 2, and 3 are **complete** (2026-08-23), and finding 13 of Phase 4 is closed. Completed steps are marked `[x]`; the
+**Status:** Phases 1, 2, and 3 are **complete** (2026-08-23). Phase 4 findings 13 and 14 are closed;
+finding 1 (the release cut) is the only one left, and is now the highest-priority item in the file. Completed steps are marked `[x]`; the
 Summary table carries a Status column per finding.
 
 ## Decisions recorded
@@ -72,8 +73,8 @@ different ruleset to a different project in the same solution.
 | 12 | No consuming-project doctor | ✅ Done — Phase 3 | 3 | Yes | Answered: `foundry-doctor`, six areas |
 | 15 | Descriptive plugin-root mentions in governance docs | ✅ Done — Phase 3 | 3 | Yes | Answered: yes, with a change-log exemption |
 | 10 | Generated-agent rendering is model-interpreted | ✅ Done — Phase 3 | 3 | Yes | Answered: stdlib renderer, no dependency |
-| 1 | Release version and installed-cache integrity | ⛔ Blocked | 4 | Version bump only | **Open** — release timing |
-| 14 | Plugin-agent path expansion unproven | ⛔ Blocked on your smoke test | 4 | The workaround, not the proof | — |
+| 1 | Release version and installed-cache integrity | ⛔ **Now urgent** — stale cache confirmed | 4 | Version bump only | **Open** — your release call |
+| 14 | Plugin-agent path expansion unproven | ✅ Done — Phase 4 | 4 | Yes, once you ran it | Answered: it resolves; no change needed |
 | 13 | `claude plugin validate --strict` not a hard gate | ✅ Done — Phase 4 | 4 | Yes, once you supplied the run | Answered by evidence |
 
 **Legend:** ✅ done and pushed · 🔨 in progress this session · ⬜ ready, not started · ⛔ blocked on
@@ -452,45 +453,68 @@ passed vacuously. Rendering first is what exposed it.
 
 These need something run outside a repository edit. Each has a piece I can do and a piece I cannot.
 
-### 1. Release version and installed-cache integrity
+### 1. Release version and installed-cache integrity — **confirmed in the wild, now the last blocker**
 
-**Verified.** [plugin.json:4](../.claude-plugin/plugin.json#L4) and
-[marketplace.json:4](../.claude-plugin/marketplace.json#L4) both declare `1.3.0`. `git tag` lists only
-`v1.0.0` and `v1.0.1` — no `v1.2.0` or `v1.3.0`.
+**Verified originally.** Both manifests declared `1.3.0`; `git tag` listed only `v1.0.0` and
+`v1.0.1`.
+
+**Confirmed empirically 2026-08-23.** The same session that ran the M6 smoke test diffed the
+installed cache against the working tree:
+
+> 10 files differ, including both rubrics (`L0-universal.md`, `L1-python-fastapi.md`),
+> `rubric-audit/SKILL.md`, `init-standards/SKILL.md`, and `python-auditor.md`. Cache snapshot is
+> Aug 22 16:39; commits `cecc868`, `21d70c5`, `ab73355` landed Aug 23.
+
+This is exactly the failure the review predicted, now observed rather than argued: **an installed
+`1.3.0` and a working-tree `1.3.0` are different software.** An audit run from the cache today grades
+against the pre-split rubrics — no `L0-18`, no `L1-26`/`27`/`28`, no lockfile gate command, no audit
+scopes — while citing item IDs that read as current.
+
+**A correction to the conclusion drawn in that session.** It said "refreshing the plugin cache fixes
+it." Refreshing helps only if the version string changes: Claude caches by version, so a reinstall
+that still reads `1.3.0` can legitimately keep the directory it already has. That is the 1.0.0 →
+1.0.1 lesson repeating. The fix is **bump first, then reinstall** — in that order.
 
 | Step | Who |
 |---|---|
-| Bump both manifests to `1.3.1` (or higher if Phase 1–3 changes warrant a minor bump) | Me, on request |
-| `git tag v1.3.1` and push | **You** — I do not tag, commit, or push unasked |
-| Install into a clean cache and repeat the installed-copy smoke checks | **You** — requires an interactive Claude session against the installed plugin |
+| Bump both manifests to `1.4.0` — three phases of changes, including new rubric items and a new skill, is a minor bump rather than a patch | Me, on your word |
+| `git tag v1.4.0` and push | **You** — releasing is yours to authorize |
+| Reinstall and re-run the M6 check against the refreshed cache | **You** |
 
-**Recommendation on sequencing:** bump last, after Phases 1–3 land, so one version covers the whole
-fix set. If the pilot starts before that, cut `1.3.1` with Phase 1 only and `1.4.0` afterward.
+- [ ] A release checklist in the repo — bump both manifests, run `validate_repo.py`, tag,
+      clean-cache install, smoke check. The same class of defect has now occurred three times
+      (1.0.0→1.0.1, the 1.3.0 fix commits, and this).
 
-Worth adding while we are here:
+### 14. Prove the plugin-owned auditor's path behavior — done, and the fix is not needed
 
-- [ ] A release checklist in the repo — bump both manifests, run `validate_repo.py`, tag, clean-cache
-      install, smoke check — since the same class of defect has now occurred twice (1.0.0→1.0.1, and
-      this).
+**Run 2026-08-23.** The auditor resolved its rules to
+`~/.claude/plugins/cache/foundry-marketplace/foundry/1.3.0/python/RULES.md` and read all 9,314 bytes.
+`RULES.md`'s own relative links (`guides/`, `rubrics/`, `skills/`) resolve from there and all exist.
 
-### 14. Prove the plugin-owned auditor's path behavior
+- [x] **You:** run the installed-copy smoke test.
+- [x] **Me:** decide what to change. **Nothing.** The recommendation was to remove the direct path
+      dependency on the expectation that it was dead text. It is not — the agent reached its rules.
+      Removing a working path would be churn justified by a prediction the evidence contradicts.
 
-**Verified.** [python-auditor.md:7-8](../python/agents/python-auditor.md#L7-L8) contains a direct
-`${CLAUDE_PLUGIN_ROOT}` link. The smoke evidence covers two cases and not this one:
-[smoke-test-results.md:57](smoke-test-results.md#L57) records expansion **failing** in a project-local
-agent definition, [line 61](smoke-test-results.md#L61) records it **passing** in preloaded skill text,
-and [lines 132-133](smoke-test-results.md#L132-L133) conclude "the skill loader expands the variable;
-the agent-definition loader does not." A *plugin-owned* agent body is a third case, untested. The
-existing evidence points toward failure.
+Recorded as **M6** in [smoke-test-results.md](smoke-test-results.md), including what the run does
+*not* establish: whether the loader handed the agent an expanded path, or the agent reconstructed one
+by looking around the cache. The first is a clean pass; the second means it recovered by inference,
+which is not something to depend on. The question that settles it is written down for the next run.
 
-- [ ] **You:** run one installed-copy smoke test — ask `foundry:python-auditor` to read its Python
-      rules and report the resolved path. I can write the exact prompt and the results-table row.
-- [ ] **Me, and arguably regardless of the outcome:** remove the direct path dependency. If the
-      agent-definition loader is what runs, the path is dead text today. Preloading an entry skill —
-      the mechanism already proven to work — is strictly safer than a path that may or may not expand.
+**Two more findings came out of that session, and both mattered more than the path.**
 
-**Recommendation:** do the fix first and treat the smoke test as confirmation rather than a
-prerequisite. The fix is cheap and the current state is probably broken.
+**Their finding 3 — `CLAUDE_PLUGIN_ROOT` is empty in a Bash session** (`echo "[$…]"` → `[]`).
+Correct, expected, and it exposed a fragility I introduced in Phase 3: `create-agent`'s renderer
+invocation passed the variable *inside a shell command*, which expands to `/sdlc/skills/…` and
+fails. The command now carries a resolved path, the skill says explicitly that the shell will not
+substitute it, and `check_shell_commands()` fails any skill that puts the variable in a shell fence.
+The observation was made without checking how skills consume the variable — but it was right anyway,
+about a case they had not looked at.
+
+**Their finding 2 — no `## Python Standards` block in force here.** Agreed, leave it. This
+repository is the plugin, not a consuming project; three utility scripts do not justify adopting the
+standards. Worth noting the behaviour is correct by design: `rubric-audit` step 1 says to report the
+missing block and grade L0+L1 only, rather than guessing silently.
 
 ### 13. Turn strict plugin validation into a hard CI gate — done
 
@@ -557,7 +581,6 @@ Also outstanding, and yours rather than mine:
 
 | # | Action | Why it needs you |
 |---:|---|---|
-| 1 | Run the installed-copy smoke test for finding 14 | Needs an interactive session against the installed plugin |
 | 2 | Decide whether the consuming-project fixture (finding 12) is worth building | It is the one deliberate gap left in Phase 3 |
 
 ## What I cannot do, and why

@@ -59,6 +59,47 @@ Validation now passes clean under `--strict`.
 | **M3** | `disallowedTools: Skill` denies the Skill tool | **PASS** |
 | **M4** | Generated role agents work as Workflow `agentType`s | **PASS** |
 | **M5** | *(added)* `${CLAUDE_PLUGIN_ROOT}` resolves inside preloaded **skill** text | **PASS** |
+| **M6** | *(added 2026-08-23)* A **plugin-owned agent** body reaches its `${CLAUDE_PLUGIN_ROOT}` path | **PASS, with a caveat** |
+| **M7** | *(added 2026-08-23)* `CLAUDE_PLUGIN_ROOT` is set in a Bash session | **FAIL — it is empty** |
+
+### M6 — PASS, with a caveat about what was observed
+
+**The third case M1 and M5 left open.** M1 measured a *project-local* agent definition (fails); M5
+measured *preloaded skill text* (passes). A **plugin-owned** agent body — `python/agents/
+python-auditor.md`, loaded as `foundry:python-auditor` — was neither, and the conclusion drawn at
+the time ("the skill loader expands the variable; the agent-definition loader does not") predicted
+failure.
+
+Run 2026-08-23: the auditor was asked to read its Python rules and report the resolved path.
+
+> Resolved to `/Users/bcrowdus/.claude/plugins/cache/foundry-marketplace/foundry/1.3.0/python/RULES.md`
+> — 9,314 bytes, read in full. `RULES.md`'s own relative links (`guides/`, `rubrics/`, `skills/`)
+> resolve under that same directory and all exist.
+
+So the agent reached its rules, and the relative links inside them work from there. **The path
+dependency is not dead text, and does not need removing.**
+
+**The caveat, because it changes what this proves.** The reporting session described the source as a
+"hard-coded absolute path in the agent definition." If that means the loader handed the agent an
+already-expanded path, M6 is a clean PASS and plugin-owned agent bodies behave like skill text
+rather than like project-local agent definitions. If instead the agent saw the literal variable and
+*reconstructed* the path by looking around the cache, then it recovered by inference and M6 proves
+only that recovery is possible — which is not something to depend on.
+
+**The question that settles it,** for whoever runs this next: ask the agent whether its own system
+prompt contains the literal string `CLAUDE_PLUGIN_ROOT` or an absolute path beginning `/Users/`.
+Until then, treat M6 as "it worked, mechanism not fully established."
+
+### M7 — FAIL. The variable is empty in a shell, and that is not a defect
+
+`echo "[${CLAUDE_PLUGIN_ROOT}]"` in a Bash session prints `[]`.
+
+This is expected — the variable is a *loader* substitution, not an exported environment variable —
+but it has a consequence worth stating, because a skill that shells out will hit it: a command built
+as `python3 "${CLAUDE_PLUGIN_ROOT}/x/y.py"` runs against `/x/y.py` and fails. Skill text may name
+the variable freely; a **shell command inside a skill may not**. `create-agent` writes the resolved
+path into its command, and `check_shell_commands()` in `validate_repo.py` fails any skill that puts
+the variable inside a shell fence.
 
 ### M1 — FAIL. Two separate failures, one cause
 
@@ -199,6 +240,11 @@ adding them back to a `tools:` line is a one-line change.
 
 **The rule:** `${CLAUDE_PLUGIN_ROOT}` is expanded when the **skill loader** renders skill content.
 It is not expanded in a project-local agent definition, and never in a tool argument.
+
+**Amended 2026-08-23 (M6, M7).** The sentence above was written from M1 and M5 and read as though
+every agent definition behaved alike. A *plugin-owned* agent body is a third case, and it reached
+its path successfully — see M6, including what that run does not establish. Separately, the variable
+is empty in a shell (M7), so a skill that builds a command must write the resolved path into it.
 
 **Therefore a generated agent should contain no plugin paths whatsoever.** Everything a role agent
 needs to reach should arrive through its preloaded skills, where paths do resolve and the agent can

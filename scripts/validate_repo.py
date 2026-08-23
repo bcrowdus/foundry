@@ -455,6 +455,30 @@ def check_commit_scope() -> None:
             )
 
 
+# `${CLAUDE_PLUGIN_ROOT}` is an environment variable only inside the skill loader. In a Bash
+# session it is empty — measured: `echo "[${CLAUDE_PLUGIN_ROOT}]"` prints `[]` — so a command
+# built with it runs against `/sdlc/...` and fails. Skill text may name the variable freely; a
+# shell command inside a skill may not.
+SHELL_FENCE_RE = re.compile(r"```(?:bash|sh|shell|console|zsh)\n(.*?)```", re.S)
+
+
+def check_shell_commands() -> None:
+    """No skill puts ${CLAUDE_PLUGIN_ROOT} inside a shell command."""
+    plugin = load_json(PLUGIN_JSON) or {}
+    for entry in plugin.get("skills", []):
+        directory = ROOT / entry
+        if not directory.is_dir():
+            continue
+        for skill_md in sorted(directory.glob("*/SKILL.md")):
+            for fence in SHELL_FENCE_RE.findall(skill_md.read_text()):
+                if "CLAUDE_PLUGIN_ROOT" in fence:
+                    fail(
+                        f"{skill_md.relative_to(ROOT)}: a shell command uses "
+                        "${CLAUDE_PLUGIN_ROOT}, which is empty outside the skill loader — "
+                        "write the resolved path into the command instead"
+                    )
+
+
 def check_relative_links() -> None:
     """Relative links must resolve — except inside templates/, which check_template_links owns.
 
@@ -597,6 +621,7 @@ def main() -> int:
     check_template_links()
     check_portability()
     check_commit_scope()
+    check_shell_commands()
     check_brain_invariants()
     if errors:
         print(f"✘ {len(errors)} problem(s):\n")
