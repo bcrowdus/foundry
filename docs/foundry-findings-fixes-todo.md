@@ -8,7 +8,7 @@ recommended fixes"
 Every finding below was re-checked against the files before it was planned. Where the review's claim
 was confirmed, the verifying file and line is cited. No finding was found to be wrong.
 
-**Status:** Phases 1, 2, and 3 are **complete** (2026-08-23). Completed steps are marked `[x]`; the
+**Status:** Phases 1, 2, and 3 are **complete** (2026-08-23), and finding 13 of Phase 4 is closed. Completed steps are marked `[x]`; the
 Summary table carries a Status column per finding.
 
 ## Decisions recorded
@@ -74,7 +74,7 @@ different ruleset to a different project in the same solution.
 | 10 | Generated-agent rendering is model-interpreted | ✅ Done — Phase 3 | 3 | Yes | Answered: stdlib renderer, no dependency |
 | 1 | Release version and installed-cache integrity | ⛔ Blocked | 4 | Version bump only | **Open** — release timing |
 | 14 | Plugin-agent path expansion unproven | ⛔ Blocked on your smoke test | 4 | The workaround, not the proof | — |
-| 13 | `claude plugin validate --strict` not a hard gate | ⛔ Blocked on CI evidence | 4 | No | — |
+| 13 | `claude plugin validate --strict` not a hard gate | ✅ Done — Phase 4 | 4 | Yes, once you supplied the run | Answered by evidence |
 
 **Legend:** ✅ done and pushed · 🔨 in progress this session · ⬜ ready, not started · ⛔ blocked on
 something outside this repository. Individual steps are checkboxes within each finding: `[x]` done,
@@ -492,22 +492,36 @@ existing evidence points toward failure.
 **Recommendation:** do the fix first and treat the smoke test as confirmation rather than a
 prerequisite. The fix is cheap and the current state is probably broken.
 
-### 13. Turn strict plugin validation into a hard CI gate
+### 13. Turn strict plugin validation into a hard CI gate — done
 
-**Verified, and correctly blocked.** [validate.yml:23-28](../.github/workflows/validate.yml#L23-L28)
-carries `continue-on-error: true` with a comment stating exactly why: `claude plugin validate` may
-require a signed-in session in a fresh runner, and the comment names its own release condition —
-"flip `continue-on-error` to false once a run confirms this works unauthenticated."
+**Verified, and it was correctly blocked.** [validate.yml](../.github/workflows/validate.yml) carried
+`continue-on-error: true` with a comment naming its own release condition: *"flip
+`continue-on-error` to false once a run confirms this works unauthenticated."*
 
-Flipping the flag is a one-line change. Deciding it is safe is not something this session can do: it
-needs the output of an actual GitHub Actions run on a runner with no Claude credentials.
+**The run confirms it.** [claude-plugin-validate.log](claude-plugin-validate.log), a
+`plugin-manifest` job on `ubuntu-24.04` at commit `21d70c5`:
 
-- [ ] **You:** check a recent workflow run's `plugin-manifest` job. `gh run list` and
-      `gh run view --log` will show whether the step passed or failed on authentication.
-- [ ] **Me, once that output exists:** flip the flag, or record the negative result in the comment so
-      the next person does not re-investigate.
+| # | Evidence | Line |
+|---:|---|---|
+| 1 | `npm install -g @anthropic-ai/claude-code` succeeded — "added 2 packages in 5s" | 128 |
+| 2 | `claude plugin validate . --strict` ran and printed **"✔ Validation passed"** | 133–135 |
+| 3 | No Claude credentials were present: the job sets no `ANTHROPIC_API_KEY`, and `GITHUB_TOKEN` carries only `Contents: read`, `Metadata: read`, `Packages: read` | 21–25 |
+| 4 | No auth prompt, no login step, no failure between install and result | 128–135 |
 
-Leave it advisory until then. Making it blocking on an assumption would break `main` for everyone.
+- [x] **You:** supply the workflow run output.
+- [x] **Me:** flip the flag, and record the evidence in the comment so nobody re-investigates.
+
+**The CLI is deliberately left unpinned, and that is a knowing trade-off.** Catching platform-level
+manifest drift is this job's entire purpose, so pinning the CLI would silence the signal the job
+exists to raise. The cost is that a breaking CLI release fails `main` until someone reacts. The
+workflow comment says that plainly, and says the response is to re-add `continue-on-error` rather
+than to pin — pinning would leave the job green while it had stopped checking anything real.
+
+**One limit of this evidence, stated rather than glossed:** the run validated the *marketplace
+manifest* (log line 133), which is the same thing the local invocation validates. It is not evidence
+about any other subcommand or about an authenticated-only code path.
+
+---
 
 ---
 
@@ -544,14 +558,12 @@ Also outstanding, and yours rather than mine:
 | # | Action | Why it needs you |
 |---:|---|---|
 | 1 | Run the installed-copy smoke test for finding 14 | Needs an interactive session against the installed plugin |
-| 2 | Check a CI run's `plugin-manifest` job for finding 13 | Needs the output of a real unauthenticated runner |
-| 3 | Decide whether the consuming-project fixture (finding 12) is worth building | It is the one deliberate gap left in Phase 3 |
+| 2 | Decide whether the consuming-project fixture (finding 12) is worth building | It is the one deliberate gap left in Phase 3 |
 
 ## What I cannot do, and why
 
 | # | Item | Reason | What I can do instead |
 |---:|---|---|---|
-| 13 | Make strict validation blocking | Needs the result of a real unauthenticated CI run | Prepare the change; flip it when you paste the run output |
 | 14 | Prove plugin-agent path expansion | Needs an interactive session against the installed plugin | Write the smoke test, and remove the path dependency so the answer stops mattering |
 | 1 | Tag and clean-cache install | Tagging and pushing are yours to authorize; the cache install is outside this session | Bump the manifests and write the release checklist |
 | 10 | Snapshot tests over 20 rendered agents | Depends on decision 1 — no renderer means no deterministic snapshot to compare against | Add structural checks that need no renderer |
