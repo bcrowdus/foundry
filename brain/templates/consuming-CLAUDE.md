@@ -26,6 +26,10 @@ where this file explicitly overrides a rule.
   Delete this line to take the default.]
 - **Commit prefix:** [none, or e.g. `brain:` — see RULES.md rule 13]
 - **Version-controlled:** [yes / no — if no, the skills skip every commit step]
+- **Remote is private:** [`yes` where the git remote is private or there is none. Delete this line
+  if unsure — the checks will warn, which is the safe direction.]
+- **Review window:** [how long a `procedure` or `system` page may go unreviewed before validation
+  warns. Default 12 months. Delete this line to take the default.]
 
 ### Local rules on top of the kernel
 
@@ -57,6 +61,12 @@ Frontmatter convention for project pages in this brain: [e.g. `language`, `statu
   nothing writes to `proposals/`. `consult-brain` offers to turn it on the first time it is run.
 - `Register` and `Who reviews it` are optional and independently deletable. A brain with neither
   still works; the skills say once, in their report, that no reviewer is declared.
+- Page kinds are assigned by the digest, not declared here. A page with no `kind` is a `topic`, so
+  a brain written before kinds existed keeps working unchanged.
+- `private: true` on a page means **personal, not secret**. It is committed and backed up like any
+  other page; it simply never leaves this brain — no absorption, no proposals, no answers unless the
+  question is plainly about it. Secrets are barred everywhere by rule 8 and have no flag. Material
+  that genuinely cannot be committed at all goes to `raw/local/`, which nothing backs up.
 - Do **not** restate kernel rules here — the plugin already carries them, and a stale copy is
   worse than no copy.
 - `raw/local/` should be gitignored in a version-controlled brain. Add `raw/local/` to the
