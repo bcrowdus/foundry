@@ -50,7 +50,7 @@ digest: do not move raw files or change content unless the user explicitly asks 
    declared for this brain — every claim below rests on its stated basis and nothing has
    checked it against reality." Once per report, not once per finding.
 5. Never manufacture a current position, mark a page reviewed without a real re-check, erase old
-   material, or commit. Never clear an unverified sequence, never set or remove `private:`, and never
+   material, or commit. Never clear an unverified sequence, never set or remove `handling-policy:`, and never
    write a curated page from a run of logs on your own initiative — each of those is a human's call
    (rules 36, 37, and 33). If the user asks to resolve a finding, use the digest rules and preserve
    the prior position in `## Evolution` where appropriate.

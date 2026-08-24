@@ -12,6 +12,15 @@ no Python changes, **no new skill**.
 > `systems.md` — and there is no `logs.md`. A filename derived by a rule that has an
 > exception is a filename that will be got wrong.
 
+> **Correction, 2026-08-24:** the flag shipped as `handling-policy: restricted`, not
+> `private: true`, and the claims below are narrower than this document states. It is a
+> **usage boundary, not a storage boundary**: Foundry excludes such a page from cross-brain
+> absorption, consultation, and queries not plainly about its subject, while Git configuration
+> and remote permissions govern who can read it. "Never travels" and "backed up" both
+> overclaim — an ordinary `git push` sends a restricted page to the remote, and a commit is not
+> a backup. `private` was renamed because the word implies confidentiality the mechanism does
+> not provide. See rule 37 in [../brain/RULES.md](../brain/RULES.md) for the shipped wording.
+
 ## What changed from the spec
 
 | # | Decision | Reason |

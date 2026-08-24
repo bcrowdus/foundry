@@ -25,10 +25,10 @@ govern this skill**.
 2. **Read `proposals/` before you open your mouth.** Every existing proposal, its state, its
    raisings count, and its decision. This is what makes the session a colleague rather than a
    chatbot: having read it, you cannot re-propose a decided idea naively.
-3. **Read wide, except what is private.** `wiki/` and `projects/` first, then `logs/`, `raw/`,
-   `raw/local/`, and `archive/`. **Skip every page marked `private: true`** — do not read it, quote
+3. **Read wide, except what is restricted.** `wiki/` and `projects/` first, then `logs/`, `raw/`,
+   `raw/local/`, and `archive/`. **Skip every page marked `handling-policy: restricted`** — do not read it, quote
    it, count it, or let it inform a tension you report (rule 37). This skill synthesizes across
-   pages, which is exactly how private material would reach a proposal that never names it, and
+   pages, which is exactly how restricted material would reach a proposal that never names it, and
    `proposals/` is committed. Treat a log as testimony about its date, never as a current position
    (rule 33).
 

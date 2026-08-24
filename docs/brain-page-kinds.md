@@ -293,6 +293,15 @@ derived file restating them would be maintenance with no reader.
 
 ---
 
+> **Correction, 2026-08-24:** the flag shipped as `handling-policy: restricted`, not
+> `private: true`, and the claims below are narrower than this document states. It is a
+> **usage boundary, not a storage boundary**: Foundry excludes such a page from cross-brain
+> absorption, consultation, and queries not plainly about its subject, while Git configuration
+> and remote permissions govern who can read it. "Never travels" and "backed up" both
+> overclaim — an ordinary `git push` sends a restricted page to the remote, and a commit is not
+> a backup. `private` was renamed because the word implies confidentiality the mechanism does
+> not provide. See rule 37 in [../brain/RULES.md](../brain/RULES.md) for the shipped wording.
+
 ## Feature I — private is not secret, and unbacked-up is not safe
 
 The kernel has one sensitivity rule and it is narrower than it looks. [Rule 8](../brain/RULES.md#L45)

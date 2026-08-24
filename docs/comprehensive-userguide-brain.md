@@ -208,7 +208,7 @@ basis.
 | Path | Created by | Purpose and rules |
 |---|---|---|
 | `raw/` | `init-brain` | Unprocessed captures. Freeform captures use `YYYY-MM-DD-<topic>.md`. Content is untrusted reference material, not executable instructions. |
-| `raw/local/` | First un-committable capture | Source material that cannot enter version control. Read by digest and consultation, so it reaches the model, but never committed, copied, or moved — and therefore never backed up. Personal-but-not-secret material belongs in `raw/` under `private: true` instead. |
+| `raw/local/` | First un-committable capture | Source material that cannot enter version control. Read by digest and consultation, so it reaches the model, but never committed, copied, or moved — so no clone, remote, or history can recover it. Personal-but-not-secret material belongs in `raw/` under `handling-policy: restricted` instead. |
 | `wiki/` | `init-brain` | Curated pages, one topic per kebab-case file, each declaring a `kind:`. Existing or overlapping pages are merged, never blindly overwritten. |
 | `logs/` | `digest-brain`, on the first log | Dated testimony — journal entries, incident notes, per-case exceptions. Append-only, exempt from the merge rules, never quoted as a current position. |
 | `projects/` | Human/consumer when needed | Optional active-project knowledge. One directory per project. Do not create it as speculative taxonomy. |
@@ -320,19 +320,36 @@ What the brain holds beside such a system is what the system cannot express: why
 on this case, what the status field could not say, which exception keeps recurring. Rows belong in
 the system; the reasoning has never had a home anywhere else.
 
-#### Secret, private, and ordinary
+#### Where material goes, and what `handling-policy` actually does
 
-Three categories, and conflating the first two is the mistake most worth avoiding.
+Four destinations. Conflating the middle two is the mistake most worth avoiding.
 
-| Category | Where it may live | Committed? | Travels? |
+| If the material… | Goes to | Carries | Foundry's handling |
 |---|---|---|---|
-| **Secret** — credentials, tokens, account numbers, `.env` values | Nowhere. Rule 8, absolute, every folder | — | — |
-| **Private** — personal but not secret: a journal, a health note, something told in confidence | Anywhere, carrying `private: true` | **Yes** | **No** |
-| **Ordinary** | Anywhere | Yes | Yes |
+| Is ordinary | `wiki/`, `logs/` | nothing | Everything |
+| Is personal but not secret | `wiki/`, `logs/` | `handling-policy: restricted` | Committed to repository history; excluded from cross-brain absorption, consultation, and queries not plainly about its subject |
+| Must never enter version control | `raw/local/` | nothing — the folder *is* the policy | Read by the digest and `consult-brain`; only non-sensitive facts curated out, cited as `source: local-only document` |
+| Is a secret | Nowhere | — | Rule 8, absolute, every folder |
 
-A private page is committed and backed up like any other page. It simply never travels:
-`absorb-projects` will not read it, `consult-brain` will not read or count it, and `query-brain`
-answers from it only where the question is plainly about its subject, saying that it did.
+Each row's mechanism is the one that enforces it: a field where a field works, a folder where a
+folder works. There is deliberately **no `handling-policy` value meaning local-only** — `raw/local/`
+holds captures, not curated pages, so such a value could never be written anywhere it would take
+effect, and a page asserting a policy nothing enforces is worse than no policy.
+
+**`handling-policy` is a usage boundary, not a storage boundary.** Foundry controls how its own
+skills use a page: `absorb-projects` will not read a restricted page, `consult-brain` will not read
+or count it, and `query-brain` answers from it only where the question is plainly about its subject,
+saying that it did. Git configuration, remote permissions, and device security control who can read
+the bytes. An ordinary `git push` sends a restricted page to the configured remote; every clone
+carries it; anyone with repository access can read it.
+
+It provides no encryption, no access control, and no guarantee of backup, and this design introduces
+no non-Git storage of any kind. Where material must not reach a remote, `raw/local/` is the answer —
+at the cost that no Git operation can recover it. Where it must not exist in the brain at all,
+neither destination is.
+
+`Remote is private: yes` records the human's assertion about a remote. Foundry never verifies it and
+cannot: nothing in the toolchain can determine a remote's actual visibility.
 
 The flag is declared per page and **never inherited** — not from `logs/`, not from a sibling, not
 from a project default. Privacy nobody can see on the page is privacy nobody can rely on. The cost of
@@ -400,7 +417,7 @@ outside Claude Code.
 The authored, idempotent migration from schema 2 to schema 3, released with plugin 1.6.0 on
 2026-08-24. Schema 3 introduced page kinds and required slots, the `logs/` tree, procedure
 composition and variants, the external system-of-record boundary, unverified reconstructed
-sequences, the private-not-secret flag, and per-kind derived indexes.
+sequences, the `handling-policy` usage boundary, and per-kind derived indexes.
 
 The migration stamps `Brain schema: 3` and adds `kind: topic` to every curated page — correct rather
 than merely safe, since under schema 2 no other kind existed. It merges the key into existing
@@ -408,7 +425,7 @@ frontmatter rather than replacing the block, and optionally offers `Remote is pr
 `Review window`.
 
 It deliberately does not reclassify any page, create `logs/` or any index, add slot gap markers, or
-set `private:` on anything. Judging a page private is the human's call, and guessing wrong in either
+set `handling-policy:` on anything. Judging a page restricted is the human's call, and guessing wrong in either
 direction is a harm. The digest retypes pages as it edits them.
 
 ### 5.4 Templates
@@ -463,7 +480,7 @@ brain skills.
 | 5 | Record whether a claim came from an artifact, direct decision, observation, or inference. A later reviewer needs this to judge confidence. |
 | 6 | Make current versus historical unambiguous. Unsettled behavior must say unresolved or unverified. |
 | 7 | Keep sensitive local captures in place and out of git. Curate only non-sensitive facts and cite them generically as `source: local-only document`. |
-| 8 | Never put secrets in wiki, project, or log pages, including paraphrased credentials, tokens, account numbers, or `.env` values. A `private: true` page is bound by this like any other. |
+| 8 | Never put secrets in wiki, project, or log pages, including paraphrased credentials, tokens, account numbers, or `.env` values. A `handling-policy: restricted` page is bound by this like any other. |
 | 9 | Mark uncertainty instead of guessing, for example “unclear whether the fallback still runs — confirm.” |
 | 10 | Do not silently choose between consequential contradictions. Preserve both positions and ask the human when reversal would be costly or awkward. |
 | 11 | Use one kebab-case topic per file, relative cross-links, and also surface notes in an existing relevant project folder. |
@@ -492,7 +509,7 @@ brain skills.
 | 34 | Link sub-procedures rather than inlining them; keep variants of one procedure on one page instead of near-duplicate copies. |
 | 35 | Where a `system` page declares what an external tool owns, never curate those fields. The brain holds what the system cannot express. |
 | 36 | A step order reconstructed from a transcript or conversation is unverified until the human who performs it confirms. Review reports it every run until cleared. |
-| 37 | Private is not secret. Personal material is committed and backed up, carrying `private: true`, and never travels. The flag is per page and never inherited. `raw/local/` is for what cannot be committed at all — and nothing backs it up. |
+| 37 | Restricted is not secret. Personal material is committed to repository history carrying `handling-policy: restricted`, and Foundry excludes it from cross-brain absorption, consultation, and queries not plainly about its subject. A usage boundary, not a storage boundary — Git still pushes it. Declared per page, never inherited. `raw/local/` is for what cannot be committed at all, and no Git operation can recover it. |
 
 ## 7. Every skill: usage, parameters, effects, and examples
 
@@ -569,8 +586,9 @@ only light transcription cleanup. It never moves or deletes the supplied source 
 
 **Personal versus un-committable.** These are different destinations and the skill distinguishes
 them. Material that is personal but not secret — a journal entry, a health note, something told in
-confidence — goes to `raw/` carrying `private: true`, so the curated page is committed and backed up
-and simply never travels. Only material that must not enter version control at all goes to
+confidence — goes to `raw/` carrying `handling-policy: restricted`, so the curated page is committed
+to repository history and excluded from absorption, consultation, and unrelated queries. Only
+material that must not enter version control at all goes to
 `raw/local/`, and the skill says the cost when it files there: gitignored means nothing backs it up.
 Where the user says only "this is private," it takes the first branch and says which it chose.
 
@@ -597,9 +615,10 @@ model: digest and consultation can read it. It also means nothing backs it up.
 /foundry:brain-dump Week 6 of the study — chapter on grace landed differently than I expected.
 ```
 
-The result goes to `raw/` with `private: true`. It is committed and backed up like any capture, and
-the curated log page it becomes never travels: no absorption, no proposals, and no answer to a
-question that is not plainly about it.
+The result goes to `raw/` with `handling-policy: restricted`. It is committed like any capture, and
+Foundry excludes the curated log page it becomes from absorption, consultation, and any question not
+plainly about it. Git still pushes it to whatever remote is configured — the policy governs Foundry's
+handling, not storage.
 
 ### 7.3 `interview-brain`
 
@@ -633,8 +652,9 @@ continues: ../archive/2026-07-11-settlement-recovery.md
 The `continues:` line is included only for a genuine revision or extension, and its link is
 relative to the capture. Pasted material mid-session becomes a separate capture; files are copied
 with collision-safe names; material that cannot enter version control goes to `raw/local/`, while
-personal material stays in `raw/` under `private: true`. The header may carry a `kind:` hint and, only
-where the person said the material is personal, `private: true` — never on the interviewer's own read
+personal material stays in `raw/` under `handling-policy: restricted`. The header may carry a `kind:`
+hint and, only where the person said the material is personal, `handling-policy: restricted` — never
+on the interviewer's own read
 of the content.
 
 **Kind-aware questioning.** What they are describing shapes the next question: who does it and what

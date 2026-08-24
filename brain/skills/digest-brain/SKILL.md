@@ -44,7 +44,7 @@ Working summary:
    on the first one, not before. **Allocate the name against `<brain-root>/logs/` and add `-2`, `-3`
    until it is free**: two entries on one subject in one day is ordinary for a journal, and a log is
    never merged into, so the second cannot be folded into the first. Never merge into a log and never merge one into anything; it is
-   appended to, not rewritten. Its capture still archives normally. Carry `private: true` across from
+   appended to, not rewritten. Its capture still archives normally. Carry `handling-policy: restricted` across from
    the capture where the material is personal (rule 37) — never add it on your own judgement, never
    infer it from the folder, never drop it from a page that has it.
 
@@ -81,7 +81,7 @@ Working summary:
    sweep. Then **regenerate the per-kind indexes** (rule 23): where a kind has reached eight curated
    pages, rewrite its index — `topics.md`, `procedures.md`, `things.md`, `entities.md`, `systems.md`,
    names fixed rather than derived — from what exists, grouped and linked, same derived-never-
-   hand-edited terms. Below eight, write nothing. `log` is exempt. A `private: true` page is listed
+   hand-edited terms. Below eight, write nothing. `log` is exempt. A `handling-policy: restricted` page is listed
    by title only.
 9. Where the brain is version-controlled, commit **only the files this digest wrote** — rule 29:
    read `git status` first, stage the curated pages, any new log pages, the moved captures, the gap

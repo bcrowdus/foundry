@@ -1,12 +1,13 @@
 ---
 kind: log
-private: true
+handling-policy: restricted
 ---
 
 <!-- Required: Date; Who; What happened (rule 32).
-     `private: true` means personal, not secret — the page is still committed and backed up, it
-     simply never travels: no absorption, no proposals, no answers unless the question is plainly
-     about it (rule 37). Delete the line for an ordinary log. It is never inherited from the folder,
+     `handling-policy: restricted` means personal, not secret. The page is still committed to
+     repository history; Foundry excludes it from cross-brain absorption, from consultation, and from
+     queries not plainly about its subject (rule 37). It is a usage boundary, not a storage boundary
+     — an ordinary `git push` still sends it to the remote. Delete the line for an ordinary log. It is never inherited from the folder,
      so a log that should be private must say so itself.
      Rule 8 still binds: no credentials here either. Private is not secret.
      This page is never merged into and never merged from (rule 33). It is appended to, not

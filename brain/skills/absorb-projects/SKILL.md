@@ -53,7 +53,7 @@ a registered project.
    archived that name — and add `-2`, `-3` until it is free. Each capture records the source
    project, its path, the commit range or date window examined, and for every promoted item
    the source file it came from — that becomes the basis under rule 5. Apply rule 8: no
-   secrets, even paraphrased. **Never read or promote a page marked `private: true`, and never read
+   secrets, even paraphrased. **Never read or promote a page marked `handling-policy: restricted`, and never read
    a source brain's `logs/`** (rule 37). The registry says which brains may be read; the flag says
    which pages within one, and a log is another project's dated testimony rather than knowledge that
    travels. Absorbing either would move personal material into a brain its owner never chose. Where the consuming project's `CLAUDE.md` defines a frontmatter

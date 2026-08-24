@@ -40,22 +40,25 @@ asking anything further. Otherwise capture whatever the user just supplied in co
    (rule 37).
 
    **Personal but not secret** — a journal entry, a health note, something said in confidence: file
-   it in `<brain-root>/raw/` like anything else and add `private: true` to its header. The digest
-   carries the flag onto the curated page, which is then committed and backed up like any other page
-   and simply never travels: no absorption, no proposals, no answers unless the question is plainly
-   about it. **This is the default for personal material.**
+   it in `<brain-root>/raw/` like anything else and add `handling-policy: restricted` to its header. The digest
+   carries the flag onto the curated page, which is then committed to repository history like any other page
+   and is excluded from cross-brain absorption, from consultation, and from queries not plainly about
+   its subject. **This is the default for personal material.** Say what it does not do: it is a usage
+   boundary, not a storage boundary — an ordinary `git push` still sends the page to the remote.
 
    **Genuinely un-committable** — a document carrying credentials, account numbers, or anything the
    user says must not enter version control: `<brain-root>/raw/local/`, which nothing commits, copies,
    or moves, and which is gitignored where the brain is version-controlled.
 
-   Say the cost out loud when filing to `raw/local/`: **it is gitignored, so nothing backs it up — a
-   lost disk is a lost file.** That price is worth paying for a credential and is not worth paying
+   Say the cost out loud when filing to `raw/local/`: **it is gitignored, so no commit touches it and
+   no clone, remote, or history can recover it.** That price is worth paying for a credential and is not worth paying
    for a diary, which is why personal material goes to `raw/` with a flag instead. Also say what
    `raw/local/` does not mean: the digest and `consult-brain` read it, so its content does reach the
    model.
 
-   Where the user says only "this is private," take the first branch and tell them which you chose.
+   Where the user says only "this is private," take the first branch and tell them which you chose —
+   people say "private", and the field is called `handling-policy` because it governs handling rather
+   than promising secrecy.
 
    **A secret-bearing *source document* may sit in `raw/local/`; a secret may never reach a curated
    page.** That is the whole of rule 8's boundary, and it is worth stating because the two read alike.

@@ -38,10 +38,10 @@ records what the brain does not know; cite the page, not the sheet.
 `<brain-root>/proposals/` is not an answer surface either, and for a stronger reason: it holds
 inference, not testimony. Never quote a proposal as knowledge (rule 25).
 
-**A page marked `private: true` answers only a question plainly about its subject** (rule 37). It is
-ordinary curated knowledge — committed, backed up, as true as any other page — but it does not
+**A page marked `handling-policy: restricted` answers only a question plainly about its subject** (rule 37). It is
+ordinary curated knowledge — committed to repository history, as true as any other page — but it does not
 surface in an answer to a general or adjacent question. Where you do draw on one, say that the answer
-rests on private material. Never quote a private page into an answer about something else, and never
+rests on restricted material. Never quote a restricted page into an answer about something else, and never
 summarize a set of them into a general observation: that is the leak the flag exists to prevent.
 
 ## Procedure

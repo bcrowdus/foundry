@@ -95,19 +95,41 @@ what that system owns authoritatively, and the digest then refuses to curate tho
 brain holds instead is what the system cannot express: why the process deviated here, what the status
 field could not say, which exception keeps recurring.
 
-### Private is not secret
+### Where material goes
+
+| If the material… | Goes to | Carries | Foundry's handling |
+|---|---|---|---|
+| Is ordinary | `wiki/`, `logs/` | nothing | Everything |
+| Is personal but not secret | `wiki/`, `logs/` | `handling-policy: restricted` | Committed to repository history; excluded from cross-brain absorption, consultation, and queries not plainly about its subject |
+| Must never enter version control | `raw/local/` | nothing — the folder *is* the policy | Read by the digest and `consult-brain`; only non-sensitive facts curated out, cited generically |
+| Is a secret | Nowhere | — | Rule 8, absolute, every folder |
+
+Each row's mechanism is the one that actually enforces it: a field where a field works, a folder
+where a folder works. There is no `handling-policy` value meaning local-only, because `raw/local/`
+holds captures rather than curated pages — a page asserting a policy nothing enforces would be worse
+than no policy at all.
+
+### Restricted is not secret
 
 Rule 8 bars secrets — credentials, tokens, account numbers — from every folder, always. Personal
 material is a different thing and belongs in the brain: a journal, a health note, something said in
-confidence. Such a page carries `private: true`.
+confidence. Such a page carries `handling-policy: restricted`.
 
-A private page **is committed and backed up like any other** and simply never travels: no absorption,
-no proposals, no answers to questions that are not plainly about it. The flag is declared per page and
-never inherited — privacy nobody can see on the page is privacy nobody can rely on.
+A restricted page **is committed to repository history like any other**, and Foundry excludes it from
+cross-brain absorption, from consultation, and from queries not plainly about its subject. The policy
+is declared per page and never inherited — a policy nobody can see on the page is a policy nobody can
+rely on.
+
+**It is a usage boundary, not a storage boundary.** Foundry controls how its own skills use a page;
+Git configuration, remote permissions, and device security control who can read it. An ordinary
+`git push` sends a restricted page to the remote, and every clone carries it. `handling-policy`
+provides no encryption, no access control, and no guarantee of backup — and this change introduces no
+non-Git storage of any kind.
 
 `raw/local/` remains for material that genuinely cannot enter version control, and carries the cost
-that **nothing backs it up**. That price is worth paying for a credential and is not worth paying for
-a diary.
+that **no Git operation can ever recover it** — it is excluded from every commit, so no clone, no
+remote, and no history contains it. That price is worth paying for a credential and is not worth
+paying for a diary.
 
 ## Rules
 

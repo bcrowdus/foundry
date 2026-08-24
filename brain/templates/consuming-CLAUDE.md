@@ -26,8 +26,9 @@ where this file explicitly overrides a rule.
   Delete this line to take the default.]
 - **Commit prefix:** [none, or e.g. `brain:` — see RULES.md rule 13]
 - **Version-controlled:** [yes / no — if no, the skills skip every commit step]
-- **Remote is private:** [`yes` where the git remote is private or there is none. Delete this line
-  if unsure — the checks will warn, which is the safe direction.]
+- **Remote is private:** [`yes` asserts that the git remote is private, or that there is none.
+  Foundry records this assertion and never verifies it — it cannot see a remote's actual visibility.
+  Delete this line if unsure; the checks will warn, which is the safe direction.]
 - **Review window:** [how long a `procedure` or `system` page may go unreviewed before validation
   warns. Default 12 months. Delete this line to take the default.]
 
@@ -63,10 +64,13 @@ Frontmatter convention for project pages in this brain: [e.g. `language`, `statu
   still works; the skills say once, in their report, that no reviewer is declared.
 - Page kinds are assigned by the digest, not declared here. A page with no `kind` is a `topic`, so
   a brain written before kinds existed keeps working unchanged.
-- `private: true` on a page means **personal, not secret**. It is committed and backed up like any
-  other page; it simply never leaves this brain — no absorption, no proposals, no answers unless the
-  question is plainly about it. Secrets are barred everywhere by rule 8 and have no flag. Material
-  that genuinely cannot be committed at all goes to `raw/local/`, which nothing backs up.
+- `handling-policy: restricted` on a page means **personal, not secret**. It is committed to
+  repository history like any other page; Foundry excludes it from cross-brain absorption, from
+  consultation, and from queries not plainly about its subject. **It is a usage boundary, not a
+  storage boundary** — Foundry controls how its skills use the page, while Git configuration, remote
+  permissions, and device security control who can read it. Secrets are barred everywhere by rule 8
+  and have no policy value. Material that must not enter version control at all goes to `raw/local/`,
+  which no Git operation can recover.
 - Do **not** restate kernel rules here — the plugin already carries them, and a stale copy is
   worse than no copy.
 - `raw/local/` should be gitignored in a version-controlled brain. Add `raw/local/` to the

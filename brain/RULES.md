@@ -44,7 +44,7 @@ the plugin — see root `RULES.md`, Version Management. Bump it here and add a
    The files themselves stay put.
 8. **No secrets in the wiki, projects, or logs** — no credentials, tokens, account numbers, or
    `.env` values, even paraphrased. Facts about process and decisions, yes; secrets, never. A page
-   marked `private: true` is bound by this rule like any other: private is not secret (rule 37).
+   marked `handling-policy: restricted` is bound by this rule like any other: private is not secret (rule 37).
 9. **When uncertain, note it in the entry rather than guessing** — e.g. *"(unclear if this still
    holds — confirm)"*.
 10. **A contradiction with real stakes doesn't get quietly resolved.** If new material conflicts
@@ -220,11 +220,19 @@ the plugin — see root `RULES.md`, Version Management. Bump it here and add a
 37. **Private is not secret, and both are real.** Rule 8's bar on secrets is absolute and reaches
     every folder, `logs/` included. Personal material that is *not* a secret — a journal, a health
     note, something said in confidence — is a different thing: it belongs in the brain and it must
-    be committed, because material that is never committed is never backed up and a lost disk is a
-    lost brain. Such a page declares `private: true` in its frontmatter. It is committed like any
-    page and it never travels: `absorb-projects` does not read it, `consult-brain` does not draw on
-    it, and `query-brain` answers from it only where the question is plainly about its subject,
-    saying that it did. The flag is declared on the page and is **never inherited** — not from
+    be committed, because a file that no commit ever touches is a file no repository can recover.
+    Such a page declares `handling-policy: restricted` in its frontmatter. It is committed to
+    repository history like any page, and Foundry excludes it from cross-brain absorption, from
+    consultation, and from queries not plainly about its subject: `absorb-projects` does not read it,
+    `consult-brain` does not draw on it, and `query-brain` answers from it only where the question is
+    plainly about its subject, saying that it did.
+
+    **This is a usage boundary, not a storage boundary.** Foundry controls how its own skills use a
+    page; Git configuration, remote permissions, and device security control who can read the bytes.
+    A restricted page is pushed by an ordinary `git push`, arrives in every clone, and is readable by
+    anyone with repository access. `handling-policy` provides no encryption, no access control, and
+    no guarantee of backup. Where material must not reach a remote at all, `raw/local/` is the
+    answer, and where it must not exist in the brain, neither is. The flag is declared on the page and is **never inherited** — not from
     `logs/`, not from a sibling, not from a project default; privacy nobody can see on the page is
     privacy nobody can rely on. `raw/local/` remains for material that genuinely cannot be committed
     at all, and carries the cost that nothing backs it up.

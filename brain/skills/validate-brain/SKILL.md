@@ -40,11 +40,11 @@ preflight: do not edit, archive, delete, or commit anything.
 3. Flag raw files that look already processed but are still in `raw/`, and local files already
    listed in `archive/DIGESTED-local.md` that a digest should skip. Do not move either kind.
 4. Scan only for high-confidence secret indicators in wiki, project, and log pages — rule 8 reaches
-   `logs/` too, and a `private: true` page is bound by it like any other. Report filenames and
+   `logs/` too, and a `handling-policy: restricted` page is bound by it like any other. Report filenames and
    indicator types, never the matched secret or surrounding text. **Personal material is not a
    finding.** A journal entry, a health note, something said in confidence: rule 37 makes these
    legitimate brain content, and flagging them would train the reader to ignore this check. Warn on
-   possible personal data only where the page is *not* marked `private: true` and its content
+   possible personal data only where the page is *not* marked `handling-policy: restricted` and its content
    suggests it should be — and say plainly that this is a judgement for the human, not a violation.
 5. Check whether pages that assert an active decision, operating state, or preference expose both
    a current position and a source/basis. Report omissions as warnings, not errors; simple stable
@@ -94,17 +94,19 @@ preflight: do not edit, archive, delete, or commit anything.
     kinds alone — a stale instruction is worse than an absent one. Also report as a warning a
     `procedure` whose step order is still marked unverified (rule 36), naming the human as the only
     one who can clear it.
-14. **Check private pages against the remote.** Where the brain holds any `private: true` page, is
-    inside a git working tree with a remote, and the project has not declared `Remote is private`,
-    report a **warning**. It cannot be settled here — this skill cannot see whether a remote is
-    actually private — so report the combination and let the human declare it once. Report **counts
+14. **Check restricted pages against the remote.** Where the brain holds any
+    `handling-policy: restricted` page, is inside a git working tree with a remote, and the project
+    has not declared `Remote is private`, report a **warning**. **Never claim to know the remote's
+    visibility** — this skill cannot determine it, and `Remote is private: yes` records the human's
+    assertion rather than a verified fact. Report the combination, say plainly that the check is
+    about a missing declaration and not about the remote itself, and let the human declare it once. Report **counts
     and paths only, never content**: rule 17 bars a validator from exposing what it matched, and that
     bar matters most on exactly these pages.
-15. **Nudge on an unflagged log among flagged siblings.** Where a `logs/` page carries no `private`
-    key and its neighbours do, report a **warning** that it may have been meant as private. Rule 37
+15. **Nudge on an unflagged log among flagged siblings.** Where a `logs/` page carries no `handling-policy`
+    key and its neighbours do, report a **warning** that it may have been meant as restricted. Rule 37
     makes the flag explicit and never inherited, which is deliberate — and the cost of that choice is
     that it can be forgotten, so this check exists to catch the omission. **Never set the flag.**
-    Guessing a page private is as wrong as guessing it public, and only the human decides.
+    Guessing a page restricted is as wrong as guessing it unrestricted, and only the human decides.
 16. Report `errors`, `warnings`, and `passed checks` concisely. State exactly what was not checked
    (for example, external links or semantic correctness). Do not claim that a successful
    validation proves the knowledge is true.
@@ -127,8 +129,8 @@ preflight: do not edit, archive, delete, or commit anything.
    | Restated system-owned field | The human — rule 35 makes this a judgement about two pages |
    | Missing or stale `**Last reviewed:**` | The human who performs the procedure; nobody else can attest to it |
    | Unverified reconstructed step order | **The human only** — rule 36 exists because nothing else can confirm an order |
-   | Private page with an undeclared remote | The human; one declaration line and it is theirs |
-   | `logs/` page missing `private` among flagged siblings | The human — rule 37 bars anyone else deciding |
+   | Restricted page with an undeclared remote | The human; one declaration line and it is theirs |
+   | `logs/` page missing `handling-policy` among restricted siblings | The human — rule 37 bars anyone else deciding |
 
    Where a finding has an owning skill, say so and stop. Do not run it: this skill validates, and
    a validator that repairs cannot be trusted about what it found.

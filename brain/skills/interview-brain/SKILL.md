@@ -71,13 +71,13 @@ at a time, across short sessions, resumable. Like `brain-dump`, it only ever cre
    told-by: <who>
    topic: <short kebab-case topic>
    kind: <topic | procedure | thing | entity | log | system, where it is obvious — a hint, omit otherwise>
-   private: true   <only where they said the material is personal — omit otherwise>
+   handling-policy: restricted   <only where they said the material is personal — omit otherwise>
    continues: <relative path to the raw or archive file this revises or extends, or omit>
    ```
 
    `kind:` is a hint the digest may override, and it may split this session across several kinds
-   (rule 31). Set `private: true` only where they said the material is personal — never on your own
-   read of the content (rule 37). Anything you inferred rather than heard is marked as an inference
+   (rule 31). Set `handling-policy: restricted` only where they said the material is personal — never
+   on your own read of the content (rule 37). Anything you inferred rather than heard is marked as an inference
    (rule 5), and an order you assembled rather than heard in sequence is marked unverified (rule 36). Use `continues:`
    only for a real revision or extension of an earlier session — the digest treats it as drift.
 9. **Close honestly.** Say what was captured in a sentence, and that they can add to or correct any

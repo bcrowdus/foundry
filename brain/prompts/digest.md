@@ -82,7 +82,7 @@ the working summary):
   `logs/` on the first one and not before (rule 12). It records what
   happened or was thought on its date and is written once, then only appended to. The capture that
   produced it **still archives normally**, like any other. A curated page may be *derived* from a run
-  of logs — cite them under rule 5 and never rewrite, merge, or move them. Carry `private: true`
+  of logs — cite them under rule 5 and never rewrite, merge, or move them. Carry `handling-policy: restricted`
   across from the capture where the material is personal (rule 37); never add it on your own
   judgement and never infer it from the folder, and never drop it from a page that already has it.
 - **Link sub-procedures, never inline them; put variants on one page** (rule 34). A step that is
@@ -112,7 +112,7 @@ the working summary):
   clearly, and leave it for the human to decide.
 - Never read or fold in anything from `<brain-root>/proposals/` (rule 25). It is inference, and a
   proposal becomes knowledge only when a human puts the substance into a capture themselves.
-- No secrets in the wiki, projects, or logs, ever — including on a page marked `private: true`.
+- No secrets in the wiki, projects, or logs, ever — including on a page marked `handling-policy: restricted`.
   Private means personal, not secret (rules 8 and 37).
 - **Regenerate the gap sheet.** After every page is merged and every processed file archived,
   search `<brain-root>/wiki/`, `<brain-root>/projects/`, and `<brain-root>/logs/` for `(Gap:`
@@ -129,7 +129,7 @@ the working summary):
   rather than derived by adding an `s` — from what exists — grouped, each entry linked, wholly rewritten like the
   gap sheet and never hand-edited. Below eight, write nothing: the folder listing is the index
   (rule 12). `log` is exempt — dated filenames in their own folder already are one. Rule 8 binds an
-  index like any other page, and a `private: true` page is listed by title only.
+  index like any other page, and a `handling-policy: restricted` page is listed by title only.
 - Where the brain is inside a git working tree, finish with a commit: `digest YYYY-MM-DD` (or the
   consuming project's prefixed variant). **Commit only what the digest wrote** — rule 29: read
   `git status` first, stage the curated pages, any new log pages, the moved captures, the gap sheet,
