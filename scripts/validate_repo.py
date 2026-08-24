@@ -627,8 +627,10 @@ RULE_HEADING_RE = re.compile(r"^(\d+)\. \*\*", re.MULTILINE)
 RULE_CITE_RE = re.compile(r"rule (\d+)")
 PLUGIN_ROOT_RE = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/([A-Za-z0-9_.-]+/?)")
 
-# Reserved for Feature D (declared derived pages). Citing it would fix a meaning it does not have.
-RESERVED_RULES = {23}
+# Rule numbers held open but not yet written. Citing one would fix a meaning it does not have.
+# Empty since 2026-08-24: rule 23 was the last reservation and page kinds spent it on per-kind
+# derived indexes. The check stays — the next reservation gets guarded without rebuilding it.
+RESERVED_RULES: set[int] = set()
 
 
 def flat(text: str) -> str:

@@ -39,7 +39,7 @@ the working summary):
   close gives the `procedure`, the `entity` pages for whoever runs it, and a `topic` for why the
   deadline is the 5th. A capture may carry a `kind:` header — that is a hint, not an instruction.
 - **Fill that kind's required slots, or leave them visibly empty** (rule 32). The templates at
-  `${CLAUDE_PLUGIN_ROOT}/brain/templates/kinds/<kind>.md` name them. A slot with no answer is marked
+  `templates/kinds/<kind>.md` name them — the `digest-brain` skill passes their absolute paths. A slot with no answer is marked
   unknown, or not applicable with a reason, and emits an ordinary rule 20 gap marker —
   `*(Gap: who performs this — askable)*`. **Never invent a value to fill a slot**; that is rule 9's
   failure in a new place. This is the rule that stops the who, the when, the where, and the why being

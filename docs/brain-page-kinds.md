@@ -20,8 +20,9 @@ discarded.
 Three mechanisms produce this, and they compound:
 
 1. **The page template offers four slots** — current position, summary, sources, evolution
-   ([../brain/templates/wiki-page.md](../brain/templates/wiki-page.md)). There is no slot for an
-   actor, a trigger, an ordered sequence, a location, or a cadence.
+   ([../brain/templates/kinds/topic.md](../brain/templates/kinds/topic.md) — `templates/wiki-page.md`
+   when this was written; step 2 moved it). There is no slot for an actor, a trigger, an ordered
+   sequence, a location, or a cadence.
 2. **Every capture is dissolved into a topic.** "One topic per file" plus "never create a
    near-duplicate — merge into the closest existing page" ([../brain/RULES.md:21](../brain/RULES.md#L21),
    [:53](../brain/RULES.md#L53)) means the unit of curation is the subject, always.
@@ -252,9 +253,10 @@ X."* The first is a row and belongs in a database. The second has never had a ho
 ## Feature F — rejected alternatives get a slot
 
 A `topic` page carrying a decision may record what was considered and declined, and why. Today
-[wiki-page.md](../brain/templates/wiki-page.md) has a current position and an Evolution timeline but
-nowhere for *"considered X, rejected because Y"* — so a rejected option arrives with no reason
-attached and is re-proposed in three weeks by someone who cannot see that it was ever weighed.
+The `topic` template ([kinds/topic.md](../brain/templates/kinds/topic.md), then
+`templates/wiki-page.md`) had a current position and an Evolution timeline but nowhere for
+*"considered X, rejected because Y"* — so a rejected option arrives with no reason attached and is
+re-proposed in three weeks by someone who cannot see that it was ever weighed.
 
 Template and digest change only. No rule.
 
