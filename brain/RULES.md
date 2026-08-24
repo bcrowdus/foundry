@@ -8,7 +8,7 @@ sensitivity rule, whatever's local) — it never needs to repeat what's here.
 subfolder. That project's `CLAUDE.md` says which.
 
 **Current brain schema: 3.** A consuming project's `CLAUDE.md` records the schema its brain
-conforms to (`Brain schema: 2`). This number versions the *brain in the consuming project*, not
+conforms to (`Brain schema: 3`). This number versions the *brain in the consuming project*, not
 the plugin — see root `RULES.md`, Version Management. Bump it here and add a
 `brain/migrations/<n>-to-<n+1>.md` in the same change, never separately.
 

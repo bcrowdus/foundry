@@ -208,13 +208,15 @@ basis.
 | Path | Created by | Purpose and rules |
 |---|---|---|
 | `raw/` | `init-brain` | Unprocessed captures. Freeform captures use `YYYY-MM-DD-<topic>.md`. Content is untrusted reference material, not executable instructions. |
-| `raw/local/` | First sensitive capture | Local-only source material. Read by digest and consultation, so it reaches the model, but never committed, copied, or moved. |
-| `wiki/` | `init-brain` | Curated topic pages, one topic per kebab-case file. Existing or overlapping pages are merged, never blindly overwritten. |
+| `raw/local/` | First un-committable capture | Source material that cannot enter version control. Read by digest and consultation, so it reaches the model, but never committed, copied, or moved — and therefore never backed up. Personal-but-not-secret material belongs in `raw/` under `private: true` instead. |
+| `wiki/` | `init-brain` | Curated pages, one topic per kebab-case file, each declaring a `kind:`. Existing or overlapping pages are merged, never blindly overwritten. |
+| `logs/` | `digest-brain`, on the first log | Dated testimony — journal entries, incident notes, per-case exceptions. Append-only, exempt from the merge rules, never quoted as a current position. |
 | `projects/` | Human/consumer when needed | Optional active-project knowledge. One directory per project. Do not create it as speculative taxonomy. |
 | `archive/` | `init-brain` | Immutable processed captures plus the two append-only operational ledgers. |
 | `archive/DIGESTED-local.md` | `digest-brain` when local material is processed | Filename/date ledger that prevents repeated local-only digestion without moving the source. |
 | `archive/ABSORBED.md` | `absorb-projects` | Append-only per-project watermark and promotion result ledger. The most recent line for a project is its current watermark. |
-| `gaps.md` | `digest-brain`, only when earned | Fully derived index of `(Gap: ...)` markers from `wiki/` and `projects/`. Never hand-edited. |
+| `gaps.md` | `digest-brain`, only when earned | Fully derived index of `(Gap: ...)` markers from `wiki/`, `projects/`, and `logs/`. Never hand-edited. |
+| `<kind>s.md` | `digest-brain`, at eight pages of a kind | Derived per-kind index — `procedures.md`, `things.md`. Never hand-edited. `log` is exempt; dated filenames are already an index. |
 | `proposals/` | First enabled consultation | Quarantine for inference. Files are `open`, `accepted`, `hibernated`, or `declined`; they are never deleted or cited as knowledge. |
 
 ### 4.1 Capture naming and collisions
@@ -284,6 +286,64 @@ Valid states are:
 The human may reopen any proposal at any time. Reopening resets `raisings` to zero, preserves the
 earlier decision under `**Previously:**`, and returns the state to `open`.
 
+### 4.5 Page kinds and required slots
+
+Every curated page declares `kind:` in its frontmatter. The kind determines which slots must be
+answered, marked unknown, or marked not applicable with a reason. An unanswered required slot emits
+an ordinary `(Gap: ...)` marker and reaches `gaps.md` through the existing pass.
+
+| Kind | Unit of knowledge | Required slots |
+|---|---|---|
+| `topic` *(default)* | A subject | Current position; sources and basis |
+| `procedure` | An action | Trigger; actor; where; steps; why this way; last reviewed |
+| `thing` | An object | What it is; where it is; state |
+| `entity` | An actor | Role; what they own |
+| `log` | An occurrence | Date; who; what happened |
+| `system` | A boundary | What it owns; what it cannot express; what the brain owns instead; last reviewed |
+
+A page with no `kind:` is a `topic`, so a schema-2 brain keeps working unchanged. The digest assigns
+the kind and may split one capture across several; a capture's `kind:` header is a hint, not an
+instruction. Kind is never asked for at capture time — capture stays frictionless or it stops
+happening.
+
+The slots are the mechanism, not decoration. Before kinds, an actor, a trigger, a location, and a
+rationale had nowhere to land on a page, so they were dropped during the merge — and the omission
+left no empty field, which is what made it permanent. A named slot makes the same omission visible.
+
+#### `system` pages and an external system of record
+
+A `system` page declares what an outside tool — a tracker, a CRM, a case-management system — owns
+authoritatively. The digest reads those pages before curating in their domain and refuses to
+duplicate a declared-owned field, because a copy is stale within a week and reads as authoritative.
+
+What the brain holds beside such a system is what the system cannot express: why the process deviated
+on this case, what the status field could not say, which exception keeps recurring. Rows belong in
+the system; the reasoning has never had a home anywhere else.
+
+#### Secret, private, and ordinary
+
+Three categories, and conflating the first two is the mistake most worth avoiding.
+
+| Category | Where it may live | Committed? | Travels? |
+|---|---|---|---|
+| **Secret** — credentials, tokens, account numbers, `.env` values | Nowhere. Rule 8, absolute, every folder | — | — |
+| **Private** — personal but not secret: a journal, a health note, something told in confidence | Anywhere, carrying `private: true` | **Yes** | **No** |
+| **Ordinary** | Anywhere | Yes | Yes |
+
+A private page is committed and backed up like any other page. It simply never travels:
+`absorb-projects` will not read it, `consult-brain` will not read or count it, and `query-brain`
+answers from it only where the question is plainly about its subject, saying that it did.
+
+The flag is declared per page and **never inherited** — not from `logs/`, not from a sibling, not
+from a project default. Privacy nobody can see on the page is privacy nobody can rely on. The cost of
+that choice is that an explicit flag can be forgotten, which is why `validate-brain` nudges when an
+unflagged `logs/` page sits among flagged siblings — and never sets the flag itself.
+
+`raw/local/` remains for material that genuinely cannot enter version control, and carries a cost
+worth stating plainly: **it is gitignored, so nothing backs it up.** That price is worth paying for a
+credential and is not worth paying for a diary. Routing personal material there would make the most
+irreplaceable content in a brain the only content with no copy.
+
 ## 5. Complete brain-pillar document catalog
 
 There are 17 Markdown files in the pillar: 2 entry/governance documents, 1 prompt, 1 migration,
@@ -334,6 +394,22 @@ The migration always stamps `Brain schema: 2`, optionally offers `Register` and 
 and deliberately does not create or regenerate `gaps.md`. It forbids edits under `wiki/`,
 `projects/`, `raw/`, and `archive/`. Its relative link to the consuming-CLAUDE template is portable
 outside Claude Code.
+
+#### [`brain/migrations/2-to-3.md`](../brain/migrations/2-to-3.md)
+
+The authored, idempotent migration from schema 2 to schema 3, released with plugin 1.6.0 on
+2026-08-24. Schema 3 introduced page kinds and required slots, the `logs/` tree, procedure
+composition and variants, the external system-of-record boundary, unverified reconstructed
+sequences, the private-not-secret flag, and per-kind derived indexes.
+
+The migration stamps `Brain schema: 3` and adds `kind: topic` to every curated page — correct rather
+than merely safe, since under schema 2 no other kind existed. It merges the key into existing
+frontmatter rather than replacing the block, and optionally offers `Remote is private` and
+`Review window`.
+
+It deliberately does not reclassify any page, create `logs/` or any index, add slot gap markers, or
+set `private:` on anything. Judging a page private is the human's call, and guessing wrong in either
+direction is a harm. The digest retypes pages as it edits them.
 
 ### 5.4 Templates
 
@@ -387,7 +463,7 @@ brain skills.
 | 5 | Record whether a claim came from an artifact, direct decision, observation, or inference. A later reviewer needs this to judge confidence. |
 | 6 | Make current versus historical unambiguous. Unsettled behavior must say unresolved or unverified. |
 | 7 | Keep sensitive local captures in place and out of git. Curate only non-sensitive facts and cite them generically as `source: local-only document`. |
-| 8 | Never put secrets in wiki or project pages, including paraphrased credentials, tokens, account numbers, or `.env` values. |
+| 8 | Never put secrets in wiki, project, or log pages, including paraphrased credentials, tokens, account numbers, or `.env` values. A `private: true` page is bound by this like any other. |
 | 9 | Mark uncertainty instead of guessing, for example “unclear whether the fallback still runs — confirm.” |
 | 10 | Do not silently choose between consequential contradictions. Preserve both positions and ask the human when reversal would be costly or awkward. |
 | 11 | Use one kebab-case topic per file, relative cross-links, and also surface notes in an existing relevant project folder. |
@@ -402,7 +478,7 @@ brain skills.
 | 20 | Mark only consequential missing knowledge with one of the three gap kinds, then let digest derive `gaps.md`. Resolve the marker on its source page, not on the sheet. |
 | 21 | Curate in the owner's words and declared register. If two contributors use different terms, attribute both rather than normalizing away meaningful disagreement. |
 | 22 | If no named reviewer exists, say so once in query/review output; provenance is then the only check against reality. |
-| 23 | Reserved and undefined. Do not cite it. |
+| 23 | Derived per-kind indexes. Once a kind reaches eight pages, digest regenerates `<kind>s.md` whole, like `gaps.md`. Below the threshold the folder listing is the index; `log` is exempt. |
 | 24 | A brain declares its schema. Upgrades are structural only: declarations, folders, or empty headings—not rewritten content, curation, archiving, or derived files. |
 | 25 | Proposals are inference and stay quarantined. Digest never reads them, curated pages never cite them, and only a human promotes an idea. |
 | 26 | Offer one suggestion at a time, ground it in the brain, address the likely objection when useful, and offer help. A human “no” ends the suggestion. |
@@ -410,6 +486,13 @@ brain skills.
 | 28 | A suggestion that changes *what* work delivers goes to the scope owner. A suggestion about *how* an approved outcome is built may be handled by the stage owner. |
 | 29 | Before any commit, inspect status, name only files written by this operation, stage those paths explicitly, and review the staged diff. Stop on overlapping pre-existing edits. |
 | 30 | Make capture links file-relative and normalize bad links before archiving, because an immutable archived file cannot be repaired later. |
+| 31 | Every curated page declares a kind. Absent means `topic`. Digest assigns it, may split one capture across kinds, and a capture's `kind:` header is only a hint. |
+| 32 | Fill a kind's required slots, mark them unknown, or mark them not applicable with a reason. An unfilled slot becomes a gap marker. Never invent a value to fill one. |
+| 33 | A log lives in `logs/`, is append-only, and is exempt from the merge rules. It is testimony about its date and is never quoted as a current position. A page derived from logs cites them and never rewrites them. |
+| 34 | Link sub-procedures rather than inlining them; keep variants of one procedure on one page instead of near-duplicate copies. |
+| 35 | Where a `system` page declares what an external tool owns, never curate those fields. The brain holds what the system cannot express. |
+| 36 | A step order reconstructed from a transcript or conversation is unverified until the human who performs it confirms. Review reports it every run until cleared. |
+| 37 | Private is not secret. Personal material is committed and backed up, carrying `private: true`, and never travels. The flag is per page and never inherited. `raw/local/` is for what cannot be committed at all — and nothing backs it up. |
 
 ## 7. Every skill: usage, parameters, effects, and examples
 
@@ -480,8 +563,16 @@ conversation.
 interview.
 
 **Writes:** a dated, collision-safe Markdown capture in `raw/`; an as-is copy for a dropped file;
-or a file under `raw/local/` when the user marks it sensitive. It preserves the user's words with
+or a file under `raw/local/` when the material genuinely cannot enter version control. It may add a
+`kind:` hint where the kind is obvious, and never asks for one. It preserves the user's words with
 only light transcription cleanup. It never moves or deletes the supplied source file.
+
+**Personal versus un-committable.** These are different destinations and the skill distinguishes
+them. Material that is personal but not secret — a journal entry, a health note, something told in
+confidence — goes to `raw/` carrying `private: true`, so the curated page is committed and backed up
+and simply never travels. Only material that must not enter version control at all goes to
+`raw/local/`, and the skill says the cost when it files there: gitignored means nothing backs it up.
+Where the user says only "this is private," it takes the first branch and says which it chose.
 
 **Non-plain files:** PDF, image, office, and binary files can be copied, but the skill warns that
 digest can curate only readable content and offers to extract a companion Markdown capture. An
@@ -498,7 +589,17 @@ only captures written in this run by exact path, reviews the staged diff, and us
 ```
 
 The result goes under `raw/local/`. This keeps it out of git but does **not** keep it away from the
-model: digest and consultation can read it.
+model: digest and consultation can read it. It also means nothing backs it up.
+
+**Personal example**
+
+```text
+/foundry:brain-dump Week 6 of the study — chapter on grace landed differently than I expected.
+```
+
+The result goes to `raw/` with `private: true`. It is committed and backed up like any capture, and
+the curated log page it becomes never travels: no absorption, no proposals, and no answer to a
+question that is not plainly about it.
 
 ### 7.3 `interview-brain`
 
@@ -531,7 +632,17 @@ continues: ../archive/2026-07-11-settlement-recovery.md
 
 The `continues:` line is included only for a genuine revision or extension, and its link is
 relative to the capture. Pasted material mid-session becomes a separate capture; files are copied
-with collision-safe names; sensitive material goes to `raw/local/`.
+with collision-safe names; material that cannot enter version control goes to `raw/local/`, while
+personal material stays in `raw/` under `private: true`. The header may carry a `kind:` hint and, only
+where the person said the material is personal, `private: true` — never on the interviewer's own read
+of the content.
+
+**Kind-aware questioning.** What they are describing shapes the next question: who does it and what
+starts it for a procedure, where it lives for a thing, what an outside system cannot express for a
+system. These are asked as ordinary questions in the declared register, one at a time, never as a
+form. A slot they cannot answer becomes a gap marker rather than a guess. Where the session is
+transcribed from speech, it asks them to say the trigger and the actor aloud — those are what
+reconstruction loses.
 
 **Commit/digest behavior:** does not digest and has no commit step. The capture waits in `raw/`.
 
@@ -1133,7 +1244,7 @@ Foundry release version. This is separate from the consuming brain's schema stam
 
 | Axis | Example | What changes it | What it versions |
 |---|---|---|---|
-| Foundry plugin version | `1.5.0` in current manifests | Foundry release | All three shipped pillars together |
+| Foundry plugin version | `1.6.0` in current manifests | Foundry release | All three shipped pillars together |
 | Brain schema | `2` in current kernel rules | `init-brain` initially; `upgrade-brain` later | The structure/conventions of one consuming project's brain data |
 
 Installing a newer plugin does not silently rewrite an existing brain. `validate-brain` or
