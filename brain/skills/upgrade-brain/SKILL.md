@@ -23,8 +23,10 @@ this skill.
    job.
 3. **Where the brain carries no stamp, work out what it behaves like — conservatively.** Look for
    positive evidence of each schema above 1: `Register` or `Who reviews it` in the declaration
-   block, `(Gap:` markers in `wiki/` or `projects/`, a `gaps.md`. **Presence raises the floor;
-   absence proves nothing** — those lines are deletable and a brain with no gaps has no sheet.
+   block, `(Gap:` markers in `wiki/` or `projects/`, a `gaps.md` (schema 2); `kind:` frontmatter on a
+   curated page, a `logs/` folder, a per-kind index (schema 3). **Presence raises the floor; absence
+   proves nothing** — those lines are deletable, a brain with no gaps has no sheet, and a schema-3
+   brain that has never journalled has no `logs/`.
    Assume the lowest schema consistent with the evidence, say which evidence you used and what you
    could not rule on, and rely on the migrations being idempotent. Never ask the human what schema
    they are on; they have no way to know.
