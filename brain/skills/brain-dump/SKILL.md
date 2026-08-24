@@ -21,6 +21,11 @@ asking anything further. Otherwise capture whatever the user just supplied in co
    `<brain-root>/raw/` and `<brain-root>/archive/` — an earlier digest today may already have
    archived that name — and add `-2`, `-3` until it is free. Preserve the user's words; light
    cleanup of transcription artifacts is fine, rewriting is not.
+
+   **Where the material's kind is obvious, add a `kind:` header** — `topic`, `procedure`, `thing`,
+   `entity`, `log`, or `system` (rule 31). It is a hint for the digest, not an instruction, and the
+   digest may split one capture across several kinds regardless. **Never ask for it.** Capture stays
+   frictionless or it stops happening, which is why the kind is decided at digest time and not here.
 2. **Dropped or referenced files:** copy them into `<brain-root>/raw/` as-is (keep original
    filenames; no conversion unless asked). Never move or delete the source. **Allocate the copy's
    name against both `<brain-root>/raw/` and `<brain-root>/archive/`** — a second `report.pdf`
@@ -31,10 +36,27 @@ asking anything further. Otherwise capture whatever the user just supplied in co
    office document, or a binary, say so when filing it and offer to extract the text into a
    companion `.md` capture beside it. An unreadable file is not lost: the digest leaves it in
    `raw/` and names it in its report rather than archiving it unread.
-3. **Sensitive material** (or anything the user flags as private/local-only): put it in
-   `<brain-root>/raw/local/` instead — nothing in the workflow commits, copies, or moves it, and
-   it is gitignored where the brain is version-controlled. Say plainly that this is not the same as
-   never being read: the digest and `consult-brain` read it, so its content does reach the model.
+3. **Personal, or genuinely un-committable — these are different, and the difference matters**
+   (rule 37).
+
+   **Personal but not secret** — a journal entry, a health note, something said in confidence: file
+   it in `<brain-root>/raw/` like anything else and add `private: true` to its header. The digest
+   carries the flag onto the curated page, which is then committed and backed up like any other page
+   and simply never travels: no absorption, no proposals, no answers unless the question is plainly
+   about it. **This is the default for personal material.**
+
+   **Genuinely un-committable** — a document carrying credentials, account numbers, or anything the
+   user says must not enter version control: `<brain-root>/raw/local/`, which nothing commits, copies,
+   or moves, and which is gitignored where the brain is version-controlled.
+
+   Say the cost out loud when filing to `raw/local/`: **it is gitignored, so nothing backs it up — a
+   lost disk is a lost file.** That price is worth paying for a credential and is not worth paying
+   for a diary, which is why personal material goes to `raw/` with a flag instead. Also say what
+   `raw/local/` does not mean: the digest and `consult-brain` read it, so its content does reach the
+   model.
+
+   Where the user says only "this is private," take the first branch and tell them which you chose.
+   Rule 8 binds both: a credential belongs in neither.
 4. If the topic is genuinely unclear, ask **one** short question; otherwise just file it.
 5. Do not digest — that's `digest-brain`'s job. Just confirm what was saved and where.
    Where the capture links to another file in the brain, **write the link relative to the capture

@@ -29,6 +29,27 @@ at a time, across short sessions, resumable. Like `brain-dump`, it only ever cre
 4. **Ask for specifics** — a real instance, a real name, roughly when. Specifics are what make a
    curated claim checkable later. Rule 8 still binds: a credential that comes up is recorded as
    `(credential omitted)` and nothing more.
+
+   **Let what they are describing shape the next question** (rule 32) — these are the slots their
+   kind of knowledge requires, and the ones that vanish if nobody asks:
+
+   | They are describing | Ask |
+   |---|---|
+   | How something is done | Who does it, what starts it, where it happens, and why this way rather than the obvious alternative |
+   | A thing they own or use | Where it lives, what state it is in |
+   | A person or vendor | What they own or decide, what you go to them for |
+   | An outside system they keep data in | What it holds authoritatively, and what it cannot express |
+   | Something that happened | When, who was there, what it meant |
+
+   Ask these as ordinary questions in the declared register — never as a form, and never more than
+   one at a time (step 3). A slot they cannot answer is a real answer: it becomes a gap marker, not
+   a guess.
+
+   **Where the session is being transcribed from speech, ask them to say the trigger and the actor
+   aloud.** Those two are what reconstruction loses (rule 36) — a recording rambles, and the digest
+   ends up inferring an order and an owner it was never told. One sentence at the start —
+   *"this is how I pull a tax card, I do it, right after the order comes in"* — supplies three of the
+   five and costs nothing.
 5. **When they describe doing something differently than before, do not challenge it — ask what
    changed.** The *why* behind a change is what turns rule 3's Evolution entry from a diff into
    knowledge.
@@ -49,10 +70,15 @@ at a time, across short sessions, resumable. Like `brain-dump`, it only ever cre
    date: YYYY-MM-DD
    told-by: <who>
    topic: <short kebab-case topic>
+   kind: <topic | procedure | thing | entity | log | system, where it is obvious — a hint, omit otherwise>
+   private: true   <only where they said the material is personal — omit otherwise>
    continues: <relative path to the raw or archive file this revises or extends, or omit>
    ```
 
-   Anything you inferred rather than heard is marked as an inference (rule 5). Use `continues:`
+   `kind:` is a hint the digest may override, and it may split this session across several kinds
+   (rule 31). Set `private: true` only where they said the material is personal — never on your own
+   read of the content (rule 37). Anything you inferred rather than heard is marked as an inference
+   (rule 5), and an order you assembled rather than heard in sequence is marked unverified (rule 36). Use `continues:`
    only for a real revision or extension of an earlier session — the digest treats it as drift.
 9. **Close honestly.** Say what was captured in a sentence, and that they can add to or correct any
    of it later — the archive keeps every version, so nothing is locked in. Do not promise that the
