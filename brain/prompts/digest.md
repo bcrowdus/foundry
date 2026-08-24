@@ -4,9 +4,11 @@ This file is a sibling of `RULES.md` at the kernel root. The `digest-brain` skil
 absolute paths; read `RULES.md` before acting on anything below.
 
 Read everything in `<brain-root>/raw/` (including `<brain-root>/raw/local/`, subject to rule 7 in
-`RULES.md`). Update or create matching markdown files in `<brain-root>/wiki/` — and in the
-relevant `<brain-root>/projects/<name>/` folder, where that folder exists and a note concerns an
-active project — so the brain reflects what's in raw. Then move each curated file from
+`RULES.md`). Update or create matching markdown files in `<brain-root>/wiki/` — in the relevant
+`<brain-root>/projects/<name>/` folder, where that folder exists and a note concerns an active
+project, and in `<brain-root>/logs/` for anything curated as a `log` (rule 33) — so the brain
+reflects what's in raw. Every page you write or merge into declares its kind (rule 31) and fills
+that kind's required slots or leaves them visibly empty (rule 32). Then move each curated file from
 `<brain-root>/raw/` to `<brain-root>/archive/` — with `git mv` when the brain is inside a git
 working tree, otherwise an ordinary move (never `raw/local/` files — those stay, logged in
 `<brain-root>/archive/DIGESTED-local.md`). Never overwrite a file already in `archive/`: add `-2`,
@@ -30,10 +32,23 @@ Rules (the consuming project's `CLAUDE.md` and this kernel's `RULES.md` are auth
 the working summary):
 
 - One topic per file in `wiki/`, kebab-case filenames.
+- **Assign a kind to every page you write or merge into** (rule 31) — `topic`, `procedure`, `thing`,
+  `entity`, `log`, or `system` — written as `kind:` in the page's frontmatter. A page with no `kind`
+  is a `topic`; leave an existing untyped page alone unless you are already editing it, and type it
+  when you do. One capture routinely yields several pages of different kinds: an account of a monthly
+  close gives the `procedure`, the `entity` pages for whoever runs it, and a `topic` for why the
+  deadline is the 5th. A capture may carry a `kind:` header — that is a hint, not an instruction.
+- **Fill that kind's required slots, or leave them visibly empty** (rule 32). The templates at
+  `${CLAUDE_PLUGIN_ROOT}/brain/templates/kinds/<kind>.md` name them. A slot with no answer is marked
+  unknown, or not applicable with a reason, and emits an ordinary rule 20 gap marker —
+  `*(Gap: who performs this — askable)*`. **Never invent a value to fill a slot**; that is rule 9's
+  failure in a new place. This is the rule that stops the who, the when, the where, and the why being
+  dropped in silence, so treat an unfilled slot as a finding rather than a blemish.
 - Before creating a new wiki page, search `wiki/` for pages covering the same or an overlapping
   subject — by content, not just filename. A near-duplicate under a different name is still a
   duplicate. If a close match exists, merge there instead of creating a new page.
-- Merge into existing entries — read first, never overwrite blindly.
+- Merge into existing entries — read first, never overwrite blindly. **A `log` page is the one
+  exception: never merge into it and never merge it into anything** (rule 33).
 - When new material contradicts an existing entry, keep the old position and add a dated
   line under that page's `## Evolution` section. Drift is signal.
 - Where a capture carries a `continues:` header, read the file it names before merging. What the
@@ -61,6 +76,26 @@ the working summary):
   bars editing it once there. Rewrite each to be relative to the capture, against where the target
   lands after this digest; a sibling that moves alongside keeps its path unchanged. Report every
   rewrite, and leave links that already resolve alone.
+- **A log goes to `<brain-root>/logs/`, not `wiki/`** (rule 33). Name it
+  `YYYY-MM-DD-<topic>.md`; create `logs/` on the first one and not before (rule 12). It records what
+  happened or was thought on its date and is written once, then only appended to. The capture that
+  produced it **still archives normally**, like any other. A curated page may be *derived* from a run
+  of logs — cite them under rule 5 and never rewrite, merge, or move them. Carry `private: true`
+  across from the capture where the material is personal (rule 37); never add it on your own
+  judgement and never infer it from the folder, and never drop it from a page that already has it.
+- **Link sub-procedures, never inline them; put variants on one page** (rule 34). A step that is
+  itself a procedure gets a relative link, because it is performed separately and often by someone
+  else. A procedure that differs by county, client, or context is one page with a variants section
+  recording only the divergence and why — never near-duplicate pages, which rule 2 would then fight
+  on every subsequent digest.
+- **Read every `system` page before curating in its domain, and never curate a field it declares
+  owned** (rule 35). A copy of an external system's data is stale within a week and reads as
+  authoritative. What belongs here is what that system cannot express: why the process deviated, what
+  the status field could not say, which exception keeps recurring.
+- **Mark a reconstructed step order unverified** (rule 36). Where the sequence came from a
+  transcript, a conversation, or scattered notes rather than being stated in order, say so on the
+  page. Speech is not ordered, transcription is the most-used intake there is, and a confidently
+  wrong step order is the most damaging thing this digest can produce.
 - If a raw note relates to a folder in `projects/` (where that folder exists), also surface it in
   that project's notes.
 - Move processed files to `archive/`, never delete them. Cite an archived source by its path
@@ -75,18 +110,27 @@ the working summary):
   clearly, and leave it for the human to decide.
 - Never read or fold in anything from `<brain-root>/proposals/` (rule 25). It is inference, and a
   proposal becomes knowledge only when a human puts the substance into a capture themselves.
-- No secrets in the wiki, ever.
+- No secrets in the wiki, projects, or logs, ever — including on a page marked `private: true`.
+  Private means personal, not secret (rules 8 and 37).
 - **Regenerate the gap sheet.** After every page is merged and every processed file archived,
-  search `<brain-root>/wiki/` and `<brain-root>/projects/` for `(Gap:` markers and rewrite
+  search `<brain-root>/wiki/`, `<brain-root>/projects/`, and `<brain-root>/logs/` for `(Gap:`
+  markers and rewrite
   `<brain-root>/gaps.md` from what you find — wholly regenerated, never merged into, never
   hand-edited. Group by the three kinds, and give each entry its text and a relative link to the
   page it came from. Where no marker exists anywhere, write a single line — `No open gaps as of
   YYYY-MM-DD.` — rather than deleting the file (rule 1). Where none exists and no `gaps.md` exists
-  either, create nothing (rule 12). No secrets in it, same as any page (rule 8).
+  either, create nothing (rule 12). No secrets in it, same as any page (rule 8). Rule 32's unfilled
+  slots are ordinary gap markers written onto the pages themselves, so this one pass collects them —
+  there is no second sweep to run.
+- **Regenerate the per-kind indexes** (rule 23). Where a kind has reached eight curated pages, write
+  `<brain-root>/<kind>s.md` from what exists — grouped, each entry linked, wholly rewritten like the
+  gap sheet and never hand-edited. Below eight, write nothing: the folder listing is the index
+  (rule 12). `log` is exempt — dated filenames in their own folder already are one. Rule 8 binds an
+  index like any other page, and a `private: true` page is listed by title only.
 - Where the brain is inside a git working tree, finish with a commit: `digest YYYY-MM-DD` (or the
   consuming project's prefixed variant). **Commit only what the digest wrote** — rule 29: read
-  `git status` first, stage the curated pages, the moved captures, the gap sheet, and the ledger by
-  explicit path, and re-read the staged diff before committing. Where a page you own already carried
+  `git status` first, stage the curated pages, any new log pages, the moved captures, the gap sheet,
+  the per-kind indexes, and the ledger by explicit path, and re-read the staged diff before committing. Where a page you own already carried
   uncommitted changes this run did not write, leave everything unstaged and report it. Where the
   brain isn't in a working tree, skip the commit and say so in the report; never `git init` on the
   human's behalf.
