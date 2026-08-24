@@ -204,6 +204,11 @@ collapsing them.
 
 ## Rule 24
 
+> **Correction, 2026-08-24:** rule 23 is no longer reserved, and Feature D is no longer
+> deferred. [brain-page-kinds.md](brain-page-kinds.md) spent rule 23 on per-kind derived
+> indexes — which is what Feature D was held open for. The sentence below said it stayed reserved and unused; that was
+> true when written.
+
 Rule 23 stays reserved and unused for Feature D (declared derived pages), per the
 [implementation plan](brain-features-implementation.md).
 

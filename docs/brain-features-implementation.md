@@ -8,6 +8,12 @@ the argument.
 
 ## What changed from the spec
 
+> **Correction, 2026-08-24:** rule 23 is no longer reserved, and Feature D is no longer
+> deferred. [brain-page-kinds.md](brain-page-kinds.md) spent rule 23 on per-kind derived
+> indexes — which is what Feature D was held open for. Row 1 of the table below deferred it and reserved rule 23 for it,
+> asking that it be revisited when a second project wanted a derived page. That project turned out
+> to be page kinds. The row was true when written.
+
 | # | Decision | Reason |
 |---|---|---|
 | 1 | **Feature D (declared derived pages) is deferred, not implemented.** | It generalizes a kernel concept from one instance. Rule 12 — structure earns its existence — is the spec's own argument for restraint elsewhere; it applies to concepts as well as folders. Revisit when a second project wants a derived page. Rule number 23 stays reserved for it. |

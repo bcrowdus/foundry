@@ -7,6 +7,11 @@ the reasoning.
 **Scope:** the `brain/` component, `.claude-plugin/manifest.json`, `plugin.json`, `marketplace.json`,
 and one clarifying line in the root `RULES.md`. No SDLC or Python changes.
 
+> **Correction, 2026-08-24:** rule 23 is no longer reserved, and Feature D is no longer
+> deferred. [brain-page-kinds.md](brain-page-kinds.md) spent rule 23 on per-kind derived
+> indexes — which is what Feature D was held open for. Decision row 1 and constraint 1 below both reserve it; both were
+> true when written.
+
 ## What changed from the spec
 
 | # | Decision | Reason |
