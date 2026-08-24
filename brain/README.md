@@ -78,8 +78,11 @@ are no relative paths between kernel files to keep in sync.
 
 ## Reusable assets
 
-- [Wiki-page template](templates/wiki-page.md) — optional structure for a page with a current
-  position, source basis, and evolution.
+- [Page-kind templates](templates/kinds/) — one per kind: [topic](templates/kinds/topic.md),
+  [procedure](templates/kinds/procedure.md), [thing](templates/kinds/thing.md),
+  [entity](templates/kinds/entity.md), [log](templates/kinds/log.md),
+  [system](templates/kinds/system.md). Each names the slots that kind must fill or visibly leave
+  empty (rule 32). `topic` is the default and is the old wiki-page template.
 - [Project README template](templates/project-readme.md) — optional current-state structure for
   an active project.
 - [Consuming-project `CLAUDE.md` template](templates/consuming-CLAUDE.md) — the block that tells

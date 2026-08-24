@@ -13,8 +13,9 @@ in [${CLAUDE_PLUGIN_ROOT}/brain/RULES.md](${CLAUDE_PLUGIN_ROOT}/brain/RULES.md) 
 Read both kernel files before touching anything.
 
 `<brain-root>` is defined by the consuming project's `CLAUDE.md`, resolved under
-`${CLAUDE_PROJECT_DIR}`. Optional page structures live at
-[${CLAUDE_PLUGIN_ROOT}/brain/templates/wiki-page.md](${CLAUDE_PLUGIN_ROOT}/brain/templates/wiki-page.md) and
+`${CLAUDE_PROJECT_DIR}`. Page structures live at
+[${CLAUDE_PLUGIN_ROOT}/brain/templates/kinds/](${CLAUDE_PLUGIN_ROOT}/brain/templates/kinds/) — one file per
+kind, each naming the slots that kind must fill or visibly leave empty (rule 32) — and
 [${CLAUDE_PLUGIN_ROOT}/brain/templates/project-readme.md](${CLAUDE_PLUGIN_ROOT}/brain/templates/project-readme.md).
 
 Working summary:

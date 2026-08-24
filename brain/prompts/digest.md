@@ -52,7 +52,7 @@ the working summary):
   or unverified as such rather than letting it read as settled fact.
 - For a page carrying an active decision, operating state, or preference, add or update a concise
   `## Current snapshot` section (or `**Current position:**`) near the start. The kernel's
-  `templates/wiki-page.md` and `templates/project-readme.md` show that structure — the
+  `templates/kinds/topic.md` and `templates/project-readme.md` show that structure — the
   `digest-brain` skill passes their absolute paths. Use them only when the structure fits; do not
   force boilerplate onto simple reference pages.
 - Link related entries with relative markdown links.

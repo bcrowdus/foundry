@@ -1,3 +1,7 @@
+---
+kind: topic
+---
+
 # Project name
 
 ## Current snapshot

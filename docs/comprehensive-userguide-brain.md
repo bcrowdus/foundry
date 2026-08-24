@@ -343,11 +343,14 @@ The complete configuration block for a project that adopts the brain. `init-brai
 merges it; `upgrade-brain` uses its newer declarations during migrations. It documents every
 declaration, the optional project registry, and the rule against restating kernel rules.
 
-#### [`brain/templates/wiki-page.md`](../brain/templates/wiki-page.md)
+#### [`brain/templates/kinds/`](../brain/templates/kinds/)
 
-An optional structure for a curated topic with a prominent current position, real review date,
-summary, sources/basis, and evolution. It is appropriate for decisions, operating state, and
-preferences. It is not mandatory boilerplate for a simple stable reference page.
+One template per page kind — `topic`, `procedure`, `thing`, `entity`, `log`, `system` — each
+opening with its `kind:` frontmatter and naming the slots that kind must fill, mark unknown, or
+mark not applicable with a reason (rule 32). `topic` is the default and is the former
+`wiki-page.md`: a prominent current position, review date, summary, sources/basis, rejected
+alternatives, and evolution. None of them is mandatory boilerplate for a simple stable reference
+page.
 
 #### [`brain/templates/project-readme.md`](../brain/templates/project-readme.md)
 
