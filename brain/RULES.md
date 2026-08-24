@@ -126,10 +126,12 @@ the plugin — see root `RULES.md`, Version Management. Bump it here and add a
     their report that no reviewer is declared and provenance is the only check. An unreviewed brain
     is not a wrong brain; it is a brain whose claims rest entirely on rule 5.
 23. **Derived pages beyond the gap sheet.** Where a kind reaches eight curated pages, the digest
-    regenerates an index for it at `<brain-root>/<kind>s.md` — derived, never hand-maintained,
+    regenerates an index for it at the filename below — derived, never hand-maintained,
     wholly rewritten each run like `gaps.md`, and absent until the threshold is met (rule 12).
     Below it, the folder listing is the index. `log` is exempt: dated filenames in a dedicated
-    folder already are one. Rule 8 binds an index like any other page.
+    folder already are one — there is no `logs.md`. The names are fixed, not derived by adding an
+    `s`: `topics.md`, `procedures.md`, `things.md`, `entities.md`, `systems.md`. Rule 8 binds an
+    index like any other page.
 24. **A brain declares the schema it conforms to, and an upgrade is structural.** The consuming
     project's `CLAUDE.md` records `Brain schema: <integer>`; the current number is declared at the
     top of this file. Where a brain carries no stamp, assume the lowest schema whose evidence fits
@@ -193,7 +195,9 @@ the plugin — see root `RULES.md`, Version Management. Bump it here and add a
     leaves no empty slot is invisible, and invisible omissions are permanent. Never invent a value
     to fill a slot — that is rule 9's failure wearing a new shape.
 33. **A log is testimony about a date, and is never merged.** A `log` page lives in
-    `<brain-root>/logs/`, named `YYYY-MM-DD-<topic>.md`. It is written once and thereafter only
+    `<brain-root>/logs/`, named `YYYY-MM-DD-<topic>.md` — and where that name is already taken,
+    `-2`, `-3` until it is free, because two entries on one subject in one day is the ordinary case
+    for a journal and overwriting the first would be a deletion (rule 1). It is written once and thereafter only
     appended to; rules 2 and 11 do not reach it. It records what happened or was thought on its
     date, and is never quoted as a current position (rule 19). A curated page may be *derived* from
     a run of logs — it cites them under rule 5 and never rewrites, merges, or moves them. The

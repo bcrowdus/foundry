@@ -41,7 +41,9 @@ Working summary:
    to fill one.**
 
    **A `log` goes to `<brain-root>/logs/YYYY-MM-DD-<topic>.md`, never `wiki/`** (rule 33) — created
-   on the first one, not before. Never merge into a log and never merge one into anything; it is
+   on the first one, not before. **Allocate the name against `<brain-root>/logs/` and add `-2`, `-3`
+   until it is free**: two entries on one subject in one day is ordinary for a journal, and a log is
+   never merged into, so the second cannot be folded into the first. Never merge into a log and never merge one into anything; it is
    appended to, not rewritten. Its capture still archives normally. Carry `private: true` across from
    the capture where the material is personal (rule 37) — never add it on your own judgement, never
    infer it from the folder, never drop it from a page that has it.
@@ -77,7 +79,8 @@ Working summary:
    `No open gaps as of YYYY-MM-DD.` if the file exists, and create nothing if it does not. Rule 32's
    unfilled slots are ordinary gap markers on the pages, so this pass collects them — no second
    sweep. Then **regenerate the per-kind indexes** (rule 23): where a kind has reached eight curated
-   pages, rewrite `<brain-root>/<kind>s.md` from what exists, grouped and linked, same derived-never-
+   pages, rewrite its index — `topics.md`, `procedures.md`, `things.md`, `entities.md`, `systems.md`,
+   names fixed rather than derived — from what exists, grouped and linked, same derived-never-
    hand-edited terms. Below eight, write nothing. `log` is exempt. A `private: true` page is listed
    by title only.
 9. Where the brain is version-controlled, commit **only the files this digest wrote** — rule 29:

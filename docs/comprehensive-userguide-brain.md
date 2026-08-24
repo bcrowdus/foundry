@@ -169,7 +169,7 @@ This project uses the `foundry` plugin's brain component. Its full ruleset is au
 where this file explicitly overrides a rule.
 
 - **`<brain-root>`:** `brain/`
-- **Brain schema:** 2
+- **Brain schema:** 3
 - **Who the human is:** The payments platform team; they build and operate the invoice service.
 - **Register:** Technical, for the platform team.
 - **Who reviews it:** The staff engineer on payments rotation.
@@ -216,7 +216,7 @@ basis.
 | `archive/DIGESTED-local.md` | `digest-brain` when local material is processed | Filename/date ledger that prevents repeated local-only digestion without moving the source. |
 | `archive/ABSORBED.md` | `absorb-projects` | Append-only per-project watermark and promotion result ledger. The most recent line for a project is its current watermark. |
 | `gaps.md` | `digest-brain`, only when earned | Fully derived index of `(Gap: ...)` markers from `wiki/`, `projects/`, and `logs/`. Never hand-edited. |
-| `<kind>s.md` | `digest-brain`, at eight pages of a kind | Derived per-kind index — `procedures.md`, `things.md`. Never hand-edited. `log` is exempt; dated filenames are already an index. |
+| `topics.md`, `procedures.md`, `things.md`, `entities.md`, `systems.md` | `digest-brain`, at eight pages of that kind | The derived index for each kind. Never hand-edited; names are fixed, not derived by adding an `s`. No `logs.md` — `log` is exempt, since dated filenames are already an index. |
 | `proposals/` | First enabled consultation | Quarantine for inference. Files are `open`, `accepted`, `hibernated`, or `declined`; they are never deleted or cited as knowledge. |
 
 ### 4.1 Capture naming and collisions
@@ -346,8 +346,8 @@ irreplaceable content in a brain the only content with no copy.
 
 ## 5. Complete brain-pillar document catalog
 
-There are 17 Markdown files in the pillar: 2 entry/governance documents, 1 prompt, 1 migration,
-3 templates, and 10 skill definitions.
+There are 23 Markdown files in the pillar: 2 entry/governance documents, 1 prompt, 2 migrations,
+8 templates, and 10 skill definitions.
 
 ### 5.1 Entry and governance
 
@@ -478,7 +478,7 @@ brain skills.
 | 20 | Mark only consequential missing knowledge with one of the three gap kinds, then let digest derive `gaps.md`. Resolve the marker on its source page, not on the sheet. |
 | 21 | Curate in the owner's words and declared register. If two contributors use different terms, attribute both rather than normalizing away meaningful disagreement. |
 | 22 | If no named reviewer exists, say so once in query/review output; provenance is then the only check against reality. |
-| 23 | Derived per-kind indexes. Once a kind reaches eight pages, digest regenerates `<kind>s.md` whole, like `gaps.md`. Below the threshold the folder listing is the index; `log` is exempt. |
+| 23 | Derived per-kind indexes. Once a kind reaches eight pages, digest regenerates its index whole, like `gaps.md`. The five names are fixed: `topics.md`, `procedures.md`, `things.md`, `entities.md`, `systems.md`. Below the threshold the folder listing is the index; `log` is exempt and has no index file. |
 | 24 | A brain declares its schema. Upgrades are structural only: declarations, folders, or empty headings—not rewritten content, curation, archiving, or derived files. |
 | 25 | Proposals are inference and stay quarantined. Digest never reads them, curated pages never cite them, and only a human promotes an idea. |
 | 26 | Offer one suggestion at a time, ground it in the brain, address the likely objection when useful, and offer help. A human “no” ends the suggestion. |
@@ -927,7 +927,8 @@ Brain-specific checks include:
 - unread files are not represented as curated/archived;
 - capture links are normalized before archive movement;
 - query remains read-only;
-- every cited brain rule exists and reserved rule 23 is uncited;
+- every cited brain rule exists, and any rule number still held in reserve is uncited (the
+  reservation set is empty as of 2026-08-24, when page kinds spent rule 23);
 - every `${CLAUDE_PLUGIN_ROOT}` path in an adapter file is component-scoped;
 - portable brain prompts/templates/migrations/rules do not carry Claude-only paths;
 - every commit-capable instruction carries exact-path staging discipline;
@@ -1245,7 +1246,7 @@ Foundry release version. This is separate from the consuming brain's schema stam
 | Axis | Example | What changes it | What it versions |
 |---|---|---|---|
 | Foundry plugin version | `1.6.0` in current manifests | Foundry release | All three shipped pillars together |
-| Brain schema | `2` in current kernel rules | `init-brain` initially; `upgrade-brain` later | The structure/conventions of one consuming project's brain data |
+| Brain schema | `3` in current kernel rules | `init-brain` initially; `upgrade-brain` later | The structure/conventions of one consuming project's brain data |
 
 Installing a newer plugin does not silently rewrite an existing brain. `validate-brain` or
 `foundry-doctor` reports a mismatch, and the human deliberately runs `upgrade-brain`.

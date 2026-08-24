@@ -6,6 +6,12 @@ rejected alternatives. This file is the build order and the exact edits.
 **Scope:** the `brain/` component, the two version files, and the brain user guide. No SDLC changes,
 no Python changes, **no new skill**.
 
+> **Correction, 2026-08-24:** the index filename below is written `<brain-root>/<kind>s.md`,
+> which pluralizes `entity` to `entitys.md`. The shipped rule 23 names the five files
+> explicitly instead — `topics.md`, `procedures.md`, `things.md`, `entities.md`,
+> `systems.md` — and there is no `logs.md`. A filename derived by a rule that has an
+> exception is a filename that will be got wrong.
+
 ## What changed from the spec
 
 | # | Decision | Reason |

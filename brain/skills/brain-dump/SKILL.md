@@ -56,7 +56,13 @@ asking anything further. Otherwise capture whatever the user just supplied in co
    model.
 
    Where the user says only "this is private," take the first branch and tell them which you chose.
-   Rule 8 binds both: a credential belongs in neither.
+
+   **A secret-bearing *source document* may sit in `raw/local/`; a secret may never reach a curated
+   page.** That is the whole of rule 8's boundary, and it is worth stating because the two read alike.
+   The digest may draw non-sensitive facts out of such a document and cite them as
+   `source: local-only document`, and it may never carry the credential itself into `wiki/`, `logs/`,
+   or an index — paraphrased or not. What you must not do is invent a third destination: a
+   credential-bearing file belongs in `raw/local/` or nowhere, never in `raw/`.
 4. If the topic is genuinely unclear, ask **one** short question; otherwise just file it.
 5. Do not digest — that's `digest-brain`'s job. Just confirm what was saved and where.
    Where the capture links to another file in the brain, **write the link relative to the capture

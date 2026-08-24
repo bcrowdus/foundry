@@ -81,7 +81,9 @@ preflight: do not edit, archive, delete, or commit anything.
 11. **Check logs are where logs go.** Report as an **error**: a page whose `kind: log` sits outside
     `<brain-root>/logs/`, or a page inside `logs/` whose kind is not `log` (rule 33). This one is an
     error rather than a warning because it is unambiguous and structural — nothing about it needs
-    judgement. Also report as a **warning** a `logs/` filename that is not `YYYY-MM-DD-<topic>.md`.
+    judgement. Also report as a **warning** a `logs/` filename that is not `YYYY-MM-DD-<topic>.md`,
+    optionally suffixed `-2`, `-3` for a same-day, same-subject entry — that suffix is correct, not a
+    defect.
 12. **Check the system-of-record boundary.** Where a `system` page declares fields it owns, report as
     a **warning** any curated page that appears to restate one of them (rule 35). Report it as a
     *candidate*, not a violation: whether two pages say the same thing cannot be settled

@@ -77,7 +77,9 @@ the working summary):
   lands after this digest; a sibling that moves alongside keeps its path unchanged. Report every
   rewrite, and leave links that already resolve alone.
 - **A log goes to `<brain-root>/logs/`, not `wiki/`** (rule 33). Name it
-  `YYYY-MM-DD-<topic>.md`; create `logs/` on the first one and not before (rule 12). It records what
+  `YYYY-MM-DD-<topic>.md`, adding `-2`, `-3` until the name is free — two entries on one subject in
+  one day is ordinary for a journal, and rule 33 bars merging the second into the first. Create
+  `logs/` on the first one and not before (rule 12). It records what
   happened or was thought on its date and is written once, then only appended to. The capture that
   produced it **still archives normally**, like any other. A curated page may be *derived* from a run
   of logs — cite them under rule 5 and never rewrite, merge, or move them. Carry `private: true`
@@ -123,7 +125,8 @@ the working summary):
   slots are ordinary gap markers written onto the pages themselves, so this one pass collects them —
   there is no second sweep to run.
 - **Regenerate the per-kind indexes** (rule 23). Where a kind has reached eight curated pages, write
-  `<brain-root>/<kind>s.md` from what exists — grouped, each entry linked, wholly rewritten like the
+  its index — `topics.md`, `procedures.md`, `things.md`, `entities.md`, or `systems.md`, names fixed
+  rather than derived by adding an `s` — from what exists — grouped, each entry linked, wholly rewritten like the
   gap sheet and never hand-edited. Below eight, write nothing: the folder listing is the index
   (rule 12). `log` is exempt — dated filenames in their own folder already are one. Rule 8 binds an
   index like any other page, and a `private: true` page is listed by title only.
