@@ -34,7 +34,13 @@ govern this skill**.
 
    This is deliberately more reach than `query-brain` has under rule 19 — a proposal is never fact by
    construction, so thin material is affordable here in a way it is not for an answer. Search by
-   subject with `Bash` (`rg -i '<concept>' wiki/`, or `grep -ri` where ripgrep is unavailable); do
+   subject with `Bash`, **excluding the restricted set you established first** — build it with
+   `rg -l '^handling-policy: restricted' wiki/ logs/ projects/`, which prints paths and no content,
+   then pass a `--glob '!<path>'` for each to every content search (`rg -i '<concept>' wiki/ --glob
+   ...`, or `grep -rl` / `grep --exclude` where ripgrep is unavailable). The order is the whole
+   protection: a broad search run first reads restricted lines into context, and excluding the page
+   afterwards cannot unread them. Unlike `query-brain`, this skill has no case in which it may open
+   one; do
    not assume a `Grep` or `Glob` tool exists.
 4. **Synthesize before you generate.** First say what is already latent in what you read and nobody
    has seen: pages that assume something another page denies, a process described differently in two

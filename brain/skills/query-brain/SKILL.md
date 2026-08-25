@@ -50,8 +50,27 @@ summarize a set of them into a general observation: that is the leak the flag ex
    its words — the same fact is often filed under a different name. Read the closest matches in
    full rather than answering from a search hit.
 
-   Search with `Bash` — `rg -i '<concept>' wiki/`, or `grep -ri` where ripgrep is unavailable. Do
-   not assume a `Grep` or `Glob` tool: Claude Code 2.1.224 has neither, and a role agent's tools are
+   **Establish the restricted set before you search anything.** Rule 37's exclusions are worthless
+   if they are applied after the read: a broad `rg -i '<concept>' wiki/` pulls matching lines out of
+   a restricted page into context, and deciding to exclude it afterwards cannot unread them. So the
+   first command is always the cheap one that reads only the frontmatter key:
+
+   ```
+   rg -l '^handling-policy: restricted' wiki/ logs/ projects/
+   ```
+
+   `-l` prints paths and no content. Every later content search excludes those paths with a
+   `--glob '!<path>'` per entry. Where ripgrep is unavailable,
+   `grep -rl '^handling-policy: restricted'` gives the same list and `grep --exclude` takes the same
+   exclusions.
+
+   Then decide, from the paths alone, whether the question is plainly about one of those subjects.
+   Only if it is may you open that page — and say in the answer that it drew on restricted material
+   (rule 37). A filename is enough to make that judgement; the content is not needed to decide
+   whether you are allowed to read the content.
+
+   Search with `Bash` — `rg -i '<concept>' wiki/` with those exclusions applied, or `grep -ri` where
+   ripgrep is unavailable. Do not assume a `Grep` or `Glob` tool: Claude Code 2.1.224 has neither, and a role agent's tools are
    narrowed further by its own frontmatter. Verified 2026-08-17; see
    [${CLAUDE_PLUGIN_ROOT}/FOUNDRY.md](${CLAUDE_PLUGIN_ROOT}/FOUNDRY.md), "Verified mechanics".
 2. **Take the current position, not the history.** Anything under a page's `## Evolution` section

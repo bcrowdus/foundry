@@ -73,28 +73,35 @@ preflight: do not edit, archive, delete, or commit anything.
    `procedure`, `thing`, `entity`, `log`, `system` (rule 31). A page with no `kind:` at all is a
    `topic` and is valid — say nothing. A brain where no page carries a `kind:` is a schema-2 brain
    and is check 7's finding, not this one's.
-10. **Check required slots are filled or visibly empty.** For each page's kind, confirm the slots
+10. **Check every `handling-policy` value is real.** Report as an **error**: any `handling-policy:`
+    value other than `restricted` (rule 37). This check fails **closed** on purpose. An unrecognised
+    value — `handling-policy: privat`, `handling-policy: private`, `handling-policy: true` — reads as
+    *not restricted* to every skill that enforces rule 37, so a single typo silently disables
+    absorption, consultation, and query exclusions on the one page whose owner deliberately asked for
+    them. That is the worst failure this kernel has: the protection disappears and nothing says so.
+    An absent key is not a finding — no key means an ordinary page, which is the default.
+11. **Check required slots are filled or visibly empty.** For each page's kind, confirm the slots
     named in `${CLAUDE_PLUGIN_ROOT}/brain/templates/kinds/<kind>.md` are present, marked unknown, or
     marked not applicable with a reason (rule 32). Report omissions as **warnings** — rule 32 permits
     *not applicable, with a reason*, and a validator cannot judge whether a reason is a good one.
     Name the slot, never guess at its value.
-11. **Check logs are where logs go.** Report as an **error**: a page whose `kind: log` sits outside
+12. **Check logs are where logs go.** Report as an **error**: a page whose `kind: log` sits outside
     `<brain-root>/logs/`, or a page inside `logs/` whose kind is not `log` (rule 33). This one is an
     error rather than a warning because it is unambiguous and structural — nothing about it needs
     judgement. Also report as a **warning** a `logs/` filename that is not `YYYY-MM-DD-<topic>.md`,
     optionally suffixed `-2`, `-3` for a same-day, same-subject entry — that suffix is correct, not a
     defect.
-12. **Check the system-of-record boundary.** Where a `system` page declares fields it owns, report as
+13. **Check the system-of-record boundary.** Where a `system` page declares fields it owns, report as
     a **warning** any curated page that appears to restate one of them (rule 35). Report it as a
     *candidate*, not a violation: whether two pages say the same thing cannot be settled
     mechanically, and the cost of a false positive here is a human reading one page.
-13. **Check procedures and systems have been reviewed.** Report as a **warning**: a `procedure` or
+14. **Check procedures and systems have been reviewed.** Report as a **warning**: a `procedure` or
     `system` page with no `**Last reviewed:**` line, or one older than the project's declared
     **Review window** (default 12 months where undeclared). Rule 15 makes this required for these two
     kinds alone — a stale instruction is worse than an absent one. Also report as a warning a
     `procedure` whose step order is still marked unverified (rule 36), naming the human as the only
     one who can clear it.
-14. **Check restricted pages against the remote.** Where the brain holds any
+15. **Check restricted pages against the remote.** Where the brain holds any
     `handling-policy: restricted` page, is inside a git working tree with a remote, and the project
     has not declared `Remote is private`, report a **warning**. **Never claim to know the remote's
     visibility** — this skill cannot determine it, and `Remote is private: yes` records the human's
@@ -102,12 +109,12 @@ preflight: do not edit, archive, delete, or commit anything.
     about a missing declaration and not about the remote itself, and let the human declare it once. Report **counts
     and paths only, never content**: rule 17 bars a validator from exposing what it matched, and that
     bar matters most on exactly these pages.
-15. **Nudge on an unflagged log among flagged siblings.** Where a `logs/` page carries no `handling-policy`
+16. **Nudge on an unflagged log among flagged siblings.** Where a `logs/` page carries no `handling-policy`
     key and its neighbours do, report a **warning** that it may have been meant as restricted. Rule 37
     makes the flag explicit and never inherited, which is deliberate — and the cost of that choice is
     that it can be forgotten, so this check exists to catch the omission. **Never set the flag.**
     Guessing a page restricted is as wrong as guessing it unrestricted, and only the human decides.
-16. Report `errors`, `warnings`, and `passed checks` concisely. State exactly what was not checked
+17. Report `errors`, `warnings`, and `passed checks` concisely. State exactly what was not checked
    (for example, external links or semantic correctness). Do not claim that a successful
    validation proves the knowledge is true.
 

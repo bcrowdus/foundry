@@ -217,7 +217,7 @@ the plugin — see root `RULES.md`, Version Management. Bump it here and add a
     notes — the order is marked unverified under rule 9 and surfaced by `review-brain`. Speech is
     not ordered, transcription is the most-used intake there is, and a confidently wrong step order
     is the most damaging thing this kernel can produce.
-37. **Private is not secret, and both are real.** Rule 8's bar on secrets is absolute and reaches
+37. **Restricted is not secret, and both are real.** Rule 8's bar on secrets is absolute and reaches
     every folder, `logs/` included. Personal material that is *not* a secret — a journal, a health
     note, something said in confidence — is a different thing: it belongs in the brain and it must
     be committed, because a file that no commit ever touches is a file no repository can recover.
@@ -232,7 +232,12 @@ the plugin — see root `RULES.md`, Version Management. Bump it here and add a
     A restricted page is pushed by an ordinary `git push`, arrives in every clone, and is readable by
     anyone with repository access. `handling-policy` provides no encryption, no access control, and
     no guarantee of backup. Where material must not reach a remote at all, `raw/local/` is the
-    answer, and where it must not exist in the brain, neither is. The flag is declared on the page and is **never inherited** — not from
+    answer, and where it must not exist in the brain, neither is.
+
+    A person will call this material *private*, and that is the right word for what it is — the
+    policy is named for what Foundry does with the page rather than for what the material feels like,
+    because *private* would promise a confidentiality no field can deliver. The capture skills accept
+    the human's word and write the policy. The flag is declared on the page and is **never inherited** — not from
     `logs/`, not from a sibling, not from a project default; privacy nobody can see on the page is
     privacy nobody can rely on. `raw/local/` remains for material that genuinely cannot be committed
     at all, and carries the cost that nothing backs it up.

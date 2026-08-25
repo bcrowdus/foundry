@@ -382,8 +382,9 @@ schema near the top and defines the trust, storage, provenance, reading, proposa
 commit invariants. Skills cite its rules by number. A consuming project's `CLAUDE.md` may add or
 override a rule, but Foundry-level prose may not override this component ruleset.
 
-The current file intentionally has no rule 23. The repository validator reserves that number for
-a possible declared-derived-pages feature, so no document may cite it.
+Rule 23 was held open for a possible declared-derived-pages feature and is now spent: page kinds
+implemented it as the per-kind derived indexes. The repository validator still enforces a reservation
+set so the next number held open is guarded the same way; that set is empty as of 2026-08-24.
 
 ### 5.2 Operational prompt
 
