@@ -34,13 +34,28 @@ govern this skill**.
 
    This is deliberately more reach than `query-brain` has under rule 19 — a proposal is never fact by
    construction, so thin material is affordable here in a way it is not for an answer. Search by
-   subject with `Bash`, **excluding the restricted set you established first** — build it with
-   `rg -l '^handling-policy: restricted' wiki/ logs/ projects/`, which prints paths and no content,
-   then pass a `--glob '!<path>'` for each to every content search (`rg -i '<concept>' wiki/ --glob
-   ...`, or `grep -rl` / `grep --exclude` where ripgrep is unavailable). The order is the whole
-   protection: a broad search run first reads restricted lines into context, and excluding the page
-   afterwards cannot unread them. Unlike `query-brain`, this skill has no case in which it may open
-   one; do
+   subject with `Bash`, **excluding the set you established first**. Build it across **every surface
+   this step reads** — this skill has the widest reach of any, so the scan must match it:
+
+   ```
+   rg -l '^handling-policy:' wiki/ projects/ logs/ raw/ raw/local/ archive/
+   ```
+
+   It prints paths and no content. Pass a `--glob '!<path>'` for each to every content search
+   (`rg -i '<concept>' wiki/ --glob ...`, or `grep -rl` / `grep --exclude` where ripgrep is
+   unavailable). Two properties do the work, and dropping either reopens the hole:
+
+   - **The order is the protection.** A broad search run first reads restricted lines into context,
+     and excluding the page afterwards cannot unread them.
+   - **Match the key, not the value.** `^handling-policy: restricted` would leave a page reading
+     `handling-policy: restrcted` searchable, so a typo would silently expose exactly the page
+     someone asked to protect.
+
+   Where an excluded path carries a value other than `restricted`, keep it excluded and say in the
+   report that it declares an unrecognised `handling-policy` for `validate-brain` to name. Unlike
+   `query-brain`, this skill has **no** case in which it may open an excluded page at all — it
+   synthesizes across pages, which is how such material would reach a proposal that never names it,
+   and `proposals/` is committed. Do
    not assume a `Grep` or `Glob` tool exists.
 4. **Synthesize before you generate.** First say what is already latent in what you read and nobody
    has seen: pages that assume something another page denies, a process described differently in two

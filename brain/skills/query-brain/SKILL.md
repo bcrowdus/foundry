@@ -50,24 +50,36 @@ summarize a set of them into a general observation: that is the leak the flag ex
    its words — the same fact is often filed under a different name. Read the closest matches in
    full rather than answering from a search hit.
 
-   **Establish the restricted set before you search anything.** Rule 37's exclusions are worthless
-   if they are applied after the read: a broad `rg -i '<concept>' wiki/` pulls matching lines out of
-   a restricted page into context, and deciding to exclude it afterwards cannot unread them. So the
-   first command is always the cheap one that reads only the frontmatter key:
+   **Establish the excluded set before you search anything.** Rule 37's exclusions are worthless if
+   applied after the read: a broad `rg -i '<concept>' wiki/` pulls matching lines out of a restricted
+   page into context, and deciding to exclude it afterwards cannot unread them. So the first command
+   is always the cheap one that reads only the frontmatter key — **matching the key, never a
+   particular value**, across **every surface this skill may read**, `raw/` and `archive/` included,
+   since a capture carries the policy its curated page does and archived captures keep it:
 
    ```
-   rg -l '^handling-policy: restricted' wiki/ logs/ projects/
+   rg -l '^handling-policy:' wiki/ logs/ projects/ raw/ archive/
    ```
 
    `-l` prints paths and no content. Every later content search excludes those paths with a
-   `--glob '!<path>'` per entry. Where ripgrep is unavailable,
-   `grep -rl '^handling-policy: restricted'` gives the same list and `grep --exclude` takes the same
-   exclusions.
+   `--glob '!<path>'` per entry. Where ripgrep is unavailable, `grep -rl '^handling-policy:'` gives
+   the same list and `grep --exclude` takes the same exclusions.
 
-   Then decide, from the paths alone, whether the question is plainly about one of those subjects.
-   Only if it is may you open that page — and say in the answer that it drew on restricted material
-   (rule 37). A filename is enough to make that judgement; the content is not needed to decide
-   whether you are allowed to read the content.
+   **Match the key, not the value.** `^handling-policy: restricted` would leave a page reading
+   `handling-policy: restrcted` in the searchable set — a typo would silently make the page readable,
+   which is the failure this whole ordering exists to prevent, and it would go unnoticed until
+   someone happened to run `validate-brain`. Excluding on the key's presence fails closed instead.
+
+   Then read the value on each excluded path — that one line only. `restricted` is the one value this
+   kernel defines (rule 37). **Any other value is unknown: keep the page excluded, do not open it
+   under any circumstance, and say in the report that the page declares an unrecognised
+   `handling-policy` and that `validate-brain` will name it.** An unknown policy is not a weaker
+   policy.
+
+   For a page that reads exactly `restricted`, decide from the path alone whether the question is
+   plainly about that subject. Only then may you open it, saying in the answer that it drew on
+   restricted material (rule 37). A filename is enough to make that judgement; the content is not
+   needed to decide whether you are allowed to read the content.
 
    Search with `Bash` — `rg -i '<concept>' wiki/` with those exclusions applied, or `grep -ri` where
    ripgrep is unavailable. Do not assume a `Grep` or `Glob` tool: Claude Code 2.1.224 has neither, and a role agent's tools are
