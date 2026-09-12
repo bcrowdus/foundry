@@ -6,7 +6,7 @@ Python changes.
 **Companion:** [brain-kernel-upgrade-implementation.md](brain-kernel-upgrade-implementation.md) is
 the build order and the exact edits. This file is the argument.
 
-Read [../brain/RULES.md](../brain/RULES.md) and [../FOUNDRY.md](../FOUNDRY.md) before implementing.
+Read [../brain/RULES.md](../plugins/foundry-brain/RULES.md) and [../FOUNDRY.md](../FOUNDRY.md) before implementing.
 
 ---
 
@@ -19,7 +19,7 @@ Features A, B, and C shipped in plugin 1.1.0 on 2026-08-22: rules 20-22, a `Regi
 commit is missing all of it, and **nothing will ever tell them.**
 
 The one migration path that exists is unreachable in practice.
-[init-brain](../brain/skills/init-brain/SKILL.md) step 1 offers to add the two new declaration
+[init-brain](../plugins/foundry-brain/skills/init-brain/SKILL.md) step 1 offers to add the two new declaration
 lines to a brain that already exists — but the skill's description is *"Bootstrap a **new** brain in
 a project"*, so the model never invokes it against an existing brain, and no human thinks to run an
 initializer over something already initialized. The path is written, correct, and dead.
@@ -39,7 +39,7 @@ pre-1.1.0 conventions and has no way to reach the ones it motivated.
 
 This is the distinction the whole design rests on, so it comes first.
 
-Root [`RULES.md`](../RULES.md) states, under **Version Management**: *"All three components version
+Root [`RULES.md`](../shared/PRECEDENCE.md) states, under **Version Management**: *"All three components version
 together. There is no per-component pinning."* That rule stands and this spec does not touch it. It
 governs **what the kernel ships** — `brain/`, `python/`, and `sdlc/` are released as one plugin at
 one version, and a project cannot pin `brain/` to 1.0 while running `sdlc/` at 1.2.
@@ -53,7 +53,7 @@ Two consequences:
 
 1. **The schema is a plain integer, never semver.** `Brain schema: 2`. A data format has no
    meaningful minor or patch, and an integer is visibly not a plugin version, which is the point.
-2. **The current schema number is declared at the top of [`brain/RULES.md`](../brain/RULES.md).**
+2. **The current schema number is declared at the top of [`brain/RULES.md`](../plugins/foundry-brain/RULES.md).**
    Every skill already loads that file on every invocation, so this costs zero additional reads —
    and it is honest, because the schema *is* the ruleset plus the conventions the ruleset implies.
 

@@ -6,7 +6,7 @@ changes.
 **Companion:** [brain-consult-and-proposals-implementation.md](brain-consult-and-proposals-implementation.md)
 is the build order and the exact edits. This file is the argument.
 
-Read [../brain/RULES.md](../brain/RULES.md) and [../FOUNDRY.md](../FOUNDRY.md) before implementing.
+Read [../brain/RULES.md](../plugins/foundry-brain/RULES.md) and [../FOUNDRY.md](../FOUNDRY.md) before implementing.
 
 ---
 
@@ -366,7 +366,7 @@ the text above is left as written so the reasoning survives.
 
 1. **Feature F's first clause is withdrawn.** It said `query-brain` should *"write [a tension] to
    `proposals/` and name it in one line."* It shipped that way and broke the skill's own contract —
-   [query-brain](../brain/skills/query-brain/SKILL.md) opens with "Read-only … it never writes" and
+   [query-brain](../plugins/foundry-brain/skills/query-brain/SKILL.md) opens with "Read-only … it never writes" and
    the README says "Changes nothing." Convenience was traded for a stated contract, which is the
    wrong trade in a component whose value is that its promises hold. `query-brain` now names a
    tension in one line and suggests `consult-brain`, which records it. Surfacing an existing

@@ -190,7 +190,7 @@ from `~/.claude/plugins/cache/`.
 | `claude plugin details` agent count | **Reports `Agents (0)`** — a CLI reporting gap, not a load failure |
 
 The version-stamped install path is the one
-[python/FRAMEWORK.md](../python/FRAMEWORK.md) warns about hardcoding. Skills expand it correctly at
+[python/FRAMEWORK.md](../plugins/foundry-python/FRAMEWORK.md) warns about hardcoding. Skills expand it correctly at
 load, so nothing needs to know it — which is exactly why generated agents carry no paths.
 
 ### The `Agents (0)` investigation
@@ -229,7 +229,7 @@ Claude Code **2.1.224 has no `Grep` and no `Glob` tool in any session**. All fiv
 `/story-editor <issue>` step in [test-project-ideas.md](test-project-ideas.md) would have failed at
 Ledgerline item 1. It now has `Bash`.
 
-Also fixed: [query-brain](../brain/skills/query-brain/SKILL.md)'s step 1 said *"Grep the wiki"* —
+Also fixed: [query-brain](../plugins/foundry-brain/skills/query-brain/SKILL.md)'s step 1 said *"Grep the wiki"* —
 naming a tool no agent has. It now says to search with `Bash` (`rg`, falling back to `grep -ri`).
 
 **Scope of this finding:** measured on 2.1.224, on this machine. Whether other builds ship `Grep` /

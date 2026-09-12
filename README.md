@@ -1,50 +1,58 @@
 # Foundry
 
-One plugin holding three rulesets that used to be three repositories: knowledge capture, Python
-standards, and an SDLC delivery flow. Install once, use whichever parts a project needs.
+Three plugins in one repository, from three repositories before that: knowledge capture, Python
+standards, and an SDLC delivery flow. Each installs on its own, versions on its own, and works
+without the other two.
 
 ```bash
 /plugin marketplace add https://github.com/bcrowdus/foundry.git
-/plugin install foundry
+/plugin install foundry-sdlc      # role agents and delivery flow
+/plugin install foundry-python    # Python standards and rubrics
+/plugin install foundry-brain     # knowledge capture
 ```
 
-That is the whole install. There is no per-component install, and no component is mandatory — a
-project that only wants a brain runs `/init-brain` and ignores the rest.
+Install one, two, or all three. A project that only wants a brain installs `foundry-brain`, runs
+`/foundry-brain:init-brain`, and never sees the other twenty-one commands.
+
+> **Upgrading from Foundry 1.x?** The single `foundry` plugin became these three at 2.0.0, and the
+> command prefix moved with it: `/foundry:query-brain` is now `/foundry-brain:query-brain`. Skill
+> *names* did not change — only the plugin in front of the colon. Agents generated before 2.0.0 name
+> the old prefix in their frontmatter and must be regenerated with `/foundry-sdlc:create-agent`. See
+> [Upgrading](#upgrading-from-1x).
 
 ---
 
 ## What is in it
 
-| Component | Owns | Skills |
+| Plugin | Owns | Skills |
 |---|---|---|
-| **brain** | Durable knowledge: capture, query, digest, review | `init-brain`, `query-brain`, `brain-dump`, `interview-brain`, `digest-brain`, `review-brain`, `validate-brain`, `absorb-projects`, `upgrade-brain`, `consult-brain` |
-| **python** | Python/FastAPI standards, guides, layered rubrics | `init-standards`, `architect-feature`, `rubric-audit`, `rubric-remediate`, `promote-finding`, `review-python` |
-| **sdlc** | Delivery flow, roles, work-item contract, High-risk gates | `architect`, `developer`, `code-reviewer`, `qa`, `story-editor`, `re-explain`, `create-agent`, `init-tracker`, `init-foundry`, `foundry-doctor` |
+| **foundry-brain** | Durable knowledge: capture, query, digest, review | `init-brain`, `query-brain`, `brain-dump`, `interview-brain`, `digest-brain`, `review-brain`, `validate-brain`, `absorb-projects`, `upgrade-brain`, `consult-brain` |
+| **foundry-python** | Python/FastAPI standards, guides, layered rubrics | `init-standards`, `architect-feature`, `rubric-audit`, `rubric-remediate`, `promote-finding`, `review-python` |
+| **foundry-sdlc** | Delivery flow, roles, work-item contract, High-risk gates | `architect`, `developer`, `code-reviewer`, `qa`, `story-editor`, `re-explain`, `create-agent`, `init-tracker`, `init-foundry`, `foundry-doctor` |
 
-Twenty-six skills and one agent (`python-auditor`). Every skill is invocable on its own — the
-components compose, they do not depend on each other. A missing component degrades to a skipped
-section and a warning, never an error.
+Twenty-six skills and one agent (`python-auditor`), across three installs. The plugins compose; none
+depends on another. A missing plugin degrades to a skipped section and a warning, never an error.
 
 ---
 
 ## Starting a project
 
 ```
-/init-foundry
+/foundry-sdlc:init-foundry
 ```
 
-It detects which components are installed, asks which roles you want and what stack you are on,
-then delegates: `init-standards` sets up Python gate config, `init-brain` sets up the brain, and
-`create-agent` writes one agent per role into `.claude/agents/`.
+It detects which of the three you have installed, asks which roles you want and what stack you are
+on, then delegates: `init-standards` sets up Python gate config, `init-brain` sets up the brain, and
+`create-agent` writes one agent per role into `.claude/agents/`. Where a plugin is missing it names
+it and gives the install command rather than dropping the option silently.
 
-Nothing is copied into your project except what a tool has to execute — gate config, and the
-agents themselves. Guidance stays in the plugin and is read from there through
-`${CLAUDE_PLUGIN_ROOT}`.
+Nothing is copied into your project except what a tool has to execute — gate config, and the agents
+themselves. Guidance stays in the plugin and is read from there through `${CLAUDE_PLUGIN_ROOT}`.
 
 To add a role later:
 
 ```
-/create-agent architect python
+/foundry-sdlc:create-agent architect python
 ```
 
 ---
@@ -55,14 +63,15 @@ Each agent `create-agent` writes carries two frontmatter settings that work toge
 
 ```yaml
 skills:
-  - foundry:architect
+  - foundry-sdlc:architect
 disallowedTools: Skill
 ```
 
 The role skill is **preloaded** — injected into the agent's context at startup rather than fetched
 at runtime. The `Skill` tool is then denied, so the agent works from its own role and cannot go
 shopping for others. Where a role legitimately needs a second skill it is preloaded too: a
-code-reviewer on a Python project gets `rubric-audit` and `review-python` alongside its own.
+code-reviewer on a Python project gets `foundry-python:rubric-audit` and `foundry-python:review-python`
+alongside its own.
 
 This narrowing applies to the five SDLC role agents and nothing else. Skills themselves are
 unrestricted, and the `python-auditor` agent deliberately keeps `Skill` in its tools, because
@@ -84,54 +93,79 @@ Stages run backlog → architecture → development → code review → QA → c
 
 There is no separate high-risk reviewer. High-risk work gets the same review at greater depth,
 from a context outside the one that built the change; anything needing a product decision routes
-to Product Owner Review. See [sdlc/RULES.md](sdlc/RULES.md).
+to Product Owner Review. See [foundry-sdlc/RULES.md](plugins/foundry-sdlc/RULES.md).
 
 ---
 
-## Using one component without the others
+## Using one plugin without the others
 
-Nothing forces the whole stack on a project.
+Nothing forces the whole stack on a project, and now nothing installs it either.
 
-| You want | Run | Ignore |
+| You want | Install | Run |
 |---|---|---|
-| Knowledge capture only | `/init-brain`, then `/brain-dump`, `/query-brain`, `/digest-brain` | python, sdlc |
-| Python standards only | `/init-standards`, then `/rubric-audit` | brain, sdlc |
-| Delivery flow only | `/init-foundry`, decline the brain and pick `generic`; then `/init-tracker` | brain, python |
-| All three | `/init-foundry` | — |
+| Knowledge capture only | `foundry-brain` | `/foundry-brain:init-brain`, then `brain-dump`, `query-brain`, `digest-brain` |
+| Python standards only | `foundry-python` | `/foundry-python:init-standards`, then `rubric-audit` |
+| Delivery flow only | `foundry-sdlc` | `/foundry-sdlc:init-foundry`, decline the brain and pick `generic`; then `init-tracker` |
+| All three | all three | `/foundry-sdlc:init-foundry` |
 
 ---
 
 ## Where the boundaries are
 
-Three components can overlap, so the boundaries are stated once in [RULES.md](RULES.md) rather
-than argued per project:
+Three plugins can overlap, so the boundaries are stated once in
+[shared/PRECEDENCE.md](shared/PRECEDENCE.md) rather than argued per project:
 
-- **Knowledge capture belongs to brain.** The SDLC describes the trust boundary; brain does the
-  storing. `query-brain` reads it back under `brain/RULES.md` rule 19 — wiki before raw, current
-  before historical, qualifiers preserved.
+- **Knowledge capture belongs to foundry-brain.** The SDLC describes the trust boundary; brain does
+  the storing. `query-brain` reads it back under rule 19 of `foundry-brain`'s own `RULES.md` — wiki
+  before raw, current before historical, qualifiers preserved.
 - **Three review skills, three questions.** `code-reviewer` asks whether the change matches its
   packet. `review-python` suggests. `rubric-audit` gates Pass/Fail. None substitutes for another.
 - **`architect` then `architect-feature`**, in that order. The first produces the packet; the
   second derives the blueprint and Layer 3 rubric from it.
 
-Precedence runs **project > component > Foundry > skill default**. A project's own `CLAUDE.md`
-always wins, and a component's numbered rules outrank Foundry's general ones.
+Precedence runs **project > plugin > Foundry > skill default**. A project's own `CLAUDE.md` always
+wins, and a plugin's numbered rules outrank Foundry's general ones.
+
+**No plugin may read another's files.** Each installs as an isolated copy of its own directory, so a
+path reaching a sibling finds nothing — silently. A plugin detects a sibling by what the consuming
+project declares in its `CLAUDE.md`, never by a filesystem path. `scripts/validate_repo.py` enforces
+this, and also proves the three copies of `PRECEDENCE.md` are byte-identical.
+
+---
+
+## Upgrading from 1.x
+
+| What changed | What to do |
+|---|---|
+| One `foundry` plugin became three | `/plugin install` the ones you want. The marketplace redirects the old `foundry` name to `foundry-sdlc`. |
+| Command prefixes moved | `/foundry:X` → `/foundry-brain:X`, `/foundry-python:X`, or `/foundry-sdlc:X`, per the table above. Skill names are unchanged. |
+| Generated agents name the old prefix | Regenerate each with `/foundry-sdlc:create-agent <role>`. An agent whose `skills:` list names `foundry:…` resolves to nothing. |
+| `init-foundry` no longer path-tests for siblings | Nothing, unless your project uses a brain or Python standards and never declared it in `CLAUDE.md`. Run `/foundry-sdlc:foundry-doctor` to check. |
+
+Versions diverge from 2.0.0 onward: a fix to one plugin no longer forces a release of the others.
 
 ---
 
 ## Documentation
 
-- [FOUNDRY.md](FOUNDRY.md) — how the pieces fit together
-- [RULES.md](RULES.md) — precedence and ownership boundaries
+- [FOUNDRY.md](FOUNDRY.md) — how the pieces fit together, and the measured Claude Code mechanics
+- [shared/PRECEDENCE.md](shared/PRECEDENCE.md) — precedence and ownership boundaries, copied into each plugin
 - [docs/getting-started.md](docs/getting-started.md) — first project, start to finish
-- [brain/README.md](brain/README.md) · [python/README.md](python/README.md) · [sdlc/README.md](sdlc/README.md) — per component
+- [foundry-brain](plugins/foundry-brain/README.md) · [foundry-python](plugins/foundry-python/README.md) · [foundry-sdlc](plugins/foundry-sdlc/README.md) — per plugin
 
 ---
 
 ## Contributing
 
-One repository, one version. All three components release together; there is no per-component
-pinning. Changes to a component's rules belong in that component's `RULES.md`, not the root one,
-which arbitrates only.
+One repository, three independently versioned plugins. A plugin's rules belong in its own
+`RULES.md`; `shared/PRECEDENCE.md` arbitrates between plugins and is never edited in a plugin's
+copy — edit the source in `shared/` and re-copy, which `scripts/validate_repo.py` checks.
+
+Run both gates before pushing:
+
+```bash
+python3 scripts/validate_repo.py
+for t in . plugins/*; do claude plugin validate "$t" --strict; done
+```
 
 MIT.

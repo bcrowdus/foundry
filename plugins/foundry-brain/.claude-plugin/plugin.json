@@ -1,0 +1,21 @@
+{
+  "name": "foundry-brain",
+  "displayName": "Foundry Brain: Knowledge Capture",
+  "version": "2.0.0",
+  "description": "A second brain for a project: capture raw material, curate it into a wiki, query it back with its qualifiers intact, and review it for staleness. Installs and versions independently of the other Foundry plugins.",
+  "author": {
+    "name": "Brinn Crowdus",
+    "email": "brinn@crowdus.com"
+  },
+  "homepage": "https://github.com/bcrowdus/foundry",
+  "license": "MIT",
+  "keywords": [
+    "knowledge-management",
+    "second-brain",
+    "documentation",
+    "knowledge-capture"
+  ],
+  "skills": [
+    "./skills/"
+  ]
+}

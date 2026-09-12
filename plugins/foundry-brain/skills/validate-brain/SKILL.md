@@ -1,0 +1,87 @@
+---
+name: validate-brain
+description: Perform read-only structural and safety checks on a brain before review or commit. Use when the user asks to validate, check, lint, or preflight their second brain.
+---
+
+# Validate the Brain
+
+Read the consuming project's `CLAUDE.md` (under `${CLAUDE_PROJECT_DIR}`) and
+[${CLAUDE_PLUGIN_ROOT}/RULES.md](${CLAUDE_PLUGIN_ROOT}/RULES.md) first. This is a read-only
+preflight: do not edit, archive, delete, or commit anything.
+
+1. Confirm the expected brain folders exist: `raw/`, `wiki/`, and `archive/`; `projects/` is
+   optional. A newly initialized brain whose `wiki/` or `archive/` is empty or absent is valid,
+   not broken — report that as a note saying it has not been digested yet. Treat a missing folder
+   as an error only where other content shows the brain is in use (captures in `raw/`, pages in
+   `wiki/`).
+
+   **Where a declared folder is missing, name it and offer the repair — never perform it.** The
+   common cause is a fresh clone: Git stores no empty directory, so a brain initialized before
+   `init-brain` wrote `.gitkeep` placeholders arrives with its declaration intact and its structure
+   gone. Say which folders are absent, say that creating them is safe and empty, and let the human
+   run it. This skill stays read-only; a validation that silently changed the thing it validated
+   would make its own next report untrustworthy.
+
+   Where the brain is inside a git working tree and `raw/local/` exists, confirm it is gitignored —
+   and report it as an error if it is not. A brain outside a git working tree is valid; note that
+   git-dependent checks were skipped rather than failing them.
+2. Check relative Markdown links in the brain's tracked Markdown files. Report the source file
+   and broken target; ignore external URLs and anchors after confirming their base file exists.
+
+   **In `raw/`, also flag links that resolve today but will not survive archiving** — rule 30. A
+   brain-root-relative link (`raw/youtube/talk.md`) breaks the moment the digest moves its file to
+   `archive/`, and rule 1 bars repairing it there. Report these as warnings naming `digest-brain`
+   as the fixer: it normalizes them before the move, which is the only window in which anyone may.
+
+   **A broken link inside an already-archived capture is reported, not repairable.** Say so
+   plainly: rule 1 forbids editing an archived capture, so retargeting it would break a stricter
+   rule than the one it violates. Name the two honest options — leave it where the target is still
+   discoverable, or have the human decide a documented exception — and pick neither.
+3. Flag raw files that look already processed but are still in `raw/`, and local files already
+   listed in `archive/DIGESTED-local.md` that a digest should skip. Do not move either kind.
+4. Scan only for high-confidence secret indicators in wiki and project pages. Report filenames and
+   indicator types, never the matched secret or surrounding text. Treat possible personal data as
+   a warning requiring human judgement, not proof of a violation.
+5. Check whether pages that assert an active decision, operating state, or preference expose both
+   a current position and a source/basis. Report omissions as warnings, not errors; simple stable
+   reference pages are exempt.
+6. Check the gap sheet against the pages. Report as a warning: `(Gap:` markers present in `wiki/`
+   or `projects/` but no `gaps.md`; a `gaps.md` entry naming a page that no longer carries that
+   marker (a stale, likely hand-edited sheet); or a marker whose kind is not one of `askable`,
+   `in-the-doing`, `blocked`. A brain with no markers and no `gaps.md` is valid, not broken — say
+   nothing. Report only; never regenerate the sheet, which is `digest-brain`'s job.
+7. **Check the brain's schema against the kernel's.** The current number is declared near the top
+   of [${CLAUDE_PLUGIN_ROOT}/RULES.md](${CLAUDE_PLUGIN_ROOT}/RULES.md); the brain's is
+   the `Brain schema:` line in the consuming project's `CLAUDE.md`. Report as a warning: a brain
+   whose schema is lower than the kernel's, or a brain with no `Brain schema:` line at all — in
+   both cases name `upgrade-brain` as the fix. A brain at the current schema is silent. Report
+   only; never upgrade, stamp, or edit anything.
+8. **Check the proposals quarantine.** Report as an **error**: any `wiki/` or `projects/` page
+   citing a path under `proposals/` — a proposal is never a source (rule 25), and this is the
+   failure with the worst blast radius and the least visible symptom. Report as **warnings**: a
+   proposal file whose frontmatter has no `state`, or a `state` outside `open` / `accepted` /
+   `hibernated` / `declined`; a `raisings` count above the project's declared budget; a
+   `proposals/` folder in a brain that does not declare `Proposals: on`; a `hibernated` proposal
+   whose `until` names a date rather than an event (rule 27 — time alone raises nothing). A brain
+   with no `proposals/` and no declaration is valid — say nothing. Report only; never edit a
+   proposal or change its state.
+9. Report `errors`, `warnings`, and `passed checks` concisely. State exactly what was not checked
+   (for example, external links or semantic correctness). Do not claim that a successful
+   validation proves the knowledge is true.
+
+   **Name who repairs each finding.** A read-only report that leaves the reader to guess turns
+   every finding into manual work, which is not the intent — most have an owning skill:
+
+   | Finding | Who repairs it |
+   |---|---|
+   | Missing declared folder | `init-brain` created it; creating it is safe and empty |
+   | Schema behind the kernel | `upgrade-brain` |
+   | Undigested capture still in `raw/` | `digest-brain` |
+   | Root-relative link in a `raw/` capture | `digest-brain`, before it archives the file |
+   | Stale or orphaned `gaps.md` entry | `digest-brain` regenerates the sheet |
+   | Broken link in an **archived** capture | **Nobody** — rule 1 bars editing it. A human decision |
+   | `raw/local/` not gitignored | The human; it is one line and it is theirs |
+   | Proposal citing, or cited as, a source | The human — rule 25 makes this a judgement, not a repair |
+
+   Where a finding has an owning skill, say so and stop. Do not run it: this skill validates, and
+   a validator that repairs cannot be trusted about what it found.

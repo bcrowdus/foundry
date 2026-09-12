@@ -17,7 +17,7 @@ Ground rules for whoever executes this (human or agent):
 
 - When a fix changes a rule or a documented claim, **date the change and state what the old text
   claimed** — per this repo's own convention (see the L1-02 correction in
-  [python/rubrics/L1-python-fastapi.md](../python/rubrics/L1-python-fastapi.md) for the model).
+  [python/rubrics/L1-python-fastapi.md](../plugins/foundry-python/rubrics/L1-python-fastapi.md) for the model).
 - Fix the contradiction at its source. Where two files disagree, the canonical file wins and the
   other is corrected; do not split the difference.
 - Run `claude plugin validate . --strict` after every batch of edits.
@@ -53,7 +53,7 @@ had never passed.
 |---|---|---|---|---|
 | 1 | The consolidation changeset is staged but **uncommitted** | Every later fix should be a separate commit on top, or attribution is lost | Owner commits the staged work as the consolidation commit | **Already done** — committed as `91dc820` |
 | 2 | The repo is not on GitHub yet (install docs point at `https://github.com/bcrowdus/foundry.git`) | `/plugin marketplace add <URL>` needs the remote; `init-tracker` needs a GitHub repo for the Project board | Push to `bcrowdus/foundry`. Local-only alternative for early smoke tests: `/plugin marketplace add /Users/bcrowdus/source/repos/foundry` or `claude --plugin-dir` | **Already done** — `git ls-remote` returns `91dc820`; local and remote HEAD match |
-| 3 | Tag `v1.0.0` after the consolidation commit | [python/README.md](../python/README.md#contributing) promises tagged releases; the version pinning story depends on it | `git tag v1.0.0 && git push --tags` (owner) | **Outstanding** — no tags exist. The only open prerequisite |
+| 3 | Tag `v1.0.0` after the consolidation commit | [python/README.md](../plugins/foundry-python/README.md#contributing) promises tagged releases; the version pinning story depends on it | `git tag v1.0.0 && git push --tags` (owner) | **Outstanding** — no tags exist. The only open prerequisite |
 | 4 | `gh` authenticated **with project scope** | `init-tracker` refuses to run without it | `gh auth status`; if missing: `gh auth refresh -s project` | **Already done** — the `bcrowdus` token carries `project`, `repo`, `workflow` |
 | 5 | Claude Code v2.1+ on the machine running the test | Stated floor in [getting-started.md](getting-started.md) | `claude --version` | **Already done** — 2.1.224 |
 
@@ -62,7 +62,7 @@ had never passed.
 ## 2. Smoke tests — run these BEFORE fixing anything in section 3
 
 The entire agent-generation design rests on three platform behaviors this repo asserts but has
-never verified. [python/FRAMEWORK.md](../python/FRAMEWORK.md) itself flags one of them as
+never verified. [python/FRAMEWORK.md](../plugins/foundry-python/FRAMEWORK.md) itself flags one of them as
 "probably doesn't work — don't build on it." Test all three, record the results in a dated
 **Verified mechanics** section added to [FOUNDRY.md](../FOUNDRY.md), and then apply the decision
 rules below. Several section-3 fixes depend on the outcomes.
@@ -128,20 +128,20 @@ be a headless artifact. Re-check interactively before any role procedure depends
   templates so that generation **inlines** the role card content (and, for Python projects, the
   quick-reference section headers with an instruction to ask the user for guide content) into the
   generated file. Do not substitute the resolved absolute install path — it is version-stamped and
-  breaks on upgrade ([python/FRAMEWORK.md](../python/FRAMEWORK.md), "Reach the framework by
+  breaks on upgrade ([python/FRAMEWORK.md](../plugins/foundry-python/FRAMEWORK.md), "Reach the framework by
   invoking skills by name").
 - **M2 fails** → the `skills:` list is decoration; generation must inline each role skill's body
   into the generated agent under a `## Procedures` section.
 - **M3 fails** → remove the claim that agents "cannot" reach other skills from
   [README.md](../README.md), [FOUNDRY.md](../FOUNDRY.md), [getting-started.md](getting-started.md),
-  [sdlc/RULES.md](../sdlc/RULES.md), and the templates; restate it as an instruction the agent is
+  [sdlc/RULES.md](../plugins/foundry-sdlc/RULES.md), and the templates; restate it as an instruction the agent is
   told to follow, not a mechanism.
 - **M4 fails** → Phase 2 workflows must pass role content via the prompt instead of `agentType`:
   the workflow script reads the generated agent file and inlines its body into the `agent()`
   prompt. Note this in the workflow adapter doc (see
   [test-project-ideas.md](test-project-ideas.md), Phase 2).
 - **All pass** → record that in FOUNDRY.md and delete the "Unverified" caveat block in
-  [python/FRAMEWORK.md](../python/FRAMEWORK.md#L119) (dated, stating what it claimed).
+  [python/FRAMEWORK.md](../plugins/foundry-python/FRAMEWORK.md#L119) (dated, stating what it claimed).
 
 ---
 
@@ -151,9 +151,9 @@ Ordered by severity. File references use current line numbers.
 
 ### 3.1 `quality-and-risk.md` still routes High-risk work to a retired role
 
-[sdlc/docs/sdlc/quality-and-risk.md:13](../sdlc/docs/sdlc/quality-and-risk.md#L13) says High-risk
+[sdlc/docs/sdlc/quality-and-risk.md:13](../plugins/foundry-sdlc/docs/sdlc/quality-and-risk.md#L13) says High-risk
 work "routes to a high-risk-reviewer role **instead of** the standard Code Review agent." That
-role was retired ([README.md:85](../README.md#L85), [sdlc/RULES.md](../sdlc/RULES.md) §3 and §6).
+role was retired ([README.md:85](../README.md#L85), [sdlc/RULES.md](../plugins/foundry-sdlc/RULES.md) §3 and §6).
 The developer, code-reviewer, and qa skills all instruct agents to read this document, so a
 running agent will look for a role that does not exist.
 
@@ -163,7 +163,7 @@ and state what the old text claimed.
 
 ### 3.2 Architect template claims a preload its frontmatter doesn't have
 
-[architect-agent.md.jinja2:57](../sdlc/skills/create-agent/templates/architect-agent.md.jinja2#L57)
+[architect-agent.md.jinja2:57](../plugins/foundry-sdlc/skills/create-agent/templates/architect-agent.md.jinja2#L57)
 says "the `rubric-audit` skill is preloaded into this agent." The frontmatter preloads
 `architect-feature`, not `rubric-audit` — and [FOUNDRY.md:87](../FOUNDRY.md#L87) confirms the
 frontmatter is right. **Fix:** correct the body — the architect's audit-adjacent duty is to design
@@ -171,16 +171,16 @@ so the audit will pass, referencing `architect-feature`; the audit itself belong
 
 ### 3.3 Broken conditional in the architect template's workflow
 
-[architect-agent.md.jinja2:96](../sdlc/skills/create-agent/templates/architect-agent.md.jinja2#L96)
+[architect-agent.md.jinja2:96](../plugins/foundry-sdlc/skills/create-agent/templates/architect-agent.md.jinja2#L96)
 renders as "Query decisions Verify Python compliance and" when both flags are true, and as an
 empty numbered item when both are false. **Fix:** restructure so the "and" sits between the
 clauses, and the item disappears entirely when neither flag is set.
 
 ### 3.4 Developer template contradicts itself and the framework on committing
 
-[developer-agent.md.jinja2](../sdlc/skills/create-agent/templates/developer-agent.md.jinja2):
+[developer-agent.md.jinja2](../plugins/foundry-sdlc/skills/create-agent/templates/developer-agent.md.jinja2):
 line 29 says the skill handles "committing changes," workflow step 5 says "Commit with
-description," step 6 says "Leave unstaged." Meanwhile [python/FRAMEWORK.md:150](../python/FRAMEWORK.md#L150)
+description," step 6 says "Leave unstaged." Meanwhile [python/FRAMEWORK.md:150](../plugins/foundry-python/FRAMEWORK.md#L150)
 declares every skill leaves changes unstaged.
 
 **Decision needed, then fix:** the GitHub-Project pipeline requires commits on a feature branch to
@@ -192,8 +192,8 @@ never-commit rule to the python skills.
 
 ### 3.5 Shipped gate config fails the shipped rubric
 
-[python/templates/pyproject-tooling.toml:91](../python/templates/pyproject-tooling.toml#L91) sets
-`typeCheckingMode = "basic"`. [L1-02](../python/rubrics/L1-python-fastapi.md#L63) is a **blocker**
+[python/templates/pyproject-tooling.toml:91](../plugins/foundry-python/templates/pyproject-tooling.toml#L91) sets
+`typeCheckingMode = "basic"`. [L1-02](../plugins/foundry-python/rubrics/L1-python-fastapi.md#L63) is a **blocker**
 requiring `strict` explicitly. A fresh project bootstrapped by `init-standards` fails its own
 rubric out of the box — or worse, the audit reads a green basic-mode run and misses the mode
 requirement. **Fix:** default the template to `strict` (a greenfield project can and should start
@@ -203,8 +203,8 @@ mode, not just the exit code, when grading L1-02.
 
 ### 3.6 Three different Python versions claimed
 
-[python/README.md:218](../python/README.md#L218) says 3.10+; the tooling template pins
-`py311`/`3.11`; the [L1 header](../python/rubrics/L1-python-fastapi.md#L7) says 3.12+.
+[python/README.md:218](../plugins/foundry-python/README.md#L218) says 3.10+; the tooling template pins
+`py311`/`3.11`; the [L1 header](../plugins/foundry-python/rubrics/L1-python-fastapi.md#L7) says 3.12+.
 **Fix:** standardize on **3.12** (the newest claim, and what L1 v2.0.0 already asserts): update
 `target-version`, `pythonVersion`, and the README sentence. Date the change in the L1 change log
 only if L1 text changes.
@@ -213,8 +213,8 @@ only if L1 text changes.
 
 The architect and code-reviewer templates classify "Architecture violates established patterns"
 and "Performance SLA at risk" as High-risk → Product Owner Review
-([architect-agent.md.jinja2:103-108](../sdlc/skills/create-agent/templates/architect-agent.md.jinja2#L103-L108)).
-[agentic-flow.md:30-43](../sdlc/docs/sdlc/agentic-flow.md#L30-L43) defines High-risk by real-world
+([architect-agent.md.jinja2:103-108](../plugins/foundry-sdlc/skills/create-agent/templates/architect-agent.md.jinja2#L103-L108)).
+[agentic-flow.md:30-43](../plugins/foundry-sdlc/docs/sdlc/agentic-flow.md#L30-L43) defines High-risk by real-world
 effect, sensitive access, unrecorded trade-offs, and unbounded recovery — a pattern violation
 returns to Architecture & Design; it does not gate on the Product Owner. Left as-is, generated
 agents over-escalate and the PO Review column becomes the routine approval queue the SDLC
@@ -223,14 +223,14 @@ agentic-flow.md, in all five templates.
 
 ### 3.8 task-contract example: evidence points at the wrong criterion
 
-[sdlc/docs/sdlc/task-contract.md:54](../sdlc/docs/sdlc/task-contract.md#L54) maps
+[sdlc/docs/sdlc/task-contract.md:54](../plugins/foundry-sdlc/docs/sdlc/task-contract.md#L54) maps
 `"criterion": 1` to `test_empty_range`, but the empty-range criterion is #2.
 [AGENTS.md](../AGENTS.md) requires schema examples to stay in sync. **Fix:** change to
 `"criterion": 2` (and ideally add an evidence entry for criterion 1). Re-validate the JSON.
 
 ### 3.9 L1-14 wording promises what the gate cannot measure
 
-[L1-14](../python/rubrics/L1-python-fastapi.md#L125) requires coverage "of new or changed code";
+[L1-14](../plugins/foundry-python/rubrics/L1-python-fastapi.md#L125) requires coverage "of new or changed code";
 the gate command is `--cov-fail-under=80`, which is project-wide, and the audit is forbidden from
 judging gate items by eye. **Fix:** reword L1-14 to a project-wide floor (matches the tooling),
 with a change-log row stating the old wording. Rejected alternative: adding `diff-cover` to the
@@ -244,15 +244,15 @@ Each carries a dated correction in the file it changed, per this work order's gr
 
 | # | What was done | Where |
 |---|---|---|
-| 3.1 | Paragraph rewritten: High-risk goes to the **same** reviewer at greater depth, cross-vendor where the runtime allows, with the achieved independence recorded in the handoff | [quality-and-risk.md](../sdlc/docs/sdlc/quality-and-risk.md) + a correcting row in [sdlc/RULES.md](../sdlc/RULES.md) change log, since its earlier row claimed the old text "remains accurate" |
+| 3.1 | Paragraph rewritten: High-risk goes to the **same** reviewer at greater depth, cross-vendor where the runtime allows, with the achieved independence recorded in the handoff | [quality-and-risk.md](../plugins/foundry-sdlc/docs/sdlc/quality-and-risk.md) + a correcting row in [sdlc/RULES.md](../plugins/foundry-sdlc/RULES.md) change log, since its earlier row claimed the old text "remains accurate" |
 | 3.2 | The false `rubric-audit` preload claim is gone. The architect's duty is now stated as designing so the audit passes and naming the tests it grades; the audit belongs to the reviewer | architect template |
 | 3.3 | Conditional restructured. Both-true renders "query recorded decisions **and** verify the design against the Python standards"; neither-true drops the item **and renumbers** — verified by regenerating both variants | architect template (same class of bug found and fixed in the developer and code-reviewer templates) |
-| 3.4 | Resolved as recommended: the **developer agent** commits on a feature branch and opens a PR, never touches the default branch, never merges. The Python component's skills stay never-commit, and the scope of that promise is now stated where it is made | developer template, [developer/SKILL.md](../sdlc/skills/developer/SKILL.md), [python/FRAMEWORK.md](../python/FRAMEWORK.md) |
-| 3.5 | Template defaults to `typeCheckingMode = "strict"`; the graduated path is inverted into commented guidance that says plainly L1-02 fails until it reads strict. `rubric-audit` now reads the configured mode, not just the exit status | [pyproject-tooling.toml](../python/templates/pyproject-tooling.toml), [12-tooling.md](../python/guides/12-tooling.md), [rubric-audit](../python/skills/rubric-audit/SKILL.md) |
-| 3.6 | Standardized on **3.12** — `target-version = "py312"`, `pythonVersion = "3.12"`, CI `python-version: "3.12"`, README corrected. (The owner's machine runs 3.13.3; 3.12 is the declared floor, not the interpreter, and 3.13 satisfies it) | tooling template, tooling guide, [python/README.md](../python/README.md) |
-| 3.7 | All five templates now carry the four High-risk conditions from [agentic-flow.md](../sdlc/docs/sdlc/agentic-flow.md), plus the "recoverable means more than revertible code" clause and an explicit statement that a pattern departure returns to Architecture & Design rather than to the Product Owner | all five templates |
-| 3.8 | Evidence array corrected and completed — criterion 1 and criterion 2 each have an entry, and the 1-based indexing is now stated in prose. JSON re-parsed and indices range-checked | [task-contract.md](../sdlc/docs/sdlc/task-contract.md) |
-| 3.9 | L1-14 reworded to a project-wide floor matching `--cov-fail-under`, with the rejected `diff-cover` alternative recorded. Rubric bumped to v2.0.1 with a change-log row | [L1](../python/rubrics/L1-python-fastapi.md) |
+| 3.4 | Resolved as recommended: the **developer agent** commits on a feature branch and opens a PR, never touches the default branch, never merges. The Python component's skills stay never-commit, and the scope of that promise is now stated where it is made | developer template, [developer/SKILL.md](../plugins/foundry-sdlc/skills/developer/SKILL.md), [python/FRAMEWORK.md](../plugins/foundry-python/FRAMEWORK.md) |
+| 3.5 | Template defaults to `typeCheckingMode = "strict"`; the graduated path is inverted into commented guidance that says plainly L1-02 fails until it reads strict. `rubric-audit` now reads the configured mode, not just the exit status | [pyproject-tooling.toml](../plugins/foundry-python/templates/pyproject-tooling.toml), [12-tooling.md](../plugins/foundry-python/guides/12-tooling.md), [rubric-audit](../plugins/foundry-python/skills/rubric-audit/SKILL.md) |
+| 3.6 | Standardized on **3.12** — `target-version = "py312"`, `pythonVersion = "3.12"`, CI `python-version: "3.12"`, README corrected. (The owner's machine runs 3.13.3; 3.12 is the declared floor, not the interpreter, and 3.13 satisfies it) | tooling template, tooling guide, [python/README.md](../plugins/foundry-python/README.md) |
+| 3.7 | All five templates now carry the four High-risk conditions from [agentic-flow.md](../plugins/foundry-sdlc/docs/sdlc/agentic-flow.md), plus the "recoverable means more than revertible code" clause and an explicit statement that a pattern departure returns to Architecture & Design rather than to the Product Owner | all five templates |
+| 3.8 | Evidence array corrected and completed — criterion 1 and criterion 2 each have an entry, and the 1-based indexing is now stated in prose. JSON re-parsed and indices range-checked | [task-contract.md](../plugins/foundry-sdlc/docs/sdlc/task-contract.md) |
+| 3.9 | L1-14 reworded to a project-wide floor matching `--cov-fail-under`, with the rejected `diff-cover` alternative recorded. Rubric bumped to v2.0.1 with a change-log row | [L1](../plugins/foundry-python/rubrics/L1-python-fastapi.md) |
 
 **Also fixed, not in the original list** — found while applying the above:
 
@@ -275,7 +275,7 @@ Each carries a dated correction in the file it changed, per this work order's gr
   make [FOUNDRY.md](../FOUNDRY.md#agent-generation) the single full explanation and cut the others
   to one line + link.
 - `model: opus` is hardcoded in all five templates and
-  [python-auditor.md](../python/agents/python-auditor.md). Consider `inherit`, or make it an
+  [python-auditor.md](../plugins/foundry-python/agents/python-auditor.md). Consider `inherit`, or make it an
   `init-foundry` question.
 - ~~Add a minimal CI workflow~~ **Done 2026-08-17.** [.github/workflows/validate.yml](../.github/workflows/validate.yml)
   runs [scripts/validate_repo.py](../scripts/validate_repo.py) on every push and PR: parses the three
@@ -287,7 +287,7 @@ Each carries a dated correction in the file it changed, per this work order's gr
   outside `templates/`. Verified by re-introducing all seven known defects in a scratch copy — the
   script caught every one. `claude plugin validate --strict` runs as a second, advisory job; flip
   its `continue-on-error` once a run confirms the CLI works unauthenticated on a fresh runner.
-- Root [RULES.md](../RULES.md) claims to add no rules but its Version Management section adds one.
+- Root [RULES.md](../shared/PRECEDENCE.md) claims to add no rules but its Version Management section adds one.
   Soften the claim; keep the rule.
 - **`init-standards` should say the gate cannot run yet.** *Observed 2026-08-17 in the Ledgerline
   setup.* The skill correctly scopes itself to "only creates things" and leaves the `[project]`
@@ -339,7 +339,7 @@ the `${CLAUDE_PLUGIN_ROOT}` paths removed in the first pass.
 Ledgerline item 1.
 
 **Fixed:** `Grep`/`Glob` dropped from all six `tools:` lists; `Bash` added to `story-editor`;
-[query-brain](../brain/skills/query-brain/SKILL.md) step 1 no longer tells agents to "Grep the
+[query-brain](../plugins/foundry-brain/skills/query-brain/SKILL.md) step 1 no longer tells agents to "Grep the
 wiki"; [FOUNDRY.md](../FOUNDRY.md#agent-generation) corrected, dated, with what the old text claimed.
 Full evidence in [smoke-test-results.md](smoke-test-results.md#1b-post-install-re-run-2026-08-17).
 
