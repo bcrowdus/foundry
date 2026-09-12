@@ -10,7 +10,7 @@ solved the same problems locally, and in doing so surfaced four gaps in the kern
 below names the evidence, because the point of porting is that these were learned rather than
 designed.
 
-Read [../brain/RULES.md](../brain/RULES.md) and [../FOUNDRY.md](../FOUNDRY.md) before implementing.
+Read [../brain/RULES.md](../plugins/foundry-brain/RULES.md) and [../FOUNDRY.md](../FOUNDRY.md) before implementing.
 
 ## Constraints that bind every change here
 

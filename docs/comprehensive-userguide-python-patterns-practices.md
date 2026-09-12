@@ -47,7 +47,9 @@ Foundry is installed once; there is no separate Python-pillar installation.
 
 ```text
 /plugin marketplace add https://github.com/bcrowdus/foundry.git
-/plugin install foundry
+/plugin install foundry-sdlc      # role agents and delivery flow
+/plugin install foundry-python    # Python standards and rubrics
+/plugin install foundry-brain     # knowledge capture
 ```
 
 In a Python project, invoke the bootstrap skill with a plain free-form argument:
@@ -112,7 +114,7 @@ a merge.
 
 ## 4. Rules that apply whenever code is generated
 
-The 12 non-negotiables in [`python/RULES.md`](../python/RULES.md) are applied without waiting for a
+The 12 non-negotiables in [`python/RULES.md`](../plugins/foundry-python/RULES.md) are applied without waiting for a
 review request:
 
 1. Type every function parameter and return value.
@@ -151,14 +153,14 @@ This section defines the purpose and practical use of every file under `python/`
 
 | Document | Definition and use |
 |---|---|
-| [`python/README.md`](../python/README.md) | Orientation and content index. Explains guides versus rubrics, plugin versus frozen submodule delivery, installation/update behavior, assumptions, and contribution conventions. Read this when evaluating adoption. |
-| [`python/FRAMEWORK.md`](../python/FRAMEWORK.md) | The framework/consumer contract. Defines what is provided, what a project must declare and vendor, optional extension points, never-do guarantees, the two review modes, and the recommended adoption sequence. Read before integrating the pillar into a project or creating project-specific agents. |
-| [`python/RULES.md`](../python/RULES.md) | Authoritative Python component rules. Defines precedence, the 12 non-negotiables, guide routing, simple defaults and escalation thresholds, generation rules, and advisory review behavior. Read before generating or evaluating Python. |
-| [`python/CLAUDE.md`](../python/CLAUDE.md) | Compatibility pointer for the frozen standalone submodule. It imports `RULES.md` for legacy consumers and explains why new projects should use Foundry. It is not the declaration template for a consuming project. |
+| [`python/README.md`](../plugins/foundry-python/README.md) | Orientation and content index. Explains guides versus rubrics, plugin versus frozen submodule delivery, installation/update behavior, assumptions, and contribution conventions. Read this when evaluating adoption. |
+| [`python/FRAMEWORK.md`](../plugins/foundry-python/FRAMEWORK.md) | The framework/consumer contract. Defines what is provided, what a project must declare and vendor, optional extension points, never-do guarantees, the two review modes, and the recommended adoption sequence. Read before integrating the pillar into a project or creating project-specific agents. |
+| [`python/RULES.md`](../plugins/foundry-python/RULES.md) | Authoritative Python component rules. Defines precedence, the 12 non-negotiables, guide routing, simple defaults and escalation thresholds, generation rules, and advisory review behavior. Read before generating or evaluating Python. |
+| [`python/CLAUDE.md`](../plugins/foundry-python/DELIVERY.md) | Compatibility pointer for the frozen standalone submodule. It imports `RULES.md` for legacy consumers and explains why new projects should use Foundry. It is not the declaration template for a consuming project. |
 
 ### 5.2 Guides
 
-#### [`00-quick-reference.md`](../python/guides/00-quick-reference.md)
+#### [`00-quick-reference.md`](../plugins/foundry-python/guides/00-quick-reference.md)
 
 The one-sitting overview of all standards. Each topic gives condensed rules and a “Traps” section
 for bugs that look valid: shared mutable defaults, Protocol runtime checks, async lazy loading,
@@ -167,7 +169,7 @@ unobserved tasks, mock typos without `spec`, route ordering, and unsafe HTTP ret
 Use it when onboarding, before a broad change, or when you need to scan several concerns quickly.
 Follow its links to the numbered guide before choosing an exception or escalation.
 
-#### [`01-style.md`](../python/guides/01-style.md)
+#### [`01-style.md`](../plugins/foundry-python/guides/01-style.md)
 
 Defines naming, type vocabulary, wide-input/narrow-output annotations, function shape, keyword-only
 arguments, flag-parameter alternatives, mutable-default prevention, dataclass defaults, properties,
@@ -178,7 +180,7 @@ Apply it when creating modules or reviewing readability. For example, replace fi
 arguments with a typed request object, and replace a hidden state mutation in `get_full_name()` with
 a pure return value.
 
-#### [`02-solid.md`](../python/guides/02-solid.md)
+#### [`02-solid.md`](../plugins/foundry-python/guides/02-solid.md)
 
 Translates SOLID into Python mechanics. SRP applies to modules and classes; OCP can be a registry of
 callables; LSP favors shallow inheritance and stable behavioral contracts; ISP becomes small
@@ -188,7 +190,7 @@ comparison.
 Apply it when defining a dependency seam. Use `Protocol` for an injected tracker client that tests
 fake structurally; use `ABC` when several serializers share a concrete algorithm skeleton.
 
-#### [`03-patterns.md`](../python/guides/03-patterns.md)
+#### [`03-patterns.md`](../plugins/foundry-python/guides/03-patterns.md)
 
 Ranks patterns by payoff and gives a threshold for each. It covers Repository, Query Object, Null
 Object, Template Method, Strategy, Observer, Builder, structural Decorator, Singleton, Abstract
@@ -198,7 +200,7 @@ Apply it before introducing indirection. A `dict[str, Callable]` is usually enou
 dispatch; use a CommandBus only when a real fan-out or deferral requirement pays for lost static
 traceability.
 
-#### [`04-data-access.md`](../python/guides/04-data-access.md)
+#### [`04-data-access.md`](../plugins/foundry-python/guides/04-data-access.md)
 
 Defines async SQLAlchemy/PostgreSQL application structure: shared entities, `Mapped` models,
 `Numeric` money, timezone columns, engine/session configuration, transaction ownership, direct
@@ -209,7 +211,7 @@ Apply it when building persistence. Service functions call `flush()` but do not 
 request-scoped session owns the transaction. Use `selectinload` for collections and inspect every
 autogenerated migration before applying it.
 
-#### [`05-di-ioc.md`](../python/guides/05-di-ioc.md)
+#### [`05-di-ioc.md`](../plugins/foundry-python/guides/05-di-ioc.md)
 
 Defines constructor and function injection, per-process/per-request/per-use lifetimes, FastAPI
 dependency factories, composition roots for workers and CLIs, container escalation,
@@ -218,7 +220,7 @@ service-locator limits, Null Objects, and DI-oriented testing.
 Apply it when wiring the object graph. Keep one shared `httpx.AsyncClient`, one session per request,
 and cheap stateless services per use. Only the composition root should name concrete providers.
 
-#### [`06-command-pattern.md`](../python/guides/06-command-pattern.md)
+#### [`06-command-pattern.md`](../plugins/foundry-python/guides/06-command-pattern.md)
 
 Defines a command as a Pydantic intent model named with an imperative verb phrase plus one focused
 async service function. Separates shape validation from database-aware validation, exceptions from
@@ -227,7 +229,7 @@ expected `Result` outcomes, and lightweight commands from a full bus.
 Apply it to operations such as `MatchReceiptToInvoiceCommand`. Do not expose server-controlled
 fields by binding such a command directly to an HTTP body; create it from a narrower request model.
 
-#### [`07-async.md`](../python/guides/07-async.md)
+#### [`07-async.md`](../plugins/foundry-python/guides/07-async.md)
 
 Explains event-loop concurrency, `await`, `gather`, `TaskGroup`, timeouts, supervised background
 tasks, async context managers and generators, semaphores, thread/process offloading, AsyncSession
@@ -237,7 +239,7 @@ Apply it to I/O paths. Prefer `TaskGroup` when sibling failure should cancel the
 `return_exceptions=True` only for intentional partial success, keep a strong reference to every
 fire-and-forget task, and never share an AsyncSession across concurrent tasks.
 
-#### [`08-testing.md`](../python/guides/08-testing.md)
+#### [`08-testing.md`](../plugins/foundry-python/guides/08-testing.md)
 
 Defines pytest structure, fixtures and scopes, async tests, `MagicMock`/`AsyncMock`, mandatory
 `spec=`, stateful fakes, parametrization, exception assertions, integration databases,
@@ -247,7 +249,7 @@ Apply it by testing one behavior per test and substituting injected boundaries. 
 `assert_awaited_*` on async mocks, patch the name where it is used, isolate database tests by
 rollback, and use real PostgreSQL for PostgreSQL-specific behavior.
 
-#### [`09-api-fastapi.md`](../python/guides/09-api-fastapi.md)
+#### [`09-api-fastapi.md`](../plugins/foundry-python/guides/09-api-fastapi.md)
 
 Defines domain-grouped FastAPI structure, app lifespan, separate Pydantic request/response models,
 thin routers, domain dependency factories, typed settings, exception-to-response mapping,
@@ -257,7 +259,7 @@ Apply it at the HTTP trust boundary. Reject extra inbound fields, never return a
 declare literal routes before parameter routes, bound page sizes, and clear dependency overrides in
 fixture teardown.
 
-#### [`10-messaging.md`](../python/guides/10-messaging.md)
+#### [`10-messaging.md`](../plugins/foundry-python/guides/10-messaging.md)
 
 Defines a four-rung background-work ladder: FastAPI `BackgroundTasks`, supervised in-process tasks
 or pollers, external orchestration, and a durable broker. It covers 202 responses, cancellation,
@@ -267,7 +269,7 @@ Apply it by choosing the least complex rung that satisfies durability. A 20-minu
 survive deploys has already crossed the threshold for in-process work; a seconds-long best-effort
 notification has not.
 
-#### [`11-code-review.md`](../python/guides/11-code-review.md)
+#### [`11-code-review.md`](../plugins/foundry-python/guides/11-code-review.md)
 
 Governs advisory review only. It defines the correctness/design/style/optional order, concrete
 checklists, before/after expectations, patterns to watch, correct Python constructs not to flag, and
@@ -276,7 +278,7 @@ the required “Looks Good” section.
 Use it with `review-python`. It should recommend constructor injection with a concrete benefit, but
 also say to leave a simple module of functions alone when a class would add ceremony without value.
 
-#### [`12-tooling.md`](../python/guides/12-tooling.md)
+#### [`12-tooling.md`](../plugins/foundry-python/guides/12-tooling.md)
 
 Maps standards to ruff, pyright, formatting, pre-commit, and CI. It explains selected Ruff rule
 families, required test and migration exclusions, strict pyright for greenfield work, staged strict
@@ -285,7 +287,7 @@ adoption for legacy code, and a safe adoption sequence.
 Use it when merging the tool template or diagnosing gate drift. Ruff owns mechanics, pyright owns
 type truth, and human review owns constructor injection and interface-first design.
 
-#### [`13-http-clients.md`](../python/guides/13-http-clients.md)
+#### [`13-http-clients.md`](../plugins/foundry-python/guides/13-http-clients.md)
 
 Defines outbound HTTP boundaries: domain Protocol first, one shared `httpx` client, explicit
 four-part timeouts, narrow transport handling, domain error translation, retry/idempotency rules,
@@ -294,7 +296,7 @@ bounded concurrency, cache invalidation after writes, fakes, and mock transports
 Apply it so business services never import `httpx`. Never retry an unsafe POST without an
 idempotency key, never parse before `raise_for_status()`, and never create a client per request.
 
-#### [`14-sql-postgresql.md`](../python/guides/14-sql-postgresql.md)
+#### [`14-sql-postgresql.md`](../plugins/foundry-python/guides/14-sql-postgresql.md)
 
 Defines database correctness below the ORM: bind parameters, exact money round trips, explicit
 commit ownership, rollback after failed transactions, meaningful upsert choices, constraint
@@ -308,9 +310,9 @@ other layer committed a write.
 
 | Document | Definition and use |
 |---|---|
-| [`rubrics/README.md`](../python/rubrics/README.md) | Normative layer model, declaration/scope rules, stable IDs, severity and verification semantics, the gate-command coverage mapping, and the promotion flywheel. Read before authoring, declaring, or auditing any rubric. |
-| [`rubrics/L0-universal.md`](../python/rubrics/L0-universal.md) | Stack-agnostic engineering gate. Current table contains 20 items covering secrets, validation, errors, timeouts/retries/idempotency, logging, tests, batch isolation, configuration, lockfile state and completeness, UTC, money, dead code, public contracts, cleanup, and least privilege. Projects may override but never edit this shared file. |
-| [`rubrics/L1-python-fastapi.md`](../python/rubrics/L1-python-fastapi.md) | Python 3.12+/FastAPI gate. Current table contains 31 items covering Ruff/pyright, Pydantic boundaries, async I/O and clients, typed errors, DI, settings, tests/coverage, paths/logging/SQL/subprocess safety, annotations, constants, version pinning, justified suppressions, and lockfile tooling. Apply it only to paths declared as this stack. |
+| [`rubrics/README.md`](../plugins/foundry-python/rubrics/README.md) | Normative layer model, declaration/scope rules, stable IDs, severity and verification semantics, the gate-command coverage mapping, and the promotion flywheel. Read before authoring, declaring, or auditing any rubric. |
+| [`rubrics/L0-universal.md`](../plugins/foundry-python/rubrics/L0-universal.md) | Stack-agnostic engineering gate. Current table contains 20 items covering secrets, validation, errors, timeouts/retries/idempotency, logging, tests, batch isolation, configuration, lockfile state and completeness, UTC, money, dead code, public contracts, cleanup, and least privilege. Projects may override but never edit this shared file. |
+| [`rubrics/L1-python-fastapi.md`](../plugins/foundry-python/rubrics/L1-python-fastapi.md) | Python 3.12+/FastAPI gate. Current table contains 31 items covering Ruff/pyright, Pydantic boundaries, async I/O and clients, typed errors, DI, settings, tests/coverage, paths/logging/SQL/subprocess safety, annotations, constants, version pinning, justified suppressions, and lockfile tooling. Apply it only to paths declared as this stack. |
 
 #### Verification modes
 
@@ -339,15 +341,15 @@ its dependency contents are complete or that a lockfile tool produced it.
 
 | Template | Destination | Purpose and important parameters |
 |---|---|---|
-| [`templates/consuming-CLAUDE.md`](../python/templates/consuming-CLAUDE.md) | Merge its inner block into project `CLAUDE.md` | Declares layers, audit scopes, commands, coverage floor, lockfile check, source/test roots, overrides, and domain context. Replace every bracketed value; do not copy framework rules. |
-| [`templates/pyproject-tooling.toml`](../python/templates/pyproject-tooling.toml) | Merge `[tool.*]` tables into project `pyproject.toml` | Configures Ruff for Python 3.12, selected rule families and scoped exclusions; pyright strict mode; pytest auto-async, test roots, strict markers, and an `integration` marker. Change `src`, `include`, `known-first-party`, Python version, and test paths to match the project. |
-| [`templates/.pre-commit-config.yaml`](../python/templates/.pre-commit-config.yaml) | Project root `.pre-commit-config.yaml` | Runs pinned Ruff lint/fix and format plus conflict/TOML/YAML/end-of-file/whitespace/private-key hooks. Pyright is intentionally absent. Pin and deliberately update each `rev`. |
-| [`templates/L2-integration-rubric.md`](../python/templates/L2-integration-rubric.md) | Usually `rubrics/L2-<slug>.md` | Defines layer metadata, stable integration IDs, `severity`, `verify`, inherited `applies`, source provenance, version, and change log. Create only for a real domain/integration pattern. |
-| [`templates/L3-feature-rubric.md`](../python/templates/L3-feature-rubric.md) | Usually `rubrics/L3/<feature-slug>.md` | Defines feature metadata, inherited IDs, unique feature items, and mandatory pytest names with key assertions. Created before implementation and retired with the feature. |
+| [`templates/consuming-CLAUDE.md`](../plugins/foundry-python/templates/consuming-CLAUDE.md) | Merge its inner block into project `CLAUDE.md` | Declares layers, audit scopes, commands, coverage floor, lockfile check, source/test roots, overrides, and domain context. Replace every bracketed value; do not copy framework rules. |
+| [`templates/pyproject-tooling.toml`](../plugins/foundry-python/templates/pyproject-tooling.toml) | Merge `[tool.*]` tables into project `pyproject.toml` | Configures Ruff for Python 3.12, selected rule families and scoped exclusions; pyright strict mode; pytest auto-async, test roots, strict markers, and an `integration` marker. Change `src`, `include`, `known-first-party`, Python version, and test paths to match the project. |
+| [`templates/.pre-commit-config.yaml`](../plugins/foundry-python/templates/.pre-commit-config.yaml) | Project root `.pre-commit-config.yaml` | Runs pinned Ruff lint/fix and format plus conflict/TOML/YAML/end-of-file/whitespace/private-key hooks. Pyright is intentionally absent. Pin and deliberately update each `rev`. |
+| [`templates/L2-integration-rubric.md`](../plugins/foundry-python/templates/L2-integration-rubric.md) | Usually `rubrics/L2-<slug>.md` | Defines layer metadata, stable integration IDs, `severity`, `verify`, inherited `applies`, source provenance, version, and change log. Create only for a real domain/integration pattern. |
+| [`templates/L3-feature-rubric.md`](../plugins/foundry-python/templates/L3-feature-rubric.md) | Usually `rubrics/L3/<feature-slug>.md` | Defines feature metadata, inherited IDs, unique feature items, and mandatory pytest names with key assertions. Created before implementation and retired with the feature. |
 
 ### 5.5 Agent
 
-[`agents/python-auditor.md`](../python/agents/python-auditor.md) is the one plugin-discovered Python
+[`agents/python-auditor.md`](../plugins/foundry-python/agents/python-auditor.md) is the one plugin-discovered Python
 agent. Its frontmatter recommends `model: opus` and grants `Read`, `Bash`, `Write`, `Edit`, `Skill`,
 and `AskUserQuestion`. Unlike generated SDLC role agents, it intentionally keeps the Skill tool so
 it can orchestrate the standards cycle.
@@ -617,7 +619,7 @@ and neither is required for a Python audit. Integration happens at explicit skil
 
 ### 8.1 Discovery and namespacing
 
-[`plugin.json`](../.claude-plugin/plugin.json) declares `python/skills/` as a discovery directory
+[`plugin.json`](../plugins/foundry-sdlc/.claude-plugin/plugin.json) declares `python/skills/` as a discovery directory
 and `python/agents/python-auditor.md` as a discovered agent file. Skill names come from each
 `SKILL.md` frontmatter, so installed invocations are plugin-namespaced, such as
 `foundry:rubric-audit` and `foundry:python-auditor`.

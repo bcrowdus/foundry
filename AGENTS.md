@@ -1,18 +1,31 @@
 # Working in this repository
 
-Foundry is one plugin holding three components — `brain/`, `python/`, `sdlc/` — that were
-previously separate repositories. See [FOUNDRY.md](FOUNDRY.md) for how they fit together and
-[RULES.md](RULES.md) for the precedence chain.
+Foundry is three plugins published from this one repository — `plugins/foundry-brain/`,
+`plugins/foundry-python/`, `plugins/foundry-sdlc/` — each installing and versioning on its own. See
+[FOUNDRY.md](FOUNDRY.md) for how they fit together and
+[shared/PRECEDENCE.md](shared/PRECEDENCE.md) for the precedence chain.
+
+**The repository root ships to nobody.** A plugin installs as an isolated copy of its own directory,
+so `FOUNDRY.md`, this file, `README.md`, `docs/`, `scripts/` and `shared/` are unreachable from any
+running skill. Anything a skill must read lives inside its own plugin.
 
 ## Rules for changing it
 
-- **Keep ownership boundaries intact.** Each component's `RULES.md` owns its own domain. The root
-  `RULES.md` arbitrates between components and adds no rules of its own — do not put component
-  rules there.
-- **Reach component content through `${CLAUDE_PLUGIN_ROOT}/<component>/`.** Never bare
-  `${CLAUDE_PLUGIN_ROOT}/RULES.md` — that resolves to the arbitration document, not a component
-  ruleset. `${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_PROJECT_DIR}` are the only variables Claude Code
+- **Keep ownership boundaries intact.** Each plugin's `RULES.md` owns its own domain.
+  `shared/PRECEDENCE.md` arbitrates between plugins and adds no rules of its own — do not put plugin
+  rules there. **Edit `shared/PRECEDENCE.md`, never a plugin's copy**, then re-copy to all three;
+  `validate_repo.py` checks the copies are byte-identical.
+- **`${CLAUDE_PLUGIN_ROOT}` is the plugin's own root, so reach content directly:**
+  `${CLAUDE_PLUGIN_ROOT}/RULES.md` is now correct and means *this plugin's* ruleset. A component
+  segment (`${CLAUDE_PLUGIN_ROOT}/brain/…`) is a defect — it points at a subdirectory that does not
+  exist. `${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_PROJECT_DIR}` are the only variables Claude Code
   substitutes.
+- **Never reach another plugin, by path or by link.** The variable resolves to the calling plugin's
+  install directory, so a sibling's files are invisible and the read fails silently. `validate_repo.py`
+  rejects any `${CLAUDE_PLUGIN_ROOT}/<x>` that does not exist inside the plugin that wrote it, and any
+  Markdown link climbing above a plugin's root. To ask whether a sibling is in use, read the consuming
+  project's `CLAUDE.md` declaration — a `<brain-root>` line, or a `## Python Standards` block — not the
+  filesystem.
 - **`${CLAUDE_PLUGIN_ROOT}/<path>` belongs only in the adapter layer.** The variable is a Claude
   Code construct that only the skill loader expands, so a portable document carrying one is either
   dead text or unusable in another runtime. Two tiers:
@@ -20,7 +33,7 @@ previously separate repositories. See [FOUNDRY.md](FOUNDRY.md) for how they fit 
   | Tier | Files | The variable |
   |---|---|---|
   | **Adapter** — Claude Code specific | `*/skills/`, `*/agents/`, `.claude-plugin/` | Allowed, and usually required: a skill runs with the consuming project as its working directory, so it has no other way to name a framework file |
-  | **Portable** — any runtime, or copied into a project | `python/guides/`, `python/rubrics/`, `python/templates/`, `brain/templates/`, `brain/migrations/`, `brain/prompts/`, `sdlc/docs/` | **Forbidden as a path.** Link with repository-relative paths, which resolve under every delivery mechanism. `validate_repo.py` enforces this |
+  | **Portable** — any runtime, or copied into a project | `foundry-python/{guides,rubrics,templates}/`, `foundry-brain/{templates,migrations,prompts}/`, `foundry-sdlc/docs/`, `shared/PRECEDENCE.md`, each plugin's `RULES.md` | **Forbidden as a path.** Link with plugin-relative paths, which resolve under every delivery mechanism. `validate_repo.py` enforces this |
 
   Naming the variable in prose to explain the Claude binding is fine anywhere; writing it as a
   *path* in a portable file is the defect. Where a portable document needs the install location,
@@ -34,8 +47,8 @@ previously separate repositories. See [FOUNDRY.md](FOUNDRY.md) for how they fit 
 
   | Invoked by | Lives in | Example |
   |---|---|---|
-  | A consuming project or another runtime, directly | `<component>/tools/` | `sdlc/tools/validate_task_contract.py` |
-  | One skill, and only that skill | A `scripts/` folder in that skill | `sdlc/skills/create-agent/scripts/render_agent.py` |
+  | A consuming project or another runtime, directly | `<plugin>/tools/` | `plugins/foundry-sdlc/tools/validate_task_contract.py` |
+  | One skill, and only that skill | A `scripts/` folder in that skill | `plugins/foundry-sdlc/skills/create-agent/scripts/render_agent.py` |
   | This repository's own development | `scripts/` — ships to nobody | `scripts/validate_repo.py` |
 
   A skill-bound script sits with the assets it operates on, in its own `scripts/` folder beside
@@ -47,8 +60,11 @@ previously separate repositories. See [FOUNDRY.md](FOUNDRY.md) for how they fit 
 - **A skill's frontmatter needs `name` and `description`.** Without a description the model cannot
   route to it.
 - **`disallowedTools: Skill` belongs to the five SDLC role agent templates only.** It is not a
-  repository-wide policy. Skills are unrestricted, and `python/agents/python-auditor.md` keeps
-  `Skill` deliberately.
+  repository-wide policy. Skills are unrestricted, and
+  `plugins/foundry-python/agents/python-auditor.md` keeps `Skill` deliberately.
+- **A plugin's `name` in its `plugin.json` is its slash-command prefix.** Changing it renames every
+  command the plugin owns and invalidates every generated agent that names them. `validate_repo.py`
+  checks the name matches its directory.
 - **A skill with `disable-model-invocation: true` cannot be preloaded into an agent.** Preloading
   draws from the same pool the model can invoke.
 - **When changing a rule referenced by `task-contract.schema.json` or `task-contract.md`**, update
@@ -61,8 +77,12 @@ previously separate repositories. See [FOUNDRY.md](FOUNDRY.md) for how they fit 
 ## Before pushing
 
 ```bash
-claude plugin validate . --strict
+python3 scripts/validate_repo.py
+for target in . plugins/*; do claude plugin validate "$target" --strict; done
 ```
 
-Confirm every `${CLAUDE_PLUGIN_ROOT}` reference resolves to a real path, and that no `{% %}`
+Both gates, and both matter. Validating the repository root checks the **marketplace** manifest only —
+it opens no `plugin.json` — so each plugin is validated separately; CI does the same with a matrix.
+
+Confirm every `${CLAUDE_PLUGIN_ROOT}` reference resolves inside its own plugin, and that no `{% %}`
 template markers survive into generated output.

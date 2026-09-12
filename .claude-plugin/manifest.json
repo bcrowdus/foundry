@@ -1,9 +1,10 @@
 {
-  "schema_version": "1.0",
-  "plugin": "foundry",
+  "schema_version": "2.0",
+  "marketplace": "foundry-marketplace",
   "registry": [
     {
-      "component": "brain",
+      "plugin": "foundry-brain",
+      "path": "plugins/foundry-brain",
       "skills": [
         "init-brain",
         "query-brain",
@@ -16,11 +17,12 @@
         "upgrade-brain",
         "consult-brain"
       ],
-      "documentation": "brain/README.md",
-      "rules": "brain/RULES.md"
+      "documentation": "plugins/foundry-brain/README.md",
+      "rules": "plugins/foundry-brain/RULES.md"
     },
     {
-      "component": "python",
+      "plugin": "foundry-python",
+      "path": "plugins/foundry-python",
       "skills": [
         "init-standards",
         "architect-feature",
@@ -29,14 +31,15 @@
         "promote-finding",
         "review-python"
       ],
-      "documentation": "python/README.md",
-      "rules": "python/RULES.md",
+      "documentation": "plugins/foundry-python/README.md",
+      "rules": "plugins/foundry-python/RULES.md",
       "agents": [
-        "python/agents/python-auditor.md"
+        "plugins/foundry-python/agents/python-auditor.md"
       ]
     },
     {
-      "component": "sdlc",
+      "plugin": "foundry-sdlc",
+      "path": "plugins/foundry-sdlc",
       "skills": [
         "architect",
         "developer",
@@ -49,48 +52,39 @@
         "init-foundry",
         "foundry-doctor"
       ],
-      "documentation": "sdlc/README.md",
-      "rules": "sdlc/RULES.md",
+      "documentation": "plugins/foundry-sdlc/README.md",
+      "rules": "plugins/foundry-sdlc/RULES.md",
       "role_docs": [
-        "sdlc/docs/sdlc/agent-roles/architect.md",
-        "sdlc/docs/sdlc/agent-roles/developer.md",
-        "sdlc/docs/sdlc/agent-roles/code-reviewer.md",
-        "sdlc/docs/sdlc/agent-roles/qa.md",
-        "sdlc/docs/sdlc/agent-roles/story-editor.md"
+        "plugins/foundry-sdlc/docs/sdlc/agent-roles/architect.md",
+        "plugins/foundry-sdlc/docs/sdlc/agent-roles/developer.md",
+        "plugins/foundry-sdlc/docs/sdlc/agent-roles/code-reviewer.md",
+        "plugins/foundry-sdlc/docs/sdlc/agent-roles/qa.md",
+        "plugins/foundry-sdlc/docs/sdlc/agent-roles/story-editor.md"
       ]
     }
   ],
-  "skill_dependencies": {
-    "create-agent": {
-      "requires_brain": false,
-      "requires_python": false,
-      "provides": "agent_generation"
-    },
-    "init-foundry": {
-      "calls": [
-        "create-agent",
-        "init-brain",
-        "init-standards"
-      ],
-      "provides": "foundry_bootstrap"
-    },
-    "architect": {
-      "optional_python": "for Python projects",
-      "optional_brain": "for knowledge integration"
-    },
-    "code-reviewer": {
-      "optional_python": "for Python projects"
+  "shared": {
+    "source": "shared/PRECEDENCE.md",
+    "copied_to": [
+      "plugins/foundry-brain/PRECEDENCE.md",
+      "plugins/foundry-python/PRECEDENCE.md",
+      "plugins/foundry-sdlc/PRECEDENCE.md"
+    ],
+    "why": "Each plugin installs as an isolated copy of its own directory, so a repo-root document is unreachable at runtime. The copies are checked byte-identical by scripts/validate_repo.py."
+  },
+  "cross_plugin_composition": {
+    "principle": "No plugin hard-depends on another. A skill that references absent content says so and continues.",
+    "foundry-sdlc": {
+      "detects_python_via": "a `## Python Standards` block in the consuming project's CLAUDE.md",
+      "detects_brain_via": "a `<brain-root>` declaration in the consuming project's CLAUDE.md",
+      "why_not_a_path_test": "Under per-plugin installs ${CLAUDE_PLUGIN_ROOT} resolves to the calling plugin's own directory, so a sibling plugin's files are never visible. A project declaration is also the better signal: it reports whether this project has a brain, not merely whether the plugin is installed."
     }
   },
   "environment_variables": {
     "CLAUDE_PLUGIN_ROOT": {
-      "resolves_to": "Foundry plugin install directory",
-      "example": "/Users/user/.claude/plugins/foundry",
-      "component_paths": {
-        "brain": "${CLAUDE_PLUGIN_ROOT}/brain",
-        "python": "${CLAUDE_PLUGIN_ROOT}/python",
-        "sdlc": "${CLAUDE_PLUGIN_ROOT}/sdlc"
-      }
+      "resolves_to": "the install directory of the plugin whose skill is running — NOT the repository root",
+      "example": "/Users/user/.claude/plugins/cache/foundry-marketplace/foundry-brain/2.0.0",
+      "consequence": "A skill may only reach files inside its own plugin. Sibling plugins and repo-root documents are unreachable."
     },
     "CLAUDE_PROJECT_DIR": {
       "resolves_to": "consuming project root",

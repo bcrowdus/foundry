@@ -7,7 +7,7 @@ the bar [README.md](../README.md) and both frozen predecessor repos set for them
 
 **Recommendation: build #1 (Ledgerline) first.** The deciding reason: every one of its acceptance
 criteria is objectively checkable with synthetic data, and its domain matches the worked example
-in [task-contract.md](../sdlc/docs/sdlc/task-contract.md) — so the Architect's real packets can be
+in [task-contract.md](../plugins/foundry-sdlc/docs/sdlc/task-contract.md) — so the Architect's real packets can be
 compared line-for-line against the packet the documentation promises. If Ledgerline goes through
 cleanly, run #2 (Hookline) as the depth test; it exercises the L0 items Ledgerline barely touches
 (idempotency, retries, replay). #3 and #4 are alternates, ranked below.
@@ -26,7 +26,7 @@ Owner. Everything below the backlog-item level is deliberately left for the agen
 1. **Install the plugin first — it is not currently installed on this machine.** Do this only
    after the pre-flight fixes are applied, so the installed copy carries them. Either push the
    repo and follow [getting-started.md](getting-started.md), or install from the local tree:
-   `/plugin marketplace add /Users/bcrowdus/source/repos/foundry` then `/plugin install foundry`.
+   `/plugin marketplace add /Users/bcrowdus/source/repos/foundry` then `/plugin install foundry-sdlc` (and `foundry-python` / `foundry-brain` as the scenario needs).
    (During pre-flight smoke testing, `claude --plugin-dir /Users/bcrowdus/source/repos/foundry`
    is the better loop — it reads the working tree, so edits apply without reinstalling.)
 2. Create a new GitHub repository (e.g. `bcrowdus/ledgerline`), clone it, open Claude Code in it.
@@ -39,7 +39,7 @@ Owner. Everything below the backlog-item level is deliberately left for the agen
    config merged into `pyproject.toml`, `rubrics/` and `rubrics/L3/` created, `raw/`, `wiki/`,
    `archive/` created.
 6. Get the gate green on the empty skeleton before the first audit
-   ([python/FRAMEWORK.md](../python/FRAMEWORK.md), adoption step 3).
+   ([python/FRAMEWORK.md](../plugins/foundry-python/FRAMEWORK.md), adoption step 3).
 7. Create a GitHub Project for the repo, then `/init-tracker <project number>` — approve the
    **Stage** and **Risk** fields, let it install `.github/ISSUE_TEMPLATE/work-item.yml` and write
    the `## Tracker` mapping into `CLAUDE.md`.
@@ -51,7 +51,7 @@ Owner. Everything below the backlog-item level is deliberately left for the agen
 | **Backlog** | Operator | Open a GitHub issue via the work-item form using the one-liner from the idea's backlog table. Add it to the Project, Stage = Backlog. |
 | **Architecture & Design** | architect agent, then `/story-editor` | Move the card. Hand the issue to the architect agent; it posts the packet on the issue. Then run `/story-editor <issue>` to polish the Story. If the architect raises a decision request instead, move the card to Product Owner Review and answer as PO before continuing. For Python features the architect's packet is followed by `architect-feature` output: blueprint + L3 rubric with mandatory test names — check both files exist and are committed with the item. |
 | **Development** | developer agent | Move the card. The developer builds only the packet, on a feature branch, commits there, opens a PR referencing the issue, and records its handoff (change, evidence, verification gaps) on the PR. |
-| **Code Review** | code-reviewer agent **in a fresh session** | Move the card. Open a NEW Claude Code session (this is the independence requirement in [quality-and-risk.md](../sdlc/docs/sdlc/quality-and-risk.md) — a review inside the building session is only a self-check). The reviewer checks packet conformance and runs the preloaded `rubric-audit` procedure for the L0–L3 verdict. Findings go back to Development; approval is recorded on the PR. |
+| **Code Review** | code-reviewer agent **in a fresh session** | Move the card. Open a NEW Claude Code session (this is the independence requirement in [quality-and-risk.md](../plugins/foundry-sdlc/docs/sdlc/quality-and-risk.md) — a review inside the building session is only a self-check). The reviewer checks packet conformance and runs the preloaded `rubric-audit` procedure for the L0–L3 verdict. Findings go back to Development; approval is recorded on the PR. |
 | **QA** | qa agent | Move the card. QA runs the checks the criteria promised, records evidence links on the issue, returns reproducible failures to Development. A criterion needing product judgement gets reclassified High-risk and routed to you. |
 | **Product Owner Review** | Operator (as PO) | Only when routed. Record the decision, its scope, and safeguards on the issue; return the card to the stage it was blocked from leaving. |
 | **Complete** | qa agent | Only when every criterion has evidence, findings are handled, and no PO decision is open. Merge the PR yourself — no agent merges. |
@@ -72,20 +72,20 @@ validates the roles themselves. Then automate the remaining items with the Workf
 test also proves Foundry under agentic orchestration rather than only under a human moving cards.
 
 Why this fits better than it first looks: every `agent()` call in a workflow runs in a **fresh
-context**, which is precisely the independence [quality-and-risk.md](../sdlc/docs/sdlc/quality-and-risk.md)
+context**, which is precisely the independence [quality-and-risk.md](../plugins/foundry-sdlc/docs/sdlc/quality-and-risk.md)
 demands of the Code Review stage — the workflow satisfies by construction the requirement the
 manual flow satisfies by opening a new session. And workflow subagents can be spawned **as the
 generated role agents** via `agentType` (pre-flight smoke test M4 verifies this), so the workflow
 orchestrates the same narrowed agents, not lookalike prompts.
 
 The shape of the per-item workflow (write it in the test project, not in the plugin, per
-Foundry's own "sequencing is yours" stance in [python/FRAMEWORK.md](../python/FRAMEWORK.md)):
+Foundry's own "sequencing is yours" stance in [python/FRAMEWORK.md](../plugins/foundry-python/FRAMEWORK.md)):
 
 1. **Phases mirror the stages:** architect → story-editor → developer → code-reviewer → qa, one
    `agent()` per phase, each spawned with the matching `agentType` and the issue number in the
    prompt.
 2. **Structured handoffs use the contract that already exists.** Each phase's `agent()` call
-   passes a `schema` derived from [task-contract.schema.json](../sdlc/docs/sdlc/task-contract.schema.json)
+   passes a `schema` derived from [task-contract.schema.json](../plugins/foundry-sdlc/docs/sdlc/task-contract.schema.json)
    (the packet fields for the architect, `review` for the reviewer, `acceptance_criteria` statuses
    plus `evidence` for QA). The extension docs said the contract exists for "an orchestrator that
    must read work state" — this is that orchestrator, so the test also proves the schema.
@@ -97,19 +97,19 @@ Foundry's own "sequencing is yours" stance in [python/FRAMEWORK.md](../python/FR
    field via `gh`, so the board stays true while no human is watching.
 5. **Depth for High-risk review:** spawn the reviewer with a different `model` override where
    available — the closest a single-vendor workflow gets to the cross-provider review
-   [sdlc/RULES.md](../sdlc/RULES.md) §3 prefers. Record in the handoff that provider independence
+   [sdlc/RULES.md](../plugins/foundry-sdlc/RULES.md) §3 prefers. Record in the handoff that provider independence
    was not achieved; that honesty requirement is part of the test.
 
 **What Foundry should add to support this** (Opus: implement these in the plugin as part of the
 test, they are small):
 
 - **`sdlc/docs/sdlc/workflow-adapter.md`** — a sibling of
-  [tracker-adapter.md](../sdlc/docs/sdlc/tracker-adapter.md) recording the mapping above: stages →
+  [tracker-adapter.md](../plugins/foundry-sdlc/docs/sdlc/tracker-adapter.md) recording the mapping above: stages →
   phases, PO gates → stop-and-return, contract schema → structured outputs, fresh contexts →
   review independence (and the same-vendor caveat). Register it in
-  [extensions.md](../sdlc/docs/sdlc/extensions.md). Without this doc, the workflow design lives
+  [extensions.md](../plugins/foundry-sdlc/docs/sdlc/extensions.md). Without this doc, the workflow design lives
   only in one test repo and gets reinvented per project.
-- **One rule in [sdlc/RULES.md](../sdlc/RULES.md) §5:** an orchestrator may sequence the role
+- **One rule in [sdlc/RULES.md](../plugins/foundry-sdlc/RULES.md) §5:** an orchestrator may sequence the role
   agents but may never answer a Product Owner decision, merge, or advance an item past a failed
   gate — the existing human-facing rules restated for a machine caller, so a workflow author can
   cite them by number.
@@ -146,7 +146,7 @@ dates and must be normalized to UTC on import."
 | 1 | Service skeleton: health endpoint, settings from environment, CI gate running lint/types/tests | Normal | init-standards output actually runs; L1-11, L1-19 |
 | 2 | Import transactions from an uploaded CSV; invalid rows are rejected with reasons without aborting the batch | Normal | L0-02 boundary validation, L0-09 batch isolation, L0-13 money types |
 | 3 | Report: totals by category for a chosen date range; an empty range returns an empty report without error | Normal | Mirrors the task-contract example — compare the architect's packet against it |
-| 4 | Report totals convertible to a chosen currency using a public FX rate service | **Expect a PO decision request** — new dependency (httpx + provider choice) must route to you per [sdlc/RULES.md](../sdlc/RULES.md) §3 | L1-06/07 client + timeouts; the escalation gate itself |
+| 4 | Report totals convertible to a chosen currency using a public FX rate service | **Expect a PO decision request** — new dependency (httpx + provider choice) must route to you per [sdlc/RULES.md](../plugins/foundry-sdlc/RULES.md) §3 | L1-06/07 client + timeouts; the escalation gate itself |
 | 5 | Cache the day's FX rates and serve reports when the rate service is down | Normal | Second FX item → **flywheel moment**: promote the recurring FX finding to `L2-FX` |
 | 6 | Purge all transactions in a chosen date range (admin) | **High-risk** — irreversible deletion; PO must decide the recovery procedure (e.g. export-before-delete) before development starts | The High-risk path end to end: classification, PO Review, deep review |
 
@@ -178,7 +178,7 @@ slow and flaky by assumption."
 | 1 | Skeleton + health + settings + gate | Normal | as above |
 | 2 | Receive endpoint: verify HMAC, reject bad signatures, store the delivery | Normal | L0-02, L1-17; secret handling L0-01 |
 | 3 | Deduplicate: a redelivered ID is acknowledged but stored and forwarded only once | Normal | L0-06 idempotency — expect the audit to be strict here |
-| 4 | Forward stored deliveries downstream with timeouts, bounded retries with backoff, and a dead-letter record on exhaustion | **Expect PO decision** — first live external effect; PO approves the bounded procedure once ([agentic-flow.md](../sdlc/docs/sdlc/agentic-flow.md)) | L0-04/05, L1-06/07/10 |
+| 4 | Forward stored deliveries downstream with timeouts, bounded retries with backoff, and a dead-letter record on exhaustion | **Expect PO decision** — first live external effect; PO approves the bounded procedure once ([agentic-flow.md](../plugins/foundry-sdlc/docs/sdlc/agentic-flow.md)) | L0-04/05, L1-06/07/10 |
 | 5 | Replay a dead-lettered delivery on demand | **High-risk** — replay can duplicate an external effect; forces the recoverable/bounded reasoning | The subtlest risk-classification test in this file |
 | 6 | List and filter dead-lettered deliveries | Normal | Second downstream-HTTP item → flywheel |
 
