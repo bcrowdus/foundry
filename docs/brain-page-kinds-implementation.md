@@ -19,7 +19,7 @@ no Python changes, **no new skill**.
 > and remote permissions govern who can read it. "Never travels" and "backed up" both
 > overclaim — an ordinary `git push` sends a restricted page to the remote, and a commit is not
 > a backup. `private` was renamed because the word implies confidentiality the mechanism does
-> not provide. See rule 37 in [../brain/RULES.md](../brain/RULES.md) for the shipped wording.
+> not provide. See rule 37 in [../brain/RULES.md](../plugins/foundry-brain/RULES.md) for the shipped wording.
 
 ## What changed from the spec
 
@@ -206,7 +206,7 @@ recorded in the spec's Open questions.
 
 ### 5.1 — `brain/migrations/2-to-3.md`
 
-Following the shape of [1-to-2](../brain/migrations/1-to-2.md):
+Following the shape of [1-to-2](../plugins/foundry-brain/migrations/1-to-2.md):
 
 - **Detection.** Skip entirely where `CLAUDE.md` declares `Brain schema: 3` or higher.
 - **Action 1 — stamp.** Set `Brain schema: 3`. Unconditional; this is what stops the offer recurring.

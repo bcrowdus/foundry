@@ -6,7 +6,9 @@ From nothing to a project running the SDLC flow. Assumes Claude Code v2.1 or lat
 
 ```bash
 /plugin marketplace add https://github.com/bcrowdus/foundry.git
-/plugin install foundry
+/plugin install foundry-sdlc      # role agents and delivery flow
+/plugin install foundry-python    # Python standards and rubrics
+/plugin install foundry-brain     # knowledge capture
 ```
 
 Confirm it loaded:
@@ -168,6 +170,6 @@ which beats Foundry's root `RULES.md`. A project-level override may be doing exa
 
 ## Next
 
-- [RULES.md](../RULES.md) — precedence and the boundaries between components
+- [RULES.md](../shared/PRECEDENCE.md) — precedence and the boundaries between components
 - [FOUNDRY.md](../FOUNDRY.md) — why the pieces are arranged this way
-- [sdlc/RULES.md](../sdlc/RULES.md) — roles, work-item contract, High-risk handling
+- [sdlc/RULES.md](../plugins/foundry-sdlc/RULES.md) — roles, work-item contract, High-risk handling

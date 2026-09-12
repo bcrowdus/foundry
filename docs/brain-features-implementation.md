@@ -52,7 +52,7 @@ it:
 > first surface that answers the question."*
 
 That claim was true when the rule was written and stopped being true when
-[query-brain](../brain/skills/query-brain/SKILL.md) shipped — which now cites rule 19 as governing
+[query-brain](../plugins/foundry-brain/skills/query-brain/SKILL.md) shipped — which now cites rule 19 as governing
 it. Replace the first two sentences with:
 
 > 19. **Reading the brain has a fixed order of authority.** The `query-brain` skill applies this

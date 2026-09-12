@@ -6,7 +6,7 @@ SDLC changes, no Python changes.
 **Companion:** `brain-page-kinds-implementation.md` will carry the build order and the exact edits.
 This file is the argument.
 
-Read [../brain/RULES.md](../brain/RULES.md) and [../brain/prompts/digest.md](../brain/prompts/digest.md)
+Read [../brain/RULES.md](../plugins/foundry-brain/RULES.md) and [../brain/prompts/digest.md](../plugins/foundry-brain/prompts/digest.md)
 before implementing.
 
 ---
@@ -20,14 +20,14 @@ discarded.
 Three mechanisms produce this, and they compound:
 
 1. **The page template offers four slots** — current position, summary, sources, evolution
-   ([../brain/templates/kinds/topic.md](../brain/templates/kinds/topic.md) — `templates/wiki-page.md`
+   ([../brain/templates/kinds/topic.md](../plugins/foundry-brain/templates/kinds/topic.md) — `templates/wiki-page.md`
    when this was written; step 2 moved it). There is no slot for an actor, a trigger, an ordered
    sequence, a location, or a cadence.
 2. **Every capture is dissolved into a topic.** "One topic per file" plus "never create a
-   near-duplicate — merge into the closest existing page" ([../brain/RULES.md:21](../brain/RULES.md#L21),
-   [:53](../brain/RULES.md#L53)) means the unit of curation is the subject, always.
+   near-duplicate — merge into the closest existing page" ([../brain/RULES.md:21](../plugins/foundry-brain/RULES.md#L21),
+   [:53](../plugins/foundry-brain/RULES.md#L53)) means the unit of curation is the subject, always.
 3. **The digest's working summary speaks only of claims** — positions, contradictions, basis,
-   currency ([../brain/prompts/digest.md:32-78](../brain/prompts/digest.md#L32-L78)). Nothing there
+   currency ([../brain/prompts/digest.md:32-78](../plugins/foundry-brain/prompts/digest.md#L32-L78)). Nothing there
    asks for order, actor, or timing to survive.
 
 The consequence: *the what is the only thing that survives merging.* Given "Maria pulls the
@@ -54,7 +54,7 @@ This is a gap in the type system, not the feature list — the same shape as the
    **31-36**.
 2. **Backward compatibility is total.** `kind: topic` is the default and is today's behavior. No
    existing page becomes invalid, and no existing brain has to be reclassified to keep working.
-3. **Structure earns its existence** ([:56](../brain/RULES.md#L56)). No kind folders, no index file,
+3. **Structure earns its existence** ([:56](../plugins/foundry-brain/RULES.md#L56)). No kind folders, no index file,
    no `system` page until real content demands one.
 4. **Nothing here weakens rules 1, 5, 8, 9, 10, or 14.** Kinds add obligations to curation; they
    never license invention, deletion, or the promotion of an uncertain claim to fact.
@@ -104,7 +104,7 @@ capture across several kinds.
 authoritative under either design, so **folders are only ever a view** — and a view added at page 40
 costs one migration, while a view committed to at page 3 taxes every reassignment in between. Each
 reassignment under a folder scheme is a file move, and moves break relative links: the exact hazard
-[rule 30](../brain/RULES.md#L162) exists to manage. It also contradicts rule 12 directly.
+[rule 30](../plugins/foundry-brain/RULES.md#L162) exists to manage. It also contradicts rule 12 directly.
 
 Deferred, not rejected — see Open questions.
 
@@ -134,7 +134,7 @@ Rule 20's warning against over-marking still binds. A required slot that is genu
 is marked *not applicable* with a reason, which is a filled slot, not a gap.
 
 `last verified` on `procedure` and `system` is required because a wrong SOP is more dangerous than an
-absent one. `**Last reviewed:**` is optional under [rule 15](../brain/RULES.md#L68) today; for these
+absent one. `**Last reviewed:**` is optional under [rule 15](../plugins/foundry-brain/RULES.md#L68) today; for these
 two kinds it stops being optional.
 
 ---
@@ -253,7 +253,7 @@ X."* The first is a row and belongs in a database. The second has never had a ho
 ## Feature F — rejected alternatives get a slot
 
 A `topic` page carrying a decision may record what was considered and declined, and why. Today
-The `topic` template ([kinds/topic.md](../brain/templates/kinds/topic.md), then
+The `topic` template ([kinds/topic.md](../plugins/foundry-brain/templates/kinds/topic.md), then
 `templates/wiki-page.md`) had a current position and an Evolution timeline but nowhere for
 *"considered X, rejected because Y"* — so a rejected option arrives with no reason attached and is
 re-proposed in three weeks by someone who cannot see that it was ever weighed.
@@ -269,7 +269,7 @@ markdown, dropped in `raw/`. Speech is not ordered — *"oh, and before that you
 digest **reconstructs** the sequence of a procedure rather than reading it.
 
 Where the ordered steps of a `procedure` were reconstructed rather than stated in order, the sequence
-ships marked unverified under [rule 9](../brain/RULES.md#L47) until a human confirms it, and
+ships marked unverified under [rule 9](../plugins/foundry-brain/RULES.md#L47) until a human confirms it, and
 `review-brain` surfaces it. A confidently wrong step order is the single most damaging output this
 feature can produce, and it is produced by exactly the intake path that is most used.
 
@@ -279,7 +279,7 @@ feature can produce, and it is produced by exactly the intake path that is most 
 
 A flat `wiki/` is fine at 40 pages and unusable at 400, which an SOP library reaches. The browse
 surface is a **derived index per kind** — `procedures.md`, `things.md` — regenerated by the digest
-exactly as `gaps.md` already is ([rule 20](../brain/RULES.md#L102)): grouped, linked, wholly
+exactly as `gaps.md` already is ([rule 20](../plugins/foundry-brain/RULES.md#L102)): grouped, linked, wholly
 rewritten each run, never hand-edited.
 
 Derived, so rule 12 is satisfied without a taxonomy decision: nothing is filed anywhere, nothing
@@ -300,11 +300,11 @@ derived file restating them would be maintenance with no reader.
 > and remote permissions govern who can read it. "Never travels" and "backed up" both
 > overclaim — an ordinary `git push` sends a restricted page to the remote, and a commit is not
 > a backup. `private` was renamed because the word implies confidentiality the mechanism does
-> not provide. See rule 37 in [../brain/RULES.md](../brain/RULES.md) for the shipped wording.
+> not provide. See rule 37 in [../brain/RULES.md](../plugins/foundry-brain/RULES.md) for the shipped wording.
 
 ## Feature I — private is not secret, and unbacked-up is not safe
 
-The kernel has one sensitivity rule and it is narrower than it looks. [Rule 8](../brain/RULES.md#L45)
+The kernel has one sensitivity rule and it is narrower than it looks. [Rule 8](../plugins/foundry-brain/RULES.md#L45)
 bars **secrets** — "credentials, tokens, account numbers, or `.env` values, even paraphrased" — and
 says in the same breath that *facts about process and decisions* are welcome. There has never been a
 rule against personal material. A journal entry, a health note, a disagreement inside a small group:
@@ -324,7 +324,7 @@ material is neither:
 
 ### Why `raw/local/` is the wrong home for a journal
 
-`raw/local/` is gitignored by design ([rule 7](../brain/RULES.md#L41)). That is correct for a document
+`raw/local/` is gitignored by design ([rule 7](../plugins/foundry-brain/RULES.md#L41)). That is correct for a document
 that genuinely cannot be committed — a statement with account numbers on it — and it carries a cost
 that has never been written down anywhere in this kernel:
 
@@ -342,7 +342,7 @@ frontmatter. Absent means false.
 
 A private page is **committed and backed up like any other page**, and never travels:
 
-- `absorb-projects` does not read it. This is [rule 18](../brain/RULES.md#L80)'s boundary, tightened.
+- `absorb-projects` does not read it. This is [rule 18](../plugins/foundry-brain/RULES.md#L80)'s boundary, tightened.
 - `consult-brain` does not draw on it, quote it, or found a proposal on it.
 - `query-brain` answers from it only where the question is plainly about its subject, and says that
   it did.
@@ -403,7 +403,7 @@ Amendments:
 
 ## Schema 3 and migration
 
-Bump to **schema 3** with `brain/migrations/2-to-3.md` in the same change ([rule 24](../brain/RULES.md#L121)).
+Bump to **schema 3** with `brain/migrations/2-to-3.md` in the same change ([rule 24](../plugins/foundry-brain/RULES.md#L121)).
 
 The migration is **structural only**, which rule 24 requires:
 

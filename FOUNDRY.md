@@ -1,32 +1,61 @@
 # How Foundry Fits Together
 
-Three rulesets that grew up separately, packaged as one plugin. This document explains the seams —
-what each component owns, how they reach each other, and which design decisions were deliberate.
+Three rulesets that grew up separately, published as three plugins out of one repository. This
+document explains the seams — what each plugin owns, why they cannot reach each other, and which
+design decisions were deliberate.
 
-For the boundaries themselves see [RULES.md](RULES.md). For getting a project running see
-[docs/getting-started.md](docs/getting-started.md).
+**This document does not ship.** It lives at the repository root, which no installed plugin can read;
+the measured rows a running skill depends on are copied into `plugins/foundry-brain/MECHANICS.md` and
+`plugins/foundry-sdlc/MECHANICS.md`. See [Verified mechanics](#verified-mechanics) for the full record
+and why it was not duplicated wholesale.
 
-## Why one plugin
+For the boundaries themselves see [shared/PRECEDENCE.md](shared/PRECEDENCE.md). For getting a project
+running see [docs/getting-started.md](docs/getting-started.md).
 
-The three repositories drifted. Each carried its own marketplace, its own version, its own install
-step, and the same idea implemented twice — the SDLC's `scribe`/`curator` pair and the brain's
-`brain-dump`/`digest-brain` pair were the same capture-then-curate pattern in different words.
+## Why three plugins out of one repository
 
-Consolidating fixed that at the cost of one property worth naming: **there is no per-component
-version pinning any more.** All three move together. For a solo developer that is a feature; it is
-a real loss for a project you return to in a year, and it is why the standalone repositories were
-frozen rather than deleted.
+The three original repositories drifted. Each carried its own marketplace, its own version, its own
+install step, and the same idea implemented twice — the SDLC's `scribe`/`curator` pair and the
+brain's `brain-dump`/`digest-brain` pair were the same capture-then-curate pattern in different
+words. Consolidating into a single `foundry` plugin at 1.0.0 fixed that.
+
+It also imposed something nobody asked for: installing any part installed all of it. A project that
+wanted a brain got twenty-six commands and an SDLC framework. Splitting at 2.0.0 keeps one
+repository — one place to change a shared idea, one validation gate over all three — while letting
+each plugin install and version alone.
+
+> **Corrected 2026-09-12.** This section previously argued for one plugin and stated "there is no
+> per-component version pinning any more. All three move together," calling that a feature for a solo
+> developer and a loss for a project returned to in a year. The second half was right: each plugin
+> versions independently from 2.0.0, and that loss is recovered. The standalone repositories stay
+> frozen regardless — they are frozen because their content lives here now, not because of pinning.
+
+The cost of splitting, stated plainly: **the command prefix is the plugin name, so it changed.**
+`/foundry:query-brain` became `/foundry-brain:query-brain`. There is no arrangement where three
+separately-installable plugins share one prefix — separate installability is exactly what costs the
+single namespace. Skill *names* are untouched, and `marketplace.json`'s `renames` field carries a
+1.x `foundry` install forward to `foundry-sdlc`.
 
 ## How content is reached
 
-`${CLAUDE_PLUGIN_ROOT}` resolves to the plugin's install directory. Every component sits one
-segment below it:
+`${CLAUDE_PLUGIN_ROOT}` resolves to the install directory of **the plugin whose skill is running** —
+not the repository, and not a shared parent. Each plugin's content sits directly at its own root:
 
 ```
-${CLAUDE_PLUGIN_ROOT}/brain/     RULES.md, prompts/, templates/, skills/
-${CLAUDE_PLUGIN_ROOT}/python/    RULES.md, guides/, rubrics/, templates/, agents/, skills/
-${CLAUDE_PLUGIN_ROOT}/sdlc/      RULES.md, docs/sdlc/, skills/
+foundry-brain    ${CLAUDE_PLUGIN_ROOT}/  RULES.md, PRECEDENCE.md, MECHANICS.md,
+                                         prompts/, templates/, migrations/, skills/
+foundry-python   ${CLAUDE_PLUGIN_ROOT}/  RULES.md, PRECEDENCE.md, FRAMEWORK.md, DELIVERY.md,
+                                         guides/, rubrics/, templates/, agents/, skills/
+foundry-sdlc     ${CLAUDE_PLUGIN_ROOT}/  RULES.md, PRECEDENCE.md, MECHANICS.md,
+                                         docs/sdlc/, templates/, skills/, tools/
 ```
+
+A plugin installs as an **isolated copy of its own directory**. Verified against the install cache:
+`~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/` holds that plugin's files and nothing
+else — no siblings, no repository root. So a sibling's files and every repository-root document are
+out of reach, and reaching for one fails *silently*: the path resolves to nothing and the skill
+carries on as though it had read the file. `scripts/validate_repo.py` rejects any
+`${CLAUDE_PLUGIN_ROOT}/<x>` where `<x>` does not exist inside the plugin that wrote it.
 
 `${CLAUDE_PROJECT_DIR}` resolves to the consuming project. **These two are the only variables
 Claude Code substitutes.** A skill that invents its own token silently reads nothing.
@@ -37,20 +66,40 @@ and neither expands inside a tool argument — `Read("${CLAUDE_PLUGIN_ROOT}/pyth
 for a directory literally named `${CLAUDE_PLUGIN_ROOT}`. Measured, not assumed: see
 [Verified mechanics](#verified-mechanics).
 
-That component segment matters more than it looks. When these were separate plugins, a brain skill
-saying `${CLAUDE_PLUGIN_ROOT}/RULES.md` reached the brain's ruleset. Merged, the same string
-reaches Foundry's root `RULES.md` — a real file, with no numbered rules in it — so the skill loads
-something plausible and proceeds under rules it never read. Every path in every copied skill is
-component-scoped for exactly this reason.
+The history here is worth keeping, because the hazard inverted twice. As three separate plugins, a
+brain skill saying `${CLAUDE_PLUGIN_ROOT}/RULES.md` reached the brain's ruleset. Merged into one
+plugin at 1.0.0, that same string reached Foundry's root `RULES.md` — a real file with no numbered
+rules in it — so the skill loaded something plausible and proceeded under rules it never read. Every
+path was component-scoped (`${CLAUDE_PLUGIN_ROOT}/brain/RULES.md`) for exactly that reason. Split
+again at 2.0.0, the component segment became the error: `${CLAUDE_PLUGIN_ROOT}/brain/RULES.md` from
+inside `foundry-brain` now points at a `brain/` subdirectory that does not exist. The paths are back
+to their pre-1.0.0 shape, and the check that guards them is stricter than either earlier rule — it
+tests existence rather than matching a list of names.
+
+Two cross-plugin needs survive, and neither is a path:
+
+| Need | How it is met |
+|---|---|
+| Shared arbitration rules | `shared/PRECEDENCE.md` is copied into all three plugins, byte-identical, checked |
+| "Is a sibling present?" | The consuming project's `CLAUDE.md` declaration — a `<brain-root>` line, a `## Python Standards` block — never a filesystem test |
 
 ## Discovery
 
 `.claude-plugin/plugin.json` declares where skills and agents live:
 
 ```json
-"skills": ["./brain/skills/", "./python/skills/", "./sdlc/skills/"],
-"agents": ["./python/agents/python-auditor.md"]
+// plugins/foundry-brain/.claude-plugin/plugin.json
+"skills": ["./skills/"]
+
+// plugins/foundry-python/.claude-plugin/plugin.json
+"skills": ["./skills/"],
+"agents": ["./agents/python-auditor.md"]
 ```
+
+There are three of these now, one per plugin, and **each plugin's `name` is its slash-command
+prefix** — so a name that disagrees with its directory silently renames every command the plugin
+owns. `validate_repo.py` checks that they match. Paths inside a `plugin.json` are relative to its own
+plugin, never to the repository.
 
 `skills` adds to the default `skills/` scan; `agents` replaces it. Skill names come from each
 `SKILL.md`'s own frontmatter, not from the manifest.
@@ -63,10 +112,15 @@ file paths.** A directory in `agents` fails validation outright.
 > `plugins[0] plugin.json → agents: Invalid input`; the plugin could not be validated in that state.
 > Both the manifest and this snippet now name the file.
 
+`.claude-plugin/marketplace.json` is what Claude Code reads at the repository root. It lists the
+three plugins by relative path (`"source": "./plugins/foundry-brain"`) — the same pattern the official
+marketplace uses for its 53 in-repository plugins — plus a `renames` map carrying the old `foundry`
+name to `foundry-sdlc`.
+
 `.claude-plugin/manifest.json` is a **registry, not a loader**. Claude Code does not read it. It
-records which skills belong to which component and where each component's rules and role cards
-live, so a skill can reason about what else is installed. Keeping it accurate is a maintenance
-duty, not a functional requirement.
+records which skills belong to which plugin, where each plugin's rules and role cards live, and how
+the cross-plugin composition is meant to work, so a maintainer can see the whole picture in one file.
+Keeping it accurate is a maintenance duty, not a functional requirement.
 
 ## Agent generation
 
@@ -192,7 +246,7 @@ Projects pick it up on their next session.
 **An SDLC role:** write the role card in `sdlc/docs/sdlc/agent-roles/`, the skill in
 `sdlc/skills/<role>/`, and a template in `sdlc/skills/create-agent/templates/` carrying
 `disallowedTools: Skill` and a `skills:` list. Register it in `manifest.json` and in
-[sdlc/RULES.md](sdlc/RULES.md) section 1.
+[sdlc/RULES.md](plugins/foundry-sdlc/RULES.md) section 1.
 
 **A brain skill:** add `brain/skills/<name>/SKILL.md`. Discovery is automatic; update
 `brain/README.md` and `manifest.json`.

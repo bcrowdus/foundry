@@ -117,7 +117,9 @@ The brain ships inside the single Foundry plugin. It cannot be installed or pinn
 
 ```text
 /plugin marketplace add https://github.com/bcrowdus/foundry.git
-/plugin install foundry
+/plugin install foundry-sdlc      # role agents and delivery flow
+/plugin install foundry-python    # Python standards and rubrics
+/plugin install foundry-brain     # knowledge capture
 /reload-plugins
 ```
 
@@ -368,14 +370,14 @@ There are 23 Markdown files in the pillar: 2 entry/governance documents, 1 promp
 
 ### 5.1 Entry and governance
 
-#### [`brain/README.md`](../brain/README.md)
+#### [`brain/README.md`](../plugins/foundry-brain/README.md)
 
 The user-facing overview of the brain kernel. It defines the capture/digest/review/query loop,
 lists the skills and their model-invocation status, explains the consuming-brain folders, links the
 reusable assets, gives plugin installation and per-project setup instructions, and documents local
 plugin development. Read it first when deciding whether the pillar fits a project.
 
-#### [`brain/RULES.md`](../brain/RULES.md)
+#### [`brain/RULES.md`](../plugins/foundry-brain/RULES.md)
 
 The authoritative portable ruleset for every consuming brain. It declares the current brain
 schema near the top and defines the trust, storage, provenance, reading, proposal, upgrade, and
@@ -388,7 +390,7 @@ set so the next number held open is guarded the same way; that set is empty as o
 
 ### 5.2 Operational prompt
 
-#### [`brain/prompts/digest.md`](../brain/prompts/digest.md)
+#### [`brain/prompts/digest.md`](../plugins/foundry-brain/prompts/digest.md)
 
 The full portable operating specification for a digest. `digest-brain` passes this file and the
 ruleset to the agent as resolved absolute paths. It defines what to read, how to merge, how to
@@ -402,7 +404,7 @@ procedure disagree about overwrites, unreadable files, proposals, or link normal
 
 ### 5.3 Migration
 
-#### [`brain/migrations/1-to-2.md`](../brain/migrations/1-to-2.md)
+#### [`brain/migrations/1-to-2.md`](../plugins/foundry-brain/migrations/1-to-2.md)
 
 The authored, idempotent migration from schema 1 to schema 2, released with plugin 1.1.0 on
 2026-08-22. Schema 2 introduced register and reviewer declarations plus page-level gap markers and
@@ -413,7 +415,7 @@ and deliberately does not create or regenerate `gaps.md`. It forbids edits under
 `projects/`, `raw/`, and `archive/`. Its relative link to the consuming-CLAUDE template is portable
 outside Claude Code.
 
-#### [`brain/migrations/2-to-3.md`](../brain/migrations/2-to-3.md)
+#### [`brain/migrations/2-to-3.md`](../plugins/foundry-brain/migrations/2-to-3.md)
 
 The authored, idempotent migration from schema 2 to schema 3, released with plugin 1.6.0 on
 2026-08-24. Schema 3 introduced page kinds and required slots, the `logs/` tree, procedure
@@ -431,13 +433,13 @@ direction is a harm. The digest retypes pages as it edits them.
 
 ### 5.4 Templates
 
-#### [`brain/templates/consuming-CLAUDE.md`](../brain/templates/consuming-CLAUDE.md)
+#### [`brain/templates/consuming-CLAUDE.md`](../plugins/foundry-brain/templates/consuming-CLAUDE.md)
 
 The complete configuration block for a project that adopts the brain. `init-brain` fills and
 merges it; `upgrade-brain` uses its newer declarations during migrations. It documents every
 declaration, the optional project registry, and the rule against restating kernel rules.
 
-#### [`brain/templates/kinds/`](../brain/templates/kinds/)
+#### [`plugins/foundry-brain/templates/kinds/`](../plugins/foundry-brain/templates/kinds/)
 
 One template per page kind — `topic`, `procedure`, `thing`, `entity`, `log`, `system` — each
 opening with its `kind:` frontmatter and naming the slots that kind must fill, mark unknown, or
@@ -446,7 +448,7 @@ mark not applicable with a reason (rule 32). `topic` is the default and is the f
 alternatives, and evolution. None of them is mandatory boilerplate for a simple stable reference
 page.
 
-#### [`brain/templates/project-readme.md`](../brain/templates/project-readme.md)
+#### [`brain/templates/project-readme.md`](../plugins/foundry-brain/templates/project-readme.md)
 
 An optional project-scoped structure: current goal and state, next decision/action, basis, open
 questions, links to related knowledge, and dated evolution. It is intended for
@@ -459,16 +461,16 @@ brain skills.
 
 | Document | Contract it defines |
 |---|---|
-| [`skills/init-brain/SKILL.md`](../brain/skills/init-brain/SKILL.md) | Safe one-time initialization, root inference, configuration merge, placeholders, gitignore, and registry output |
-| [`skills/brain-dump/SKILL.md`](../brain/skills/brain-dump/SKILL.md) | Immediate capture of freeform text or copied files, including local-only routing and collision handling |
-| [`skills/interview-brain/SKILL.md`](../brain/skills/interview-brain/SKILL.md) | Resumable, one-question-at-a-time elicitation of tacit knowledge, informed by existing gaps and pages |
-| [`skills/query-brain/SKILL.md`](../brain/skills/query-brain/SKILL.md) | Read-only retrieval under the fixed authority order, with qualifiers, basis, conflicts, and relevant proposal notices preserved |
-| [`skills/digest-brain/SKILL.md`](../brain/skills/digest-brain/SKILL.md) | Explicit curation entry point that delegates to the digest prompt, archives processed material, derives gaps, and commits owned files |
-| [`skills/review-brain/SKILL.md`](../brain/skills/review-brain/SKILL.md) | Evidence-based review of currentness, provenance, conflict, open loops, findability, and links without changing content |
-| [`skills/validate-brain/SKILL.md`](../brain/skills/validate-brain/SKILL.md) | Read-only structural, link, secret-indicator, gap, schema, and proposal-quarantine preflight |
-| [`skills/consult-brain/SKILL.md`](../brain/skills/consult-brain/SKILL.md) | Grounded synthesis and one-at-a-time suggestions, with proposal lifecycle/budget handling and separate capture of human testimony |
-| [`skills/upgrade-brain/SKILL.md`](../brain/skills/upgrade-brain/SKILL.md) | Human-approved, structural-only, sequential schema migration with a separate exact-path commit |
-| [`skills/absorb-projects/SKILL.md`](../brain/skills/absorb-projects/SKILL.md) | Deliberate, registry-bounded promotion of project identity/status and cross-project lessons into a global brain's `raw/` |
+| [`skills/init-brain/SKILL.md`](../plugins/foundry-brain/skills/init-brain/SKILL.md) | Safe one-time initialization, root inference, configuration merge, placeholders, gitignore, and registry output |
+| [`skills/brain-dump/SKILL.md`](../plugins/foundry-brain/skills/brain-dump/SKILL.md) | Immediate capture of freeform text or copied files, including local-only routing and collision handling |
+| [`skills/interview-brain/SKILL.md`](../plugins/foundry-brain/skills/interview-brain/SKILL.md) | Resumable, one-question-at-a-time elicitation of tacit knowledge, informed by existing gaps and pages |
+| [`skills/query-brain/SKILL.md`](../plugins/foundry-brain/skills/query-brain/SKILL.md) | Read-only retrieval under the fixed authority order, with qualifiers, basis, conflicts, and relevant proposal notices preserved |
+| [`skills/digest-brain/SKILL.md`](../plugins/foundry-brain/skills/digest-brain/SKILL.md) | Explicit curation entry point that delegates to the digest prompt, archives processed material, derives gaps, and commits owned files |
+| [`skills/review-brain/SKILL.md`](../plugins/foundry-brain/skills/review-brain/SKILL.md) | Evidence-based review of currentness, provenance, conflict, open loops, findability, and links without changing content |
+| [`skills/validate-brain/SKILL.md`](../plugins/foundry-brain/skills/validate-brain/SKILL.md) | Read-only structural, link, secret-indicator, gap, schema, and proposal-quarantine preflight |
+| [`skills/consult-brain/SKILL.md`](../plugins/foundry-brain/skills/consult-brain/SKILL.md) | Grounded synthesis and one-at-a-time suggestions, with proposal lifecycle/budget handling and separate capture of human testimony |
+| [`skills/upgrade-brain/SKILL.md`](../plugins/foundry-brain/skills/upgrade-brain/SKILL.md) | Human-approved, structural-only, sequential schema migration with a separate exact-path commit |
+| [`skills/absorb-projects/SKILL.md`](../plugins/foundry-brain/skills/absorb-projects/SKILL.md) | Deliberate, registry-bounded promotion of project identity/status and cross-project lessons into a global brain's `raw/` |
 
 ## 6. The numbered rules, explained
 
@@ -965,7 +967,7 @@ semantic truth of any project knowledge.
 | `claude --plugin-dir <foundry-path>` | `<foundry-path>` is the repository/install directory | Load the development tree directly |
 | `claude plugin validate <foundry-path> --strict` | Path plus strict-validation switch | Validate Claude plugin manifests/discovery before pushing |
 | `/plugin marketplace add <git-url>` | Foundry repository URL | Register the marketplace |
-| `/plugin install foundry` | Plugin name | Install all three pillars together |
+| `/plugin install foundry-brain` | Plugin name | Install the brain. `foundry-sdlc` and `foundry-python` are separate installs; none depends on another |
 | `/reload-plugins` | None | Reload a plugin into an already-open session |
 
 The repository's required pre-push form is:
@@ -1250,7 +1252,7 @@ optional integration rather than failing unrelated work.
 
 ### 10.2 Plugin discovery
 
-[`plugin.json`](../.claude-plugin/plugin.json) tells Claude Code to scan `./brain/skills/` along
+[`plugin.json`](../plugins/foundry-sdlc/.claude-plugin/plugin.json) tells Claude Code to scan `./brain/skills/` along
 with the Python and SDLC skill directories. Skill names and descriptions come from each
 `SKILL.md` frontmatter.
 
@@ -1310,7 +1312,7 @@ Both are read-only, but they operate at different depths:
 
 ### 10.7 SDLC trust and escalation boundary
 
-[`sdlc/docs/sdlc/knowledge-capture.md`](../sdlc/docs/sdlc/knowledge-capture.md) describes the
+[`sdlc/docs/sdlc/knowledge-capture.md`](../plugins/foundry-sdlc/docs/sdlc/knowledge-capture.md) describes the
 tool-agnostic trust boundary: raw material is untrusted, basis/currentness must be preserved, and
 high-risk/product conflicts must be escalated. The brain pillar owns actual storage, retrieval,
 curation, review, and validation.
@@ -1474,18 +1476,18 @@ When changing the brain pillar:
 
 For a user adopting the pillar:
 
-1. [`brain/README.md`](../brain/README.md)
-2. [`brain/templates/consuming-CLAUDE.md`](../brain/templates/consuming-CLAUDE.md)
-3. [`brain/RULES.md`](../brain/RULES.md)
+1. [`brain/README.md`](../plugins/foundry-brain/README.md)
+2. [`brain/templates/consuming-CLAUDE.md`](../plugins/foundry-brain/templates/consuming-CLAUDE.md)
+3. [`brain/RULES.md`](../plugins/foundry-brain/RULES.md)
 4. the skill definition for the operation about to run
-5. [`brain/prompts/digest.md`](../brain/prompts/digest.md) before the first digest
+5. [`brain/prompts/digest.md`](../plugins/foundry-brain/prompts/digest.md) before the first digest
 
 For a Foundry maintainer:
 
 1. [`AGENTS.md`](../AGENTS.md)
-2. [`RULES.md`](../RULES.md)
+2. [`RULES.md`](../shared/PRECEDENCE.md)
 3. [`FOUNDRY.md`](../FOUNDRY.md)
-4. [`brain/RULES.md`](../brain/RULES.md)
+4. [`brain/RULES.md`](../plugins/foundry-brain/RULES.md)
 5. every `brain/skills/*/SKILL.md`
 6. [`scripts/validate_repo.py`](../scripts/validate_repo.py)
 

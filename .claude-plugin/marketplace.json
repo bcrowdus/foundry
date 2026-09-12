@@ -1,17 +1,32 @@
 {
   "name": "foundry-marketplace",
-  "description": "Complete unified platform for agentic SDLC: deliver with role-based agents generated from standards, delivery flow, and knowledge management.",
-  "version": "1.6.0",
+  "description": "Foundry: three independently-installable plugins for agentic delivery — SDLC role agents, Python standards and rubrics, and a project second brain. Install one, two, or all three.",
+  "version": "2.0.0",
   "owner": {
     "name": "Brinn Crowdus",
     "email": "brinn@crowdus.com"
   },
+  "renames": {
+    "foundry": "foundry-sdlc"
+  },
   "plugins": [
     {
-      "name": "foundry",
-      "source": ".",
-      "displayName": "Foundry: Unified Agent Factory",
-      "description": "Single unified monorepo consolidating brain-kernel, python-pattern-practices, and sdlc. One plugin, one discovery mechanism, role-based agents generated on demand."
+      "name": "foundry-sdlc",
+      "source": "./plugins/foundry-sdlc",
+      "displayName": "Foundry SDLC: Agent Factory and Delivery Flow",
+      "description": "Role-based SDLC agents generated on demand, with the delivery flow and work-item contract behind them. Composes with foundry-python and foundry-brain when they are installed, and degrades without them."
+    },
+    {
+      "name": "foundry-python",
+      "source": "./plugins/foundry-python",
+      "displayName": "Foundry Python: Standards and Rubrics",
+      "description": "Python standards as runnable guides plus layered Pass/Fail rubrics. Useful on its own; the SDLC plugin defers code-quality judgement to it when both are installed."
+    },
+    {
+      "name": "foundry-brain",
+      "source": "./plugins/foundry-brain",
+      "displayName": "Foundry Brain: Knowledge Capture",
+      "description": "A second brain for a project: capture, curate, query, and review durable knowledge. Useful on its own, with no dependency on the other two."
     }
   ]
 }

@@ -33,7 +33,7 @@ Summary table carries a Status column per finding.
 
 The three pillars are *kinds of concern* — durable knowledge, language standards, delivery process.
 UI is not a fourth kind. It is another instance of the second one. The structure that already
-anticipates this is in [L1's header](../python/rubrics/L1-python-fastapi.md): *"A future Next.js or
+anticipates this is in [L1's header](../plugins/foundry-python/rubrics/L1-python-fastapi.md): *"A future Next.js or
 C# adoption gets its own Layer 1 file; this one never mixes stacks."* The Python pillar is really a
 **stack** pillar whose first stack happens to be Python. A TypeScript adoption adds
 `typescript/` alongside `python/`, with its own L1 and its own gate — sibling stacks, not sub-pillars
@@ -97,14 +97,14 @@ Phase 1 is the pilot blocker set. Phase 4 items depend on running something this
 generated agent "keeps `Read`, `Grep`, `Glob`", which contradicts
 [scripts/validate_repo.py:137-139](../scripts/validate_repo.py#L137-L139), where declaring either
 `Grep` or `Glob` in a template is a hard validation failure.
-[sdlc/README.md:62](../sdlc/README.md#L62) makes "copy or mount `docs/sdlc/`" the ordinary setup step;
-[sdlc/skills/init-foundry/SKILL.md:96-99](../sdlc/skills/init-foundry/SKILL.md#L96-L99) says the docs
+[sdlc/README.md:62](../plugins/foundry-sdlc/README.md#L62) makes "copy or mount `docs/sdlc/`" the ordinary setup step;
+[sdlc/skills/init-foundry/SKILL.md:96-99](../plugins/foundry-sdlc/skills/init-foundry/SKILL.md#L96-L99) says the docs
 stay in the plugin and a pinned copy is the exception.
 
 - [x] Correct both skill counts to 25 and list the ten brain skills including `upgrade-brain` and
       `consult-brain`.
 - [x] Rewrite the Getting Started tool sentence to name the tools the templates actually declare.
-- [x] Reframe [sdlc/README.md:62](../sdlc/README.md#L62) as the legacy/pinned alternative, pointing at
+- [x] Reframe [sdlc/README.md:62](../plugins/foundry-sdlc/README.md#L62) as the legacy/pinned alternative, pointing at
       `init-foundry` as the ordinary path.
 - [x] Add a skill-count check to `validate_repo.py` so the number cannot drift again: count
       `*/SKILL.md` under the declared skill directories and assert every prose count matches.
@@ -117,10 +117,10 @@ stay in the plugin and a pinned copy is the exception.
 
 | Location | Problem | Fix |
 |---|---|---|
-| [python/templates/L2-integration-rubric.md:11](../python/templates/L2-integration-rubric.md#L11) | `${CLAUDE_PLUGIN_ROOT}` link survives the copy into a project rubric | Replace the link with plain text naming the plugin file — see the open question below |
-| [python/templates/L3-feature-rubric.md:7](../python/templates/L3-feature-rubric.md#L7) | Links `../docs/architecture/`, but the file lands in `rubrics/L3/` per [init-standards:40](../python/skills/init-standards/SKILL.md#L40) while the blueprint lands in `docs/architecture/` per [architect-feature:35](../python/skills/architect-feature/SKILL.md#L35) | `../../docs/architecture/` |
-| [brain/migrations/1-to-2.md:27](../brain/migrations/1-to-2.md#L27) | Plugin-root path inside a document read by the `Read` tool, where no expansion happens ([smoke-test-results.md:200-201](smoke-test-results.md#L200-L201)) | Repo-relative `../templates/consuming-CLAUDE.md` |
-| [work-items.md:30](../sdlc/docs/sdlc/work-items.md#L30), [tracker-adapter.md:29](../sdlc/docs/sdlc/tracker-adapter.md#L29) | Same — dead text when read as Markdown | Repo-relative `../../../.github/ISSUE_TEMPLATE/work-item.yml` |
+| [python/templates/L2-integration-rubric.md:11](../plugins/foundry-python/templates/L2-integration-rubric.md#L11) | `${CLAUDE_PLUGIN_ROOT}` link survives the copy into a project rubric | Replace the link with plain text naming the plugin file — see the open question below |
+| [python/templates/L3-feature-rubric.md:7](../plugins/foundry-python/templates/L3-feature-rubric.md#L7) | Links `../docs/architecture/`, but the file lands in `rubrics/L3/` per [init-standards:40](../plugins/foundry-python/skills/init-standards/SKILL.md#L40) while the blueprint lands in `docs/architecture/` per [architect-feature:35](../plugins/foundry-python/skills/architect-feature/SKILL.md#L35) | `../../docs/architecture/` |
+| [brain/migrations/1-to-2.md:27](../plugins/foundry-brain/migrations/1-to-2.md#L27) | Plugin-root path inside a document read by the `Read` tool, where no expansion happens ([smoke-test-results.md:200-201](smoke-test-results.md#L200-L201)) | Repo-relative `../templates/consuming-CLAUDE.md` |
+| [work-items.md:30](../plugins/foundry-sdlc/docs/sdlc/work-items.md#L30), [tracker-adapter.md:29](../plugins/foundry-sdlc/docs/sdlc/tracker-adapter.md#L29) | Same — dead text when read as Markdown | Repo-relative `../../../.github/ISSUE_TEMPLATE/work-item.yml` |
 
 - [x] Apply the three repo-relative rewrites. They then fall under the existing link checker at
       [validate_repo.py:186-199](../scripts/validate_repo.py#L186-L199) at no extra cost.
@@ -149,7 +149,7 @@ deliberately allows a bare mention in prose and forbids only a path, so these pa
 
 ### 9. Report incomplete greenfield Python setup honestly — text only
 
-**Verified.** [init-standards:53-57](../python/skills/init-standards/SKILL.md#L53-L57) reports the
+**Verified.** [init-standards:53-57](../plugins/foundry-python/skills/init-standards/SKILL.md#L53-L57) reports the
 gate commands written into the declaration and immediately points at `architect-feature` and
 `rubric-audit`. Nothing checks that a `[project]` table, dependency manager, lockfile, package, or
 gate tool exists first.
@@ -163,9 +163,9 @@ gate tool exists first.
 ### 3. Define the Streamlit applicability boundary — needs a decision
 
 **Verified.** The string "streamlit" appears nowhere in `python/`, `sdlc/`, `brain/`, or the README.
-The layer model at [python/rubrics/README.md:55](../python/rubrics/README.md#L55) has no
+The layer model at [python/rubrics/README.md:55](../plugins/foundry-python/rubrics/README.md#L55) has no
 path-scoping field; `applies:` is a cross-reference between rubric items
-([README.md:45](../python/rubrics/README.md#L45)), not a file selector. So an L1 audit of a
+([README.md:45](../plugins/foundry-python/rubrics/README.md#L45)), not a file selector. So an L1 audit of a
 FastAPI + Streamlit repo has no legitimate way to exempt the UI package today.
 
 Two ways to fix it, and they are not exclusive:
@@ -175,18 +175,18 @@ Two ways to fix it, and they are not exclusive:
 | A | Document the boundary: the consuming project's `CLAUDE.md` declares audit scopes (FastAPI paths get L0+L1; Streamlit paths get L0 plus named L1 exceptions with reasons), and `rubric-audit` reads it | Small — prose in the rubric README, the consuming-CLAUDE template, and `rubric-audit` | **Do this now.** It unblocks the pilot |
 | B | Add a real `applies_to:` path-glob field per rubric layer, or split L1 into Python-core / FastAPI / Streamlit stack layers | Large — schema change, audit change, migration of the L1 file | Defer until a second stack proves the shape |
 
-- [x] Add a "Scope" subsection to [python/rubrics/README.md](../python/rubrics/README.md) defining
+- [x] Add a "Scope" subsection to [python/rubrics/README.md](../plugins/foundry-python/rubrics/README.md) defining
       audit scopes and the rule that a synchronous-I/O exception is written down with a concrete reason.
-- [x] Add a scope block to [python/templates/consuming-CLAUDE.md](../python/templates/consuming-CLAUDE.md)
+- [x] Add a scope block to [python/templates/consuming-CLAUDE.md](../plugins/foundry-python/templates/consuming-CLAUDE.md)
       and have `init-standards` fill it in.
 - [x] Add a step to `rubric-audit`: read the declared scopes, state which scope each audited path
       falls in, and never silently apply an out-of-scope item.
 - [x] Record option B as a deliberately deferred enhancement with its trigger — a second stack.
 
 **Built:** an `### Audit scopes` table in
-[python/templates/consuming-CLAUDE.md](../python/templates/consuming-CLAUDE.md), a
-[How scope is decided](../python/rubrics/README.md) section carrying the reference architecture, a
-new step 2 in [rubric-audit](../python/skills/rubric-audit/SKILL.md) that grades each file against
+[python/templates/consuming-CLAUDE.md](../plugins/foundry-python/templates/consuming-CLAUDE.md), a
+[How scope is decided](../plugins/foundry-python/rubrics/README.md) section carrying the reference architecture, a
+new step 2 in [rubric-audit](../plugins/foundry-python/skills/rubric-audit/SKILL.md) that grades each file against
 its own scope and names the paths it did **not** audit, and a pointer in L1's header saying a second
 kind of Python is not a second stack. Option B's trigger is recorded: an exception list past roughly
 three items.
@@ -194,24 +194,24 @@ three items.
 ### 2. Split the undecidable `verify: gate` items — needs a per-item decision
 
 **Verified, all five.** The vocabulary is `gate` / `test` / `review`
-([python/rubrics/README.md:55-64](../python/rubrics/README.md#L55-L64)), and `verify: gate` means the
+([python/rubrics/README.md:55-64](../plugins/foundry-python/rubrics/README.md#L55-L64)), and `verify: gate` means the
 audit reads tool output rather than code.
 
 | Item | Text that the gate cannot decide | Proposed split |
 |---|---|---|
-| [L0-08](../python/rubrics/L0-universal.md#L73) | "covering the happy path and each failure mode named in the feature's Layer 3 rubric" | `L0-08` stays `gate` for "tests run green"; new `L0-08b` `verify: test` for L3 failure-mode coverage |
-| [L0-11](../python/rubrics/L0-universal.md#L85) | "lockfile committed to the repository" — the declared gate has no repo-state check | Reclassify to `review`, or add a deterministic lockfile check the audit consumes |
-| [L1-02](../python/rubrics/L1-python-fastapi.md#L63) | "Any use of `typing.Any` carries a justification comment on the same line" — pyright does not check this and the ruff template ignores `ANN401` | `L1-02` stays `gate` for strict pyright; new `L1-02b` `verify: review` for the `Any` justification |
-| [L1-13](../python/rubrics/L1-python-fastapi.md#L120) | Exact L3 test names *and* mocked boundaries | Split: names → `test`; mocked boundaries and no live network → `review` |
-| [L1-16](../python/rubrics/L1-python-fastapi.md#L140) | Module-level logger and deferred `%s` formatting | `gate` for `print()` (ruff catches it); `review` for the logger and formatting halves |
-| [L1-19](../python/rubrics/L1-python-fastapi.md#L154) | Lockfile committed — same gap as L0-11 | Follow whatever L0-11 does |
+| [L0-08](../plugins/foundry-python/rubrics/L0-universal.md#L73) | "covering the happy path and each failure mode named in the feature's Layer 3 rubric" | `L0-08` stays `gate` for "tests run green"; new `L0-08b` `verify: test` for L3 failure-mode coverage |
+| [L0-11](../plugins/foundry-python/rubrics/L0-universal.md#L85) | "lockfile committed to the repository" — the declared gate has no repo-state check | Reclassify to `review`, or add a deterministic lockfile check the audit consumes |
+| [L1-02](../plugins/foundry-python/rubrics/L1-python-fastapi.md#L63) | "Any use of `typing.Any` carries a justification comment on the same line" — pyright does not check this and the ruff template ignores `ANN401` | `L1-02` stays `gate` for strict pyright; new `L1-02b` `verify: review` for the `Any` justification |
+| [L1-13](../plugins/foundry-python/rubrics/L1-python-fastapi.md#L120) | Exact L3 test names *and* mocked boundaries | Split: names → `test`; mocked boundaries and no live network → `review` |
+| [L1-16](../plugins/foundry-python/rubrics/L1-python-fastapi.md#L140) | Module-level logger and deferred `%s` formatting | `gate` for `print()` (ruff catches it); `review` for the logger and formatting halves |
+| [L1-19](../plugins/foundry-python/rubrics/L1-python-fastapi.md#L154) | Lockfile committed — same gap as L0-11 | Follow whatever L0-11 does |
 
 - [x] Decide per item: split, reclassify, or add a repository check.
 - [x] Apply, bumping the L0 and L1 layer versions and adding change-log rows. **Do not reuse or
       renumber existing IDs** — the L1 file states IDs are stable across conversions
-      ([L1:52](../python/rubrics/L1-python-fastapi.md#L52)), so new obligations get suffixed or new IDs.
+      ([L1:52](../plugins/foundry-python/rubrics/L1-python-fastapi.md#L52)), so new obligations get suffixed or new IDs.
 - [x] Until this lands, make `rubric-audit` report the undecidable portion `UNVERIFIED`. The rule
-      already exists at [rubric-audit:128](../python/skills/rubric-audit/SKILL.md#L128); what is
+      already exists at [rubric-audit:128](../plugins/foundry-python/skills/rubric-audit/SKILL.md#L128); what is
       missing is naming these specific items so the model does not read a green gate as a Pass.
 - [x] Add a `validate_repo.py` check that no rubric item marked `verify: gate` names an obligation
       outside the declared gate commands, to the extent that is mechanically detectable.
@@ -231,7 +231,7 @@ with a change-log row stating what moved and why.
 The lockfile gap is closed by a **repository-state gate command** rather than by downgrading the
 items: the consuming project declares `git ls-files --error-unmatch <lockfile>`, and `rubric-audit`
 reports both items `UNVERIFIED` where no such command is declared — never a Pass inferred from a
-lockfile seen on disk. [FRAMEWORK.md](../python/FRAMEWORK.md) now says nine gate items, not ten.
+lockfile seen on disk. [FRAMEWORK.md](../plugins/foundry-python/FRAMEWORK.md) now says nine gate items, not ten.
 
 ---
 
@@ -239,9 +239,9 @@ lockfile seen on disk. [FRAMEWORK.md](../python/FRAMEWORK.md) now says nine gate
 
 ### 6. Limit brain and developer commits to owned files — rules text, no decision
 
-**Verified.** [digest-brain:49-51](../brain/skills/digest-brain/SKILL.md#L49-L51),
-[upgrade-brain:42-45](../brain/skills/upgrade-brain/SKILL.md#L42-L45), and
-[developer:15](../sdlc/skills/developer/SKILL.md#L15) all commit. None instructs the agent to inspect
+**Verified.** [digest-brain:49-51](../plugins/foundry-brain/skills/digest-brain/SKILL.md#L49-L51),
+[upgrade-brain:42-45](../plugins/foundry-brain/skills/upgrade-brain/SKILL.md#L42-L45), and
+[developer:15](../plugins/foundry-sdlc/skills/developer/SKILL.md#L15) all commit. None instructs the agent to inspect
 dirty state first or to stage only owned paths. `upgrade-brain` comes closest — it requires one
 reviewable diff — but that is about diff shape, not about which files entered it.
 
@@ -249,7 +249,7 @@ reviewable diff — but that is about diff shape, not about which files entered 
       owns; stage those paths only, never `git add -A` or `git add .`; re-read the staged diff before
       committing; where an owned path already carried unrelated uncommitted changes, stop and report
       rather than committing them.
-- [x] Put it in [RULES.md](../RULES.md) so all three components inherit it, and reference it by name
+- [x] Put it in [RULES.md](../shared/PRECEDENCE.md) so all three components inherit it, and reference it by name
       from the three skills.
 - [x] Add a `validate_repo.py` check that never lets a broad stage instruction into any document —
       the whole-worktree forms of `git add` and `git commit`.
@@ -258,9 +258,9 @@ reviewable diff — but that is about diff shape, not about which files entered 
 the Developer — not in the root `RULES.md`, because [AGENTS.md](../AGENTS.md) forbids putting
 component rules there and the root file's own scope line says it adds no rules of its own. Both
 components write to the same worktree, so both carry it. The three skills that commit —
-[digest-brain](../brain/skills/digest-brain/SKILL.md),
-[upgrade-brain](../brain/skills/upgrade-brain/SKILL.md),
-[developer](../sdlc/skills/developer/SKILL.md) — now say to read `git status` first, stage by
+[digest-brain](../plugins/foundry-brain/skills/digest-brain/SKILL.md),
+[upgrade-brain](../plugins/foundry-brain/skills/upgrade-brain/SKILL.md),
+[developer](../plugins/foundry-sdlc/skills/developer/SKILL.md) — now say to read `git status` first, stage by
 explicit path, and re-read the staged diff.
 
 `check_commit_scope()` enforces both halves: no document may instruct a whole-worktree stage, and
@@ -273,7 +273,7 @@ arguments now.
 
 ### 5. Preserve initialized brain structure across a fresh clone — needs a decision
 
-**Verified.** [init-brain:45-49](../brain/skills/init-brain/SKILL.md#L45-L49) writes the `raw/` and
+**Verified.** [init-brain:45-49](../plugins/foundry-brain/skills/init-brain/SKILL.md#L45-L49) writes the `raw/` and
 `wiki/` READMEs **only** for a plain-language register and explicitly skips them for a technical one.
 Git stores no empty directories, so a technical brain's declared structure does not survive a clone
 while the `CLAUDE.md` declaration does.
@@ -292,16 +292,16 @@ offered rather than performed silently.
 - [x] Decide whether any skill may create a missing directory on the spot, or whether all of them
       stop and point at `validate-brain`. **Decided: detect and report, never silent repair.**
 
-**Done.** [init-brain step 3](../brain/skills/init-brain/SKILL.md) writes an empty `.gitkeep` in
+**Done.** [init-brain step 3](../plugins/foundry-brain/skills/init-brain/SKILL.md) writes an empty `.gitkeep` in
 `raw/`, `wiki/`, and `archive/` where the project is in a git working tree, so the declared structure
-survives a clone. [validate-brain step 1](../brain/skills/validate-brain/SKILL.md) names any missing
+survives a clone. [validate-brain step 1](../plugins/foundry-brain/skills/validate-brain/SKILL.md) names any missing
 declared folder, says the repair is safe and empty, and leaves it to the human — the skill stays
 read-only.
 
 ### 4. Strengthen the task contract — needs a decision on validator ownership
 
 **Verified, all four holes** in
-[task-contract.schema.json](../sdlc/docs/sdlc/task-contract.schema.json): no
+[task-contract.schema.json](../plugins/foundry-sdlc/docs/sdlc/task-contract.schema.json): no
 `additionalProperties: false` at any level, so `statte` passes; `risk_reason` has no `minLength`, so
 High-risk work passes with `""`; `product_owner_decision` has no `required`, so `{}` satisfies the
 `state: product_owner_decision` conditional; and nothing constrains `state: complete`.
@@ -323,7 +323,7 @@ Not expressible cleanly — needs a small semantic validator:
       it needs to become a reusable check, not one hard-wired to the example.
 - [x] Legitimate state transitions: which prior state each state may be reached from.
 
-**Resolved: option (a).** [sdlc/tools/validate_task_contract.py](../sdlc/tools/validate_task_contract.py)
+**Resolved: option (a).** [sdlc/tools/validate_task_contract.py](../plugins/foundry-sdlc/tools/validate_task_contract.py)
 is standard-library Python with no JSON Schema import, so it runs under any agent runtime or none.
 The contract exists for machine consumers, so its check has to be runnable by them.
 
@@ -346,7 +346,7 @@ schema allows — otherwise a new state would be silently treated as reachable f
 ### 11. Make model choice a project decision — done
 
 **Verified.** `model: opus` was hardcoded in all five templates and in
-[python-auditor.md:4](../python/agents/python-auditor.md#L4).
+[python-auditor.md:4](../plugins/foundry-python/agents/python-auditor.md#L4).
 
 **The premise needed correcting first.** The earlier step read "omit `model:` so the agent inherits."
 The installed Claude Code 2.1.224 documents the field as *"Model override (`haiku`, `sonnet`,
@@ -402,7 +402,7 @@ badly; the doctor covers the same ground on a real project today.
 
 ### 10. Make generated-agent rendering deterministic — done
 
-**Verified.** [create-agent:12](../sdlc/skills/create-agent/SKILL.md#L12) said outright: "You render
+**Verified.** [create-agent:12](../plugins/foundry-sdlc/skills/create-agent/SKILL.md#L12) said outright: "You render
 the template yourself — there is no Jinja2 engine."
 
 **The templates need far less than Jinja2.** The whole grammar across all five, counted:
@@ -414,7 +414,7 @@ the template yourself — there is no Jinja2 engine."
 | `{{ var }}` | three variables, all plain strings |
 | Loops, filters, inheritance, macros | none |
 
-So the dependency question answers itself: [render_agent.py](../sdlc/skills/create-agent/scripts/render_agent.py)
+So the dependency question answers itself: [render_agent.py](../plugins/foundry-sdlc/skills/create-agent/scripts/render_agent.py)
 is ~130 lines of standard library.
 
 **On `string.Template`, `str.format`, and f-strings** — none of the three works here, for the same
@@ -438,7 +438,7 @@ in its report when it used it, and why `AGENTS.md` requires stdlib-only for anyt
       (5 roles × python/generic × brain/no-brain × model/no-model) and asserts on each.
 - [x] Add role-card/template synchronization to `validate_repo.py`. **Partly** — the rendered checks
       cover the frontmatter contract and marker survival; the role-card prose comparison is still
-      the manual duty noted at [create-agent](../sdlc/skills/create-agent/SKILL.md).
+      the manual duty noted at [create-agent](../plugins/foundry-sdlc/skills/create-agent/SKILL.md).
 
 **Stored snapshots were considered and rejected.** Twenty checked-in rendered agents would need
 regenerating on every prose edit, and a diff nobody reads gets approved. Asserting the *contract*
@@ -472,7 +472,7 @@ Two holes, both reproduced against schema and validator:
 - An `objective` criterion could sit at `awaiting_product_owner`. That is a category error: an
   objective criterion is settled by evidence, not by a person. The schema now forbids the pairing.
 - A **Normal** item could reach Complete with a passing `product_judgement` criterion and no Product
-  Owner decision — directly contrary to [work-items.md:47](../sdlc/docs/sdlc/work-items.md#L47):
+  Owner decision — directly contrary to [work-items.md:47](../plugins/foundry-sdlc/docs/sdlc/work-items.md#L47):
   *"Product judgement … is High-risk and requires a Product Owner decision before completion."* The
   schema now requires `high_risk` wherever such a criterion appears, and the semantic check requires
   the recorded decision. **This was the machine-readable contract silently disagreeing with the core
@@ -492,7 +492,7 @@ The reviewer is right, and the underlying failure is worse than the three items:
 `verify: gate` item names an obligation outside the declared gate commands"* — and marked it `[x]`.
 It was never written. Had it existed, it would have caught all three at the moment they were edited.
 That is now [`check_gate_coverage()`](../scripts/validate_repo.py), backed by a mapping table in
-[rubrics/README.md](../python/rubrics/README.md) that names, for every `gate` item, the command that
+[rubrics/README.md](../plugins/foundry-python/rubrics/README.md) that names, for every `gate` item, the command that
 decides it and what that command actually observes. A `gate` item missing from the table fails the
 build; a table row for an item that is no longer `gate` fails too. It cannot judge whether prose has
 outgrown a command — a person does that when writing the row, which is the point of making the row
@@ -545,7 +545,7 @@ the remaining `gate` items afterward turned up two more of the same shape, fixed
 | 5 | L1-16 | `print()` allowed in entry points | ruff selects `T20` everywhere, with no exemption | Corrected; the exemption moved into `per-file-ignores` |
 
 **#2 also exposed a contradiction between two shipped files.** The rubric named `uv` or `poetry`
-while [consuming-CLAUDE.md](../python/templates/consuming-CLAUDE.md) offered `requirements.lock` as
+while [consuming-CLAUDE.md](../plugins/foundry-python/templates/consuming-CLAUDE.md) offered `requirements.lock` as
 an example — a lockfile the rubric would fail. The template no longer suggests it, and says plainly
 that a hand-maintained requirements file is a project override with a stated reason, not a silent
 substitution.
@@ -596,10 +596,10 @@ After the move nobody may touch it, so before the move is the only window there 
 
 | Surface | Change |
 |---|---|
-| [brain/RULES.md](../brain/RULES.md) | Rule 30 |
-| [digest-brain](../brain/skills/digest-brain/SKILL.md), [digest.md](../brain/prompts/digest.md) | New step: normalize links, then move. Both surfaces, enforced by a sentinel check |
-| [brain-dump](../brain/skills/brain-dump/SKILL.md) | Write file-relative links at capture time |
-| [validate-brain](../brain/skills/validate-brain/SKILL.md) | Flag root-relative links **in `raw/`**, where repair is still legal; report an archived one as not repairable, naming the two honest options and picking neither |
+| [brain/RULES.md](../plugins/foundry-brain/RULES.md) | Rule 30 |
+| [digest-brain](../plugins/foundry-brain/skills/digest-brain/SKILL.md), [digest.md](../plugins/foundry-brain/prompts/digest.md) | New step: normalize links, then move. Both surfaces, enforced by a sentinel check |
+| [brain-dump](../plugins/foundry-brain/skills/brain-dump/SKILL.md) | Write file-relative links at capture time |
+| [validate-brain](../plugins/foundry-brain/skills/validate-brain/SKILL.md) | Flag root-relative links **in `raw/`**, where repair is still legal; report an archived one as not repairable, naming the two honest options and picking neither |
 
 **`validate-brain` now names who repairs each finding.** The live run prompted the question of
 whether a validation finding is always the human's to fix by hand. It is not, and the report should
@@ -728,14 +728,14 @@ It deliberately allows a bare mention in prose, which is why these still pass:
 
 | File | What it says | Portable? |
 |---|---|---|
-| [RULES.md:26-28](../RULES.md#L26-L28) | A table of component paths written as `${CLAUDE_PLUGIN_ROOT}/brain/` etc. | Yes — another runtime would consume the precedence chain |
-| [sdlc/RULES.md:8](../sdlc/RULES.md#L8) | Where the SDLC docs live | Yes |
-| [sdlc/RULES.md:82,84](../sdlc/RULES.md#L82-L84) | Change-log rows recording a Claude-specific defect | The rows are history — rewriting them destroys the record |
-| [python/RULES.md:7](../python/RULES.md#L7) | "In a skill, reach them through `${CLAUDE_PLUGIN_ROOT}`" | Prose about the adapter; arguably correct where it is |
-| [python/CLAUDE.md:17](../python/CLAUDE.md#L17), [python/FRAMEWORK.md:121](../python/FRAMEWORK.md#L121), [brain/README.md:75](../brain/README.md#L75) | Explaining the binding | Packaging documentation |
+| [RULES.md:26-28](../shared/PRECEDENCE.md#L26-L28) | A table of component paths written as `${CLAUDE_PLUGIN_ROOT}/brain/` etc. | Yes — another runtime would consume the precedence chain |
+| [sdlc/RULES.md:8](../plugins/foundry-sdlc/RULES.md#L8) | Where the SDLC docs live | Yes |
+| [sdlc/RULES.md:82,84](../plugins/foundry-sdlc/RULES.md#L82-L84) | Change-log rows recording a Claude-specific defect | The rows are history — rewriting them destroys the record |
+| [python/RULES.md:7](../plugins/foundry-python/RULES.md#L7) | "In a skill, reach them through `${CLAUDE_PLUGIN_ROOT}`" | Prose about the adapter; arguably correct where it is |
+| [python/CLAUDE.md:17](../plugins/foundry-python/DELIVERY.md#L17), [python/FRAMEWORK.md:121](../plugins/foundry-python/FRAMEWORK.md#L121), [brain/README.md:75](../plugins/foundry-brain/README.md#L75) | Explaining the binding | Packaging documentation |
 
-**Recommendation:** rewrite only [RULES.md:26-28](../RULES.md#L26-L28) and
-[sdlc/RULES.md:8](../sdlc/RULES.md#L8), which are operative paths in governance documents another
+**Recommendation:** rewrite only [RULES.md:26-28](../shared/PRECEDENCE.md#L26-L28) and
+[sdlc/RULES.md:8](../plugins/foundry-sdlc/RULES.md#L8), which are operative paths in governance documents another
 runtime would read. Leave the change-log rows and the explanatory prose — a change log is a record,
 and a sentence explaining the Claude binding is exactly where the binding *should* be described.
 

@@ -16,19 +16,41 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PLUGIN_JSON = ROOT / ".claude-plugin" / "plugin.json"
 MARKETPLACE_JSON = ROOT / ".claude-plugin" / "marketplace.json"
 MANIFEST_JSON = ROOT / ".claude-plugin" / "manifest.json"
-CONTRACT_SCHEMA = ROOT / "sdlc" / "docs" / "sdlc" / "task-contract.schema.json"
-CONTRACT_DOC = ROOT / "sdlc" / "docs" / "sdlc" / "task-contract.md"
-TEMPLATE_DIR = ROOT / "sdlc" / "skills" / "create-agent" / "templates"
-CONTRACT_TOOL = ROOT / "sdlc" / "tools" / "validate_task_contract.py"
+
+# Foundry ships as three plugins out of one repository. Each installs as an isolated copy of its
+# own directory, so every path below is relative to a *plugin* root, never the repository root.
+PLUGINS_DIR = ROOT / "plugins"
+PLUGIN_NAMES = ("foundry-brain", "foundry-python", "foundry-sdlc")
+SDLC = PLUGINS_DIR / "foundry-sdlc"
+PYTHON = PLUGINS_DIR / "foundry-python"
+BRAIN = PLUGINS_DIR / "foundry-brain"
+
+CONTRACT_SCHEMA = SDLC / "docs" / "sdlc" / "task-contract.schema.json"
+CONTRACT_DOC = SDLC / "docs" / "sdlc" / "task-contract.md"
+TEMPLATE_DIR = SDLC / "skills" / "create-agent" / "templates"
+CONTRACT_TOOL = SDLC / "tools" / "validate_task_contract.py"
 RENDERER = TEMPLATE_DIR.parent / "scripts" / "render_agent.py"
 EXPECTED_ROLES = 5
 
+# The shared precedence document. Each plugin carries a byte-identical copy because a repository-root
+# file is unreachable from inside an installed plugin; `shared/` is the source of truth.
+PRECEDENCE_SOURCE = ROOT / "shared" / "PRECEDENCE.md"
+PRECEDENCE_COPIES = tuple(PLUGINS_DIR / name / "PRECEDENCE.md" for name in PLUGIN_NAMES)
+
 # marketplace.json accepts these at the top level; anything else is ignored at load time and
-# is reported as a warning by `claude plugin validate --strict`.
-MARKETPLACE_TOP_LEVEL = {"name", "description", "version", "owner", "plugins", "metadata"}
+# is reported as a warning by `claude plugin validate --strict`. `renames` redirects an old plugin
+# name to its current one — it is what carries a pre-2.0.0 `foundry` install forward.
+MARKETPLACE_TOP_LEVEL = {
+    "name", "description", "version", "owner", "plugins", "metadata", "renames", "$schema",
+}
+
+
+def plugin_json(name: str) -> Path:
+    return PLUGINS_DIR / name / ".claude-plugin" / "plugin.json"
+
+
 
 errors: list[str] = []
 
@@ -48,28 +70,10 @@ def load_json(path: Path) -> dict | None:
 
 
 def check_manifests() -> None:
-    plugin = load_json(PLUGIN_JSON)
     marketplace = load_json(MARKETPLACE_JSON)
     load_json(MANIFEST_JSON)  # registry only; parse is the whole check
-    if plugin is None or marketplace is None:
+    if marketplace is None:
         return
-
-    for field in ("name", "version", "description"):
-        if not plugin.get(field):
-            fail(f"plugin.json: required field '{field}' is missing or empty")
-
-    # `skills` takes directories; `agents` takes files. Shipping a directory in `agents` fails
-    # `claude plugin validate --strict` outright — it did, in v1.0.0.
-    for entry in plugin.get("skills", []):
-        path = ROOT / entry
-        if not path.is_dir():
-            fail(f"plugin.json skills: '{entry}' is not a directory that exists")
-    for entry in plugin.get("agents", []):
-        path = ROOT / entry
-        if entry.endswith("/") or path.is_dir():
-            fail(f"plugin.json agents: '{entry}' is a directory; this field takes file paths")
-        elif not path.is_file():
-            fail(f"plugin.json agents: '{entry}' does not exist")
 
     unknown = set(marketplace) - MARKETPLACE_TOP_LEVEL
     if unknown:
@@ -78,9 +82,55 @@ def check_manifests() -> None:
             f"{sorted(unknown)} — ignored at load, and --strict treats them as errors"
         )
 
-    versions = {plugin.get("version"), marketplace.get("version")}
-    if len(versions) != 1:
-        fail(f"plugin.json and marketplace.json disagree on version: {sorted(map(str, versions))}")
+    # Every plugin in the marketplace points at a directory in this repository, and every directory
+    # in plugins/ is published. A plugin present on disk but unlisted ships to nobody.
+    listed: dict[str, str] = {}
+    for entry in marketplace.get("plugins", []):
+        name, source = entry.get("name"), entry.get("source")
+        if not name or not isinstance(source, str):
+            fail(f"marketplace.json: plugin entry {entry!r} needs a 'name' and a string 'source'")
+            continue
+        listed[name] = source
+        if not (ROOT / source).is_dir():
+            fail(f"marketplace.json: plugin '{name}' source '{source}' is not a directory")
+    for missing in sorted(set(PLUGIN_NAMES) - set(listed)):
+        fail(f"marketplace.json: does not list plugin '{missing}', which exists in plugins/")
+    for extra in sorted(set(listed) - set(PLUGIN_NAMES)):
+        fail(f"marketplace.json: lists plugin '{extra}', which is not in PLUGIN_NAMES")
+
+    # A rename target must exist, or a user on the old name is redirected into nothing.
+    for old, new in (marketplace.get("renames") or {}).items():
+        if new not in listed:
+            fail(f"marketplace.json: renames '{old}' to '{new}', which is not a published plugin")
+
+    for name in PLUGIN_NAMES:
+        path = plugin_json(name)
+        plugin = load_json(path)
+        if plugin is None:
+            continue
+        rel = path.relative_to(ROOT)
+        for field in ("name", "version", "description"):
+            if not plugin.get(field):
+                fail(f"{rel}: required field '{field}' is missing or empty")
+        # The plugin's declared name IS its skill-invocation prefix. A mismatch against the
+        # directory silently renames every command the plugin owns.
+        if plugin.get("name") != name:
+            fail(f"{rel}: name '{plugin.get('name')}' != directory '{name}' — the name is the "
+                 "slash-command prefix, so this would rename every skill in the plugin")
+
+        # `skills` takes directories; `agents` takes files. Shipping a directory in `agents` fails
+        # `claude plugin validate --strict` outright — it did, in v1.0.0. Paths are relative to the
+        # plugin, not the repository.
+        base = PLUGINS_DIR / name
+        for entry in plugin.get("skills", []):
+            if not (base / entry).is_dir():
+                fail(f"{rel} skills: '{entry}' is not a directory that exists")
+        for entry in plugin.get("agents", []):
+            target = base / entry
+            if entry.endswith("/") or target.is_dir():
+                fail(f"{rel} agents: '{entry}' is a directory; this field takes file paths")
+            elif not target.is_file():
+                fail(f"{rel} agents: '{entry}' does not exist")
 
 
 def frontmatter(path: Path) -> dict[str, str]:
@@ -96,14 +146,27 @@ def frontmatter(path: Path) -> dict[str, str]:
     return out
 
 
+def skill_files(plugin_name: str) -> list[Path]:
+    """Every SKILL.md a plugin declares, resolved against the plugin root."""
+    plugin = load_json(plugin_json(plugin_name)) or {}
+    base = PLUGINS_DIR / plugin_name
+    found: list[Path] = []
+    for entry in plugin.get("skills", []):
+        directory = base / entry
+        if directory.is_dir():
+            found.extend(sorted(directory.glob("*/SKILL.md")))
+    return found
+
+
 def check_skills() -> None:
-    plugin = load_json(PLUGIN_JSON) or {}
-    declared_dirs = [ROOT / d for d in plugin.get("skills", [])]
-    seen: dict[str, Path] = {}
-    for directory in declared_dirs:
-        if not directory.is_dir():
-            continue
-        for skill_md in sorted(directory.glob("*/SKILL.md")):
+    """Skill names must be unique *within* a plugin. Across plugins the prefix disambiguates them.
+
+    Two plugins may both ship a skill called `code-review` — the installed marketplace does exactly
+    that — so uniqueness is checked per plugin rather than repository-wide.
+    """
+    for plugin_name in PLUGIN_NAMES:
+        seen: dict[str, Path] = {}
+        for skill_md in skill_files(plugin_name):
             meta = frontmatter(skill_md)
             rel = skill_md.relative_to(ROOT)
             if not meta.get("name"):
@@ -114,7 +177,7 @@ def check_skills() -> None:
             if name and name != skill_md.parent.name:
                 fail(f"{rel}: frontmatter name '{name}' != directory '{skill_md.parent.name}'")
             if name and name in seen:
-                fail(f"duplicate skill name '{name}': {rel} and {seen[name]}")
+                fail(f"duplicate skill name '{name}' in {plugin_name}: {rel} and {seen[name]}")
             elif name:
                 seen[name] = rel
 
@@ -132,36 +195,38 @@ COUNTING_DOCS = ("README.md", "docs/getting-started.md")
 
 
 def check_skill_counts() -> None:
-    """Every prose skill count matches reality, and the manifest registry lists every skill."""
-    plugin = load_json(PLUGIN_JSON) or {}
-    manifest = load_json(MANIFEST_JSON) or {}
-    per_component: dict[str, set[str]] = {}
-    for entry in plugin.get("skills", []):
-        component = Path(entry).parts[0] if Path(entry).parts else entry
-        directory = ROOT / entry
-        if directory.is_dir():
-            per_component[component] = {p.parent.name for p in directory.glob("*/SKILL.md")}
-    total = sum(len(names) for names in per_component.values())
+    """Every prose skill count matches reality, and the manifest registry lists every skill.
 
-    for component in manifest.get("registry", []):
-        name = component.get("component")
-        declared = set(component.get("skills", []))
-        actual = per_component.get(name)
+    A count is checked against the plugin that owns the document. A repository-level document
+    counts all three; a plugin's own README counts only its own, because that is the number a user
+    who installed just that plugin sees.
+    """
+    manifest = load_json(MANIFEST_JSON) or {}
+    per_plugin = {name: {p.parent.name for p in skill_files(name)} for name in PLUGIN_NAMES}
+    total = sum(len(names) for names in per_plugin.values())
+
+    for entry in manifest.get("registry", []):
+        name = entry.get("plugin")
+        declared = set(entry.get("skills", []))
+        actual = per_plugin.get(name)
         if actual is None:
+            fail(f"manifest.json: registry entry '{name}' is not a known plugin")
             continue
         for missing in sorted(actual - declared):
-            fail(f"manifest.json: component '{name}' does not list skill '{missing}'")
+            fail(f"manifest.json: plugin '{name}' does not list skill '{missing}'")
         for extra in sorted(declared - actual):
-            fail(f"manifest.json: component '{name}' lists '{extra}', which has no SKILL.md")
+            fail(f"manifest.json: plugin '{name}' lists '{extra}', which has no SKILL.md")
 
-    for rel in COUNTING_DOCS:
+    counted: list[tuple[str, int]] = [(rel, total) for rel in COUNTING_DOCS]
+    counted += [(f"plugins/{name}/README.md", len(per_plugin[name])) for name in PLUGIN_NAMES]
+    for rel, expected in counted:
         path = ROOT / rel
         if not path.is_file():
             continue
-        for raw in SKILL_COUNT_RE.findall(path.read_text()):
+        for raw in SKILL_COUNT_RE.findall(_before_history(path.read_text())):
             claimed = int(raw) if raw.isdigit() else NUMBER_WORDS.get(raw.lower())
-            if claimed is not None and claimed != total:
-                fail(f"{rel}: claims {raw} skills; the plugin ships {total}")
+            if claimed is not None and claimed != expected:
+                fail(f"{rel}: claims {raw} skills; {expected} is the number it should state")
 
 
 def check_agent_templates() -> None:
@@ -323,26 +388,33 @@ SKIP_PREFIXES = ("http://", "https://", "mailto:", "#", "${")
 # linked `../docs/architecture/` while landing in `rubrics/L3/`, one level short, and survived
 # because templates/ was skipped wholesale.
 TEMPLATE_DESTINATIONS = {
-    "python/templates/L3-feature-rubric.md": "rubrics/L3",
-    "python/templates/L2-integration-rubric.md": "rubrics",
+    "plugins/foundry-python/templates/L3-feature-rubric.md": "rubrics/L3",
+    "plugins/foundry-python/templates/L2-integration-rubric.md": "rubrics",
 }
 
 # Files another runtime consumes, or that get copied into a project. `${CLAUDE_PLUGIN_ROOT}` is a
 # Claude Code construct expanded only by the skill loader: written as a path in one of these it is
 # dead text at best, and unusable outside Claude Code at worst. See AGENTS.md, "adapter layer".
 PORTABLE_DIRS = (
-    "python/guides",
-    "python/rubrics",
-    "python/templates",
-    "brain/templates",
-    "brain/migrations",
-    "brain/prompts",
-    "sdlc/docs",
+    "plugins/foundry-python/guides",
+    "plugins/foundry-python/rubrics",
+    "plugins/foundry-python/templates",
+    "plugins/foundry-brain/templates",
+    "plugins/foundry-brain/migrations",
+    "plugins/foundry-brain/prompts",
+    "plugins/foundry-sdlc/docs",
 )
 
 # The rulesets are portable too — another runtime consuming Foundry reads the precedence chain and
-# the component rules. They are files rather than a directory, and they carry one exemption.
-PORTABLE_FILES = ("RULES.md", "brain/RULES.md", "python/RULES.md", "sdlc/RULES.md")
+# each plugin's rules. They are files rather than a directory, and they carry one exemption.
+# The precedence document is listed at its source only; the per-plugin copies are asserted
+# byte-identical to it, so checking one checks all four.
+PORTABLE_FILES = (
+    "shared/PRECEDENCE.md",
+    "plugins/foundry-brain/RULES.md",
+    "plugins/foundry-python/RULES.md",
+    "plugins/foundry-sdlc/RULES.md",
+)
 
 # A change log records what was true, including a defect specific to one runtime. Rewriting history
 # to satisfy a rule about the present destroys the reason anyone believed the old thing.
@@ -429,7 +501,7 @@ BROAD_STAGE_RE = re.compile(r"git\s+(?:add\s+(?:-A\b|--all\b|\.(?=[\s`'\"]|$))|c
 # a release; a list of exemptions cannot, because a new file is caught until someone accounts for it.
 COMMIT_MENTION_RE = re.compile(r"\bcommit(?:s|ting)?\b", re.I)
 STAGE_INVARIANT = ("git status", "explicit path")
-COMMIT_SEARCH_DIRS = ("brain", "python", "sdlc")
+COMMIT_SEARCH_DIRS = tuple(f"plugins/{name}" for name in PLUGIN_NAMES)
 # An unqualified refusal exempts a file on its own — most read-only skills already say it.
 DISCLAIMS_COMMIT = ("do not commit", "does not commit", "never commit", "do not `git init`, and do not commit")
 # ...but a refusal with an exception is not a refusal. "Do not commit unless asked" describes a
@@ -437,11 +509,11 @@ DISCLAIMS_COMMIT = ("do not commit", "does not commit", "never commit", "do not 
 DISCLAIMER_EXCEPTIONS = ("unless asked", "if asked", "asks to commit", "asks you to commit")
 # Files reviewed and confirmed not to commit, where the wording does not match either pattern.
 COMMIT_EXEMPT = {
-    "brain/skills/review-brain/SKILL.md": "read-only; states it never commits",
-    "brain/skills/validate-brain/SKILL.md": "read-only preflight; states it never commits",
-    "brain/skills/query-brain/SKILL.md": "read-only; mentions the archive, does not write",
-    "sdlc/skills/foundry-doctor/SKILL.md": "read-only; 'commit' appears as a noun in its findings",
-    "python/agents/python-auditor.md": "states 'Never commit, push, or open a pull request'",
+    "plugins/foundry-brain/skills/review-brain/SKILL.md": "read-only; states it never commits",
+    "plugins/foundry-brain/skills/validate-brain/SKILL.md": "read-only preflight; states it never commits",
+    "plugins/foundry-brain/skills/query-brain/SKILL.md": "read-only; mentions the archive, does not write",
+    "plugins/foundry-sdlc/skills/foundry-doctor/SKILL.md": "read-only; 'commit' appears as a noun in its findings",
+    "plugins/foundry-python/agents/python-auditor.md": "states 'Never commit, push, or open a pull request'",
 }
 
 
@@ -469,7 +541,6 @@ def check_commit_scope() -> None:
         base = ROOT / directory
         if not base.is_dir():
             continue
-        agent_facing.extend(sorted(base.glob("*/skills/*/SKILL.md")))
         agent_facing.extend(sorted(base.glob("skills/*/SKILL.md")))
         agent_facing.extend(sorted((base / "prompts").glob("*.md")))
         agent_facing.extend(sorted((base / "agents").glob("*.md")))
@@ -503,12 +574,8 @@ SHELL_FENCE_RE = re.compile(r"```(?:bash|sh|shell|console|zsh)\n(.*?)```", re.S)
 
 def check_shell_commands() -> None:
     """No skill puts ${CLAUDE_PLUGIN_ROOT} inside a shell command."""
-    plugin = load_json(PLUGIN_JSON) or {}
-    for entry in plugin.get("skills", []):
-        directory = ROOT / entry
-        if not directory.is_dir():
-            continue
-        for skill_md in sorted(directory.glob("*/SKILL.md")):
+    for plugin_name in PLUGIN_NAMES:
+        for skill_md in skill_files(plugin_name):
             for fence in SHELL_FENCE_RE.findall(skill_md.read_text()):
                 if "CLAUDE_PLUGIN_ROOT" in fence:
                     fail(
@@ -522,8 +589,11 @@ def check_shell_commands() -> None:
 # the tool observes, the audit reports Pass for an obligation nothing examined — measured three
 # times (L0-08 twice, L1-19 once). Every gate item must appear in the mapping table in
 # rubrics/README.md, which forces the question "which command decides this?" at edit time.
-RUBRIC_FILES = ("python/rubrics/L0-universal.md", "python/rubrics/L1-python-fastapi.md")
-RUBRIC_README = ROOT / "python" / "rubrics" / "README.md"
+RUBRIC_FILES = (
+    "plugins/foundry-python/rubrics/L0-universal.md",
+    "plugins/foundry-python/rubrics/L1-python-fastapi.md",
+)
+RUBRIC_README = PYTHON / "rubrics" / "README.md"
 ITEM_ROW_RE = re.compile(r"^\|\s*(L[01]-\d{2})\s*\|[^|]*\|[^|]*\|\s*(gate|test|review)\s*\|", re.M)
 COVERAGE_HEADING = "## Which command decides each `verify: gate` item"
 
@@ -542,11 +612,11 @@ def check_gate_coverage() -> None:
         gate_items.update(item for item, mode in rows if mode == "gate")
 
     if not RUBRIC_README.is_file():
-        fail("python/rubrics/README.md: missing")
+        fail(f"{RUBRIC_README.relative_to(ROOT)}: missing")
         return
     text = RUBRIC_README.read_text()
     if COVERAGE_HEADING not in text:
-        fail(f"python/rubrics/README.md: no '{COVERAGE_HEADING}' section")
+        fail(f"{RUBRIC_README.relative_to(ROOT)}: no '{COVERAGE_HEADING}' section")
         return
     section = text[text.index(COVERAGE_HEADING):]
     section = section[: section.index("\n---")] if "\n---" in section else section
@@ -554,12 +624,12 @@ def check_gate_coverage() -> None:
 
     for item in sorted(gate_items - mapped):
         fail(
-            f"python/rubrics/README.md: {item} is `verify: gate` but names no deciding command "
+            f"{RUBRIC_README.relative_to(ROOT)}: {item} is `verify: gate` but names no deciding command "
             "— add a row saying which command settles it and what that command observes"
         )
     for item in sorted(mapped - gate_items):
         fail(
-            f"python/rubrics/README.md: the gate-coverage table lists {item}, which is no longer "
+            f"{RUBRIC_README.relative_to(ROOT)}: the gate-coverage table lists {item}, which is no longer "
             "`verify: gate` — remove the row"
         )
 
@@ -585,7 +655,6 @@ def check_relative_links() -> None:
                 fail(f"{md.relative_to(ROOT)}: broken relative link → {target}")
 
 
-BRAIN = ROOT / "brain"
 BRAIN_RULES = BRAIN / "RULES.md"
 
 # The digest and the archive move are described in two places each — a skill and a prompt. Both
@@ -619,10 +688,6 @@ UNREAD_NOT_ARCHIVED = ("could not be read", "curated")
 # Both digest surfaces carry it, or one side implements a convention the other does not.
 LINKS_BEFORE_MOVE = "rule 30"
 
-# `${CLAUDE_PLUGIN_ROOT}/<x>` inside brain/ must be component-scoped, or the skill reads Foundry's
-# root ruleset — which has no numbered rules — and proceeds under rules it never read.
-PLUGIN_ROOT_ALLOWED = ("brain/", "FOUNDRY.md")
-
 RULE_HEADING_RE = re.compile(r"^(\d+)\. \*\*", re.MULTILINE)
 RULE_CITE_RE = re.compile(r"rule (\d+)")
 PLUGIN_ROOT_RE = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/([A-Za-z0-9_.-]+/?)")
@@ -645,7 +710,7 @@ def check_brain_invariants() -> None:
     the wiki, a capture overwritten in the archive, a read-only skill that wrote.
     """
     if not BRAIN_RULES.exists():
-        fail("brain/RULES.md: missing")
+        fail(f"{BRAIN_RULES.relative_to(ROOT)}: missing")
         return
     rules_text = BRAIN_RULES.read_text()
 
@@ -689,9 +754,9 @@ def check_brain_invariants() -> None:
     query = BRAIN / "skills" / "query-brain" / "SKILL.md"
     query_text = query.read_text()
     if "Read-only." not in flat(query_text):
-        fail("brain/skills/query-brain/SKILL.md: no longer states its read-only contract")
+        fail(f"{query.relative_to(ROOT)}: no longer states its read-only contract")
     if "write it to `<brain-root>/proposals/`" in flat(query_text):
-        fail("brain/skills/query-brain/SKILL.md: instructs a write, contradicting its read-only contract")
+        fail(f"{query.relative_to(ROOT)}: instructs a write, contradicting its read-only contract")
 
     # 5. Every cited rule number exists, and the reserved ones stay uncited.
     defined = {int(n) for n in RULE_HEADING_RE.findall(rules_text)}
@@ -700,13 +765,74 @@ def check_brain_invariants() -> None:
             if cite in RESERVED_RULES:
                 fail(f"{md.relative_to(ROOT)}: cites rule {cite}, which is reserved and undefined")
             elif cite not in defined:
-                fail(f"{md.relative_to(ROOT)}: cites rule {cite}, which does not exist in brain/RULES.md")
+                fail(f"{md.relative_to(ROOT)}: cites rule {cite}, which does not exist in {BRAIN_RULES.relative_to(ROOT)}")
 
-    # 6. Component-scoped plugin paths only.
-    for md in sorted(BRAIN.rglob("*.md")):
-        for target in set(PLUGIN_ROOT_RE.findall(md.read_text())):
-            if not target.startswith(PLUGIN_ROOT_ALLOWED):
-                fail(f"{md.relative_to(ROOT)}: ${{CLAUDE_PLUGIN_ROOT}}/{target} is not component-scoped")
+
+def check_plugin_isolation() -> None:
+    """No plugin reaches outside itself, and what two plugins share is provably identical.
+
+    A cross-plugin path is the failure mode this split introduces, and it fails silently: the path
+    resolves to nothing and the skill carries on as though it had read the file.
+
+    The test is existence, not a list of forbidden names. `${CLAUDE_PLUGIN_ROOT}/<x>` is correct
+    exactly when `<x>` exists inside the plugin that wrote it — which catches a sibling's directory,
+    a repository-root document, and a path left behind by a rename, without a list to maintain and
+    without misreading `docs/` (inside foundry-sdlc) as the repository's own `docs/`.
+
+    Change-log sections are exempt: a history entry quotes a path in order to record that it was
+    once wrong, and rewriting it would destroy the reason anyone believed the old thing.
+    """
+    for plugin_name in PLUGIN_NAMES:
+        base = PLUGINS_DIR / plugin_name
+        if not base.is_dir():
+            fail(f"plugins/{plugin_name}: declared in PLUGIN_NAMES but does not exist")
+            continue
+        for md in sorted(base.rglob("*.md")):
+            for target in set(PLUGIN_ROOT_RE.findall(_before_history(md.read_text()))):
+                if not (base / target.rstrip("/")).exists():
+                    fail(
+                        f"{md.relative_to(ROOT)}: ${{CLAUDE_PLUGIN_ROOT}}/{target} does not exist "
+                        f"in '{plugin_name}' — each plugin installs as an isolated copy of its own "
+                        "directory, so this resolves to nothing, and does so silently"
+                    )
+
+    # A shipped file may not link above its own plugin either. Same failure, different syntax: the
+    # link resolves in the repository and breaks for everyone who installed the plugin.
+    for plugin_name in PLUGIN_NAMES:
+        base = PLUGINS_DIR / plugin_name
+        if not base.is_dir():
+            continue
+        for md in sorted(base.rglob("*.md")):
+            if "templates" in md.relative_to(base).parts:
+                continue  # a template's links resolve in the consuming project
+            for target in LINK_RE.findall(_before_history(md.read_text())):
+                target = target.strip()
+                if target.startswith(SKIP_PREFIXES) or not target:
+                    continue
+                path_part = target.split("#", 1)[0]
+                if not path_part:
+                    continue
+                resolved = (md.parent / path_part).resolve()
+                if base.resolve() not in resolved.parents and resolved != base.resolve():
+                    fail(
+                        f"{md.relative_to(ROOT)}: link '{target}' climbs out of '{plugin_name}' — "
+                        "it resolves in this repository and breaks in an installed plugin"
+                    )
+
+    # The shared precedence document: one source, three copies, byte-identical. A drifted copy means
+    # two plugins arbitrating between themselves under different rules.
+    if not PRECEDENCE_SOURCE.is_file():
+        fail("shared/PRECEDENCE.md: missing — it is the source of every plugin's copy")
+        return
+    expected = PRECEDENCE_SOURCE.read_bytes()
+    for copy in PRECEDENCE_COPIES:
+        if not copy.is_file():
+            fail(f"{copy.relative_to(ROOT)}: missing — copy it from shared/PRECEDENCE.md")
+        elif copy.read_bytes() != expected:
+            fail(
+                f"{copy.relative_to(ROOT)}: differs from shared/PRECEDENCE.md — edit the source "
+                "and re-copy, never the copy"
+            )
 
 
 def main() -> int:
@@ -721,6 +847,7 @@ def main() -> int:
     check_commit_scope()
     check_shell_commands()
     check_gate_coverage()
+    check_plugin_isolation()
     check_brain_invariants()
     if errors:
         print(f"✘ {len(errors)} problem(s):\n")
