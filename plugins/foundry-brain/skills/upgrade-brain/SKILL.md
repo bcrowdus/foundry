@@ -1,13 +1,15 @@
 ---
 name: upgrade-brain
-description: Upgrade an existing brain to the current kernel schema — apply the authored migrations, add missing declarations, and stamp the schema, without touching any curated page. Use when the user asks to upgrade, migrate, or bring a brain up to date with the plugin, or after validate-brain reports a schema mismatch.
+description: Upgrade an existing brain to the current kernel schema — apply the authored migrations, add missing declarations, and stamp the schema, without ever altering curated prose. Use when the user asks to upgrade, migrate, or bring a brain up to date with the plugin, or after validate-brain reports a schema mismatch.
 disable-model-invocation: true
 ---
 
 # Upgrade the Brain
 
 Bring an existing brain up to the conventions the current kernel expects. This skill is
-**structural**: it adds declarations and scaffolding, and never touches a curated page. Read
+**structural**: it adds declarations and scaffolding, and **never alters curated prose**. It may add
+a declaration *to* a curated page — a `kind:` line in frontmatter is a declaration, not content — but
+never a word of what the page says. Read
 [${CLAUDE_PLUGIN_ROOT}/RULES.md](${CLAUDE_PLUGIN_ROOT}/RULES.md) first — rule 24 governs
 this skill.
 
@@ -23,8 +25,10 @@ this skill.
    job.
 3. **Where the brain carries no stamp, work out what it behaves like — conservatively.** Look for
    positive evidence of each schema above 1: `Register` or `Who reviews it` in the declaration
-   block, `(Gap:` markers in `wiki/` or `projects/`, a `gaps.md`. **Presence raises the floor;
-   absence proves nothing** — those lines are deletable and a brain with no gaps has no sheet.
+   block, `(Gap:` markers in `wiki/` or `projects/`, a `gaps.md` (schema 2); `kind:` frontmatter on a
+   curated page, a `logs/` folder, a per-kind index (schema 3). **Presence raises the floor; absence
+   proves nothing** — those lines are deletable, a brain with no gaps has no sheet, and a schema-3
+   brain that has never journalled has no `logs/`.
    Assume the lowest schema consistent with the evidence, say which evidence you used and what you
    could not rule on, and rely on the migrations being idempotent. Never ask the human what schema
    they are on; they have no way to know.
@@ -48,5 +52,6 @@ this skill.
    commit and say so; never `git init` on the human's behalf.
 9. **Report** the schema before and after, whether it was stamped or inferred and from what
    evidence, each migration applied, every optional action offered and whether it was taken, the
-   exact files changed, and — explicitly — that no curated page was touched. Then say what comes
+   exact files changed, and — explicitly — that no curated prose was altered, naming any page whose
+   frontmatter gained a declaration. Then say what comes
    next: run `digest-brain` to pick up anything the new schema derives, such as `gaps.md`.

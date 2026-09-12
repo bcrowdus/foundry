@@ -26,7 +26,8 @@ project other than this one.
    keeps it optional until content actually piles up. Do not create `raw/local/` either; the
    capture skills create it when there is something sensitive to put in it. Do not create
    `proposals/`: it appears on the first proposal, and only where the project declares
-   `Proposals: on` (rule 25).
+   `Proposals: on` (rule 25). Do not create `logs/` either — the digest creates it on the first
+   page curated as a `log` (rules 12 and 33).
 
    **Write an empty `.gitkeep` in each of the three**, where the project is inside a git working
    tree. Git stores no empty directory, so without this a fresh clone carries the `CLAUDE.md`

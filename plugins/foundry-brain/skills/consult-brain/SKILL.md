@@ -25,10 +25,37 @@ govern this skill**.
 2. **Read `proposals/` before you open your mouth.** Every existing proposal, its state, its
    raisings count, and its decision. This is what makes the session a colleague rather than a
    chatbot: having read it, you cannot re-propose a decided idea naively.
-3. **Read wide.** `wiki/` and `projects/` first, then `raw/`, `raw/local/`, and `archive/`. This is
-   deliberately more reach than `query-brain` has under rule 19 — a proposal is never fact by
+3. **Read wide, except what is restricted.** `wiki/` and `projects/` first, then `logs/`, `raw/`,
+   `raw/local/`, and `archive/`. **Skip every page marked `handling-policy: restricted`** — do not read it, quote
+   it, count it, or let it inform a tension you report (rule 37). This skill synthesizes across
+   pages, which is exactly how restricted material would reach a proposal that never names it, and
+   `proposals/` is committed. Treat a log as testimony about its date, never as a current position
+   (rule 33).
+
+   This is deliberately more reach than `query-brain` has under rule 19 — a proposal is never fact by
    construction, so thin material is affordable here in a way it is not for an answer. Search by
-   subject with `Bash` (`rg -i '<concept>' wiki/`, or `grep -ri` where ripgrep is unavailable); do
+   subject with `Bash`, **excluding the set you established first**. Build it across **every surface
+   this step reads** — this skill has the widest reach of any, so the scan must match it:
+
+   ```
+   rg -l '^handling-policy:' wiki/ projects/ logs/ raw/ raw/local/ archive/
+   ```
+
+   It prints paths and no content. Pass a `--glob '!<path>'` for each to every content search
+   (`rg -i '<concept>' wiki/ --glob ...`, or `grep -rl` / `grep --exclude` where ripgrep is
+   unavailable). Two properties do the work, and dropping either reopens the hole:
+
+   - **The order is the protection.** A broad search run first reads restricted lines into context,
+     and excluding the page afterwards cannot unread them.
+   - **Match the key, not the value.** `^handling-policy: restricted` would leave a page reading
+     `handling-policy: restrcted` searchable, so a typo would silently expose exactly the page
+     someone asked to protect.
+
+   Where an excluded path carries a value other than `restricted`, keep it excluded and say in the
+   report that it declares an unrecognised `handling-policy` for `validate-brain` to name. Unlike
+   `query-brain`, this skill has **no** case in which it may open an excluded page at all — it
+   synthesizes across pages, which is how such material would reach a proposal that never names it,
+   and `proposals/` is committed. Do
    not assume a `Grep` or `Glob` tool exists.
 4. **Synthesize before you generate.** First say what is already latent in what you read and nobody
    has seen: pages that assume something another page denies, a process described differently in two
