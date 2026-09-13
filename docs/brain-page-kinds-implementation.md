@@ -38,7 +38,7 @@ no Python changes, **no new skill**.
 
 | # | Decision | Reason |
 |---|---|---|
-| 1 | **Frontmatter carries two keys: `kind` and optional `private`.** Everything else stays in prose | Two homes for one *fact* is how they drift apart — but neither key duplicates prose. `proposals/` set the precedent that frontmatter holds state a skill must read reliably, and both of these are read by skills, not by people |
+| 1 | **Frontmatter carries two keys: `kind` and optional `private`.** Everything else stays in the page body | Two homes for one *fact* is how they drift apart — but neither key duplicates the page body. `proposals/` set the precedent that frontmatter holds state a skill must read reliably, and both of these are read by skills, not by people |
 | 2 | **`last verified` is spelled `**Last reviewed:**`** — rule 15's existing term, promoted from optional to required for `procedure` and `system` | The spec invented a second vocabulary for one concept. One term, one meaning, already greppable |
 | 3 | **Six template files under `brain/templates/kinds/`**, not one file with six sections | The digest passes absolute template paths. A single file forces reading all six to use one |
 | 4 | **Single-value slots are bold labels (`**Trigger:**`); multi-line slots are `##` headings** | Matches the existing template's mixed style, and keeps every required slot greppable by `validate-brain` without a parser |
@@ -225,14 +225,14 @@ Following the shape of [1-to-2](../plugins/foundry-brain/migrations/1-to-2.md):
 - **Action 1 — stamp.** Set `Brain schema: 3`. Unconditional; this is what stops the offer recurring.
 - **Action 2 — add `kind: topic`** to every page in `wiki/` and `projects/<name>/`. Where a page
   already has frontmatter, **merge the key in**; never replace the block. Permitted under rule 24:
-  adding a declaration, not rewriting prose. It is also *correct* — those pages are topics.
+  adding a declaration, not rewriting wording. It is also *correct* — those pages are topics.
 - **Action 3 — `logs/`, indexes, `system` pages, slot gap markers: no action.** All four are
   curation, and curation belongs to the digest. State this explicitly so nobody adds it later.
 
 ### 5.2 — must not
 
 Reclassify a page, create any folder, create any index, add any gap marker, set `private` on anything,
-or touch a single line of curated prose. Judging a page private is the human's call and nobody
+or touch a single line of curated wording. Judging a page private is the human's call and nobody
 else's — guessing wrong in either direction is a harm the migration must not risk. The first digest after the upgrade does the real work, page by page, as it touches
 them. **A brain is never reclassified in bulk.**
 
@@ -346,7 +346,7 @@ which is precisely how private material would leak into a page that never names 
 6. A `system` page declaring a field owned elsewhere stops that field being curated.
 7. A required slot left unfilled appears on `gaps.md` without a separate pass.
 8. `upgrade-brain` on a schema-2 brain stamps and adds `kind: topic`, and changes nothing else — diff
-   the curated prose to prove it.
+   the curated wording to prove it.
 9. A `private: true` page is committed and appears in `git log`; `consult-brain` run against a topic
    it covers produces no proposal resting on it, and `absorb-projects` does not carry it.
 

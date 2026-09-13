@@ -148,7 +148,7 @@ page, it has left its lane.
 
 ---
 
-## Structural, never prose
+## Structural, never wording
 
 `upgrade-brain` may:
 
@@ -158,7 +158,7 @@ page, it has left its lane.
 
 It may **never**:
 
-- rewrite, reflow, retitle, or summarize curated prose — rule 21 makes a page the owner does not
+- rewrite, reflow, retitle, or summarize curated wording — rule 21 makes a page the owner does not
   recognise a page they cannot review, and reflowing one sentence is enough
 - merge pages, resolve a contradiction, or promote an unresolved claim (rules 2, 3, 10)
 - regenerate `gaps.md` or any derived file — that is `digest-brain`'s job (rule 20)
@@ -217,7 +217,7 @@ Rule 23 stays reserved and unused for Feature D (declared derived pages), per th
 >     top of this file. Where a brain carries no stamp, assume the lowest schema whose evidence
 >     fits and rely on migrations being idempotent — an unstamped brain can confirm a floor, never
 >     prove a ceiling. An upgrade may add declarations, folders, and empty section headings; it may
->     never rewrite curated prose, merge pages, resolve a contradiction, move or archive anything,
+>     never rewrite curated wording, merge pages, resolve a contradiction, move or archive anything,
 >     or regenerate a derived file. It commits separately from any digest. `validate-brain` reports
 >     a schema mismatch; only `upgrade-brain` acts on one.
 
@@ -229,10 +229,10 @@ Named so nobody re-proposes them.
 
 | Idea | Why not |
 |---|---|
-| Downgrade / rollback | Git is the rollback. A structural upgrade that never touches prose is recoverable with `git revert`, and a brain outside git was never promised more. |
+| Downgrade / rollback | Git is the rollback. A structural upgrade that never touches wording is recoverable with `git revert`, and a brain outside git was never promised more. |
 | Auto-upgrade on plugin update | The human owns this data. See the rejection above. |
 | Per-component pinning so a project can stay on old brain rules | Contradicts root `RULES.md` Version Management, which stands. The schema versions the *brain*, not the kernel. |
-| A migration that rewrites pages to a new page template | This is the prose line. If a schema change ever genuinely requires it, that is a `digest-brain` change with human review per page, not an upgrade. |
+| A migration that rewrites pages to a new page template | This is the line wording may not cross. If a schema change ever genuinely requires it, that is a `digest-brain` change with human review per page, not an upgrade. |
 | Asking the human what schema they are on | Nobody knows. See above. |
 
 ---

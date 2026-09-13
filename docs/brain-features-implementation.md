@@ -23,7 +23,7 @@ the argument.
 | 5 | **The `continues:` header is wired into the digest.** | The spec adds the field in Feature A step 8 but no consumer reads it. An unimplemented convention is exactly the `Unknown:` failure the spec diagnoses — so either wire it or drop it. Wired: it feeds rule 3's Evolution entry, which is the point of Feature A step 5. |
 | 6 | **`interview-brain`'s description is narrowed to explicit verbs.** | "Use when the user wants to talk through how something works" will fire during ordinary conversation. `brain-dump` is scoped to hard verbs — save, jot, note, dump — and the new skill needs the same discipline. |
 | 7 | **When no gaps remain, `gaps.md` is rewritten to a "no open gaps" line, never deleted.** | Rule 1 says nothing is deleted. A derived file that vanishes and reappears is also a worse signal than one that says it is empty and when it was last checked. |
-| 8 | **Rule 19's stale first sentence is corrected in the same pass.** | Constraint 1 forbids renumbering, not correcting prose. See step 0. |
+| 8 | **Rule 19's stale first sentence is corrected in the same pass.** | Constraint 1 forbids renumbering, not correcting wording. See step 0. |
 
 Everything in the spec's **Deliberately not ported** table stays not ported, with one exception the
 spec itself calls out: plain-language folder READMEs are folded into Feature C, as step 1.6.
@@ -81,7 +81,7 @@ with:
 ```markdown
 - **Who the human is:** [one or two lines — one person, a named set of people, or a team, and what
   they do. Enough context for the digest to know whose thinking it is curating.]
-- **Register:** [the prose the wiki is written in — e.g. "plain language for a non-technical
+- **Register:** [the voice the wiki is written in — e.g. "plain language for a non-technical
   owner", "technical, for the platform team". Delete this line to leave it to the digest's
   judgement.]
 - **Who reviews it:** [the person or role who can say "that is not how it works." Name someone;

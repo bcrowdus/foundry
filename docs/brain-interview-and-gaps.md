@@ -217,7 +217,7 @@ capture has the same speaker.
 
 **C3 — Register and review audience, declared per project.** Register is a property of the
 audience, not of a person: a brain read by a non-technical owner and a brain read by a platform
-team want different prose, and neither is discoverable. The review audience matters more than it
+team want different wording, and neither is discoverable. The review audience matters more than it
 looks — in a team brain the default is that nobody owns checking whether a page is true, and an
 unnamed reviewer means no page is ever checked.
 
@@ -227,7 +227,7 @@ Replace the "Who the human is" line in `templates/consuming-CLAUDE.md`:
 - **`<brain-root>`:** [`.` for the repo root, or `brain/` for a subfolder]
 - **Whose knowledge this is:** [one person, a named set of people, or a team — and what they do]
 - **Register:** [e.g. "plain language for a non-technical owner" / "technical, for the platform
-  team" — the prose the wiki is written in]
+  team" — the voice the wiki is written in]
 - **Who reviews it:** [the person or role who can say "that is not how it works." Name someone;
   "the team" means nobody.]
 ```
@@ -310,7 +310,7 @@ Named so nobody re-proposes them in three weeks.
 | Content pinned to a `plans` branch | A project's branch policy. Rule 13 already leaves commit conventions to the consuming project; a branch rule belongs in its `CLAUDE.md`. |
 | "Not a substitute for `request-change`" — insight goes to the brain, the work goes through a plan doc | The right boundary, but the name of the work-intake channel is project-specific. Cover it generically in `interview-brain` step 9: do not promise that a capture will change anything downstream. |
 | Windows-first console and path rules | Belongs to that repo's code, not to a markdown brain. |
-| `story-prompts.md` as a printable, warmly-written sheet with an encouraging closing line | The *derivation* is Feature B. The presentation is that project's register — Feature C's declaration is where a project asks for prose like that. |
+| `story-prompts.md` as a printable, warmly-written sheet with an encouraging closing line | The *derivation* is Feature B. The presentation is that project's register — Feature C's declaration is where a project asks for writing like that. |
 | Folder READMEs written for a non-technical owner (`raw/` = "the inbox", etc.) | Worth doing, but as part of `init-brain` once Feature C lands: the register declaration is what tells it whether to write plain-language READMEs or skip them. Fold into the Feature C implementation rather than tracking separately. |
 
 ## Implementation order

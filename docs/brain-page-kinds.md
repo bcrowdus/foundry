@@ -374,7 +374,7 @@ inherited one fails safe. Three things hold that down, none of which weakens the
    page private is as wrong as guessing it public.
 
 This costs a second frontmatter key, against the implementation's preference for exactly one.
-Justified: `private` duplicates nothing in prose, and the alternative is a durability trap.
+Justified: `private` duplicates nothing in the page body, and the alternative is a durability trap.
 
 ---
 
@@ -409,7 +409,7 @@ The migration is **structural only**, which rule 24 requires:
 
 - **Stamps** `Brain schema: 3`. Unconditional.
 - **Adds `kind: topic`** to every existing wiki page's frontmatter. Permitted — this is adding a
-  declaration, not rewriting curated prose — and it is correct, because `topic` is what those pages
+  declaration, not rewriting curated wording — and it is correct, because `topic` is what those pages
   are.
 - **Must not** reclassify any page, create an index, create a `system` page, or add a gap marker for
   a now-required slot. All four are curation, and curation belongs to the digest.
