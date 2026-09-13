@@ -5,7 +5,7 @@ reads-from: [system-page-stem/location inside it]
 submits-into: [system-page-stem/location inside it]
 ---
 
-<!-- Required: Trigger; Actor; Steps; Why this way; Status; `reads-from`;
+<!-- Required: Trigger; Actor; Steps; Step order; Why this way; Status; `reads-from`;
      `submits-into`; Last reviewed (rule 32). **Where** is optional — see below.
      A slot with no answer gets a gap marker, e.g. *(Gap: who performs this — askable)*.
      Never invent a value to fill a slot — rule 9.
@@ -42,6 +42,9 @@ answered with noise teaches the reader to skip every other slot.
 **Why this way:** What this order or method protects against. The step nobody understands is the
 step someone will skip.
 
+**Step order:** one of the three forms below *(required — absent or empty means not yet assessed,
+which is never trusted)*
+
 **Last reviewed:** YYYY-MM-DD *(required — a stale instruction is worse than an absent one)*
 
 ## Steps
@@ -49,8 +52,22 @@ step someone will skip.
 1. One action per step, in the order performed.
 2. Where a step is itself a procedure, link it — never inline it (rule 34).
 
-*Mark the order unverified where it was reconstructed from a transcript or conversation rather than
-stated in sequence (rule 36). A human confirming the order is the only thing that clears it.*
+*The `**Step order:**` slot above records where this sequence came from, and it has exactly three
+forms (rule 36):*
+
+- `stated in sequence — <who>, <when>` — *someone narrated or wrote the steps in the order they are
+  performed. The only form a digest may write on its own, and only where the source genuinely stated
+  an order.*
+- `reconstructed — unverified` — *assembled from a transcript, a conversation, or scattered notes.*
+- `reconstructed — confirmed by <who> on <YYYY-MM-DD>` — **only a human writes this form.**
+
+*This slot fails closed: **absent, empty, or anything outside those three forms is never trusted.** A
+confidently wrong step order is the most damaging thing this kernel can produce, so the order has to
+earn being trusted rather than be trusted by default.*
+
+*Absent or empty means **nobody has assessed this order yet** — the digest clears that itself the next
+time it edits the page. It is not the same as `reconstructed — unverified`, which says someone looked
+and the material was unordered, and which **only a human who performs the work can clear**.*
 
 ## Failure modes
 

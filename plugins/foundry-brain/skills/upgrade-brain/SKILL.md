@@ -27,10 +27,12 @@ this skill.
    positive evidence of each schema above 1: `Register` or `Who reviews it` in the declaration
    block, `(Gap:` markers in `wiki/` or `projects/`, a `gaps.md` (schema 2); `kind:` frontmatter on a
    curated page, a `logs/` folder, a per-kind index (schema 3); `also-called:`, `lives-in:`,
-   `reads-from:`, or `submits-into:` frontmatter on a curated page (schema 4). **Presence raises the
+   `reads-from:`, or `submits-into:` frontmatter on a curated page (schema 4); a `**Step order:**`
+   line on a `kind: procedure` page (schema 5). **Presence raises the
    floor; absence proves nothing** — those lines are deletable, a brain with no gaps has no sheet, a
-   schema-3 brain that has never journalled has no `logs/`, and a schema-4 brain whose pages have no
-   alternate names and touch no external system carries none of that schema's keys.
+   schema-3 brain that has never journalled has no `logs/`, a schema-4 brain whose pages have no
+   alternate names and touch no external system carries none of that schema's keys, and a schema-5
+   brain with no procedures at all carries none.
    Assume the lowest schema consistent with the evidence, say which evidence you used and what you
    could not rule on, and rely on the migrations being idempotent. Never ask the human what schema
    they are on; they have no way to know.

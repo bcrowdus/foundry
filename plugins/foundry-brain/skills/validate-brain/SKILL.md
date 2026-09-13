@@ -100,6 +100,10 @@ preflight: do not edit, archive, delete, or commit anything.
     and a validator that emitted a warning for each would bury every other finding in the report on
     exactly the run where the other findings matter most. Say plainly that an empty slot is a
     backlog, not a defect.
+
+    **One slot is exempt from this aggregation: `**Step order:**` on a `procedure`.** Empty there
+    carries a meaning of its own — rule 36 reads it as *not yet assessed*, which is untrusted — so
+    check 16 reports it per page and this check leaves it out of the counts entirely.
 12. **Check logs are where logs go.** Report as an **error**: a page whose `kind: log` sits outside
     `<brain-root>/logs/`, or a page inside `logs/` whose kind is not `log` (rule 33). This one is an
     error rather than a warning because it is unambiguous and structural — nothing about it needs
@@ -126,12 +130,49 @@ preflight: do not edit, archive, delete, or commit anything.
     belongs under `## Related`. Cited as a source it makes a claim look grounded when it was only
     passed along, and the real source is a hop further away or nowhere. A link into `logs/` is
     **correct** and is not a finding — a log is testimony, the same category as a capture (rule 33).
-16. **Check procedures and systems have been reviewed.** Report as a **warning**: a `procedure` or
-    `system` page with no `**Last reviewed:**` line, or one older than the project's declared
-    **Review window** (default 12 months where undeclared). Rule 15 makes this required for these two
-    kinds alone — a stale instruction is worse than an absent one. Also report as a warning a
-    `procedure` whose step order is still marked unverified (rule 36), naming the human as the only
-    one who can clear it.
+16. **Check procedures and systems have been reviewed, and check every step order's provenance.**
+    Report as a **warning**: a `procedure` or `system` page with no `**Last reviewed:**` line, or one
+    older than the project's declared **Review window** (default 12 months where undeclared). Rule 15
+    makes this required for these two kinds alone — a stale instruction is worse than an absent one.
+
+    Then check `**Step order:**` on every `procedure` (rule 36). The three recognised forms are
+    `stated in sequence — <who>, <when>`, `reconstructed — unverified`, and
+    `reconstructed — confirmed by <who> on <YYYY-MM-DD>`:
+
+    - **Absent or empty** → **warning**, fixer `digest-brain` or `upgrade-brain`. This is *not yet
+      assessed*: nobody has had the source in hand and judged it, so the order **is not trusted
+      meanwhile** — say that plainly, because a reader who is not told will read a blank slot as
+      neutral. **Do not call these unverified**: the digest clears this state on its own the next time
+      it edits the page, and labelling it with the form only a human can clear puts the wrong owner on
+      what is usually most of a brain's procedures. Report them together as a count with the paths
+      beneath, since after an upgrade every procedure is in this state by design.
+    - **`reconstructed — unverified`** → **warning**, fixer **the human only**. This is the stronger
+      statement: someone looked, the material was unordered. Rule 36 exists because nothing else can
+      confirm an order. Report these **per page**, never folded into the count above — there are
+      normally few of them and each one is a real request for someone's time.
+    - **Any value outside the three forms** → **error**. This fails **closed** for the same reason
+      check 10 does: an unrecognised value reads as *not confirmed* to everything that enforces rule
+      36, which is the safe direction — but a typo in the confirmed form (`reconstruced — confirmed
+      by …`, `reconstructed – confirmed by …` with an en dash) silently discards a real human
+      confirmation, and a typo in the stated form quietly leaves a trusted order reading as
+      reconstructed. Either way the page now says something nobody wrote. Report the value and the
+      page; never guess which form was meant.
+
+    **`**Step order:**` is the one required slot check 11 does not aggregate.** Check 11 counts an
+    empty slot as a backlog line because empty there means only *the answer is missing*. Here empty
+    says something about the page — the order is not trusted and nobody has assessed it — so it is
+    reported here and left out of check 11's counts. Reporting it in both places would state the same
+    thing twice at two different severities, and the aggregated version would be the one that reads as
+    harmless.
+
+    **The two states are counted separately and never summed into one number.** "11 not yet assessed,
+    1 reconstructed and unverified" is the report; "12 unverified" is the report that wastes someone's
+    afternoon confirming eleven orders nothing had yet looked at.
+
+    A `procedure` carrying `stated in sequence` with a who and a when is correct and silent. **Never
+    infer reconstruction from the sources a page cites**: a speaker narrating work while performing it
+    legitimately produces a stated order from a voice transcript, so a source-based heuristic would be
+    wrong exactly where it felt most confident. The declaration is the only evidence.
 17. **Check restricted pages against the remote.** Where the brain holds any
     `handling-policy: restricted` page, is inside a git working tree with a remote, and the project
     has not declared `Remote is private`, report a **warning**. **Never claim to know the remote's
@@ -177,7 +218,9 @@ preflight: do not edit, archive, delete, or commit anything.
    | A curated page cited under `## Sources and basis` | The human — moving it to `## Related` is a judgement about what the real source was |
    | Missing, stale, or incomplete per-kind index | `digest-brain` regenerates every index each run |
    | Missing or stale `**Last reviewed:**` | The human who performs the procedure; nobody else can attest to it |
-   | Unverified reconstructed step order | **The human only** — rule 36 exists because nothing else can confirm an order |
+   | `**Step order:**` absent or empty | `digest-brain` on its next run, or `upgrade-brain`; *not yet assessed* and not trusted until then — **not** the human's to clear |
+   | `**Step order:**` reads `reconstructed — unverified` | **The human only** — rule 36 exists because nothing else can confirm an order |
+   | `**Step order:**` outside the three recognised forms | The human — a typo here either discards a real confirmation or hides a trusted order, and only its author knows which was meant |
    | Restricted page with an undeclared remote | The human; one declaration line and it is theirs |
    | `logs/` page missing `handling-policy` among restricted siblings | The human — rule 37 bars anyone else deciding |
 

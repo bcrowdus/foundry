@@ -81,7 +81,7 @@ marker rather than a silent omission. Templates are in [templates/kinds/](templa
 | Kind | Holds | Required slots |
 |---|---|---|
 | `topic` *(default)* | What is true, what was decided, what something means | Current position; sources and basis |
-| `procedure` | SOPs, work instructions, how-tos, checklists | Trigger; actor; steps; why this way; status; `reads-from`; `submits-into`; last reviewed |
+| `procedure` | SOPs, work instructions, how-tos, checklists | Trigger; actor; steps; step order; why this way; status; `reads-from`; `submits-into`; last reviewed |
 | `thing` | An item with a history — equipment, an account, a script | What it is; where it is; state; `lives-in` |
 | `entity` | A person, vendor, organization, or role | Role; what they own; `lives-in` |
 | `log` | Dated testimony — a journal entry, an incident, an exception | Date; who; what happened |

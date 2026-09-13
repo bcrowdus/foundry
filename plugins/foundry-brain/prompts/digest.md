@@ -122,10 +122,19 @@ the working summary):
   owned** (rule 35). A copy of an external system's data is stale within a week and reads as
   authoritative. What belongs here is what that system cannot express: why the process deviated, what
   the status field could not say, which exception keeps recurring.
-- **Mark a reconstructed step order unverified** (rule 36). Where the sequence came from a
-  transcript, a conversation, or scattered notes rather than being stated in order, say so on the
-  page. Speech is not ordered, transcription is the most-used intake there is, and a confidently
-  wrong step order is the most damaging thing this digest can produce.
+- **Set the `**Step order:**` slot on every `procedure` you write or merge into** (rule 36). It has
+  exactly three forms, and you may write only the first two:
+  - `stated in sequence — <who>, <when>` — **only** where the source genuinely stated the steps in
+    the order they are performed. A speaker narrating work as they do it qualifies; a rambling
+    account you put in order does not.
+  - `reconstructed — unverified` — everything else: a transcript, a conversation, scattered notes.
+  - `reconstructed — confirmed by <who> on <YYYY-MM-DD>` — **never write this.** Only a human may.
+
+  Absent or empty means *not yet assessed* and is never trusted, so omitting the slot is not a neutral
+  act — but do not write `reconstructed — unverified` merely because you did not look. That form says
+  you looked and the material was unordered.
+  Speech is not ordered, transcription is the most-used intake there is, and a confidently wrong step
+  order is the most damaging thing this digest can produce.
 - If a raw note relates to a folder in `projects/` (where that folder exists), also surface it in
   that project's notes.
 - Move processed files to `archive/`, never delete them. Cite an archived source by its path

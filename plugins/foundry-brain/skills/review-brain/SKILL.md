@@ -39,11 +39,20 @@ digest: do not move raw files or change content unless the user explicitly asks 
      still name it in the old capacity — the accountant who was promoted and is still listed as
      running the monthly close. Say which pages still point at the old position. **Never rewrite
      them**: who holds the role now is a fact nobody has stated (rule 6).
-   - **Unverified sequence:** a `procedure` whose step order is still marked unverified (rule 36).
-     The order was reconstructed from a transcript or a conversation rather than read in sequence,
-     and **only the human who performs it can confirm it** — no amount of corroborating material
-     clears this one. Report it every review until it is cleared; a wrong step order is the most
-     damaging thing this brain can hold, and it is the finding most likely to be waved past.
+   - **Unverified sequence:** a `procedure` whose `**Step order:**` slot reads
+     `reconstructed — unverified` (rule 36). The order was assembled from a transcript or a
+     conversation rather than read in sequence, and **only the human who performs it can confirm it** —
+     no amount of corroborating material clears this one. Report it every review until it is cleared; a
+     wrong step order is the most damaging thing this brain can hold, and it is the finding most likely
+     to be waved past. **Never infer reconstruction from the sources a page cites**: someone narrating
+     work while performing it produces a legitimately stated order from a voice transcript. Read the
+     slot, not the sources.
+   - **Step order not yet assessed:** a `procedure` whose `**Step order:**` slot is absent or empty.
+     Untrusted, but **not the same finding as the one above and never grouped with it** — nobody has
+     looked at the source yet, and the digest resolves this itself the next time it edits the page. This
+     belongs under `maintenance`, not `needs human decision`. Putting it beside a real unverified order
+     asks someone to confirm sequences nothing has even read, which is how a reviewer learns to skip
+     the whole category.
    - **Unreviewed instruction:** a `procedure` or `system` page with no `**Last reviewed:**` date, or
      one past the project's declared **Review window** (default 12 months). Order these oldest first.
      Rule 15 makes the date required for these two kinds because a stale instruction is worse than an
@@ -62,7 +71,8 @@ digest: do not move raw files or change content unless the user explicitly asks 
    declared for this brain — every claim below rests on its stated basis and nothing has
    checked it against reality." Once per report, not once per finding.
 5. Never manufacture a current position, mark a page reviewed without a real re-check, erase old
-   material, or commit. Never clear an unverified sequence, never set or remove `handling-policy:`, and never
+   material, or commit. Never clear an unverified sequence — writing
+   `reconstructed — confirmed by …` is the human's alone (rule 36) — never set or remove `handling-policy:`, and never
    write a curated page from a run of logs on your own initiative — each of those is a human's call
    (rules 36, 37, and 33). If the user asks to resolve a finding, use the digest rules and preserve
    the prior position in `## Evolution` where appropriate.

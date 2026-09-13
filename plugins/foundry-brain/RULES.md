@@ -7,8 +7,8 @@ sensitivity rule, whatever's local) — it never needs to repeat what's here.
 `<brain-root>` means wherever the consuming project's brain lives — the repo root, or a `brain/`
 subfolder. That project's `CLAUDE.md` says which.
 
-**Current brain schema: 4.** A consuming project's `CLAUDE.md` records the schema its brain
-conforms to (`Brain schema: 4`). This number versions the *brain in the consuming project*, not
+**Current brain schema: 5.** A consuming project's `CLAUDE.md` records the schema its brain
+conforms to (`Brain schema: 5`). This number versions the *brain in the consuming project*, not
 the plugin — see `PRECEDENCE.md`, Version Management. Bump it here and add a
 `migrations/<n>-to-<n+1>.md` in the same change, never separately.
 
@@ -306,11 +306,45 @@ the plugin — see `PRECEDENCE.md`, Version Management. Bump it here and add a
     A `system` page carries no back-pointer to another system. Where one system's data is later
     submitted into another, that flow is recorded on the `procedure` that performs it, where someone
     can attest to it — not as standalone topology nobody performs.
-36. **A reconstructed sequence is unverified until a human confirms it.** Where the ordered steps of
-    a procedure were assembled from unordered material — a transcript, a conversation, scattered
-    notes — the order is marked unverified under rule 9 and surfaced by `review-brain`. Speech is
-    not ordered, transcription is the most-used intake there is, and a confidently wrong step order
-    is the most damaging thing this kernel can produce.
+36. **A procedure declares where its step order came from, and silence is never trusted.** Every
+    `procedure` page carries a `**Step order:**` slot (rule 32), and it has exactly three forms:
+
+    - `stated in sequence — <who>, <when>` — someone narrated or wrote the steps in the order they
+      are performed. This is the only form a digest may write on its own, and only where the source
+      genuinely stated an order.
+    - `reconstructed — unverified` — the order was assembled from unordered material: a transcript,
+      a conversation, scattered notes.
+    - `reconstructed — confirmed by <who> on <YYYY-MM-DD>` — **only a human writes this form.** No
+      quantity of corroborating material substitutes for someone who performs the work saying the
+      order is right.
+
+    **Absent, empty, or unrecognised is never trusted.** This fails closed deliberately. Speech is
+    not ordered, transcription is the most-used intake there is, and a confidently wrong step order is
+    the most damaging thing this kernel can produce — so the dangerous state is made the default
+    state, and a procedure has to earn the claim that its order is trustworthy rather than receive it
+    by silence.
+
+    **But not-trusted is not the same claim as `reconstructed — unverified`, and the difference is who
+    can clear it.** An absent or empty slot means **nobody has assessed this order yet** — no one has
+    had the source material in hand and judged whether the steps were narrated in sequence. The digest
+    clears that state on its own the next time it edits the page, by reading the source and writing
+    whichever of the first two forms is true. `reconstructed — unverified` is the stronger, later
+    statement: someone *did* look, the material was unordered, and now **only a human who performs the
+    work can clear it**. Collapsing the two would put the wrong owner on most of a brain's procedures
+    and make the label uninformative — every page would say *unverified* whether it had been assessed
+    or not, which is the old mechanism's ambiguity moved to the safe side rather than removed. An
+    unrecognised value is neither state: it is a page saying something nobody wrote, and rule 36 is
+    enforced by treating it as untrusted while `validate-brain` reports it as an error.
+
+    The mechanism this replaced asked for a mark and had no way to notice the mark was missing, which
+    left three different situations looking identical on the page: the order was confirmed, the order
+    was reconstructed and nobody marked it, or nobody ever considered the question. All three read to
+    a human as a sequence that is fine. The slot separates all three, and keeping *not yet assessed*
+    distinct from *assessed and unordered* is what stops the third one hiding inside the second.
+
+    `review-brain` surfaces every order a human must clear, and `validate-brain` reports an
+    unrecognised value as an **error** for the same reason rule 37 does: a typo must never quietly
+    promote a reconstructed order to a trusted one.
 37. **Restricted is not secret, and both are real.** Rule 8's bar on secrets is absolute and reaches
     every folder, `logs/` included. Personal material that is *not* a secret — a journal, a health
     note, something said in confidence — is a different thing: it belongs in the brain and it must

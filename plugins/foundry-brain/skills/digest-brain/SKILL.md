@@ -62,8 +62,13 @@ Working summary:
 
    **Link sub-procedures rather than inlining them, and put variants on one page** (rule 34).
    **Read the `system` pages before curating in their domain and never curate a field one declares
-   owned** (rule 35). **Mark a step order unverified where you reconstructed it** from a transcript
-   or conversation rather than reading it in sequence (rule 36).
+   owned** (rule 35). **Set `**Step order:**` on every `procedure` you write or merge into**
+   (rule 36). Write `stated in sequence — <who>, <when>` **only** where the source genuinely stated
+   the steps in order; everything else gets `reconstructed — unverified`. **Never write the
+   `reconstructed — confirmed by <who> on <YYYY-MM-DD>` form** — only a human may. Absent or empty means
+   *not yet assessed* and is never trusted, so leaving it out is not neutral — but that is a weaker
+   statement than `reconstructed — unverified`, which you are entitled to make because you have the
+   source in hand. Make it.
 4. When new material contradicts an existing entry, keep the old position and add a dated line
    under that page's `## Evolution` section. Note each curated claim's basis (source, decision,
    observation, or inference), and make clear which position is current versus historical. Where a
