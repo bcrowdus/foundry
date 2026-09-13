@@ -28,7 +28,7 @@ digest: do not move raw files or change content unless the user explicitly asks 
    - **Findability:** a meaningful page is unlinked from closely related pages or the consumer's
      intentionally small index, where one exists.
    - **One thing named twice:** two pages that appear to describe the same thing under different
-     names, or a term used repeatedly in the prose of one page that is missing from another page's
+     names, or a term used repeatedly in the body of one page that is missing from another page's
      `also-called:` (rule 21). This is the finding that catches what `also-called` could not be
      backfilled for — the field fills forward from each digest's merges, so terms already sitting in
      the existing pages were never swept up, deliberately: an alias inferred from old material

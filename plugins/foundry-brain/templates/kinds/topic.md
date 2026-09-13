@@ -9,8 +9,8 @@ also-called: [other names this goes by]
      `also-called` lists every other term this thing goes by. It is what rule 2's pre-write search
      reads, so a synonym recorded here is the difference between finding this page and someone
      writing a second one. Delete the key where there are none. Who uses which term stays in the
-     prose (rule 21): the frontmatter makes a term findable, the prose keeps it attributed, and
-     neither replaces the other. -->
+     page body (rule 21): the frontmatter makes a term findable, the page body keeps it
+     attributed, and neither replaces the other. -->
 
 # Topic
 
@@ -20,7 +20,7 @@ also-called: [other names this goes by]
 
 ## Summary
 
-Durable facts and context. Keep event dates in the prose.
+Durable facts and context. Write event dates into the sentences here (rule 4).
 
 ## Sources and basis
 

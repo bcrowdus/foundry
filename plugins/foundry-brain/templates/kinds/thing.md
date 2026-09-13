@@ -8,8 +8,8 @@ lives-in: [system-page-stem/location inside it]
      A slot with no answer gets a gap marker, e.g. *(Gap: where this lives — askable)*.
 
      `also-called` carries every other name it goes by — a model name, a nickname, what the vendor
-     calls it. Who uses which term stays in the prose (rule 21); the frontmatter is what makes it
-     findable by rule 2's pre-write search. Delete the key where there are none.
+     calls it. Who uses which term stays in the page body (rule 21); the frontmatter is what makes
+     it findable by rule 2's pre-write search. Delete the key where there are none.
 
      `lives-in` names the system page holding the authoritative record of this thing: the filename
      stem of a `kind: system` page, optionally followed by `/` and a free-text location inside it

@@ -42,11 +42,11 @@ the working summary):
 - **Record alternate names in `also-called:`** (rule 21). When a merge crosses a naming difference —
   the capture says *intake coversheet*, the page you are merging into says *client intake form* —
   add the capture's term to that page's `also-called:` list. That decision is the evidence; there is
-  no separate pass to run and **no sweep of the archive to make**. Keep who-says-what in the prose:
-  the frontmatter makes a term findable, the prose keeps it attributed, and neither substitutes for
-  the other. **Never infer an alias the material does not show** — a wrong one makes the next digest
-  merge two things that are not the same thing. `log` pages carry no `also-called` (rule 33 bars
-  merging them, so there is no duplicate to prevent).
+  no separate pass to run and **no sweep of the archive to make**. Keep who-says-what in the page
+  body: the frontmatter makes a term findable, the page body keeps it attributed, and neither
+  substitutes for the other. **Never infer an alias the material does not show** — a wrong one makes
+  the next digest merge two things that are not the same thing. `log` pages carry no `also-called`
+  (rule 33 bars merging them, so there is no duplicate to prevent).
 - **Fill the system back-pointers** (rule 35) — `lives-in:` on an `entity` or `thing`,
   `reads-from:` and `submits-into:` on a `procedure`. Each value is the filename stem of a
   `kind: system` page, optionally followed by `/` and a free-text location inside that system

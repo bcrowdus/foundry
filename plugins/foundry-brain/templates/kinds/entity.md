@@ -8,8 +8,8 @@ lives-in: [system-page-stem/location inside it]
      Rule 8 binds: a contact route is fine, a credential or account number never is.
 
      `also-called` carries every other name they go by — a nickname, a role title, "the county
-     clerk". Who calls them what stays in the prose (rule 21); the frontmatter is what makes the
-     name findable by rule 2's pre-write search. Delete the key where there are none.
+     clerk". Who calls them what stays in the page body (rule 21); the frontmatter is what makes
+     the name findable by rule 2's pre-write search. Delete the key where there are none.
 
      `lives-in` names the system page holding the authoritative record of this entity: the
      filename stem of a `kind: system` page, optionally followed by `/` and a free-text location

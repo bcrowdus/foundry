@@ -93,12 +93,12 @@ as a topic never appears in its real kind's index. The digest assigns the kind �
 
 ### Frontmatter that is part of a slot
 
-Three keys carry required answers that would be unusable as prose, because something else has to
-resolve them.
+Three keys carry required answers that would be unusable as ordinary sentences, because something
+else has to resolve them.
 
 | Key | On | Says |
 |---|---|---|
-| `also-called:` | every kind but `log` | The other names this thing goes by. This is what the digest searches before creating a near-duplicate page — a synonym only in the prose is readable but not findable. Who uses which term stays in the prose, where it keeps its attribution. |
+| `also-called:` | every kind but `log` | The other names this thing goes by. This is what the digest searches before creating a near-duplicate page — a synonym only in the page body is readable but not findable. Who uses which term stays in the page body, where it keeps its attribution. |
 | `lives-in:` | `entity`, `thing` | Which external system holds the authoritative record of this subject. |
 | `reads-from:` / `submits-into:` | `procedure` | Which systems this work consults, and which it feeds. Two verbs, deliberately — more would be more judgement calls at digest time. |
 

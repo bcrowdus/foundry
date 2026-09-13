@@ -39,8 +39,8 @@ Working summary:
 
    **Record alternate names in `also-called:`** (rule 21). Where a merge crosses a naming
    difference, add the capture's term to the page you merged into — that decision is the evidence,
-   and there is no sweep of the wiki or archive to run. Keep who-says-what in the prose. Never infer
-   an alias the material does not show. `log` pages carry none.
+   and there is no sweep of the wiki or archive to run. Keep who-says-what in the page body. Never
+   infer an alias the material does not show. `log` pages carry none.
 
    **Fill the system back-pointers** (rule 35) — `lives-in:` on `entity` and `thing`, `reads-from:`
    and `submits-into:` on `procedure`. Values are a `kind: system` page's filename stem, optionally

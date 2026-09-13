@@ -8,7 +8,7 @@ also-called: [other names it goes by]
      system's domain (rule 35).
 
      `also-called` carries every other name it goes by — the vendor's product name, the internal
-     nickname, the old name it still gets called. Who uses which stays in the prose (rule 21).
+     nickname, the old name it still gets called. Who uses which stays in the page body (rule 21).
      Delete the key where there are none.
 
      **This page's filename stem is what other pages point at.** `lives-in:` on an entity or thing

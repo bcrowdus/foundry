@@ -15,7 +15,7 @@ where this file explicitly overrides a rule.
   updated by `upgrade-brain`. Do not edit by hand.]
 - **Who the human is:** [one or two lines — one person, a named set of people, or a team, and what
   they do. Enough context for the digest to know whose thinking it is curating.]
-- **Register:** [the prose the wiki is written in — e.g. "plain language for a non-technical
+- **Register:** [the voice the wiki is written in — e.g. "plain language for a non-technical
   owner", "technical, for the platform team". Delete this line to leave it to the digest's
   judgement.]
 - **Who reviews it:** [the person or role who can say "that is not how it works." Name someone;

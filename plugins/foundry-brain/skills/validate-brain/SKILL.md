@@ -86,7 +86,7 @@ preflight: do not edit, archive, delete, or commit anything.
 11. **Check required slots are filled or visibly empty.** For each page's kind, confirm the slots
     named in `${CLAUDE_PLUGIN_ROOT}/templates/kinds/<kind>.md` are present, marked unknown, or
     marked not applicable with a reason (rule 32). **A required slot may be a frontmatter key rather
-    than a prose heading** — `lives-in:` on `entity` and `thing`, `reads-from:` and `submits-into:`
+    than a section heading** — `lives-in:` on `entity` and `thing`, `reads-from:` and `submits-into:`
     on `procedure`. Check both kinds of slot the same way. Report omissions as **warnings** — rule 32
     permits *not applicable, with a reason*, and a validator cannot judge whether a reason is a good
     one. Name the slot, never guess at its value.

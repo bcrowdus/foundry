@@ -11,8 +11,8 @@ submits-into: [system-page-stem/location inside it]
      Never invent a value to fill a slot — rule 9.
 
      `also-called` carries every other name this work goes by — what the team calls it, what the
-     client calls it. Who says which stays in the prose (rule 21); the frontmatter is what makes it
-     findable by rule 2's pre-write search. Delete the key where there are none.
+     client calls it. Who says which stays in the page body (rule 21); the frontmatter is what
+     makes it findable by rule 2's pre-write search. Delete the key where there are none.
 
      `reads-from` and `submits-into` name the systems this work consults and feeds (rule 35). Each
      value is the filename stem of a `kind: system` page, optionally followed by `/` and a

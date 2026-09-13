@@ -23,18 +23,18 @@ the plugin — see `PRECEDENCE.md`, Version Management. Bump it here and add a
    not just an exact filename match — the same fact captured under a different name is still a
    duplicate. Read the closest match first, merge new material in. Only create a new page when
    nothing already covers the topic. **That search reads `also-called:` frontmatter as well as
-   titles and prose** (rule 21): a page's alternate names are the index this rule has always
+   titles and page text** (rule 21): a page's alternate names are the index this rule has always
    needed, and matching on titles alone is precisely how a near-duplicate gets in. This rule does
    not reach a `log` page — see rule 33.
 3. **Drift is signal — record it, don't erase it.** When new material contradicts an existing
    entry, keep the old position and add a dated line under an `## Evolution` section on that page
    (e.g. *"2026-07: decided X, burned by Y"*). Over time that section is the curated timeline of
    the thought.
-4. **Three clocks.** Event dates go in the prose; capture dates live in raw filenames
-   (`YYYY-MM-DD-<topic>.md`); evolution-of-thought gets dated Evolution entries. Where the brain
-   is version-controlled, git history is the exact audit trail underneath all of it; where it
-   isn't, the dated filenames and Evolution entries are the whole record — so they matter more,
-   not less.
+4. **Three clocks.** The date something happened is written into the sentences on the wiki page;
+   the date something was captured lives in the raw file's name (`YYYY-MM-DD-<topic>.md`); the date
+   your thinking changed goes in a dated `## Evolution` entry. Where the brain is
+   version-controlled, git history is the exact audit trail underneath all of it; where it isn't,
+   the dated filenames and Evolution entries are the whole record — so they matter more, not less.
 5. **Curated claims note their basis** — a source document, a direct decision, personal
    observation, or inference — not just the claim itself. That's what lets a later read judge how
    much to trust it.
@@ -143,13 +143,13 @@ the plugin — see `PRECEDENCE.md`, Version Management. Bump it here and add a
 
     **Every alternate term also goes in the page's `also-called:` frontmatter**, as a flat list. The
     two halves do different work and neither replaces the other: the frontmatter makes a term
-    **findable** — it is what rule 2's pre-write search reads — while the prose keeps **who says
-    it**, which is the part that is knowledge. A bare list would flatten the attribution this rule
-    exists to protect; prose alone leaves the synonym readable and unfindable, which is how the
-    second page gets written. The canonical name needs no separate declaration: it is the page's
-    title, already required to be the owner's word. The digest adds a term at the moment a merge
-    crosses a naming difference — that decision *is* the evidence, and no separate pass over the
-    brain is needed or wanted. **Never infer an alias the material does not show**; a wrong one
+    **findable** — it is what rule 2's pre-write search reads — while the page body keeps **who
+    says it**, which is the part that is knowledge. A bare list would flatten the attribution this
+    rule exists to protect; a page body alone leaves the synonym readable and unfindable, which is
+    how the second page gets written. The canonical name needs no separate declaration: it is the
+    page's title, already required to be the owner's word. The digest adds a term at the moment a
+    merge crosses a naming difference — that decision *is* the evidence, and no separate pass over
+    the brain is needed or wanted. **Never infer an alias the material does not show**; a wrong one
     makes the next digest merge two things that are not the same thing.
 22. **Say when a brain has no named reviewer.** The consuming project declares who can say "that is
     not how it works." Where it declares no one, `review-brain` and `query-brain` state once in
@@ -180,7 +180,7 @@ the plugin — see `PRECEDENCE.md`, Version Management. Bump it here and add a
     top of this file. Where a brain carries no stamp, assume the lowest schema whose evidence fits
     and rely on migrations being idempotent — an unstamped brain can confirm a floor, never prove
     a ceiling. An upgrade may add declarations, folders, and empty section headings; it may never
-    rewrite curated prose, merge pages, resolve a contradiction, move or archive anything, or
+    rewrite curated wording, merge pages, resolve a contradiction, move or archive anything, or
     regenerate a derived file. It commits separately from any digest. `validate-brain` reports a
     schema mismatch; only `upgrade-brain` acts on one.
 25. **Proposals are inference, never testimony.** A suggestion, an idea, or an observed tension
@@ -260,12 +260,13 @@ the plugin — see `PRECEDENCE.md`, Version Management. Bump it here and add a
     reported: `validate-brain` counts empty required slots by kind and slot rather than listing one
     finding per page, so the backlog is one line you can read instead of a wall you scroll past.
 
-    **A slot may be a frontmatter key rather than a prose heading** — `lives-in:` on an `entity` or
-    `thing`, `reads-from:` and `submits-into:` on a `procedure`. The requirement is identical either
-    way: filled, explicitly unknown, or not applicable with a reason. A slot belongs in frontmatter
-    when its answer is a *pointer something else must resolve*, because prose cannot be checked
-    against the `system` pages and a pointer nothing can follow is decoration. It stays in prose when
-    its answer carries nuance a pointer would flatten. Each kind's template says which is which.
+    **A slot may be a frontmatter key rather than a section heading** — `lives-in:` on an `entity`
+    or `thing`, `reads-from:` and `submits-into:` on a `procedure`. The requirement is identical
+    either way: filled, explicitly unknown, or not applicable with a reason. A slot belongs in
+    frontmatter when its answer is a *pointer something else must resolve*, because a sentence
+    cannot be checked against the `system` pages and a pointer nothing can follow is decoration. It
+    stays in the page body when its answer carries nuance a pointer would flatten. Each kind's
+    template says which is which.
 33. **A log is testimony about a date, and is never merged.** A `log` page lives in
     `<brain-root>/logs/`, named `YYYY-MM-DD-<topic>.md` — and where that name is already taken,
     `-2`, `-3` until it is free, because two entries on one subject in one day is the ordinary case

@@ -1,15 +1,15 @@
 ---
 name: upgrade-brain
-description: Upgrade an existing brain to the current kernel schema — apply the authored migrations, add missing declarations, and stamp the schema, without ever altering curated prose. Use when the user asks to upgrade, migrate, or bring a brain up to date with the plugin, or after validate-brain reports a schema mismatch.
+description: Upgrade an existing brain to the current kernel schema — apply the authored migrations, add missing declarations, and stamp the schema, without ever altering curated wording. Use when the user asks to upgrade, migrate, or bring a brain up to date with the plugin, or after validate-brain reports a schema mismatch.
 disable-model-invocation: true
 ---
 
 # Upgrade the Brain
 
 Bring an existing brain up to the conventions the current kernel expects. This skill is
-**structural**: it adds declarations and scaffolding, and **never alters curated prose**. It may add
-a declaration *to* a curated page — a `kind:` line in frontmatter is a declaration, not content — but
-never a word of what the page says. Read
+**structural**: it adds declarations and scaffolding, and **never alters curated wording**. It may
+add a declaration *to* a curated page — a `kind:` line in frontmatter is a declaration, not
+content — but never a word of what the page says. Read
 [${CLAUDE_PLUGIN_ROOT}/RULES.md](${CLAUDE_PLUGIN_ROOT}/RULES.md) first — rule 24 governs
 this skill.
 
@@ -45,7 +45,7 @@ this skill.
    migration offers something optional, a decline is a complete answer; carry on.
 7. **Structural only, always** (rule 24). You may add a declaration line, a folder, or an empty
    section heading — including a required slot a page's kind names but the page does not have,
-   added empty (rule 32). You may not rewrite, reflow, retitle, or summarize curated prose, merge
+   added empty (rule 32). You may not rewrite, reflow, retitle, or summarize curated wording, merge
    pages, resolve a contradiction, move or archive anything, or regenerate a derived file. The
    testable line: you may add an empty section header; you may not write its content. **Adding a
    slot is never filling one**, and an empty slot is never a gap marker — markers are the digest's
@@ -59,7 +59,7 @@ this skill.
    commit and say so; never `git init` on the human's behalf.
 9. **Report** the schema before and after, whether it was stamped or inferred and from what
    evidence, each migration applied, every optional action offered and whether it was taken, the
-   exact files changed, and — explicitly — that no curated prose was altered, naming any page whose
+   exact files changed, and — explicitly — that no curated wording was altered, naming any page whose
    frontmatter gained a declaration. **Where a migration added empty required slots, report them as
    counts by kind and slot**, not one line per page, and say plainly that an empty slot is a backlog
    rather than a defect — it is the brain admitting what it does not know. Then say what comes
