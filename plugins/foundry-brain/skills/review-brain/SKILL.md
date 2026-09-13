@@ -27,6 +27,18 @@ digest: do not move raw files or change content unless the user explicitly asks 
      noticed.
    - **Findability:** a meaningful page is unlinked from closely related pages or the consumer's
      intentionally small index, where one exists.
+   - **One thing named twice:** two pages that appear to describe the same thing under different
+     names, or a term used repeatedly in the prose of one page that is missing from another page's
+     `also-called:` (rule 21). This is the finding that catches what `also-called` could not be
+     backfilled for — the field fills forward from each digest's merges, so terms already sitting in
+     the existing pages were never swept up, deliberately: an alias inferred from old material
+     rather than observed at a merge is rule 9's invented value. **Report the candidate pair and
+     write nothing.** Whether two names mean one thing is a judgement for the person who uses both,
+     and merging on a wrong guess is worse than leaving two pages.
+   - **A role that moved:** a page whose **Role**, **Owns**, or **Actor** changed while other pages
+     still name it in the old capacity — the accountant who was promoted and is still listed as
+     running the monthly close. Say which pages still point at the old position. **Never rewrite
+     them**: who holds the role now is a fact nobody has stated (rule 6).
    - **Unverified sequence:** a `procedure` whose step order is still marked unverified (rule 36).
      The order was reconstructed from a transcript or a conversation rather than read in sequence,
      and **only the human who performs it can confirm it** — no amount of corroborating material

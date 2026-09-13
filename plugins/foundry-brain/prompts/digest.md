@@ -33,20 +33,45 @@ the working summary):
 
 - One topic per file in `wiki/`, kebab-case filenames.
 - **Assign a kind to every page you write or merge into** (rule 31) — `topic`, `procedure`, `thing`,
-  `entity`, `log`, or `system` — written as `kind:` in the page's frontmatter. A page with no `kind`
-  is a `topic`; leave an existing untyped page alone unless you are already editing it, and type it
+  `entity`, `log`, or `system` — written as `kind:` in the page's frontmatter. **This is required on
+  everything you write; nothing leaves this digest untyped.** An untyped page is still *read* as a
+  `topic`, so leave an existing untyped page alone unless you are already editing it — and type it
   when you do. One capture routinely yields several pages of different kinds: an account of a monthly
   close gives the `procedure`, the `entity` pages for whoever runs it, and a `topic` for why the
   deadline is the 5th. A capture may carry a `kind:` header — that is a hint, not an instruction.
+- **Record alternate names in `also-called:`** (rule 21). When a merge crosses a naming difference —
+  the capture says *intake coversheet*, the page you are merging into says *client intake form* —
+  add the capture's term to that page's `also-called:` list. That decision is the evidence; there is
+  no separate pass to run and **no sweep of the archive to make**. Keep who-says-what in the prose:
+  the frontmatter makes a term findable, the prose keeps it attributed, and neither substitutes for
+  the other. **Never infer an alias the material does not show** — a wrong one makes the next digest
+  merge two things that are not the same thing. `log` pages carry no `also-called` (rule 33 bars
+  merging them, so there is no duplicate to prevent).
+- **Fill the system back-pointers** (rule 35) — `lives-in:` on an `entity` or `thing`,
+  `reads-from:` and `submits-into:` on a `procedure`. Each value is the filename stem of a
+  `kind: system` page, optionally followed by `/` and a free-text location inside that system
+  (`monday-com/REO Reimbursements`). **Never create a page for what follows the slash**: a page per
+  board or per table is the brain mirroring what rule 35 says the system owns. Where nothing
+  applies, say so with a reason; left blank these emit ordinary gap markers like any other required
+  slot.
 - **Fill that kind's required slots, or leave them visibly empty** (rule 32). The templates at
   `templates/kinds/<kind>.md` name them — the `digest-brain` skill passes their absolute paths. A slot with no answer is marked
-  unknown, or not applicable with a reason, and emits an ordinary rule 20 gap marker —
-  `*(Gap: who performs this — askable)*`. **Never invent a value to fill a slot**; that is rule 9's
+  unknown, or not applicable with a reason. **Never invent a value to fill a slot**; that is rule 9's
   failure in a new place. This is the rule that stops the who, the when, the where, and the why being
   dropped in silence, so treat an unfilled slot as a finding rather than a blemish.
+
+  **Emit the gap marker only on a page you actually curated this run** —
+  `*(Gap: who performs this — askable)*`. An upgrade leaves required slots present and empty across
+  the whole brain on purpose (rule 32); marking every one of them would put hundreds on `gaps.md` in
+  a single commit, none newly discovered, and rule 20 says what a wall of markers teaches a reader to
+  do. An empty slot is already visible on its own page. The marker promotes it to the sheet, and it
+  is earned when someone was working on that page and still could not answer it. Leave an untouched
+  page's empty slots alone; `validate-brain` counts them.
 - Before creating a new wiki page, search `wiki/` for pages covering the same or an overlapping
   subject — by content, not just filename. A near-duplicate under a different name is still a
-  duplicate. If a close match exists, merge there instead of creating a new page.
+  duplicate. If a close match exists, merge there instead of creating a new page. **Search the
+  `also-called:` frontmatter too** (rule 2) — `rg -i '<term>' wiki/` reaches it, and alternate names
+  are exactly what a title-only search misses.
 - Merge into existing entries — read first, never overwrite blindly. **A `log` page is the one
   exception: never merge into it and never merge it into anything** (rule 33).
 - When new material contradicts an existing entry, keep the old position and add a dated
@@ -58,7 +83,10 @@ the working summary):
 - Note each curated claim's basis — source document, decision, observation, or inference —
   not just the claim itself. When a claim comes from raw, cite the archived file's relative path
   after moving it; for a local-only source, say `source: local-only document` without exposing
-  sensitive details.
+  sensitive details. **A source is never another curated page** (rule 5): it names an archived
+  capture, a log entry, a named person, or a direct observation. A link to another wiki page is a
+  relation and goes under `## Related` — citing it as a source makes a claim look sourced when it
+  was only passed along.
 - Write in the terms the capture used, not a tidier synonym (rule 21). Where the consuming project's
   `CLAUDE.md` declares a **Register**, match it. Where two captures use different words for the
   same thing, record both with who said each — that is a disagreement worth keeping, not an
@@ -124,12 +152,23 @@ the working summary):
   either, create nothing (rule 12). No secrets in it, same as any page (rule 8). Rule 32's unfilled
   slots are ordinary gap markers written onto the pages themselves, so this one pass collects them —
   there is no second sweep to run.
-- **Regenerate the per-kind indexes** (rule 23). Where a kind has reached eight curated pages, write
-  its index — `topics.md`, `procedures.md`, `things.md`, `entities.md`, or `systems.md`, names fixed
-  rather than derived by adding an `s` — from what exists — grouped, each entry linked, wholly rewritten like the
-  gap sheet and never hand-edited. Below eight, write nothing: the folder listing is the index
-  (rule 12). `log` is exempt — dated filenames in their own folder already are one. Rule 8 binds an
-  index like any other page, and a `handling-policy: restricted` page is listed by title only.
+- **Regenerate the per-kind indexes** (rule 23). Write an index for **every kind that has at least
+  one curated page** — `topics.md`, `procedures.md`, `things.md`, `entities.md`, or `systems.md`,
+  names fixed rather than derived by adding an `s` — from what exists, each entry carrying the
+  page's title, a relative link, and its `also-called:` terms. Wholly rewritten like the gap sheet
+  and never hand-edited. **There is no page-count threshold**: every kind but `log` lives flat in
+  `wiki/` with nothing in a filename marking it, so without an index there is no way at all to
+  answer "show me every external system this brain describes". Where a kind has no pages, write no
+  index and delete nothing that exists (rule 1) — say so in the report instead. `log` is exempt —
+  dated filenames in their own folder already are an index. Rule 8 binds an index like any other
+  page, and a `handling-policy: restricted` page is listed by title alone, with no aliases, since an
+  alias is a name.
+- **Report stale back-references after a role or ownership change** (rule 6). Where this digest
+  changed a page's **Role**, **Owns**, **Actor**, or **Status** — the person who ran the monthly
+  close was promoted out of it — search `wiki/`, `projects/`, and `logs/` for pages referencing that
+  page and **list them in the report**. **Never edit them.** That he no longer runs the close is a
+  fact about his page; who runs it now is a fact about the world nobody has stated, and writing the
+  second from the first is rule 9's invention in a new place.
 - Where the brain is inside a git working tree, finish with a commit: `digest YYYY-MM-DD` (or the
   consuming project's prefixed variant). **Commit only what the digest wrote** — rule 29: read
   `git status` first, stage the curated pages, any new log pages, the moved captures, the gap sheet,

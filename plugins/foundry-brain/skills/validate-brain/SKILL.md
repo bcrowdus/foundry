@@ -69,10 +69,13 @@ preflight: do not edit, archive, delete, or commit anything.
    whose `until` names a date rather than an event (rule 27 — time alone raises nothing). A brain
    with no `proposals/` and no declaration is valid — say nothing. Report only; never edit a
    proposal or change its state.
-9. **Check every declared kind is real.** Report as an **error**: a `kind:` value outside `topic`,
-   `procedure`, `thing`, `entity`, `log`, `system` (rule 31). A page with no `kind:` at all is a
-   `topic` and is valid — say nothing. A brain where no page carries a `kind:` is a schema-2 brain
-   and is check 7's finding, not this one's.
+9. **Check every page declares a real kind.** Report as an **error**: a `kind:` value outside
+   `topic`, `procedure`, `thing`, `entity`, `log`, `system` (rule 31). Report as a **warning**: a
+   curated page with no `kind:` at all, naming `digest-brain` as the fixer. Such a page is still
+   *read* as a `topic`, so nothing breaks — but it is counted as a topic and never appears in its
+   real kind's index, which is an index wrong by omission and read as complete. That silence was the
+   defect this warning exists to end. A brain where *no* page carries a `kind:` is a schema-2 brain
+   and is check 7's finding, not this one's — say it once there rather than once per page.
 10. **Check every `handling-policy` value is real.** Report as an **error**: any `handling-policy:`
     value other than `restricted` (rule 37). This check fails **closed** on purpose. An unrecognised
     value — `handling-policy: privat`, `handling-policy: private`, `handling-policy: true` — reads as
@@ -82,9 +85,21 @@ preflight: do not edit, archive, delete, or commit anything.
     An absent key is not a finding — no key means an ordinary page, which is the default.
 11. **Check required slots are filled or visibly empty.** For each page's kind, confirm the slots
     named in `${CLAUDE_PLUGIN_ROOT}/templates/kinds/<kind>.md` are present, marked unknown, or
-    marked not applicable with a reason (rule 32). Report omissions as **warnings** — rule 32 permits
-    *not applicable, with a reason*, and a validator cannot judge whether a reason is a good one.
-    Name the slot, never guess at its value.
+    marked not applicable with a reason (rule 32). **A required slot may be a frontmatter key rather
+    than a prose heading** — `lives-in:` on `entity` and `thing`, `reads-from:` and `submits-into:`
+    on `procedure`. Check both kinds of slot the same way. Report omissions as **warnings** — rule 32
+    permits *not applicable, with a reason*, and a validator cannot judge whether a reason is a good
+    one. Name the slot, never guess at its value.
+
+    **Separate the two states, and aggregate the second.** A slot that is **absent** from the page is
+    the invisible omission rule 32 exists to end: report it per page, naming `upgrade-brain` or
+    `digest-brain` as the fixer. A slot that is **present and empty** is a complete, honest state —
+    the page is admitting what it does not know — so report those as **counts by kind and slot**
+    ("14 `entity` pages carry an empty `lives-in:`"), with the paths listed once beneath, never as
+    one finding per page. After an upgrade most of a brain's slots are present and empty by design,
+    and a validator that emitted a warning for each would bury every other finding in the report on
+    exactly the run where the other findings matter most. Say plainly that an empty slot is a
+    backlog, not a defect.
 12. **Check logs are where logs go.** Report as an **error**: a page whose `kind: log` sits outside
     `<brain-root>/logs/`, or a page inside `logs/` whose kind is not `log` (rule 33). This one is an
     error rather than a warning because it is unambiguous and structural — nothing about it needs
@@ -94,14 +109,30 @@ preflight: do not edit, archive, delete, or commit anything.
 13. **Check the system-of-record boundary.** Where a `system` page declares fields it owns, report as
     a **warning** any curated page that appears to restate one of them (rule 35). Report it as a
     *candidate*, not a violation: whether two pages say the same thing cannot be settled
-    mechanically, and the cost of a false positive here is a human reading one page.
-14. **Check procedures and systems have been reviewed.** Report as a **warning**: a `procedure` or
+    mechanically, and the cost of a false positive here is a human reading one page. Where the
+    restating page carries a `lives-in:`, `reads-from:`, or `submits-into:` naming that system, say
+    so — the page has already admitted where the data is owned, which makes the candidate a much
+    stronger one.
+14. **Check the system back-pointers resolve.** For every `lives-in:`, `reads-from:`, and
+    `submits-into:` value, take the part **before the first `/`** and confirm it is the filename stem
+    of a page whose `kind:` is `system` (rule 35). Report as a **warning**: a stem matching no page,
+    or matching a page that is not a `system`. **Never check what follows the slash** — a board, a
+    table, or a queue name is deliberately not a link and has no page by design, and flagging it
+    would push someone into creating exactly the mirror pages rule 35 forbids. A value reading *not
+    applicable* with a reason is correct and is not a finding.
+15. **Check no source cites a curated page.** Report as a **warning**: a link into `wiki/` or
+    `projects/` appearing under a `## Sources and basis` section (rule 5). A source names an archived
+    capture, a log entry, a named person, or a direct observation; a wiki link is a relation and
+    belongs under `## Related`. Cited as a source it makes a claim look grounded when it was only
+    passed along, and the real source is a hop further away or nowhere. A link into `logs/` is
+    **correct** and is not a finding — a log is testimony, the same category as a capture (rule 33).
+16. **Check procedures and systems have been reviewed.** Report as a **warning**: a `procedure` or
     `system` page with no `**Last reviewed:**` line, or one older than the project's declared
     **Review window** (default 12 months where undeclared). Rule 15 makes this required for these two
     kinds alone — a stale instruction is worse than an absent one. Also report as a warning a
     `procedure` whose step order is still marked unverified (rule 36), naming the human as the only
     one who can clear it.
-15. **Check restricted pages against the remote.** Where the brain holds any
+17. **Check restricted pages against the remote.** Where the brain holds any
     `handling-policy: restricted` page, is inside a git working tree with a remote, and the project
     has not declared `Remote is private`, report a **warning**. **Never claim to know the remote's
     visibility** — this skill cannot determine it, and `Remote is private: yes` records the human's
@@ -109,12 +140,20 @@ preflight: do not edit, archive, delete, or commit anything.
     about a missing declaration and not about the remote itself, and let the human declare it once. Report **counts
     and paths only, never content**: rule 17 bars a validator from exposing what it matched, and that
     bar matters most on exactly these pages.
-16. **Nudge on an unflagged log among flagged siblings.** Where a `logs/` page carries no `handling-policy`
+18. **Nudge on an unflagged log among flagged siblings.** Where a `logs/` page carries no `handling-policy`
     key and its neighbours do, report a **warning** that it may have been meant as restricted. Rule 37
     makes the flag explicit and never inherited, which is deliberate — and the cost of that choice is
     that it can be forgotten, so this check exists to catch the omission. **Never set the flag.**
     Guessing a page restricted is as wrong as guessing it unrestricted, and only the human decides.
-17. Report `errors`, `warnings`, and `passed checks` concisely. State exactly what was not checked
+19. **Check the per-kind indexes exist and match.** Rule 23 carries no page-count threshold, so
+    report as a **warning**: a kind holding at least one curated page with no index file
+    (`topics.md`, `procedures.md`, `things.md`, `entities.md`, `systems.md` — names fixed, not
+    derived by adding an `s`); an index listing a page that no longer exists or no longer carries
+    that kind; or a page of that kind missing from its index. All three name `digest-brain` as the
+    fixer, which regenerates every index wholly each run. There is no `logs.md` and its absence is
+    never a finding — `log` is exempt. **Never write or repair an index**: it is derived, and a
+    validator that regenerates what it checks cannot be trusted about what it found.
+20. Report `errors`, `warnings`, and `passed checks` concisely. State exactly what was not checked
    (for example, external links or semantic correctness). Do not claim that a successful
    validation proves the knowledge is true.
 
@@ -131,9 +170,12 @@ preflight: do not edit, archive, delete, or commit anything.
    | Broken link in an **archived** capture | **Nobody** — rule 1 bars editing it. A human decision |
    | `raw/local/` not gitignored | The human; it is one line and it is theirs |
    | Proposal citing, or cited as, a source | The human — rule 25 makes this a judgement, not a repair |
-   | Unknown `kind:`, or a log outside `logs/` | `digest-brain` on its next run; a human where it was hand-written |
+   | Unknown `kind:`, missing `kind:`, or a log outside `logs/` | `digest-brain` on its next run; a human where it was hand-written |
    | Unfilled required slot | `digest-brain`, or `interview-brain` where the answer is only in someone's head |
    | Restated system-owned field | The human — rule 35 makes this a judgement about two pages |
+   | `lives-in` / `reads-from` / `submits-into` naming no `system` page | `digest-brain`, or the human where the `system` page has simply never been written |
+   | A curated page cited under `## Sources and basis` | The human — moving it to `## Related` is a judgement about what the real source was |
+   | Missing, stale, or incomplete per-kind index | `digest-brain` regenerates every index each run |
    | Missing or stale `**Last reviewed:**` | The human who performs the procedure; nobody else can attest to it |
    | Unverified reconstructed step order | **The human only** — rule 36 exists because nothing else can confirm an order |
    | Restricted page with an undeclared remote | The human; one declaration line and it is theirs |

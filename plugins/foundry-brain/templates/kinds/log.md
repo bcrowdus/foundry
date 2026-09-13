@@ -4,6 +4,10 @@ handling-policy: restricted
 ---
 
 <!-- Required: Date; Who; What happened (rule 32).
+     No `also-called` here, deliberately: that key exists to feed rule 2's pre-write duplicate
+     search, and rule 33 says a log is never merged into and never merged from — there is no
+     duplicate to prevent. A log is also exempt from the per-kind indexes (rule 23): dated
+     filenames in their own folder already are one.
      `handling-policy: restricted` means personal, not secret. The page is still committed to
      repository history; Foundry excludes it from cross-brain absorption, from consultation, and from
      queries not plainly about its subject (rule 37). It is a usage boundary, not a storage boundary

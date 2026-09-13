@@ -1,9 +1,16 @@
 ---
 kind: topic
+also-called: [other names this goes by]
 ---
 
 <!-- Required: Current position; Sources and basis. Everything else is optional (rule 32).
-     A slot with no answer is marked unknown or not-applicable-with-a-reason, never invented. -->
+     A slot with no answer is marked unknown or not-applicable-with-a-reason, never invented.
+
+     `also-called` lists every other term this thing goes by. It is what rule 2's pre-write search
+     reads, so a synonym recorded here is the difference between finding this page and someone
+     writing a second one. Delete the key where there are none. Who uses which term stays in the
+     prose (rule 21): the frontmatter makes a term findable, the prose keeps it attributed, and
+     neither replaces the other. -->
 
 # Topic
 
@@ -19,6 +26,15 @@ Durable facts and context. Keep event dates in the prose.
 
 - **Source:** [archived capture](../archive/YYYY-MM-DD-topic.md) — what it supports.
 - **Basis:** direct decision / personal observation / inference — why this is trusted.
+
+*A source names something outside the curated layer — an archived capture, a log entry, a named
+person, a direct observation. **Never another curated page** (rule 5): that makes a claim look
+sourced when it was only passed along. A link to another wiki page is a relation and goes under
+`## Related`.*
+
+## Related
+
+- [Another page](other-page.md) — how it relates. Relations live here, never in Sources and basis.
 
 ## Rejected alternatives
 

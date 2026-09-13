@@ -21,6 +21,19 @@ no Python changes, **no new skill**.
 > a backup. `private` was renamed because the word implies confidentiality the mechanism does
 > not provide. See rule 37 in [../brain/RULES.md](../plugins/foundry-brain/RULES.md) for the shipped wording.
 
+> **Superseded in part, 2026-09-12 (brain schema 4).** Two things this document specifies no longer
+> hold. **The eight-page index threshold is gone** — rule 23 now generates an index for every kind
+> holding at least one curated page. The threshold's justification, "below it the folder listing is
+> the index," was borrowed from `log`, the only kind with a dedicated folder and the only kind already
+> exempt; every other kind lives flat in `wiki/` with nothing in a filename marking it, so below the
+> threshold there was no index at all. A real brain with five `system` pages and two `thing` pages had
+> neither file and no way to answer "show me every external system this brain describes." **And a
+> missing `kind:` is no longer silent** — it is still read as `topic`, but `validate-brain` now reports
+> it, because a page counted as a topic never reached its real kind's index and nothing said so.
+> Schema 4 also added `also-called:`, `lives-in:`, `reads-from:`, and `submits-into:` frontmatter,
+> which this document predates entirely. See
+> [migrations/3-to-4.md](../plugins/foundry-brain/migrations/3-to-4.md).
+
 ## What changed from the spec
 
 | # | Decision | Reason |
