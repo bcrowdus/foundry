@@ -151,7 +151,7 @@ Body, in order:
 6. **Apply each migration in order**, following its Actions and its Must-not list exactly. Where a
    migration offers something optional, a decline is a complete answer; carry on.
 7. **Structural only, always** (rule 24). You may add a declaration line, a folder, or an empty
-   section heading. You may not rewrite, reflow, retitle, or summarize any curated prose, merge
+   section heading. You may not rewrite, reflow, retitle, or summarize any curated wording, merge
    pages, resolve a contradiction, move or archive anything, or regenerate a derived file. The
    testable line: you may add an empty section header; you may not write its content.
 8. **Commit separately**, where the brain is version-controlled: `upgrade brain schema <from> to

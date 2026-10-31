@@ -50,6 +50,13 @@ at a time, across short sessions, resumable. Like `brain-dump`, it only ever cre
    ends up inferring an order and an owner it was never told. One sentence at the start —
    *"this is how I pull a tax card, I do it, right after the order comes in"* — supplies three of the
    five and costs nothing.
+
+   **An interview is the one intake that can legitimately produce a stated step order**, because the
+   interviewer controls the sequence the steps arrive in: ask for the first step, then the next, and
+   what you record is an order the person actually stated rather than one you assembled afterwards.
+   Where you did that, say so in the capture and name who said it and when, so the digest can fill the
+   `**Step order:**` slot as `stated in sequence — <who>, <when>` (rule 36). Where the account wandered and you put it in order
+   yourself, say **that** instead — the honest label is worth more than the better-looking one.
 5. **When they describe doing something differently than before, do not challenge it — ask what
    changed.** The *why* behind a change is what turns rule 3's Evolution entry from a diff into
    knowledge.
@@ -78,7 +85,10 @@ at a time, across short sessions, resumable. Like `brain-dump`, it only ever cre
    `kind:` is a hint the digest may override, and it may split this session across several kinds
    (rule 31). Set `handling-policy: restricted` only where they said the material is personal — never
    on your own read of the content (rule 37). Anything you inferred rather than heard is marked as an inference
-   (rule 5), and an order you assembled rather than heard in sequence is marked unverified (rule 36). Use `continues:`
+   (rule 5), and an order you assembled rather than heard in sequence belongs in the
+   `**Step order:**` slot as `reconstructed — unverified` rather than as a stated one (rule 36). Saying
+   which it was is the whole job here: leaving it out means *nobody assessed it*, which is a different
+   and weaker statement than the one you are in a position to make. Use `continues:`
    only for a real revision or extension of an earlier session — the digest treats it as drift.
 9. **Close honestly.** Say what was captured in a sentence, and that they can add to or correct any
    of it later — the archive keeps every version, so nothing is locked in. Do not promise that the

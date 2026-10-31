@@ -35,7 +35,7 @@ running skill. Anything a skill must read lives inside its own plugin.
   | **Adapter** — Claude Code specific | `*/skills/`, `*/agents/`, `.claude-plugin/` | Allowed, and usually required: a skill runs with the consuming project as its working directory, so it has no other way to name a framework file |
   | **Portable** — any runtime, or copied into a project | `foundry-python/{guides,rubrics,templates}/`, `foundry-brain/{templates,migrations,prompts}/`, `foundry-sdlc/docs/`, `shared/PRECEDENCE.md`, each plugin's `RULES.md` | **Forbidden as a path.** Link with plugin-relative paths, which resolve under every delivery mechanism. `validate_repo.py` enforces this |
 
-  Naming the variable in prose to explain the Claude binding is fine anywhere; writing it as a
+  Naming the variable in a sentence to explain the Claude binding is fine anywhere; writing it as a
   *path* in a portable file is the defect. Where a portable document needs the install location,
   call it "the framework" and let the adapter layer supply the resolved path — the installed cache
   path contains the plugin version, so a baked absolute path breaks on the next upgrade.
@@ -57,6 +57,13 @@ running skill. Anything a skill must read lives inside its own plugin.
   as it grows.
 - **Do not add tracker, stack, product, or project-specific examples to core SDLC documents.**
 - **Prefer clarifying an existing rule over adding a new one.**
+- **One vocabulary standard covers every document here.**
+  [plugins/foundry-sdlc/docs/sdlc/plain-language.md](plugins/foundry-sdlc/docs/sdlc/plain-language.md)
+  rules out words that name parts of a document from an editor's point of view — `prose`, `copy`,
+  `boilerplate`, `scaffolding`, `cadence`. They pass as ordinary English and only mean something to
+  someone who edits text for a living. It applies to rulesets, skill instructions, templates,
+  migrations, guides, and `docs/`, not only to the SDLC Story it was written for. See
+  [FOUNDRY.md](FOUNDRY.md) for why a document inside one plugin can bind all three.
 - **A skill's frontmatter needs `name` and `description`.** Without a description the model cannot
   route to it.
 - **`disallowedTools: Skill` belongs to the five SDLC role agent templates only.** It is not a

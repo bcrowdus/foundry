@@ -95,7 +95,7 @@ The brain records three different kinds of time:
 
 | Clock | Where it lives | Example |
 |---|---|---|
-| Event time | Page prose | “The outage occurred on 2026-08-18.” |
+| Event time | Page body | “The outage occurred on 2026-08-18.” |
 | Capture time | Raw filename | `2026-08-20-payment-timeout.md` |
 | Change-of-understanding time | `## Evolution` | `2026-08: moved retries to the queue after synchronous retries amplified the outage.` |
 
@@ -192,7 +192,7 @@ Declaration fields mean:
 | `<brain-root>` | Yes | `.` or a project-relative folder such as `brain/`; all skill paths resolve beneath it |
 | `Brain schema` | Recommended | The data conventions followed by this brain, not the Foundry plugin version; written by `init-brain`, changed by `upgrade-brain` |
 | `Who the human is` | Optional | Whose thinking or domain testimony is being curated |
-| `Register` | Optional | Vocabulary and prose style for interviews, pages, and suggestions |
+| `Register` | Optional | Vocabulary and writing style for interviews, pages, and suggestions |
 | `Who reviews it` | Optional | A named person or role able to say a claim is wrong; “the team” is intentionally not treated as a reviewer |
 | `Proposals` | Optional | Must be exactly `on` to enable `consult-brain`; absent means knowledge-base-only mode |
 | `Proposal budget` | Optional | Maximum times an idea may be raised before the brain stops voicing it; default `2` |
@@ -259,7 +259,7 @@ from those markers.
 
 ### 4.4 Proposal format and lifecycle
 
-A proposal has YAML frontmatter and grounded prose:
+A proposal has YAML frontmatter and a grounded body:
 
 ```markdown
 ---
@@ -382,7 +382,7 @@ plugin development. Read it first when deciding whether the pillar fits a projec
 The authoritative portable ruleset for every consuming brain. It declares the current brain
 schema near the top and defines the trust, storage, provenance, reading, proposal, upgrade, and
 commit invariants. Skills cite its rules by number. A consuming project's `CLAUDE.md` may add or
-override a rule, but Foundry-level prose may not override this component ruleset.
+override a rule, but Foundry-level wording may not override this component ruleset.
 
 Rule 23 was held open for a possible declared-derived-pages feature and is now spent: page kinds
 implemented it as the per-kind derived indexes. The repository validator still enforces a reservation

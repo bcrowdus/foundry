@@ -24,21 +24,33 @@ Working summary:
    read, never commit or move). Never read `<brain-root>/proposals/`: it holds inference, and
    folding it in would launder the brain's own guesses into curated fact (rule 25).
 2. Before creating a new wiki page, search `<brain-root>/wiki/` for pages covering the same or an
-   overlapping subject — by content, not just filename. A near-duplicate under a different name is
-   still a duplicate; merge there instead of creating a new page.
+   overlapping subject — by content and by `also-called:` frontmatter, not just filename (rule 2).
+   A near-duplicate under a different name is still a duplicate; merge there instead of creating a
+   new page.
 3. Merge content into `<brain-root>/wiki/` topic pages and, where a note concerns an active
    project and `<brain-root>/projects/` exists, into that `projects/<name>/` folder. Read existing
    pages first; merge, never blind-overwrite.
 
    **Give every page you write or merge into a kind** (rule 31) — `topic`, `procedure`, `thing`,
-   `entity`, `log`, or `system` — as `kind:` in its frontmatter. Untyped means `topic`; type an old
-   page when you are already editing it, not before. One capture may yield several pages of several
-   kinds. A `kind:` header on a capture is a hint, not an instruction.
+   `entity`, `log`, or `system` — as `kind:` in its frontmatter. **Required on everything you
+   write.** An untyped page is still read as a `topic`, so type an old one when you are already
+   editing it, not before. One capture may yield several pages of several kinds. A `kind:` header on
+   a capture is a hint, not an instruction.
+
+   **Record alternate names in `also-called:`** (rule 21). Where a merge crosses a naming
+   difference, add the capture's term to the page you merged into — that decision is the evidence,
+   and there is no sweep of the wiki or archive to run. Keep who-says-what in the page body. Never
+   infer an alias the material does not show. `log` pages carry none.
+
+   **Fill the system back-pointers** (rule 35) — `lives-in:` on `entity` and `thing`, `reads-from:`
+   and `submits-into:` on `procedure`. Values are a `kind: system` page's filename stem, optionally
+   `/` plus a free-text location inside it. **Never create a page for what follows the slash.**
 
    **Fill that kind's required slots or leave them visibly empty** (rule 32), per
    `${CLAUDE_PLUGIN_ROOT}/templates/kinds/<kind>.md`. A slot with no answer is marked unknown,
-   or not applicable with a reason, and emits an ordinary rule 20 gap marker. **Never invent a value
-   to fill one.**
+   or not applicable with a reason. **Never invent a value to fill one.** Emit the rule 20 gap marker
+   **only on a page you curated this run** — an upgrade leaves empty slots brain-wide by design, and
+   marking them all would bury `gaps.md`. Leave an untouched page's empty slots alone.
 
    **A `log` goes to `<brain-root>/logs/YYYY-MM-DD-<topic>.md`, never `wiki/`** (rule 33) — created
    on the first one, not before. **Allocate the name against `<brain-root>/logs/` and add `-2`, `-3`
@@ -50,8 +62,13 @@ Working summary:
 
    **Link sub-procedures rather than inlining them, and put variants on one page** (rule 34).
    **Read the `system` pages before curating in their domain and never curate a field one declares
-   owned** (rule 35). **Mark a step order unverified where you reconstructed it** from a transcript
-   or conversation rather than reading it in sequence (rule 36).
+   owned** (rule 35). **Set `**Step order:**` on every `procedure` you write or merge into**
+   (rule 36). Write `stated in sequence — <who>, <when>` **only** where the source genuinely stated
+   the steps in order; everything else gets `reconstructed — unverified`. **Never write the
+   `reconstructed — confirmed by <who> on <YYYY-MM-DD>` form** — only a human may. Absent or empty means
+   *not yet assessed* and is never trusted, so leaving it out is not neutral — but that is a weaker
+   statement than `reconstructed — unverified`, which you are entitled to make because you have the
+   source in hand. Make it.
 4. When new material contradicts an existing entry, keep the old position and add a dated line
    under that page's `## Evolution` section. Note each curated claim's basis (source, decision,
    observation, or inference), and make clear which position is current versus historical. Where a
@@ -78,12 +95,17 @@ Working summary:
    Wholly rewritten each digest — it is derived, never hand-maintained. Where no markers exist, write
    `No open gaps as of YYYY-MM-DD.` if the file exists, and create nothing if it does not. Rule 32's
    unfilled slots are ordinary gap markers on the pages, so this pass collects them — no second
-   sweep. Then **regenerate the per-kind indexes** (rule 23): where a kind has reached eight curated
-   pages, rewrite its index — `topics.md`, `procedures.md`, `things.md`, `entities.md`, `systems.md`,
-   names fixed rather than derived — from what exists, grouped and linked, same derived-never-
-   hand-edited terms. Below eight, write nothing. `log` is exempt. A `handling-policy: restricted` page is listed
-   by title only.
-9. Where the brain is version-controlled, commit **only the files this digest wrote** — rule 29:
+   sweep. Then **regenerate the per-kind indexes** (rule 23): rewrite the index for **every kind
+   holding at least one curated page** — `topics.md`, `procedures.md`, `things.md`, `entities.md`,
+   `systems.md`, names fixed rather than derived — from what exists, each entry giving title, link,
+   and `also-called:` terms, same derived-never-hand-edited terms as the gap sheet. **No page-count
+   threshold.** `log` is exempt. A `handling-policy: restricted` page is listed by title alone, no
+   aliases.
+9. **Report stale back-references** (rule 6). Where this run changed a page's **Role**, **Owns**,
+   **Actor**, or **Status**, search `wiki/`, `projects/`, and `logs/` for pages referencing it and
+   list them in the report. **Never edit them** — who holds the role now is a fact nobody has
+   stated, and writing it would be rule 9's invention.
+10. Where the brain is version-controlled, commit **only the files this digest wrote** — rule 29:
    read `git status` first, stage the curated pages, any new log pages, the moved captures, the gap
    sheet, the per-kind indexes, and the ledger by explicit path, and re-read the staged diff before
    committing. Never `git add -A`; the
@@ -92,7 +114,8 @@ Working summary:
    consuming project's convention (see
    [${CLAUDE_PLUGIN_ROOT}/RULES.md](${CLAUDE_PLUGIN_ROOT}/RULES.md) rule 13). Where it isn't, skip
    the commit and say so in the report — never `git init` on the human's behalf.
-10. Report back briefly: which pages were created or updated, what moved to archive, **any file
-   left in `raw/` because it could not be read**, whether a
+11. Report back briefly: which pages were created or updated, what moved to archive, **any file
+   left in `raw/` because it could not be read**, which indexes were rewritten, any stale
+   back-references found under step 9, whether a
    commit was made, how many gaps the sheet now carries, by kind, and any uncertainties or flagged
    conflicts noted in entries.

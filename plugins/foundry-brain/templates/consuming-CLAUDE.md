@@ -15,7 +15,7 @@ where this file explicitly overrides a rule.
   updated by `upgrade-brain`. Do not edit by hand.]
 - **Who the human is:** [one or two lines — one person, a named set of people, or a team, and what
   they do. Enough context for the digest to know whose thinking it is curating.]
-- **Register:** [the prose the wiki is written in — e.g. "plain language for a non-technical
+- **Register:** [the voice the wiki is written in — e.g. "plain language for a non-technical
   owner", "technical, for the platform team". Delete this line to leave it to the digest's
   judgement.]
 - **Who reviews it:** [the person or role who can say "that is not how it works." Name someone;
@@ -62,8 +62,13 @@ Frontmatter convention for project pages in this brain: [e.g. `language`, `statu
   nothing writes to `proposals/`. `consult-brain` offers to turn it on the first time it is run.
 - `Register` and `Who reviews it` are optional and independently deletable. A brain with neither
   still works; the skills say once, in their report, that no reviewer is declared.
-- Page kinds are assigned by the digest, not declared here. A page with no `kind` is a `topic`, so
-  a brain written before kinds existed keeps working unchanged.
+- Page kinds are assigned by the digest, not declared here. Every page the digest writes declares a
+  `kind:`; a page carrying none is still *read* as a `topic`, so a brain written before kinds
+  existed keeps working — but `validate-brain` reports it rather than passing over it in silence.
+- `also-called:` on a page lists the other names that thing goes by, and is what the digest searches
+  before creating a near-duplicate page. `lives-in:` on an entity or thing, and `reads-from:` /
+  `submits-into:` on a procedure, name the external system that owns the record. All four are filled
+  by the digest as it curates — never declared here, and never backfilled by guessing.
 - `handling-policy: restricted` on a page means **personal, not secret**. It is committed to
   repository history like any other page; Foundry excludes it from cross-brain absorption, from
   consultation, and from queries not plainly about its subject. **It is a usage boundary, not a

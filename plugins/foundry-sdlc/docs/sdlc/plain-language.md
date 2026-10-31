@@ -9,8 +9,10 @@ A reader who has not opened the code should understand what will change and why.
 - Define a domain term briefly when it first appears, or use the project's `CONTEXT.md` definition when one exists.
 - Do not stack internal names, function names, or implementation concepts in the Story. Explain the behavior first.
 - Use one term for one thing. Do not switch between synonyms that imply different meanings.
-- Avoid words whose meaning depends on writing or editing jargon (prose, cadence, boilerplate,
-  scaffolding). Say the plain equivalent instead — "as sentences and paragraphs" instead of "prose."
+- Avoid words that name parts of a document from an editor's point of view (prose, copy, cadence,
+  boilerplate, scaffolding, narrative). They read as ordinary English, so nothing flags them, but
+  they only mean something to someone who edits text for a living. Say the concrete thing instead.
+  "Prose" needs its own treatment — it means four different things, listed below.
 - Prefer the common word over the formal or Latinate synonym: "decided" not "adjudicated," "left
   out" not "excised." A reader should never need a bigger vocabulary than the story requires.
 
@@ -29,7 +31,13 @@ Not exhaustive — add to it whenever a real word trips up a real reader.
 | commence | start |
 | terminate | end |
 | mitigate | reduce |
-| prose | sentences and paragraphs |
+| prose | four different things — see below |
+| copy | the words on the page |
+| boilerplate | text repeated unchanged everywhere it appears |
+| scaffolding | the empty structure, before anything fills it |
+| cadence | how often it happens |
+| narrative | the explanation, in sentences |
+| terse / verbose | shorter / longer and fuller |
 
 ## Keep the technical detail
 
@@ -59,6 +67,35 @@ The word "prose" is not a domain term, so a domain glossary will not catch it. I
 writing vocabulary that still assumes the reader edits text for a living. When in doubt, say the
 concrete equivalent rather than the label for it.
 
+### "Prose" has no single replacement
+
+It means whatever it is being contrasted with, which is why substituting one phrase for it
+everywhere produces nonsense. Work out the contrast first, then name the thing:
+
+| Contrasted with | Say |
+|---|---|
+| frontmatter, filenames, table cells | the page body, the sentences on the page |
+| structure a tool generated | the wording a person wrote, curated wording |
+| code that runs | the instruction text, a skill's instructions |
+| something a command enforces | stated in words only, asserted, not checked |
+
+All four of those were live in one plugin's ruleset at the same time, which is what makes a
+find-and-replace the wrong tool for this particular word.
+
 ---
 
-**Scope:** This document owns how the Story in a work item is written for the Product Owner. It applies to the Story section in [work-items.md](work-items.md). It does not simplify the technical plan, code comments, test names, or other engineering material.
+## Scope
+
+Two tiers, and they reach different distances.
+
+**The vocabulary standard applies to everything Foundry publishes** — plugin rulesets, skill
+instructions, templates, migrations, guides, and the design documents under `docs/`. That is the
+Common Offenders table, the writing-trade rule above it, and the four-way split for "prose". It
+binds whoever edits a file, never a running skill: no plugin can read a sibling's files, so this is
+a standard for authors, cited from the repository root rather than reached at runtime.
+
+**The plain-language requirement applies to the Story only.** Everything else here — one idea per
+sentence, name the actor, define a domain term once, keep the technical detail — owns how the Story
+in a work item is written for the Product Owner, and applies to the Story section in
+[work-items.md](work-items.md). It does not simplify the technical plan, code comments, test names,
+or other engineering material.

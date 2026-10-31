@@ -24,19 +24,19 @@ measurement and the skills can use them; nothing depends on their staying absent
 
 ## What the second row means for a skill
 
-A `${CLAUDE_PLUGIN_ROOT}` path written in skill prose arrives with the path already resolved, so
-`Read` on it succeeds. Re-measured 2026-08-17 against a plugin installed from GitHub rather than
-loaded with `--plugin-dir`: expansion still holds, resolving to the version-stamped install
-directory. That the path is version-stamped is only a problem for anything that hardcodes it, which
-is why nothing does.
+A `${CLAUDE_PLUGIN_ROOT}` path written in a skill's instructions arrives with the path already
+resolved, so `Read` on it succeeds. Re-measured 2026-08-17 against a plugin installed from GitHub
+rather than loaded with `--plugin-dir`: expansion still holds, resolving to the version-stamped
+install directory. That the path is version-stamped is only a problem for anything that hardcodes
+it, which is why nothing does.
 
 Two limits on that row, both of which this plugin observes:
 
 - **It does not expand in a generated `.claude/agents/*.md` file.** That is the agent loader, not
   the skill loader. `foundry-brain` generates no agents, so nothing here is exposed to it.
 - **It is empty in a shell command.** `echo "[${CLAUDE_PLUGIN_ROOT}]"` prints `[]` in a Bash
-  session, so a command built from it runs against a path starting `/`. Skill prose may name the
-  variable freely; a shell fence may not contain it.
+  session, so a command built from it runs against a path starting `/`. A skill's instructions may
+  name the variable freely; a shell fence may not contain it.
 
 ## Change log
 

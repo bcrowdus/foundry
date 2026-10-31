@@ -184,7 +184,7 @@ the three claims marked below were asserted by this document and never tested; o
 | `${CLAUDE_PLUGIN_ROOT}` expands inside a generated `.claude/agents/*.md` | **False** — it does not |
 
 The last row is the one that bites. A generated agent's `@${CLAUDE_PLUGIN_ROOT}/…` import pulls in
-nothing, and every `${CLAUDE_PLUGIN_ROOT}` path in its prose is unusable by its own tools. Role
+nothing, and every `${CLAUDE_PLUGIN_ROOT}` path in its instruction text is unusable by its own tools. Role
 agents generated before this is fixed run **without their role card**. The remedy is that a
 generated agent should carry no plugin paths at all: what an agent must reach, it reaches through a
 preloaded skill, and the one thing no skill carries — the role card — is inlined at generation time.
@@ -210,6 +210,22 @@ Still unmeasured, recorded rather than assumed:
   Not tested; no role skill sets it, so nothing currently depends on it.
 - **Whether `Grep`/`Glob` exist in other Claude Code builds.** Measured only on 2.1.224. If a later
   build reintroduces them, the templates can add them back; nothing depends on their absence.
+
+## How Foundry is written
+
+Every document this repository publishes — plugin rulesets, skill instructions, templates,
+migrations, guides, and the design documents under `docs/` — follows one vocabulary standard:
+[plugins/foundry-sdlc/docs/sdlc/plain-language.md](plugins/foundry-sdlc/docs/sdlc/plain-language.md).
+
+It rules out words that name parts of a document from an editor's point of view — `prose`, `copy`,
+`boilerplate`, `scaffolding`, `cadence`. They read as ordinary English, so nothing flags them, and
+they only mean something to someone who edits text for a living. Say the concrete thing instead.
+
+That document lives inside `foundry-sdlc` because that plugin owns the Story it was originally
+written for. Citing it here makes it a repository-wide standard, which is a claim about who writes
+Foundry rather than a runtime dependency: no skill reaches a sibling plugin, and none needs to. The
+standard binds the person or agent **editing** a file, not one executing it — so it travels by
+being read here, not by being imported there.
 
 ## Precedence
 

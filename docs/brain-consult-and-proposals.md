@@ -74,7 +74,7 @@ worst blast radius and the least visible symptom.
 
 `<brain-root>/proposals/YYYY-MM-DD-<slug>.md`, matching `raw/`'s convention so there is no second
 naming scheme to learn. Frontmatter carries the state and the raisings count, so the lifecycle is
-machine-readable rather than something a skill has to infer from prose.
+machine-readable rather than something a skill has to infer from written sentences.
 
 ---
 
