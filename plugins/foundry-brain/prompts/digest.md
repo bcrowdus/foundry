@@ -165,9 +165,11 @@ the working summary):
   one curated page** — `topics.md`, `procedures.md`, `things.md`, `entities.md`, or `systems.md`,
   names fixed rather than derived by adding an `s` — from what exists, each entry carrying the
   page's title, a relative link, and its `also-called:` terms. Wholly rewritten like the gap sheet
-  and never hand-edited. **There is no page-count threshold**: every kind but `log` lives flat in
-  `wiki/` with nothing in a filename marking it, so without an index there is no way at all to
-  answer "show me every external system this brain describes". Where a kind has no pages, write no
+  and never hand-edited. The walk is recursive — every page under `wiki/` at any depth, including
+  subfolders rule 12 allows — and each link is written relative to the index file. **There is no
+  page-count threshold**: every kind but `log` lives in `wiki/` with nothing in a filename marking
+  it, so without an index there is no way at all to answer "show me every external system this
+  brain describes". Where a kind has no pages, write no
   index and delete nothing that exists (rule 1) — say so in the report instead. `log` is exempt —
   dated filenames in their own folder already are an index. Rule 8 binds an index like any other
   page, and a `handling-policy: restricted` page is listed by title alone, with no aliases, since an
