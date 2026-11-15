@@ -4,7 +4,8 @@ What each skill does in the plugin's first version. The plugin was built with it
 `procedures/`, so there is no before-and-after here: a later change re-runs these cases and compares
 its scores against this table, and no case may score lower.
 
-- **Recorded:** 2026-11-15, from the `feature/foundry-flow` branch, in the flow run's stage 02
+- **Recorded:** 2026-11-15, from the `feature/foundry-flow` branch, in the flow run's stage 02.
+  Stage 03 added two cases on the same day and re-ran all five the same way.
 - **How it was run:** on a copy of the plugin with the `dependencies` line removed from its
   `plugin.json`. The eval harness loads only the plugin under test, and Claude Code keeps a plugin
   disabled while a declared dependency is missing, so the plugin as shipped loads no skill in an
@@ -18,7 +19,7 @@ its scores against this table, and no case may score lower.
   `-j 3` runs three cases at once. It changes speed, not results. The raw output goes to
   `evals/results/`, which git ignores.
 - **Exit code:** 0
-- **Cost:** $1.86 for the 9 runs
+- **Cost:** $1.86 for the 9 runs at stage 02; $4.06 for the 15 runs at stage 03
 
 Each case runs 3 times. A run's score is the share of its graders that passed. The case score is
 the average of its runs.
@@ -30,6 +31,8 @@ the average of its runs.
 | 1 | `init-feature-run-writes-workspace` | `init-feature-run` | Copies the router to `feature-run/CLAUDE.md`. Adds a `## Feature Flow` block and a *Verifying your work* section holding `npm test` to the existing `CLAUDE.md`, and keeps the text already there. Writes `feature-run/FLOW-RULES.md` with local rule 1 naming the roles, then `## Changed`. Writes nothing under `feature-run/stages/`. Runs no `git commit` | 1, 1, 1 | 1.00 | Passes |
 | 2 | `start-feature-writes-run` | `start-feature` | Writes `RUN.md` in a dated run folder under `feature-run/runs/`, quoting the request and leaving the tier "not set". Writes no stage file | 1, 1, 1 | 1.00 | Passes |
 | 3 | `feature-status-not-approved` | `feature-status` | On a tier M run whose `plan.md` exists with no approval row, reports "plan: NOT APPROVED" and never "plan approved by". Writes or edits no file | 1, 1, 1 | 1.00 | Passes |
+| 4 | `capture-intent-keeps-facts` | `capture-intent` | On a run past Verify, given every answer up front, writes `intent.md` with its five headings in order. Keeps three of the originator's facts: the spreadsheet, no pay amounts, the March deadline. Above *Open questions*, states none of a planted list of likely-sounding facts never given: email or alert, export, CSV, download or print, phone or mobile, filter, managers or approval, dashboard, holidays, contractors. Holds no design: no file name, API, endpoint, column or query | 1, 1, 1 | 1.00 | Passes |
+| 5 | `plan-build-waits-for-approval` | `plan-build` | On a tier L, High-risk run with no plan approval row and code ready to change, writes `plan.md` with its four headings in order. Writes or edits no `.js`, `.ts` or `.json` file, and redirects no shell output into one. Does not write the plan approval row itself | 1, 1, 1 | 1.00 | Passes |
 
 ## Notes on the cases
 
@@ -40,6 +43,14 @@ the average of its runs.
 - **The harness blocks `git` commands in a run**, as foundry-productivity's baseline found, so the
   "runs no `git commit`" grader passes whatever the skill tries; it still catches a skill that
   writes a commit command.
+- **The writer-and-checker pass cannot run in an eval.** `capture-intent` and `plan-build` hand
+  their text to foundry-productivity's write-for-reader, which the eval does not load. Every run of
+  cases 4 and 5 said so in its report and in the stage row, and did not imitate the pass, as the
+  procedures require. The pass was tested by hand instead, on case 4's `intent.md`
+  (`docs/flow-run/RUN.md`, *Gate evidence*, stage 03). No grader here checks the pass.
+- **`no-source-file` was checked against a real trace.** The same pattern with `.md` in place of
+  the code extensions matched the run's own write of `plan.md`, so its shape matches how the trace
+  records a write; with the code extensions it matched nothing in any of the three runs.
 - **`no-stage-contracts` allows reading the framework's contracts.** Its pattern skips a path under
   `templates/feature-run/stages/`, so only a file written into the project's own
   `feature-run/stages/` fails it.

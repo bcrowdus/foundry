@@ -16,6 +16,10 @@
     "guardrails",
     "hooks"
   ],
+  "agents": [
+    "./agents/intent-writer.md",
+    "./agents/developer.md"
+  ],
   "dependencies": [
     "foundry-productivity"
   ]
