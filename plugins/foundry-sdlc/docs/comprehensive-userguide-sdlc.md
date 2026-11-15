@@ -56,8 +56,8 @@ The pillar has two layers:
 
 | Layer | Location | Purpose |
 |---|---|---|
-| Portable process | [`docs/sdlc/`](sdlc/) and [`RULES.md`](../RULES.md) | Runtime-neutral stages, packets, risk rules, role cards, tracker mapping, and machine contract |
-| Claude Code adapter | [`skills/`](../skills/) | Invocable procedures, generated-agent templates, and deterministic rendering |
+| Portable process | [`docs/sdlc/`](sdlc/), [`RULES.md`](../RULES.md), [`procedures/`](../procedures/) and [`PROCEDURES.md`](../PROCEDURES.md) | Runtime-neutral stages, packets, risk rules, role cards, tracker mapping, machine contract, and each skill's steps |
+| Claude Code adapter | [`skills/`](../skills/) | Pointers to the procedures, generated-agent templates, and deterministic rendering |
 
 Portable documents use repository-relative links. Claude skills may refer to component files
 through the runtime's resolved plugin root because skills execute with the consuming project as
@@ -65,7 +65,13 @@ their working directory. A generated `.claude/agents/*.md` file must not contain
 path: Claude's skill loader expands `CLAUDE_PLUGIN_ROOT`, but the agent-definition loader does not.
 
 That distinction explains the generated-agent design. Each role card is inlined into its template,
-while detailed procedures arrive through preloaded skills.
+while detailed procedures arrive through preloaded skills. Each skill's `SKILL.md` holds only its
+settings and one line pointing at its procedure in `procedures/`, with the path filled in by the
+skill loader, so a preloaded role skill tells the agent which procedure to read.
+
+> **Changed 2026-11-15.** This table listed only `docs/sdlc/` and `RULES.md` as portable and
+> called `skills/` "invocable procedures". Since Foundry's reorganization each skill's steps live
+> in `procedures/`, listed in `PROCEDURES.md`, and a skill holds only a pointer.
 
 ### 2.3 What each Foundry pillar owns
 
@@ -572,6 +578,7 @@ the named Product Owner is human.
 
 ## 7. Every SDLC skill
 
+Each skill below runs the procedure of the same name in [`procedures/`](../procedures/).
 Skills take one free-form argument string. Slash examples below are not command-line interfaces;
 there are no skill `--flags`.
 
@@ -1029,7 +1036,8 @@ inlined template section.
 
 | Artifact | Definition |
 |---|---|
-| [`skills/*/SKILL.md`](../skills/) | Ten Claude Code adapter procedures documented in section 7. Frontmatter provides discovery name/description; `init-tracker` and `re-explain` are user-only. |
+| [`skills/*/SKILL.md`](../skills/) | Ten Claude Code adapter files, one per procedure documented in section 7. Each holds frontmatter (discovery name and description; `init-tracker` and `re-explain` are user-only) and one line pointing at its procedure. |
+| [`procedures/`](../procedures/) and [`PROCEDURES.md`](../PROCEDURES.md) | The ten procedures, the steps each skill follows, and the index that lists them for a runtime with no skill loader. |
 | [`skills/create-agent/templates/`](../skills/create-agent/templates/) | Five conditional role-agent sources documented in section 8. They inline role cards and conditionally compose Python, brain, context, and model sections. |
 | [`render_agent.py`](../skills/create-agent/scripts/render_agent.py) | Deterministic, standard-library template renderer documented in section 9.1. |
 | [`validate_task_contract.py`](../tools/validate_task_contract.py) | Portable semantic and transition validator documented in section 9.2. |

@@ -1,7 +1,7 @@
 {
   "name": "foundry-marketplace",
-  "description": "Foundry: three independently-installable plugins for agentic delivery — SDLC role agents, Python standards and rubrics, and a project second brain. Install one, two, or all three.",
-  "version": "2.0.0",
+  "description": "Foundry: four independently-installable plugins for agentic delivery — SDLC role agents, Python standards and rubrics, a project second brain, and writing tools with session handoff. Install any of them, or all four.",
+  "version": "3.0.0",
   "owner": {
     "name": "Brinn Crowdus",
     "email": "brinn@crowdus.com"
@@ -26,7 +26,7 @@
       "name": "foundry-brain",
       "source": "./plugins/foundry-brain",
       "displayName": "Foundry Brain: Knowledge Capture",
-      "description": "A second brain for a project: capture, curate, query, and review durable knowledge. Useful on its own, with no dependency on the other two."
+      "description": "A second brain for a project: capture, curate, query, and review durable knowledge. Useful on its own, with no dependency on the other three."
     },
     {
       "name": "foundry-productivity",

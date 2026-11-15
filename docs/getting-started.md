@@ -9,6 +9,7 @@ From nothing to a project running the SDLC flow. Assumes Claude Code v2.1 or lat
 /plugin install foundry-sdlc      # role agents and delivery flow
 /plugin install foundry-python    # Python standards and rubrics
 /plugin install foundry-brain     # knowledge capture
+/plugin install foundry-productivity   # writing tools and session handoff
 ```
 
 Confirm it loaded:
@@ -17,9 +18,9 @@ Confirm it loaded:
 /plugin list
 ```
 
-You should see `foundry` with 30 skills — 10 brain, 6 Python, 10 SDLC, 4 productivity. If skills are missing, the
-plugin did not load — check
-`/doctor` rather than continuing.
+You should see the four plugins, with 30 skills between them — 10 brain, 6 Python, 10 SDLC, 4
+productivity. If skills are missing, a plugin did not load — check `/doctor` rather than
+continuing.
 
 If you previously installed `brain-kernel` or `python-pattern-practices` separately, **uninstall
 them first.** Both provide skills with the same names, and running them alongside Foundry gives you
@@ -67,7 +68,7 @@ Open `.claude/agents/architect.md`. Two things in the frontmatter are deliberate
 
 ```yaml
 skills:
-  - foundry:architect
+  - foundry-sdlc:architect
 disallowedTools: Skill
 ```
 
@@ -76,6 +77,10 @@ stays inside its role instead of reaching for others. It keeps `Read` and `Bash`
 `Write` where the role writes — so it can read anything and search with ordinary commands; it just
 cannot invoke skills. If a role needs a second skill, it is preloaded alongside the first rather
 than fetched.
+
+The role skill itself is one line pointing at a procedure in the plugin's `procedures/` folder;
+the agent reads that file for its steps. Every plugin keeps its steps this way, and lists them in
+its `PROCEDURES.md`, so another agent tool can follow the same steps.
 
 `Grep` and `Glob` are deliberately absent: Claude Code 2.1.224 exposes neither as an agent tool, and
 declaring one is a validation failure here (`scripts/validate_repo.py` checks for it).
@@ -142,10 +147,32 @@ To read it back:
 /query-brain what did we decide about auth token expiry
 ```
 
-`query-brain` applies `brain/RULES.md` rule 19 so the answer is trustworthy: the wiki is current,
+`query-brain` applies rule 19 of `foundry-brain`'s `RULES.md` so the answer is trustworthy: the wiki is current,
 an `## Evolution` section is history and is never quoted as current, `raw/` is provenance rather
 than an answer, and a claim marked *unverified* or *confirm* keeps that marking. Where the brain
 has no answer it says so instead of synthesising one.
+
+## 7. Writing and session handoff
+
+With `foundry-productivity` installed:
+
+```
+/init-writing                   declare who reads your text, and add WRITING-RULES.md if wanted
+/humanize <text>                rewrite text so it does not read as machine-written
+/write-for-reader <topic>       draft for a reader outside the conversation, then a cold check
+/session-handoff                write what is in flight to a file before /clear
+```
+
+After `/clear`, the plugin's hook hands the new context its handoff file. `story-editor` reads the
+same `WRITING-RULES.md` when the project has one.
+
+## 8. Your own rules
+
+To add to a plugin's rules, or replace one, write the plugin's extension file in your project:
+`BRAIN-RULES.md` in the brain root, or `PYTHON-RULES.md`, `SDLC-RULES.md` or `WRITING-RULES.md` at
+the project root. Each plugin ships a template in its `templates/` folder. Put new rules under
+`## Added` and replaced ones under `## Changed`, with the reason. A few rules in each plugin are
+locked and cannot be replaced; they are listed under `## Locked rules` in that plugin's `RULES.md`.
 
 ## Troubleshooting
 
@@ -165,11 +192,12 @@ If that role genuinely needs the skill, add it to the agent's `skills:` list so 
 six areas — declarations, generated agents, gate, brain, tracker, audit scopes — reporting each
 finding with a recommendation and the reason. It never repairs; it names the skill that owns the fix.
 
-**Rules seem wrong or absent.** Check precedence: project `CLAUDE.md` beats component `RULES.md`,
-which beats Foundry's root `RULES.md`. A project-level override may be doing exactly what you asked.
+**Rules seem wrong or absent.** Check precedence: the project's `CLAUDE.md` and extension file beat
+a plugin's `RULES.md`, which beats `PRECEDENCE.md`, except that a locked rule cannot be replaced. A
+project-level override may be doing exactly what you asked.
 
 ## Next
 
-- [RULES.md](../shared/PRECEDENCE.md) — precedence and the boundaries between components
+- [PRECEDENCE.md](../shared/PRECEDENCE.md) — precedence, extension files, and the boundaries between plugins
 - [FOUNDRY.md](../FOUNDRY.md) — why the pieces are arranged this way
-- [sdlc/RULES.md](../plugins/foundry-sdlc/RULES.md) — roles, work-item contract, High-risk handling
+- [foundry-sdlc's RULES.md](../plugins/foundry-sdlc/RULES.md) — roles, work-item contract, High-risk handling
