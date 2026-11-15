@@ -13,9 +13,9 @@ there that has not been used. It prints the file with the steps the new context 
 it `.consumed` so it is not handed over twice, and exits 0. With no file it prints nothing and
 exits 0. Standard library only.
 
-Ported from the `dts7x-tooling` project's `scripts/session_handoff_hook.py`, itself ported from
-ICM's. The runtime does not supply a session name today, so the newest unused file is the path that
-runs, and the new context's name check is the safety net.
+Ported from the `dts7x-tooling` project's `scripts/session_handoff_hook.py`. The runtime does not
+supply a session name today, so the newest unused file is the path that runs, and the new
+context's name check is the safety net.
 """
 
 from __future__ import annotations
