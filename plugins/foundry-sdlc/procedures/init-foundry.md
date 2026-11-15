@@ -21,13 +21,13 @@ never an error.
 filesystem path. `${CLAUDE_PLUGIN_ROOT}` resolves to `foundry-sdlc`'s own install directory, so a
 sibling's files are never visible from here whatever the user has installed.
 
-| Available skill | Enables | Install it with |
+| Available skill | Enables | Install |
 |---|---|---|
 | *(this plugin)* | Role agents, tracker mapping | — |
-| `foundry-python:init-standards` | Python standards and gate config | `/plugin install foundry-python@foundry-marketplace` |
-| `foundry-brain:init-brain` | Knowledge capture | `/plugin install foundry-brain@foundry-marketplace` |
+| `foundry-python:init-standards` | Python standards and gate config | The `foundry-python` plugin, from the `foundry-marketplace` marketplace |
+| `foundry-brain:init-brain` | Knowledge capture | The `foundry-brain` plugin, from the `foundry-marketplace` marketplace |
 
-Where one is absent, name it and give the install command rather than silently dropping the option.
+Where one is absent, name it and say how to install it in the runtime in use, rather than silently dropping the option.
 The user may well want it; they just do not have it yet.
 
 Then read the project: is there a `CLAUDE.md`, a `.claude/agents/` directory, a `pyproject.toml`,
@@ -62,7 +62,7 @@ Ask the user. Do not ask about a component that is not installed.
    per agent*, pass nothing and let `create-agent` ask.
 4. **Project configuration** — merge the block below into the project's `CLAUDE.md`. Merge; never
    overwrite a file that already has content.
-5. **Tracker** — mention `/init-tracker` in the report if the project uses a GitHub Project board.
+5. **Tracker** — mention the `init-tracker` procedure in the report if the project uses a GitHub Project board.
    Do not invoke it: it writes to a live board and is the user's call.
 6. **The project's own rules** — offer `SDLC-RULES.md` at the project root: say that it holds
    rules added to the plugin's `RULES.md`, or that replace one, and offer to write it from

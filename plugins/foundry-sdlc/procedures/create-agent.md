@@ -136,12 +136,12 @@ means and why it is not a filesystem check.
 9. **Report** the path written, which optional sections were included, and which were skipped for
    a missing component.
 
-## Examples
+## Examples of the request text
 
 ```
-/create-agent architect
-/create-agent code-reviewer python
-/create-agent qa python "FastAPI service, PostgreSQL, 95th percentile under 200ms"
+architect
+code-reviewer python
+qa python "FastAPI service, PostgreSQL, 95th percentile under 200ms"
 ```
 
 Arguments are positional and loose — ask rather than infer when the role is unclear.
