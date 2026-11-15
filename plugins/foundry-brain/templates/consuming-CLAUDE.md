@@ -32,11 +32,6 @@ where this file explicitly overrides a rule.
 - **Review window:** [how long a `procedure` or `system` page may go unreviewed before validation
   warns. Default 12 months. Delete this line to take the default.]
 
-### Local rules on top of the kernel
-
-- [Any project-specific rule: a domain boundary, an extra sensitivity rule, a naming convention.
-  Delete this section if there are none.]
-
 ### Project registry
 
 *Only needed in a brain that absorbs from other projects' brains — delete this section otherwise.
@@ -76,6 +71,9 @@ Frontmatter convention for project pages in this brain: [e.g. `language`, `statu
   permissions, and device security control who can read it. Secrets are barred everywhere by rule 8
   and have no policy value. Material that must not enter version control at all goes to `raw/local/`,
   which no Git operation can recover.
+- Rules of the brain's own, on top of the kernel, go in `<brain-root>/BRAIN-RULES.md`, written from
+  the plugin's `templates/BRAIN-RULES.md` — not in this block. A brain set up before that file
+  existed may keep a "Local rules on top of the kernel" section here; the procedures still read it.
 - Do **not** restate kernel rules here — the plugin already carries them, and a stale copy is
   worse than no copy.
 - `raw/local/` should be gitignored in a version-controlled brain. Add `raw/local/` to the

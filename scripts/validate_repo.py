@@ -49,7 +49,7 @@ SHARED_COPIES: dict[str, tuple[str, ...]] = {
 # Plugins whose skills and agents have moved their steps into `procedures/`. In one of these, an
 # adapter file (a SKILL.md or an agent file) holds frontmatter and a single pointer line and nothing
 # else. A plugin joins this list in the change that converts it, never before.
-CONVERTED_PLUGINS: tuple[str, ...] = ("foundry-productivity",)
+CONVERTED_PLUGINS: tuple[str, ...] = ("foundry-productivity", "foundry-brain")
 
 # marketplace.json accepts these at the top level; anything else is ignored at load time and
 # is reported as a warning by `claude plugin validate --strict`. `renames` redirects an old plugin
@@ -533,9 +533,10 @@ DISCLAIMS_COMMIT = ("do not commit", "does not commit", "never commit", "do not 
 DISCLAIMER_EXCEPTIONS = ("unless asked", "if asked", "asks to commit", "asks you to commit")
 # Files reviewed and confirmed not to commit, where the wording does not match either pattern.
 COMMIT_EXEMPT = {
-    "plugins/foundry-brain/skills/review-brain/SKILL.md": "read-only; states it never commits",
-    "plugins/foundry-brain/skills/validate-brain/SKILL.md": "read-only preflight; states it never commits",
-    "plugins/foundry-brain/skills/query-brain/SKILL.md": "read-only; mentions the archive, does not write",
+    "plugins/foundry-brain/procedures/review-brain.md": "read-only; states it never commits",
+    "plugins/foundry-brain/procedures/validate-brain.md": "read-only preflight; states it never commits",
+    "plugins/foundry-brain/skills/validate-brain/SKILL.md": "a pointer; 'commit' is in its description, 'before review or commit'",
+    "plugins/foundry-brain/procedures/query-brain.md": "read-only; mentions the archive, does not write",
     "plugins/foundry-sdlc/skills/foundry-doctor/SKILL.md": "read-only; 'commit' appears as a noun in its findings",
     "plugins/foundry-python/agents/python-auditor.md": "states 'Never commit, push, or open a pull request'",
 }
@@ -567,6 +568,8 @@ def check_commit_scope() -> None:
             continue
         agent_facing.extend(sorted(base.glob("skills/*/SKILL.md")))
         agent_facing.extend(sorted((base / "prompts").glob("*.md")))
+        # A converted plugin's steps live in its procedures, so its commit instructions do too.
+        agent_facing.extend(sorted((base / "procedures").glob("*.md")))
         agent_facing.extend(sorted((base / "agents").glob("*.md")))
 
     for md in agent_facing:
@@ -681,21 +684,21 @@ def check_relative_links() -> None:
 
 BRAIN_RULES = BRAIN / "RULES.md"
 
-# The digest and the archive move are described in two places each — a skill and a prompt. Both
+# The digest and the archive move are described in two places each — a procedure and a prompt. Both
 # have to carry the invariant, because either one alone is a convention only one side implements.
-DIGEST_SURFACES = (BRAIN / "prompts" / "digest.md", BRAIN / "skills" / "digest-brain" / "SKILL.md")
+DIGEST_SURFACES = (BRAIN / "prompts" / "digest.md", BRAIN / "procedures" / "digest-brain.md")
 
-# Every skill that writes a dated capture into raw/. A name allocated against raw/ alone can
+# Every procedure that writes a dated capture into raw/. A name allocated against raw/ alone can
 # collide with an already-archived capture, and the next archive move would overwrite it.
 RAW_WRITERS = tuple(
-    BRAIN / "skills" / name / "SKILL.md"
+    BRAIN / "procedures" / f"{name}.md"
     for name in ("brain-dump", "interview-brain", "consult-brain", "absorb-projects")
 )
 
-# Skills that copy a file in under its own name. That path is more dangerous than a dated
+# Procedures that copy a file in under its own name. That path is more dangerous than a dated
 # capture: the file it would overwrite may not have been digested, so nothing has read it.
 ATTACHMENT_WRITERS = tuple(
-    BRAIN / "skills" / name / "SKILL.md" for name in ("brain-dump", "interview-brain")
+    BRAIN / "procedures" / f"{name}.md" for name in ("brain-dump", "interview-brain")
 )
 
 # Standardized sentinel phrases. They are deliberately fixed wording so they can be checked;
@@ -775,7 +778,7 @@ def check_brain_invariants() -> None:
             )
 
     # 4. query-brain is read-only. It may name a proposal; it may never write one.
-    query = BRAIN / "skills" / "query-brain" / "SKILL.md"
+    query = BRAIN / "procedures" / "query-brain.md"
     query_text = query.read_text()
     if "Read-only." not in flat(query_text):
         fail(f"{query.relative_to(ROOT)}: no longer states its read-only contract")

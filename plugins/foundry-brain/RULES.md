@@ -1,8 +1,9 @@
 # RULES.md — brain-kernel
 
 The generic ruleset for any project using this brain pattern. A consuming project's own
-`CLAUDE.md` may add project-specific rules on top of these (a domain boundary, an extra
-sensitivity rule, whatever's local) — it never needs to repeat what's here.
+`<brain-root>/BRAIN-RULES.md`, or its `CLAUDE.md`, may add project-specific rules on top of these (a
+domain boundary, an extra sensitivity rule, whatever's local) — it never needs to repeat what's
+here. See *The project's file* and *Locked rules*, after rule 37.
 
 `<brain-root>` means wherever the consuming project's brain lives — the repo root, or a `brain/`
 subfolder. That project's `CLAUDE.md` says which.
@@ -378,3 +379,32 @@ the plugin — see `PRECEDENCE.md`, Version Management. Bump it here and add a
     `logs/`, not from a sibling, not from a project default; privacy nobody can see on the page is
     privacy nobody can rely on. `raw/local/` remains for material that genuinely cannot be committed
     at all, and carries the cost that nothing backs it up.
+
+## The project's file
+
+`BRAIN-RULES.md` is the brain's extension file, as the precedence document describes. It lives at
+`<brain-root>/BRAIN-RULES.md`. Every procedure that reads this file also reads that one when it
+exists; with no file, these rules apply as shipped. Where the two disagree, the project's file wins,
+unless the rule is locked (*Locked rules*, below). It has two sections:
+
+- `## Added`: rules this kernel does not have, numbered "Local rule 1", "Local rule 2", so the
+  kernel can renumber its rules without breaking a brain.
+- `## Changed`: each entry names the rule it replaces as "rule N", says what replaces it, and says
+  why, with who decided and when.
+
+`init-brain` offers to write it from [templates/BRAIN-RULES.md](templates/BRAIN-RULES.md), and
+`validate-brain` checks that each `## Changed` entry names a rule that exists and is not locked.
+
+## Locked rules
+
+A brain's `BRAIN-RULES.md`, and its project's `CLAUDE.md`, may add to these rules with a stricter
+local rule, but may never replace them. A `## Changed` entry that names one is refused: the
+procedure does not apply it, and says so.
+
+| # | Rule | Why it is locked |
+|---|---|---|
+| 1 | 1 | A digest that may delete can destroy the only copy of a capture, and nothing records that it existed |
+| 2 | 7 | `raw/local/` exists to hold what must never reach git. Once a file there is committed, copied or moved, that promise is broken |
+| 3 | 8 | A secret written into the brain is in git history for good, and every clone carries it |
+| 4 | 14 | Without it, a captured document can give the agent orders, and anything pasted into `raw/` steers the brain |
+| 5 | 29 | A broad stage sweeps a person's unfinished, unreviewed work into a commit they did not make |

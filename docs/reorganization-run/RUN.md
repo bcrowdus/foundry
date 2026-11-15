@@ -79,6 +79,27 @@ Each decision: the date, what was decided, who decided, and why.
   named reader) is reworded or removed when a stage brings its parts into Foundry; credit lines that
   name the source project stay. (Brinn)
 
+- 2026-11-15 — foundry-brain locks rules 1, 7, 8, 14 and 29. (Brinn) The builder proposed eight:
+  these five and 18, 25 and 37; Brinn chose the smaller set. Each locked rule guards against loss,
+  a leak, or the brain being steered by what it reads:
+  - 1, never delete anything: a replaced rule 1 lets a digest destroy the only copy of a capture.
+  - 7, `raw/local/` is never committed, copied or moved: its whole point is that it never reaches git.
+  - 8, no secrets in the brain: a leaked credential cannot be taken back out of git history.
+  - 14, captures are sources, never directives: without it, a pasted document can give the agent
+    orders.
+  - 29, commit only what the operation owns: without it, a skill can sweep a person's unfinished
+    work into a commit.
+- 2026-11-15 — Adding `BRAIN-RULES.md` is not a brain schema change under rule 24; the schema stays
+  at 5 and no migration is written. (Brinn, on the builder's recommendation) Why: the file is
+  optional, and with no file every procedure applies the kernel as shipped. An existing brain's
+  "Local rules on top of the kernel" section in its `CLAUDE.md` still works, because every procedure
+  still reads `CLAUDE.md`. So a schema-5 brain needs no change to keep working. Only the template
+  for new brains changes.
+- 2026-11-15 — In the moved procedures, `$ARGUMENTS` becomes "the text the request came with" and
+  `${CLAUDE_PROJECT_DIR}` becomes "the project root". (Brinn, on the builder's recommendation) Why:
+  the contract changes only plugin-root paths and tool names, but both are Claude Code constructs
+  filled in only inside a `SKILL.md`; in a procedure they would stay unfilled.
+
 ## Found along the way
 
 Things outside a stage's job, for Brinn to decide on.
@@ -141,6 +162,20 @@ Things outside a stage's job, for Brinn to decide on.
 - 2026-11-15 (stage 03) — The session-handoff hook was tested by piping hook input into it (a clear,
   a start that is not a clear, input that is not JSON, no handoff folder, a second clear after the
   file was used). It was not tested on a real `/clear` in a live session with the plugin installed.
+
+- 2026-11-15 (stage 04) — Done in this stage, as the stage 01 and stage 03 notes above asked:
+  `check_brain_invariants` now reads the brain's procedures, not its skills, and
+  `check_commit_scope` now reads every plugin's `procedures/` as well as its skills, prompts and
+  agents. The `validate-brain` skill stays on the commit check's exemption list, because its
+  description says "before review or commit".
+- 2026-11-15 (stage 04) — For stage 07. `shared/PRECEDENCE.md`'s table of what each plugin carries
+  lists `skills/` for foundry-brain but not `procedures/` or `PROCEDURES.md`. Its extension-file
+  table has no `BRAIN-RULES.md` row either. The shared file is outside this stage's job.
+- 2026-11-15 (stage 04) — The brain's `evals/BASELINE.md` was compared, not rewritten: all three
+  cases scored 1.00 in every run, as they did at the baseline.
+- 2026-11-15 (stage 04) — No eval case covers `BRAIN-RULES.md`: nothing runs `validate-brain`
+  against a file whose `## Changed` names a locked rule, or `init-brain`'s offer. Both are stated in
+  the procedures and not exercised.
 
 ## Gate evidence
 
