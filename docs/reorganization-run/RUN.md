@@ -9,7 +9,7 @@ not in chat. Branch: `feature/foundry-reorganization`.
 |---|---|---|---|---|---|
 | 01 | foundation | 51ec49d..eabf579 (this row recorded in the commit after) | PASS, every exit code 0; each new check shown failing and restored. Pasted under *Gate evidence*, stage 01 | 2 rounds: round 1 FAIL (1 blocking, 4 notes), round 2 PASS — `reviews/01-round-2.md` | 2026-11-15 |
 | 02 | baseline | 7730365 (this row recorded in the commit after) | Validation PASS, every exit code 0. Evals: every case ran; brain rc=0, python rc=1, sdlc rc=1, because 3 cases score 2 runs in 3 (recording, not passing, is the gate). Pasted under *Gate evidence*, stage 02 | 1 round: round 1 PASS (0 blocking, 5 notes, not acted on) — `reviews/02-round-1.md` | 2026-11-15 |
-| 03 | productivity | | | | |
+| 03 | productivity | bf768d7 (this row recorded in the commit after) | PASS, every exit code 0 except the lint on the known fault, which exits 1 and names each fault as the contract asks. Pasted under *Gate evidence*, stage 03 | | |
 | 04 | brain | | | | |
 | 05 | python | | | | |
 | 06 | sdlc | | | | |
@@ -85,6 +85,40 @@ Things outside a stage's job, for Brinn to decide on.
 - 2026-11-15 (stage 02) — Writing the cases cost about $34 in eval runs, over the $10–30 estimate
   in *Decisions*. Most of it went on three full re-runs after grader fixes. One run of all three
   suites now costs about $8.
+
+- 2026-11-15 (stage 03) — Left out of `shared/writing-rules.md` as specific to dts7x cards; each
+  could go in a project's `WRITING-RULES.md` instead. From dts7x's rule 28: a Summary's "In one
+  line" is at most 25 words and never states the card's own state; an ask's *What is wrong*, and a
+  result's *What was wrong* and *What changed*, are at most 100 words each; `check_summaries.py`
+  holds those caps. From rule 18: the list of words Brinn already knows (ICM, sponsor, study, record,
+  card, DTS, the mapping, the mart, VLM, UAT and PROD, 1.0 and 2.0, Dagster, Key Vault); the
+  general rule now points at the project's own list. From rule 15: the named `## Summary` section.
+  From `tooling-digest-summary.md`: the card's ask and result heading sets, the three release
+  fields, the wave mode, and the `Review:` and `Decided by the rubric` lines. Rules 1 to 4 (*What
+  stays*) were outside the contract's range of 5 to 29 and are not carried.
+- 2026-11-15 (stage 03) — `check_commit_scope` in `scripts/validate_repo.py` reads skills, prompts
+  and agents, but not `procedures/`. Once a plugin is converted its commit instructions live in a
+  procedure, so the check no longer sees them: a converted skill that tells the agent to commit
+  without staging by path would pass. Productivity's procedures all say they do not commit, or
+  carry the staging rule, so nothing fails today. Stages 04 to 06 move every other plugin's steps
+  into procedures, so the check should follow them there.
+- 2026-11-15 (stage 03) — For stage 07. `AGENTS.md`'s tier table does not name a plugin's `hooks/`
+  folder (it uses the plugin-root variable, so it belongs in the adapter tier) or
+  `foundry-productivity/templates/` (portable; `validate_repo.py` now checks it as portable).
+  `shared/PRECEDENCE.md` still names three plugins, its extension-file table has no
+  `WRITING-RULES.md` row, and its sibling-detection table has no row for the `## Writing` block.
+  `.claude-plugin/manifest.json`'s `shared` section names only `PRECEDENCE.md`. `README.md` and
+  `docs/getting-started.md` had their skill counts changed to 30 so the count check passes, and the
+  README gained one table row; nothing else in them was updated.
+- 2026-11-15 (stage 03) — `shared/humanizer.md` is copied unchanged, as the contract asks, so its
+  body still breaks the plain-language standard in places: it cites patterns as "§1" to "§26" and
+  says "Change prose only". Changing it would end "unchanged except its *Use in this repo*
+  section". Brinn decides whether the standard or the "unchanged" promise wins.
+- 2026-11-15 (stage 03) — `tools/lint_text.py` flags a sentence over 20 words, as writing rule 16
+  says. A project whose `WRITING-RULES.md` changes rule 16 gets no matching change in the lint.
+- 2026-11-15 (stage 03) — The session-handoff hook was tested by piping hook input into it (a clear,
+  a start that is not a clear, input that is not JSON, no handoff folder, a second clear after the
+  file was used). It was not tested on a real `/clear` in a live session with the plugin installed.
 
 ## Gate evidence
 
@@ -220,3 +254,76 @@ story-editor-keeps-criteria       0.93  67%   3    $0.36   story-returned: patte
 3 case(s) · 80s · $1.66
 foundry-sdlc rc=1
 ```
+
+### Stage 03 — run 2026-11-15
+
+The eval line is the one Brinn decided for stage 02 (*Decisions*, 2026-11-15), not the contract's
+bare `claude plugin eval plugins/foundry-productivity`, which cannot run the cases for the reasons
+recorded there. The `claude plugin validate` lines are shown with their output dropped; each
+printed "✔ Validation passed" and warnings about a missing icon and a missing install line. The
+eval's per-grader lines are left out. The lint ran on two files in a scratch folder, shown after
+the run.
+
+Before this clean run, two cases failed and were fixed in their graders, not in the skills:
+`init-writing-declares` used `(?s)` and `(?i)` inside its patterns, which the harness's regular
+expressions reject ("Invalid regular expression: unrecognized character after (?"); and
+`humanize-keeps-facts` used a judge model that failed a correct, plain rewrite, so the case moved to
+file mode with fixed patterns. A `tells-to-clear` grader was removed from
+`session-handoff-writes-file`: it matched "clear" in "you shouldn't clear the session yet", so it
+proved nothing (see the plugin's `evals/BASELINE.md`).
+
+```text
+2026-11-15 03:13 EST
+2.1.311 (Claude Code)
+$ python3 scripts/validate_repo.py; echo rc=$?
+✔ repository structure checks passed
+rc=0
+$ for target in . plugins/*; do claude plugin validate "$target" --strict; echo "$target rc=$?"; done
+. rc=0
+plugins/foundry-brain rc=0
+plugins/foundry-productivity rc=0
+plugins/foundry-python rc=0
+plugins/foundry-sdlc rc=0
+$ claude plugin eval plugins/foundry-productivity --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3; echo rc=$?
+CASE                         SCORE PASS% RUNS COST    NOTES
+humanize-keeps-facts         1.00  100%  3    $0.83
+init-writing-declares        1.00  100%  3    $0.46
+session-handoff-writes-file  1.00  100%  3    $0.48
+
+3 case(s) · 54s · $1.78
+rc=0
+$ python3 plugins/foundry-productivity/tools/lint_text.py known-fault.md; echo rc=$?
+known-fault.md:6: `make` has 1 plain words beside it, fewer than 4: 'Run `make`.'
+known-fault.md:6: a bare code '§4.2'; say what it means
+known-fault.md:6: 'canonical' is in the plain-word table; use the plain word
+known-fault.md:8: a sentence of 24 words, over 20: 'This sentence is far too long for a reader because it keeps '
+known-fault.md:9: a sentence said twice (also at line 6): 'The canonical copy of the report changed, as §4.2 asks.'
+known-fault.md:9: a bare code '§4.2'; say what it means
+known-fault.md:9: 'canonical' is in the plain-word table; use the plain word
+rc=1
+$ python3 plugins/foundry-productivity/tools/lint_text.py clean.md; echo rc=$?
+ok    clean.md: no fault a script can see
+rc=0
+```
+
+`known-fault.md`, as linted. The word "canonical" inside the fenced block is not flagged, because
+code is not checked:
+
+````markdown
+---
+title: test
+---
+# Summary
+
+The canonical copy of the report changed, as §4.2 asks. Run `make`.
+
+- This sentence is far too long for a reader because it keeps going with clause after clause and never stops to let anyone breathe.
+- The canonical copy of the report changed, as §4.2 asks.
+
+```text
+canonical inside code is fine
+```
+````
+
+`clean.md`: "# Summary", then "The release report now lists each failed check by name. You need to
+do nothing."
