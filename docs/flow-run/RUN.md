@@ -7,7 +7,7 @@ not in chat. Branch: `feature/foundry-flow`.
 
 | #   | Stage              | Commits (first..last) | Gate | Review | Approved |
 | --- | ------------------ | --------------------- | ---- | ------ | -------- |
-| 01  | foundation         | `7e028d3..29e9197` | PASS (validate_repo rc=0; plugin validate rc=0 ×6) |        |          |
+| 01  | foundation         | `7e028d3..29e9197` | PASS (validate_repo rc=0; plugin validate rc=0 ×6) | Round 1 requested; not returned when Brinn approved | 2026-11-15 |
 | 02  | workspace          |                       |      |        |          |
 | 03  | plan and build     |                       |      |        |          |
 | 04  | guardrails         |                       |      |        |          |
@@ -103,6 +103,10 @@ Each decision: the date, what was decided, who decided, and why.
   `writing-rules.md` and `humanizer.md`, keep `plain-language.md`, and amend `PRECEDENCE.md`, which
   said no plugin may depend on a sibling. This changes contract step 7 and the plan's
   *Composition* section; the plan carries a dated correction.
+
+- 2026-11-15 — **Stage 01 approved before its review returned.** Brinn approved stage 01 while
+  `foundry-reviewer`'s round 1 was still outstanding. When it returns, a blocking finding is fixed
+  in a new commit and reported to Brinn; a note is recorded only. (Brinn)
 
 ## Found along the way
 
