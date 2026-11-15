@@ -7,7 +7,7 @@ not in chat. Branch: `feature/foundry-flow`.
 
 | #   | Stage              | Commits (first..last) | Gate | Review | Approved |
 | --- | ------------------ | --------------------- | ---- | ------ | -------- |
-| 01  | foundation         | after `7e028d3`: see the next commit | PASS (validate_repo rc=0; plugin validate rc=0 ×6) |        |          |
+| 01  | foundation         | `7e028d3..29e9197` | PASS (validate_repo rc=0; plugin validate rc=0 ×6) |        |          |
 | 02  | workspace          |                       |      |        |          |
 | 03  | plan and build     |                       |      |        |          |
 | 04  | guardrails         |                       |      |        |          |
