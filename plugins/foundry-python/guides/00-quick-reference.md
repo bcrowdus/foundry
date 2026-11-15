@@ -543,6 +543,37 @@ event loop per call, and the client is bound to a loop that's now closed. Use `h
 
 ---
 
+## 15. Command-Line Tools
+
+- Typer by default; `argparse` only where the tool must be standard library only.
+- Declare options as `Annotated[int, typer.Option(...)] = 25`, not `int = typer.Option(25)` — the
+  default stays a real Python default, so the function can be called directly in a test.
+- A command parses options, calls a service, renders the result. No business logic in it.
+- **stdout carries the result and nothing else.** Errors, warnings, progress, and logs go to stderr.
+- Every command that returns data takes `--json`: one JSON document on stdout, built from a Pydantic
+  model. Its field names are a public interface.
+- Named exit codes in one `IntEnum`, mapped from domain exceptions in one place.
+- No prompt without an option that answers it. Destructive commands take `--yes`; changing commands
+  take `--dry-run`.
+- One composition root in the root callback; a synchronous `httpx.Client` closed by
+  `ctx.call_on_close`.
+- Secrets come from the environment or a stored credential — never a command-line option.
+
+### Traps
+
+**Choosing the output format by checking for a terminal.** The same command then behaves differently
+in a terminal and in CI. Make `--json` explicit.
+
+**Catching every exception to print a tidy message.** It hides bugs. Catch the named ones; let the
+rest crash with a traceback.
+
+**`chmod` after writing a token file.** The file is readable by anyone until the `chmod` runs. Create
+it with `os.open(..., 0o600)`.
+
+→ [15-cli.md](15-cli.md)
+
+---
+
 ## The Twelve Non-Negotiables
 
 Everything above, compressed to what must always be true:

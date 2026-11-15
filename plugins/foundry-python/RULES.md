@@ -100,6 +100,7 @@ Read the relevant guide before writing code in that area.
 | [guides/12-tooling.md](guides/12-tooling.md) | Configuring ruff and pyright to enforce these rules |
 | [guides/13-http-clients.md](guides/13-http-clients.md) | Calling another service over HTTP — client structure, timeouts, retries |
 | [guides/14-sql-postgresql.md](guides/14-sql-postgresql.md) | Writing SQL against PostgreSQL — bind parameters, money, commits, upserts |
+| [guides/15-cli.md](guides/15-cli.md) | Building a command-line tool for people and agents — output, exit codes, credentials |
 
 ---
 
@@ -116,6 +117,7 @@ threshold — move off the default when a signal in the relevant guide says to, 
 | Background work | `BackgroundTasks` or an `asyncio` task | An orchestrator, then a broker — [guides/10-messaging.md](guides/10-messaging.md) |
 | Interfaces | `Protocol` | `ABC`, when the base carries shared code — [guides/02-solid.md](guides/02-solid.md) |
 | Data containers | `@dataclass` internally, Pydantic at boundaries | — |
+| Command-line tools | Typer | `argparse`, only where the tool must be standard library only — [guides/15-cli.md](guides/15-cli.md) |
 
 **Simpler is the default for a reason.** Do not introduce a repository, a bus, a container, or a
 broker without naming the specific signal that justifies it.

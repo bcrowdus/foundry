@@ -306,6 +306,17 @@ Apply it whenever writing SQL or schema. Put invariants in database constraints 
 the API only for better errors. Bind `Decimal` exactly, never as `float`, and never assume some
 other layer committed a write.
 
+#### [`15-cli.md`](../plugins/foundry-python/guides/15-cli.md)
+
+Defines command-line tools that people and agents both use: Typer commands that stay thin over a
+service, results on stdout and everything else on stderr, a `--json` option whose shape is a public
+interface, named exit codes mapped from domain exceptions in one place, no prompts an agent cannot
+answer, one composition root per run, OAuth tokens stored outside the project with owner-only
+permissions, and packaging through `[project.scripts]`.
+
+Apply it whenever a tool is run from a shell or by an agent. Never put a progress line on stdout,
+never take a secret as an option, and never choose the output format by checking for a terminal.
+
 ### 5.3 Rubrics
 
 | Document | Definition and use |
