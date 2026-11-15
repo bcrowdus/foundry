@@ -10,7 +10,7 @@ not in chat. Branch: `feature/foundry-reorganization`.
 | 01 | foundation | 51ec49d..eabf579 (this row recorded in the commit after) | PASS, every exit code 0; each new check shown failing and restored. Pasted under *Gate evidence*, stage 01 | 2 rounds: round 1 FAIL (1 blocking, 4 notes), round 2 PASS — `reviews/01-round-2.md` | 2026-11-15 |
 | 02 | baseline | 7730365 (this row recorded in the commit after) | Validation PASS, every exit code 0. Evals: every case ran; brain rc=0, python rc=1, sdlc rc=1, because 3 cases score 2 runs in 3 (recording, not passing, is the gate). Pasted under *Gate evidence*, stage 02 | 1 round: round 1 PASS (0 blocking, 5 notes, not acted on) — `reviews/02-round-1.md` | 2026-11-15 |
 | 03 | productivity | bf768d7..03c30ad (this row recorded in the commit after) | PASS, every exit code 0 except the lint on the known fault, which exits 1 and names each fault as the contract asks. Pasted under *Gate evidence*, stage 03 | 3 rounds: round 1 FAIL (1 blocking, 5 notes), rounds 2 and 3 PASS — `reviews/03-round-3.md`. 36628b4 and 03c30ad, Brinn's changes to `writing-rules.md`, came after round 3 and were shown to Brinn, not reviewed | 2026-11-15 |
-| 04 | brain | | | | |
+| 04 | brain | 9710255 (this row recorded in the commit after) | PASS, every exit code 0; all three eval cases 1.00 in every run, as at the baseline. Pasted under *Gate evidence*, stage 04 | | |
 | 05 | python | | | | |
 | 06 | sdlc | | | | |
 | 07 | release | | | | |
@@ -423,4 +423,34 @@ rc=1
 $ python3 plugins/foundry-productivity/tools/lint_text.py cadence.md; echo rc=$?
 cadence.md:1: 'cadence' is in the plain-word table; use the plain word
 rc=1
+```
+
+### Stage 04 — run 2026-11-15
+
+The eval line is the one Brinn decided for stage 02 (*Decisions*, 2026-11-15), not the contract's
+bare `claude plugin eval plugins/foundry-brain`. The `claude plugin validate` output, the eval's
+per-grader lines, and its progress lines are dropped. The full output is in
+`plugins/foundry-brain/evals/results/2026-11-15T14-18-47-225Z/`, which git ignores. The baseline
+(`plugins/foundry-brain/evals/BASELINE.md`) scored each case 1.00, 100%, 3 runs; so does this run.
+
+```text
+2026-11-15 09:18 EST
+2.1.311 (Claude Code)
+$ python3 scripts/validate_repo.py; echo rc=$?
+✔ repository structure checks passed
+rc=0
+$ for target in . plugins/*; do claude plugin validate "$target" --strict; echo "$target rc=$?"; done
+. rc=0
+plugins/foundry-brain rc=0
+plugins/foundry-productivity rc=0
+plugins/foundry-python rc=0
+plugins/foundry-sdlc rc=0
+$ claude plugin eval plugins/foundry-brain --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3; echo rc=$?
+
+CASE                          SCORE PASS% RUNS COST    NOTES
+brain-dump-private-note       1.00  100%  3    $0.42   
+init-brain-source-repo        1.00  100%  3    $0.83   
+query-brain-current-position  1.00  100%  3    $0.47   
+3 case(s) · 56s · $1.72
+rc=0
 ```
