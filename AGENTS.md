@@ -13,8 +13,12 @@ running skill. Anything a skill must read lives inside its own plugin.
 
 - **Keep ownership boundaries intact.** Each plugin's `RULES.md` owns its own domain.
   `shared/PRECEDENCE.md` arbitrates between plugins and adds no rules of its own — do not put plugin
-  rules there. **Edit `shared/PRECEDENCE.md`, never a plugin's copy**, then re-copy to all three;
-  `validate_repo.py` checks the copies are byte-identical.
+  rules there.
+- **A shared document is copied, never reached. Edit the source in `shared/`, never a copy**, then
+  re-copy it to every plugin that carries it. A plugin cannot read a sibling's file, so anything two
+  plugins both need is duplicated into each. `validate_repo.py` holds a table of each shared file
+  and the plugins that carry it, and fails when a copy is missing or differs from its source by a
+  single byte.
 - **`${CLAUDE_PLUGIN_ROOT}` is the plugin's own root, so reach content directly:**
   `${CLAUDE_PLUGIN_ROOT}/RULES.md` is now correct and means *this plugin's* ruleset. A component
   segment (`${CLAUDE_PLUGIN_ROOT}/brain/…`) is a defect — it points at a subdirectory that does not
@@ -33,12 +37,23 @@ running skill. Anything a skill must read lives inside its own plugin.
   | Tier | Files | The variable |
   |---|---|---|
   | **Adapter** — Claude Code specific | `*/skills/`, `*/agents/`, `.claude-plugin/` | Allowed, and usually required: a skill runs with the consuming project as its working directory, so it has no other way to name a framework file |
-  | **Portable** — any runtime, or copied into a project | `foundry-python/{guides,rubrics,templates}/`, `foundry-brain/{templates,migrations,prompts}/`, `foundry-sdlc/docs/`, `shared/PRECEDENCE.md`, each plugin's `RULES.md` | **Forbidden as a path.** Link with plugin-relative paths, which resolve under every delivery mechanism. `validate_repo.py` enforces this |
+  | **Portable** — any runtime, or copied into a project | Every plugin's `procedures/` and `PROCEDURES.md`, `foundry-python/{guides,rubrics,templates}/`, `foundry-brain/{templates,migrations,prompts}/`, `foundry-sdlc/docs/`, `shared/PRECEDENCE.md`, each plugin's `RULES.md` | **Forbidden as a path.** Link with plugin-relative paths, which resolve under every delivery mechanism. `validate_repo.py` enforces this |
 
   Naming the variable in a sentence to explain the Claude binding is fine anywhere; writing it as a
   *path* in a portable file is the defect. Where a portable document needs the install location,
   call it "the framework" and let the adapter layer supply the resolved path — the installed cache
   path contains the plugin version, so a baked absolute path breaks on the next upgrade.
+- **A skill's steps live in a procedure; the skill file only points at it.** Each plugin keeps one
+  file per procedure in its `procedures/` folder, and lists every procedure in its `PROCEDURES.md`
+  with one line on when to use it — another runtime has no `description` field to find a skill by,
+  so the index is how it finds one. An adapter file (a `SKILL.md` or an agent file) holds its
+  frontmatter settings and one line pointing at the procedure, and nothing else: no steps, no
+  rules, no examples. `validate_repo.py` checks this for each plugin listed as converted, and checks
+  that the procedure it points at exists.
+- **A procedure names the action, never the tool.** Write "start a reviewer in a fresh context",
+  not the name of a Claude Code tool or slash command. The adapter file's frontmatter settings, such as its `tools` list, are where the tool is chosen.
+  A procedure that names a tool runs only where that tool exists, which undoes the reason it was
+  moved out of the skill.
 - **Executable code may ship, under two constraints.** Foundry is mostly prompts and config, but a
   script runs under any agent runtime while a skill runs only under Claude Code — so for anything
   deterministic (rendering, validation), a script is the more portable artifact, not the compromise.

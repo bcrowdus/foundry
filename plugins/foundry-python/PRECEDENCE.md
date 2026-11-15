@@ -11,7 +11,9 @@ because a link that resolves from one copy's location would break from another's
 
 ## Precedence Chain (High to Low)
 
-1. **Project-level** — `CLAUDE.md` in the consuming project. Always wins.
+1. **Project-level** — `CLAUDE.md` in the consuming project, and the project's extension file for
+   each plugin it uses (see *Extending a plugin from the project*). Wins over everything below,
+   except that a locked rule cannot be replaced.
 2. **Plugin-level** — the `RULES.md` at the root of each plugin. These are the authoritative
    rulesets. Their rules are numbered and skills cite them by number.
 3. **Foundry-level** — this file. Applies **only** where two plugins disagree, or where a question
@@ -21,6 +23,46 @@ because a link that resolves from one copy's location would break from another's
 Foundry-level sits *below* plugin-level deliberately. A plugin ruleset is specific, numbered, and
 referenced by running skills; this file is general. A general statement must never override a
 specific rule that a skill reads by index.
+
+## Extending a plugin from the project
+
+A project adds to a plugin's rules, or replaces one of them, in a file of its own rather than in a
+section of its `CLAUDE.md`. Each plugin reads one such file, the **extension file**, named
+`<NAME>-RULES.md` for the plugin it extends:
+
+| Plugin | Extension file | Default location |
+| --- | --- | --- |
+| `foundry-brain` | `BRAIN-RULES.md` | the brain root |
+| `foundry-python` | `PYTHON-RULES.md` | the project root |
+| `foundry-sdlc` | `SDLC-RULES.md` | the project root |
+
+The project's `CLAUDE.md` declares where the file is; without a declaration the default above
+applies. The project owns the file, so it outlives a plugin upgrade.
+
+**Every procedure reads the plugin's own `RULES.md`, then the extension file.** Where the two
+conflict, the extension file wins, unless the rule is locked.
+
+**The file has two sections**, so a reader sees at once what was added and what was replaced:
+
+- `## Added` — rules the plugin does not have. They are numbered on their own, "Local rule 1",
+  "Local rule 2", never with the plugin's numbers, so a plugin can renumber its rules without
+  breaking a project.
+- `## Changed` — each entry names the plugin rule it replaces by number, says what replaces it, and
+  says why, with who decided and when. A replacement with no reason is a defect: the reason is what
+  lets the next person decide whether it still holds.
+
+**Locked rules.** Each plugin marks a small set of its own rules as locked — the rules that keep a
+project safe, such as one that keeps credentials out of a commit. They are listed in one place: a
+`## Locked rules` section in the plugin's `RULES.md`, holding a table with one row per rule, which
+names the rule by its number or heading and says why it is locked. An extension
+file may add to a locked rule, with a local rule that makes it stricter, but may never replace it.
+A `## Changed` entry that names a locked rule is refused: the plugin's validator rejects the file,
+and a procedure that meets one does not apply it and says so. The same holds for the project's
+`CLAUDE.md`: being project-level does not unlock a locked rule.
+
+**A project copy of a template replaces the plugin's.** Where a project keeps its own copy of a
+template, a page kind, or a list the plugin ships, the plugin uses the project's copy instead of
+its own, in full — the two are not merged.
 
 ## Reaching content, and what is out of reach
 
@@ -123,12 +165,15 @@ it records which kernel conventions that project's brain **data** follows, and i
 
 ## Project-level override
 
-A consuming project's `CLAUDE.md` outranks everything here. Record deliberate overrides and why
-they exist, per the mount contract in `foundry-sdlc`'s `docs/sdlc/mount-contract.md`.
+A consuming project's `CLAUDE.md` and its extension files outrank everything here, except a locked
+rule. Record deliberate overrides and why they exist: in the extension file's `## Changed` section
+for a plugin rule, and per the mount contract in `foundry-sdlc`'s `docs/sdlc/mount-contract.md` for
+anything else.
 
 ---
 
-**Precedence:** Project > Plugin > Foundry > Skill default.
+**Precedence:** Project > Plugin > Foundry > Skill default. A locked rule cannot be replaced from
+the project level.
 
 **This file's scope:** arbitration between plugins, and nothing else.
 
@@ -136,6 +181,7 @@ they exist, per the mount contract in `foundry-sdlc`'s `docs/sdlc/mount-contract
 
 | Date | Change |
 |---|---|
+| 2026-11-15 | Added the extension file to the project level: a project extends a plugin's rules in its own `<NAME>-RULES.md`, with `## Added` (local rules, numbered on their own) and `## Changed` (a replaced plugin rule, by number, with the reason), and a project copy of a template replaces the plugin's. Added locked rules, which a project may add to but never replace. Previously the project level was only `CLAUDE.md`, described as "Always wins", and the summary line read "Project > Plugin > Foundry > Skill default." with no exception. "Always wins" let a project switch off a safety rule; the extension file and the lock come from Foundry's reorganization plan of 2026-11-15. |
 | 2026-09-12 | `foundry-brain` rule 36 refined the same day it was written: an absent or empty `**Step order:**` now reads as *not yet assessed* — untrusted, but clearable by the digest — rather than as `reconstructed — unverified`, which only a human can clear. The earlier text said "An absent, empty, or unrecognised value is read as `reconstructed — unverified`", which collapsed two states with different owners: a page someone assessed and found unordered, and a page nobody had looked at. Measured on the first real run: after `upgrade-brain` all 12 slots in `brain-test` were empty and every one was labelled with the form only the human could clear, so the report asked for twelve confirmations where eleven needed only the next digest. `validate-brain` now counts the two states separately and never sums them; `review-brain` reports *not yet assessed* under `maintenance` rather than `needs human decision`. The three forms, the fail-closed default, and rule 36's reasoning are unchanged. |
 | 2026-09-12 | `foundry-brain` rule 36 changed mechanism: a `procedure`'s step-order provenance is now a required, closed-vocabulary `**Step order:**` slot with three forms, and absent, empty, or unrecognised is read as `reconstructed — unverified`. Previously rule 36 said only that a reconstructed order "is marked unverified under rule 9 and surfaced by `review-brain`" — it asked for a mark and had no way to notice the mark was missing, so absence was indistinguishable from a confirmed order, a reconstructed-and-unmarked order, and a question nobody had considered. `validate-brain` could flag only the procedures that *were* marked. Measured on two brains built from the same 23 captures: the upgraded one carried the mark on 0 of 14 procedures, the freshly digested one on 8 of 14. Rule 36's reasoning is unchanged; only its mechanism was wrong. Brain schema bumped 4 → 5 with `migrations/4-to-5.md` in the same change. A heuristic inferring reconstruction from a page's cited sources was considered and rejected: six procedures in the second brain legitimately state an order while citing voice transcripts, because the speaker narrated the work while performing it. |
 | 2026-09-12 | Foundry split from one plugin into three that install and version separately. Previously this file was `RULES.md` at the repository root, said every component was "one directory below the Foundry install root", and said "All three components version together. There is no per-component pinning." Both claims were true of the single plugin and are false now: each plugin is its own root, a sibling's files are unreachable, and each versions on its own. Sibling detection moved from a filesystem path test to the consuming project's `CLAUDE.md` declaration — the path test cannot work across isolated installs, and tested whether a plugin was installed rather than whether the project used it. |
