@@ -76,7 +76,12 @@ the plugin — see `PRECEDENCE.md`, Version Management. Bump it here and add a
     and nothing is ever merged into it (rule 33).
 12. **Structure earns its existence.** No new top-level folders or wiki subtrees until content has
     actually piled up there. Resist taxonomy-first organizing — a `projects/` folder is optional
-    for exactly this reason.
+    for exactly this reason. Once content *has* piled up — a manual of twenty chapters that already
+    has a table of contents, say — a subfolder of `wiki/` is the right home for it, and every walk
+    the digest and the validators make over `wiki/` is recursive, so a page at any depth is a
+    curated page like any other (rule 23). *(Amended 2026-10-31. Before this date rule 23 and the
+    digest prompt stated that every kind but `log` "lives flat in `wiki/`", which read as a
+    prohibition on subfolders this rule never intended.)*
 13. **Commit convention, where the brain is version-controlled.** Digests as `digest YYYY-MM-DD`,
     direct captures as `capture <topic>` — the consuming project's `CLAUDE.md` may add a prefix
     (e.g. `brain: digest YYYY-MM-DD`). A brain outside a git working tree is fully supported:
@@ -159,19 +164,22 @@ the plugin — see `PRECEDENCE.md`, Version Management. Bump it here and add a
     has at least one curated page** — derived, never hand-maintained, wholly rewritten each run
     like `gaps.md`. The names are fixed, not derived by adding an `s`: `topics.md`,
     `procedures.md`, `things.md`, `entities.md`, `systems.md`. Each entry carries the page's title,
-    a relative link, and its `also-called:` terms — which is what makes an index answer *"what is
+    a link relative to the index file — so a page in a `wiki/` subfolder (rule 12) is reached the
+    same way as one beside it — and its `also-called:` terms — which is what makes an index answer *"what is
     this called?"* and not merely *"what pages exist?"*. `log` is exempt: dated filenames in a
     dedicated folder already are an index, and there is no `logs.md`.
 
     **There is no page-count threshold, and its removal was deliberate.** An earlier version of this
     rule withheld an index until a kind reached eight pages, reasoning that below that "the folder
     listing is the index." That reasoning was borrowed from `log` — the one kind with a dedicated
-    folder, and the one kind already exempt. Every other kind lives flat in `wiki/`, mixed together,
-    with nothing in a filename marking its kind, so below a threshold there was never a weaker
+    folder, and the one kind already exempt. Every other kind lives in `wiki/` — flat by default, in
+    a subfolder where rule 12 allows one — mixed together with nothing in a filename marking its
+    kind, so below a threshold there was never a weaker
     index; there was none at all, and *"show me every external system this brain describes"* had no
     answer. Rule 12 governs folders and taxonomy, not derived files — `gaps.md` carries no threshold
     either, and nobody calls it taxonomy-first organizing. The digest already walks every curated
-    page each run to rebuild the gap sheet, so grouping that same walk by kind costs nothing.
+    page each run to rebuild the gap sheet, so grouping that same walk by kind costs nothing. That
+    walk is recursive: every page under `wiki/` at any depth is in it, and so in the indexes.
 
     Rule 8 binds an index like any other page, and a `handling-policy: restricted` page is listed by
     title alone — no aliases, because an alias is a name.
