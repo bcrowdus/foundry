@@ -38,7 +38,7 @@
       "name": "foundry-flow",
       "source": "./plugins/foundry-flow",
       "displayName": "Foundry Flow: The AI-Native Delivery Flow",
-      "description": "A six-stage delivery flow — Plan, Design, Build, Test, Deploy, Maintain — where each stage commits one file the next reads and a person approves at the points the work's tier keeps. An alternative to foundry-sdlc; a project uses one of the two."
+      "description": "A seven-stage delivery flow — Verify, Plan, Design, Build, Test, Deploy, Maintain — where each stage commits one file the next reads and a person approves at the points the work's tier keeps. An alternative to foundry-sdlc; a project uses one of the two."
     }
   ]
 }

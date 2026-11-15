@@ -160,6 +160,11 @@ project.
 
 ## The stages, as the plugin runs them
 
+**Changed 2026-11-15, in the flow run's stage 02:** a stage 00, Verify, now runs before Plan: an
+agent reproduces a bug or shows a feature absent and checks for conflicts, and its verdict sends the
+run on, closes it, parks it, or asks. The table below starts at Plan, as written. See
+`flow-run/RUN.md`, *Stage 02 decisions*.
+
 Each row is one stage. "Who approves" uses the playbook's roles; a small team maps several roles
 to one person (in reo: Vicki is product owner and release manager; Brinn is engineer and code
 owner).

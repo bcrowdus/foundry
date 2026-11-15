@@ -2,7 +2,7 @@
   "name": "foundry-flow",
   "displayName": "Foundry Flow: The AI-Native Delivery Flow",
   "version": "0.1.0",
-  "description": "A delivery flow in six stages — Plan, Design, Build, Test, Deploy, Maintain — where each stage commits one file the next stage reads, a person approves at the points the work's tier keeps, and guardrails run as hooks. An alternative to foundry-sdlc: a project uses one of the two. Installs and versions independently of the other Foundry plugins.",
+  "description": "A delivery flow in seven stages — Verify, Plan, Design, Build, Test, Deploy, Maintain — where each stage commits one file the next stage reads, a person approves at the points the work's tier keeps, and guardrails run as hooks. An alternative to foundry-sdlc: a project uses one of the two. Installs and versions independently of the other Foundry plugins.",
   "author": {
     "name": "Brinn Crowdus",
     "email": "brinn@crowdus.com"

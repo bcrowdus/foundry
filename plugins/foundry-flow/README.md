@@ -1,10 +1,11 @@
 # foundry-flow
 
-A delivery flow in six stages, taken from Anthropic's *AI-Native SDLC Playbook*: Plan, Design,
-Build, Test, Deploy and Maintain. Each stage reads the file the stage before it committed, does one
-job, and commits one file of its own: `intent.md`, `spec.md`, `plan.md`, `evidence.md`,
-`review.md`, and in Maintain the next `intent.md`. The chain of commits is the record of who asked
-for what, what the agent produced, and who approved it.
+A delivery flow taken from Anthropic's *AI-Native SDLC Playbook*: Plan, Design, Build, Test,
+Deploy and Maintain, after a Verify stage that checks a request is real before it is planned. Each
+stage reads the file the stage before it committed, does one job, and commits one file of its own:
+`verify.md`, `intent.md`, `spec.md`, `plan.md`, `evidence.md`, `review.md`, and in Maintain the
+next `intent.md`. The chain of commits is the record of who asked for what, what the agent produced,
+and who approved it.
 
 A person approves only at the points the work's tier keeps. A small change stops twice: the release
 manager before production, and the technical lead at the merge. Larger or riskier work adds the

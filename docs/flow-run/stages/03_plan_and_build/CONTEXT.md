@@ -22,9 +22,11 @@ One job: the first and third stages of the flow as skills and agents — `captur
    is used it goes through the writer and checker: foundry-productivity's, where
    the project declares it, else this plugin's own copies of the writing rules. This replaces the
    Story Editor role.
-2. **`plan-build` and `developer`.** Plan first: write `plan.md` from the template. On an L or
-   High-risk feature, stop until the run's `RUN.md` holds Brinn's plan approval line; on S and M,
-   go straight on to the build (`RUN.md` *Decisions*, who stops the flow). Build test first: commit the test alone, then the change, staging by
+2. **`plan-build` and `developer`.** Plan first: write `plan.md` from the template, with
+   its `## Summary` for Brinn (rule 11). On an M, L or High-risk feature, stop until the run's
+   `RUN.md` holds Brinn's plan approval line; on S, go straight on to the build (`RUN.md` *Stage 02
+   decisions*). (Corrected 2026-11-15, at stage 02: this said the plan stop was on L and High-risk
+   only, and S and M went straight on.) Build test first: commit the test alone, then the change, staging by
    explicit path. foundry-sdlc's Developer rules (no scope growth, no weakened check) come over.
 3. **The agents** are ready-made files in `agents/` (`RUN.md` *Decisions*), each a pointer to its
    procedure, with its stage skill preloaded and `Skill` denied.

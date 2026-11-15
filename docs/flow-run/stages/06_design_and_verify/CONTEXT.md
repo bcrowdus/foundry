@@ -1,7 +1,8 @@
 # 06_design_and_verify — the design stage, the checking agent, and two more hooks
 
 One job: phase 2 of the build order — `design-spec` with `designer`, `verify-change` with
-`verifier`, and the `lock-tests` and `plan-sync` hooks.
+`verifier`, `verify-request` with `request-verifier` (stage 00, added 2026-11-15), and the
+`lock-tests` and `plan-sync` hooks.
 
 ## Inputs
 
@@ -20,7 +21,9 @@ One job: phase 2 of the build order — `design-spec` with `designer`, `verify-c
    with how it will be verified and whether it is objective or product judgement, out of scope,
    design, risk classification by the Normal / High-risk test, areas of concern. Sets the tier from
    the triage rubric and records it, with the reason, in the run's `RUN.md`; when unsure between
-   two tiers it picks the higher. On M, L and High-risk it stops for Brinn's spec approval line.
+   two tiers it picks the higher. It does not stop: the spec is no approval stop at any tier
+   (corrected 2026-11-15, at stage 02: this said "On M, L and High-risk it stops for Brinn's spec
+   approval line"; `RUN.md` *Stage 02 decisions*).
    The Story goes through the writer and checker, as in stage 03. Where the project declares `## Python Standards`, the procedure runs
    foundry-python's `architect-feature`, so `spec.md` gains the blueprint and a Layer 3 rubric;
    where it does not, it says so and goes on.
@@ -28,12 +31,19 @@ One job: phase 2 of the build order — `design-spec` with `designer`, `verify-c
    fixes nothing. Writes `evidence.md`: each acceptance criterion, what was run, what was seen, and
    each finding marked observed, reproduced or reasoned. A product-judgement criterion is listed for
    the product owner's production stop, never certified. foundry-sdlc's QA role merges in here.
-3. **`lock-tests`**: during a bug fix, an edit to a test file asks first rather than blocking, as
+3. **`verify-request` and `request-verifier`** (added 2026-11-15 at stage 02, `RUN.md` *Stage 02
+   decisions*). Stage 00 Verify, from `docs/stages/00-verify.md`: in a context that did not write
+   the request, reproduce the bug or show the feature absent, look for conflicts with open runs,
+   write `00_verify/verify.md` with its verdict, and route it. Copy the shape of
+   `../dts7x-tooling/issues/stages/01_verify/CONTEXT.md` and `02_triage/CONTEXT.md`, nothing
+   specific to that project. Its eval: a request for a feature that already exists is closed with
+   its evidence, and a bug that reproduces goes on to Plan.
+4. **`lock-tests`**: during a bug fix, an edit to a test file asks first rather than blocking, as
    dts7x's hook does. **`plan-sync`**: warns when the change touches a file `plan.md` does not list.
    Both follow stage 04's pattern: a script, three entry points, and the never-block-on-bad-input
    rule.
-4. **`init-feature-run`** offers the two new hooks; `PROCEDURES.md` lists the two new procedures.
-5. **Evals**: `designer` keeps every criterion with its verification and classifies a planted
+5. **`init-feature-run`** offers the two new hooks; `PROCEDURES.md` lists the three new procedures.
+6. **Evals**: `designer` keeps every criterion with its verification and classifies a planted
    High-risk change as High-risk; `verifier` writes `evidence.md`, edits no file under the source
    folder, and routes a product-judgement criterion. Update `evals/BASELINE.md`.
 

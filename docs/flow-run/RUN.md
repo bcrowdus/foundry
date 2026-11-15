@@ -140,6 +140,18 @@ Design, Build, Test and Deploy stage documents, `README.md` and the `FLOW-RULES.
   with the context the agent would otherwise assume, so the rule says that rather than the words
   about grammar, which the humanizer and the plain-language standard would fight.
 - **Each stage names its agent** in the router and its contract. (Brinn)
+- **A stage 00, Verify, before Plan.** (Brinn; the shape from dts7x-tooling, on the builder's
+  recommendation) The playbook starts at Plan. Brinn's work flow has a triage stage first, and
+  dts7x-tooling runs `01_verify` and `02_triage` before any plan. The `request-verifier` agent, in a
+  fresh context, reproduces a bug or shows a feature absent and looks for conflicts with open runs,
+  writing `00_verify/verify.md` with a verdict: proceed (on to Plan), closed (not a bug, already
+  exists, already fixed; read afterwards, nothing waits), parked (shown only by reading), or needs a
+  decision (a decision request). Starting the run is the person's "wanted now" decision, so Verify
+  has no stop of its own. The builder first recommended a stop on every request and Brinn agreed;
+  after reading dts7x, where *Reported* cards wait and verify and triage then run straight on to
+  the plan, both changed to this. The tier is still set at Design. Stage 02 writes the stage
+  document and the contract template; stage 06 builds `verify-request` and `request-verifier`
+  (its contract amended). The name `triage` stays with the tier rubric.
 
 ## Found along the way
 
