@@ -12,7 +12,7 @@ not in chat. Branch: `feature/foundry-reorganization`.
 | 03 | productivity | bf768d7..03c30ad (this row recorded in the commit after) | PASS, every exit code 0 except the lint on the known fault, which exits 1 and names each fault as the contract asks. Pasted under *Gate evidence*, stage 03 | 3 rounds: round 1 FAIL (1 blocking, 5 notes), rounds 2 and 3 PASS — `reviews/03-round-3.md`. 36628b4 and 03c30ad, Brinn's changes to `writing-rules.md`, came after round 3 and were shown to Brinn, not reviewed | 2026-11-15 |
 | 04 | brain | 9710255 (this row recorded in the commit after) | PASS, every exit code 0; all three eval cases 1.00 in every run, as at the baseline. Pasted under *Gate evidence*, stage 04 | 1 round: round 1 PASS (0 blocking, 6 notes; the open ones gathered under *Found along the way*) — `reviews/04-round-1.md`. The reviewer's own eval run was refused by its permission mode; Brinn ran it there, 3 of 3 cases 1.00 | 2026-11-15 |
 | 05 | python | aec26a9 (this row recorded in the commit after) | Validation PASS, every exit code 0. Evals: rc=1, every case as at the baseline (1.00, 1.00, 0.96; `init-standards-src-layout` misses the same grader in one run of three). Pasted under *Gate evidence*, stage 05 | 2 rounds: round 1 FAIL (1 blocking, 4 notes), round 2 PASS — `reviews/05-round-2.md`. The fix was c8744d4. Two of round 1's notes were fixed after round 2, on Brinn's choice, and were shown to Brinn, not reviewed; the other two are under *Found along the way* | 2026-11-15 |
-| 06 | sdlc | 44fe738 (this row recorded in the commit after) | PASS, every exit code 0; all three eval cases 1.00 in every run, against a baseline of 1.00, 0.93 and 0.93; one rendered agent has no `{% %}` marker. Pasted under *Gate evidence*, stage 06 | | |
+| 06 | sdlc | 44fe738 (this row recorded in the commit after) | PASS, every exit code 0; all three eval cases 1.00 in every run, against a baseline of 1.00, 0.93 and 0.93; one rendered agent has no `{% %}` marker. Pasted under *Gate evidence*, stage 06 | 3 rounds: round 1 FAIL (2 blocking, 3 notes), rounds 2 and 3 PASS — `reviews/06-round-3.md`. The fix was 02e8e4e; notes 3 and 5 were fixed in d05dfde on Brinn's request and reviewed in round 3. One of the reviewer's eval runs scored `story-editor` at 0.87, accepted by Brinn as variation (*Found along the way*) | 2026-11-15 |
 | 07 | release | | | | |
 
 *Gate*: PASS or FAIL, with the commands' exit codes. *Review*: rounds run and the last verdict, with
@@ -239,6 +239,18 @@ Things outside a stage's job, for Brinn to decide on.
   template grants `Read`, and the pointer's path is filled in inside preloaded skill text
   (`plugins/foundry-sdlc/MECHANICS.md`). Not tested on a live generated agent; the evals call the
   skills directly.
+- 2026-11-15 (stage 06) — The sdlc evals ran four times on this stage's files. Three runs scored
+  1.00 on every case; the reviewer's second run in round 2 scored 0.93, 1.00 and 0.87, below the
+  baseline's 0.93 for `story-editor-keeps-criteria`. Its two missed runs failed only
+  `story-returned`, the grader that wants a heading starting "Story" (the stage 02 review note
+  above); both kept the criteria and the plan word for word. Across the four runs, 10 of 12
+  `story-editor` runs passed every grader, against 2 of 3 at the baseline. The harness deletes a
+  run's reply, so whether the replies lacked the heading could not be checked. Brinn accepted it as
+  run-to-run variation, not a regression (2026-11-15).
+- 2026-11-15 (stage 06) — `procedures/init-foundry.md:100` keeps `/create-agent <role> <stack>`
+  inside the block it writes into the project's `CLAUDE.md`. The builder left it because only
+  Claude Code reads that file, so the slash command is right there; the reviewer raised it after
+  round 2 as a question for Brinn, not a finding. Brinn: leave it (2026-11-15).
 
 ### Open review notes, gathered at stage 04's approval (2026-11-15, on Brinn's request)
 
