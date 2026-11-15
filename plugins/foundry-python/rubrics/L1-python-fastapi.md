@@ -152,7 +152,7 @@ consuming project's `CLAUDE.md`, defaulting to 80%, enforced in the mechanical g
 **L1-16 — No `print()`.** Decided from ruff's output — the `T20` rules are selected in the gate
 config, with no exemption. An executable script entry point that legitimately prints declares a
 `per-file-ignores` entry for `T20` naming that file, which makes the exemption reviewable in the
-committed config rather than asserted in prose. The logger and formatting obligations are **L1-28**.
+committed config rather than stated in words only. The logger and formatting obligations are **L1-28**.
 
 > **Corrected 2026-08-23.** This item read *"prohibited outside executable script entry points"*
 > while the shipped ruff config selects `T20` everywhere. The mismatch ran the safe direction — the

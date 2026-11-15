@@ -33,7 +33,7 @@ what it should suggest and shrugs at what it should block.
 | **Asks** | "Should this change be improved?" | "Does this violate a rule already agreed to?" |
 | **Governed by** | [guides/11-code-review.md](guides/11-code-review.md) | [rubrics/](rubrics/) |
 | **Voice** | Suggest, never mandate. Always a "Looks Good" section | Pass/Fail per item. No diplomacy, no style feedback |
-| **Output** | Prose, grouped correctness → design → style → optional | A compliance table, plus adversarial critique |
+| **Output** | Suggestions in sentences, grouped correctness → design → style → optional | A compliance table, plus adversarial critique |
 | **May say "leave this as-is"** | Yes — often | Never |
 
 They do not conflict, because they grade different things. Advisory review weighs a tradeoff the
