@@ -50,6 +50,31 @@ stay in the plugin, where one update reaches every project.
    report each difference from the template rather than silently overwriting — an existing `ruff`
    select list is a decision someone made.
 
+   **Replace every line the template marks `PATH` with what step 2 detected.** The template names
+   an example layout — a package folder `app` at the root — and a project rarely matches it. A
+   pyright `include` naming a folder that does not exist checks nothing, and nothing reports it, so
+   a copied example path produces a gate that passes while checking nothing.
+
+   | Setting | Gets | Package at the root (`app/`) | `src` layout (`src/ops/`) |
+   |---|---|---|---|
+   | ruff `src` | The folders imports are resolved from | `["app", "tests"]` | `["src", "tests"]` |
+   | ruff isort `known-first-party` | The package name — what follows `import` | `["app"]` | `["ops"]` |
+   | pyright `include` | Exactly the folders the gate checks | `["app", "tests"]` | `["src/ops", "tests"]` |
+   | pytest `testpaths` | The test folder | `["tests"]` | `["tests"]` |
+   | The `alembic/versions` entries in ruff and pyright | Kept only where `alembic/` exists | — | — |
+
+   **Where the repository holds Python outside the detected source and test folders**, leave it
+   out of `include` rather than widening the gate to cover it, and report how many files that is
+   and where. Bringing existing code under the gate is the staged adoption in
+   [${CLAUDE_PLUGIN_ROOT}/guides/12-tooling.md](${CLAUDE_PLUGIN_ROOT}/guides/12-tooling.md), not
+   part of initializing.
+
+   **If a source or test folder could not be detected, stop before merging** and say which one.
+   Do not fall back to the template's `app`.
+
+   After merging, confirm every path in pyright `include`, ruff `src`, and pytest `testpaths`
+   exists, and that no `PATH` comment is left in the project's `pyproject.toml`.
+
 4. **Create `rubrics/` and `rubrics/L3/`.** Do not create an L2 file: rubric layers earn their
    existence from real findings, and an empty L2 file invites speculative items that
    [`promote-finding`](../promote-finding/SKILL.md) exists to prevent.
@@ -68,6 +93,8 @@ stay in the plugin, where one update reaches every project.
    declaration, and what comes next — design with
    [`architect-feature`](../architect-feature/SKILL.md), grade with
    [`rubric-audit`](../rubric-audit/SKILL.md).
+
+   List every path written into the tool settings, and any Python left outside them.
 
    **Where any step 2 prerequisite is missing, say the gate cannot run yet, and list what is
    missing before you say what comes next.** Writing the declaration is not the same as having a

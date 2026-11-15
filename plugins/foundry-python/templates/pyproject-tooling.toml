@@ -6,6 +6,11 @@
 #
 # Pin the tool versions in your dev dependencies:
 #   ruff, pyright, pytest, pytest-asyncio, pytest-mock, pytest-cov
+#
+# Every line marked "PATH" below names this template's example layout: a package
+# folder called `app` at the repository root, and tests in `tests`. Replace each
+# one with your project's real folders and package name before relying on the
+# gate. A folder that does not exist is never checked, and nothing reports it.
 
 # ---------------------------------------------------------------------------
 # ruff — formatting and linting
@@ -14,7 +19,7 @@
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["app", "tests"]
+src = ["app", "tests"]                  # PATH: folders imports are resolved from
 
 [tool.ruff.lint]
 select = [
@@ -66,7 +71,7 @@ ignore = [
 # An executable entry point that legitimately prints declares itself here, so L1-16's exemption
 # lives in the config the audit reads rather than in wording it is forbidden to interpret.
 # "src/**/cli.py" = ["T20"]
-"alembic/versions/*.py" = ["ALL"]     # generated code
+"alembic/versions/*.py" = ["ALL"]     # generated code; PATH: remove if there is no alembic/
 
 [tool.ruff.lint.pylint]
 max-args = 5          # guide 01 targets 2; 5 is the hard failure line
@@ -79,7 +84,7 @@ max-complexity = 10
 ban-relative-imports = "all"
 
 [tool.ruff.lint.isort]
-known-first-party = ["app"]
+known-first-party = ["app"]             # PATH: your package name, not its folder
 
 [tool.ruff.format]
 docstring-code-format = true
@@ -89,8 +94,8 @@ docstring-code-format = true
 # ---------------------------------------------------------------------------
 
 [tool.pyright]
-include = ["app", "tests"]
-exclude = ["**/__pycache__", "**/.venv", "alembic/versions"]
+include = ["app", "tests"]              # PATH: exactly the folders the gate checks
+exclude = ["**/__pycache__", "**/.venv", "alembic/versions"]   # PATH: remove alembic/ if absent
 typeCheckingMode = "strict"     # set explicitly; the default changes between releases
 pythonVersion = "3.12"
 reportMissingImports = true
@@ -118,7 +123,7 @@ reportMissingTypeStubs = false
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"           # async tests run without a per-test marker
-testpaths = ["tests"]
+testpaths = ["tests"]                   # PATH: your test folder
 addopts = "--strict-markers"
 markers = [
     "integration: hits real infrastructure (database, network)",
