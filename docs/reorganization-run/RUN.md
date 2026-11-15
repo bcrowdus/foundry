@@ -8,7 +8,7 @@ not in chat. Branch: `feature/foundry-reorganization`.
 | # | Stage | Commits (first..last) | Gate | Review | Approved |
 |---|---|---|---|---|---|
 | 01 | foundation | 51ec49d..eabf579 (this row recorded in the commit after) | PASS, every exit code 0; each new check shown failing and restored. Pasted under *Gate evidence*, stage 01 | 2 rounds: round 1 FAIL (1 blocking, 4 notes), round 2 PASS — `reviews/01-round-2.md` | 2026-11-15 |
-| 02 | baseline | 7730365 (this row recorded in the commit after) | Validation PASS, every exit code 0. Evals: every case ran; brain rc=0, python rc=1, sdlc rc=1, because 3 cases score 2 runs in 3 (recording, not passing, is the gate). Pasted under *Gate evidence*, stage 02 | | |
+| 02 | baseline | 7730365 (this row recorded in the commit after) | Validation PASS, every exit code 0. Evals: every case ran; brain rc=0, python rc=1, sdlc rc=1, because 3 cases score 2 runs in 3 (recording, not passing, is the gate). Pasted under *Gate evidence*, stage 02 | 1 round: round 1 PASS (0 blocking, 5 notes, not acted on) — `reviews/02-round-1.md` | 2026-11-15 |
 | 03 | productivity | | | | |
 | 04 | brain | | | | |
 | 05 | python | | | | |
