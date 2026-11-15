@@ -37,7 +37,13 @@ The default is **Normal** work. High-risk describes an agent action or decision 
 
 **When the Story needs refinement:**
 
-- [plain-language.md](docs/sdlc/plain-language.md) — Standards for clear, reader-facing issue text
+- [plain-language.md](plain-language.md) — Standards for clear, reader-facing issue text
+- [writing-rules.md](writing-rules.md) and [humanizer.md](humanizer.md) — the writing rules and
+  patterns `story-editor` applies
+
+These three are shared documents: their home is `foundry-productivity`, and this plugin carries a
+byte-identical copy of each, so it needs no other plugin installed. Where the project has a
+`WRITING-RULES.md`, `story-editor` reads it first.
 
 **Quick lookup by concern:**
 
@@ -45,9 +51,26 @@ The default is **Normal** work. High-risk describes an agent action or decision 
 |---|---|
 | [agentic-flow.md](docs/sdlc/agentic-flow.md) | Board stages, role handoffs, and the Product Owner exception path |
 | [work-items.md](docs/sdlc/work-items.md) | The Architect's issue packet, plain-English story, scope, and acceptance criteria |
-| [plain-language.md](docs/sdlc/plain-language.md) | The Story Editor's standard for readable Product Owner-facing issue text |
+| [plain-language.md](plain-language.md) | The Story Editor's standard for readable Product Owner-facing issue text |
 | [quality-and-risk.md](docs/sdlc/quality-and-risk.md) | Self-check, code review, QA, completion evidence, and High-risk gates |
 | [agent-roles/](docs/sdlc/agent-roles/) | Small, tool-agnostic role templates for the agents in this flow |
+| [PROCEDURES.md](PROCEDURES.md) | Every skill's steps, one file each in [procedures/](procedures/), with one line on when to use each |
+| [RULES.md](RULES.md) | This plugin's rules, and its locked rules |
+
+## Procedures
+
+Each skill's steps live in [procedures/](procedures/), one file per skill, listed in
+[PROCEDURES.md](PROCEDURES.md). A `SKILL.md` holds only its settings and one line pointing at its
+procedure. The procedures name the action, not a Claude Code tool, so a runtime that is not Claude
+Code can follow them from the index.
+
+## The project's own rules
+
+A project adds to [RULES.md](RULES.md), or replaces one of its rules, in `SDLC-RULES.md` at the
+project root, from [the template](templates/SDLC-RULES.md): new rules under `## Added`, replaced
+ones under `## Changed` with the reason. Two rules are locked and may be made stricter but never
+replaced: *Commit only what the work item owns*, and section 3, *High-risk*. `foundry-doctor`
+reports a `## Changed` entry that names one.
 
 ## Keep the board small
 

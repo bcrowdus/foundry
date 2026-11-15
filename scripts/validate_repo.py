@@ -19,10 +19,10 @@ ROOT = Path(__file__).resolve().parent.parent
 MARKETPLACE_JSON = ROOT / ".claude-plugin" / "marketplace.json"
 MANIFEST_JSON = ROOT / ".claude-plugin" / "manifest.json"
 
-# Foundry ships as three plugins out of one repository. Each installs as an isolated copy of its
+# Foundry ships as four plugins out of one repository. Each installs as an isolated copy of its
 # own directory, so every path below is relative to a *plugin* root, never the repository root.
 PLUGINS_DIR = ROOT / "plugins"
-PLUGIN_NAMES = ("foundry-brain", "foundry-python", "foundry-sdlc")
+PLUGIN_NAMES = ("foundry-brain", "foundry-python", "foundry-sdlc", "foundry-productivity")
 SDLC = PLUGINS_DIR / "foundry-sdlc"
 PYTHON = PLUGINS_DIR / "foundry-python"
 BRAIN = PLUGINS_DIR / "foundry-brain"
@@ -34,10 +34,24 @@ CONTRACT_TOOL = SDLC / "tools" / "validate_task_contract.py"
 RENDERER = TEMPLATE_DIR.parent / "scripts" / "render_agent.py"
 EXPECTED_ROLES = 5
 
-# The shared precedence document. Each plugin carries a byte-identical copy because a repository-root
-# file is unreachable from inside an installed plugin; `shared/` is the source of truth.
-PRECEDENCE_SOURCE = ROOT / "shared" / "PRECEDENCE.md"
-PRECEDENCE_COPIES = tuple(PLUGINS_DIR / name / "PRECEDENCE.md" for name in PLUGIN_NAMES)
+# Shared documents. A repository-root file is unreachable from inside an installed plugin, so each
+# plugin that needs one carries a byte-identical copy at its own root; `shared/` is the source of
+# truth. One row per file: its name in `shared/`, then the plugins that carry it. Later files go to
+# some plugins and not others, which is why this is a table and not a single constant.
+SHARED_DIR = ROOT / "shared"
+SHARED_COPIES: dict[str, tuple[str, ...]] = {
+    "PRECEDENCE.md": PLUGIN_NAMES,
+    "plain-language.md": ("foundry-productivity", "foundry-sdlc"),
+    "writing-rules.md": ("foundry-productivity", "foundry-sdlc"),
+    "humanizer.md": ("foundry-productivity", "foundry-sdlc"),
+}
+
+# Plugins whose skills and agents have moved their steps into `procedures/`. In one of these, an
+# adapter file (a SKILL.md or an agent file) holds frontmatter and a single pointer line and nothing
+# else. A plugin joins this list in the change that converts it, never before.
+CONVERTED_PLUGINS: tuple[str, ...] = (
+    "foundry-productivity", "foundry-brain", "foundry-python", "foundry-sdlc",
+)
 
 # marketplace.json accepts these at the top level; anything else is ignored at load time and
 # is reported as a warning by `claude plugin validate --strict`. `renames` redirects an old plugin
@@ -403,17 +417,22 @@ PORTABLE_DIRS = (
     "plugins/foundry-brain/migrations",
     "plugins/foundry-brain/prompts",
     "plugins/foundry-sdlc/docs",
+    "plugins/foundry-productivity/templates",
 )
 
 # The rulesets are portable too — another runtime consuming Foundry reads the precedence chain and
 # each plugin's rules. They are files rather than a directory, and they carry one exemption.
-# The precedence document is listed at its source only; the per-plugin copies are asserted
-# byte-identical to it, so checking one checks all four.
+# Each shared document is listed at its source only; the per-plugin copies are asserted
+# byte-identical to it, so checking the source checks every copy.
 PORTABLE_FILES = (
     "shared/PRECEDENCE.md",
+    "shared/plain-language.md",
+    "shared/writing-rules.md",
+    "shared/humanizer.md",
     "plugins/foundry-brain/RULES.md",
     "plugins/foundry-python/RULES.md",
     "plugins/foundry-sdlc/RULES.md",
+    "plugins/foundry-productivity/RULES.md",
 )
 
 # A change log records what was true, including a defect specific to one runtime. Rewriting history
@@ -470,6 +489,13 @@ def check_portability() -> None:
             fail(f"{name}: declared portable but does not exist")
         else:
             portable.append(path)
+    # Every plugin's procedures and their index are portable. They arrive plugin by plugin, so
+    # their absence is not a failure; the adapter check fails a converted plugin that lacks them.
+    for plugin_name in PLUGIN_NAMES:
+        base = PLUGINS_DIR / plugin_name
+        portable.extend(sorted((base / "procedures").rglob("*.md")))
+        if (base / "PROCEDURES.md").is_file():
+            portable.append(base / "PROCEDURES.md")
 
     for md in portable:
         for target in set(PLUGIN_ROOT_RE.findall(_before_history(md.read_text()))):
@@ -509,11 +535,12 @@ DISCLAIMS_COMMIT = ("do not commit", "does not commit", "never commit", "do not 
 DISCLAIMER_EXCEPTIONS = ("unless asked", "if asked", "asks to commit", "asks you to commit")
 # Files reviewed and confirmed not to commit, where the wording does not match either pattern.
 COMMIT_EXEMPT = {
-    "plugins/foundry-brain/skills/review-brain/SKILL.md": "read-only; states it never commits",
-    "plugins/foundry-brain/skills/validate-brain/SKILL.md": "read-only preflight; states it never commits",
-    "plugins/foundry-brain/skills/query-brain/SKILL.md": "read-only; mentions the archive, does not write",
-    "plugins/foundry-sdlc/skills/foundry-doctor/SKILL.md": "read-only; 'commit' appears as a noun in its findings",
-    "plugins/foundry-python/agents/python-auditor.md": "states 'Never commit, push, or open a pull request'",
+    "plugins/foundry-brain/procedures/review-brain.md": "read-only; states it never commits",
+    "plugins/foundry-brain/procedures/validate-brain.md": "read-only preflight; states it never commits",
+    "plugins/foundry-brain/skills/validate-brain/SKILL.md": "a pointer; 'commit' is in its description, 'before review or commit'",
+    "plugins/foundry-brain/procedures/query-brain.md": "read-only; mentions the archive, does not write",
+    "plugins/foundry-sdlc/procedures/foundry-doctor.md": "read-only; 'commit' appears as a noun in its findings",
+    "plugins/foundry-python/procedures/python-auditor.md": "states 'Never commit, push, or open a pull request'",
 }
 
 
@@ -543,6 +570,8 @@ def check_commit_scope() -> None:
             continue
         agent_facing.extend(sorted(base.glob("skills/*/SKILL.md")))
         agent_facing.extend(sorted((base / "prompts").glob("*.md")))
+        # A converted plugin's steps live in its procedures, so its commit instructions do too.
+        agent_facing.extend(sorted((base / "procedures").glob("*.md")))
         agent_facing.extend(sorted((base / "agents").glob("*.md")))
 
     for md in agent_facing:
@@ -657,21 +686,21 @@ def check_relative_links() -> None:
 
 BRAIN_RULES = BRAIN / "RULES.md"
 
-# The digest and the archive move are described in two places each — a skill and a prompt. Both
+# The digest and the archive move are described in two places each — a procedure and a prompt. Both
 # have to carry the invariant, because either one alone is a convention only one side implements.
-DIGEST_SURFACES = (BRAIN / "prompts" / "digest.md", BRAIN / "skills" / "digest-brain" / "SKILL.md")
+DIGEST_SURFACES = (BRAIN / "prompts" / "digest.md", BRAIN / "procedures" / "digest-brain.md")
 
-# Every skill that writes a dated capture into raw/. A name allocated against raw/ alone can
+# Every procedure that writes a dated capture into raw/. A name allocated against raw/ alone can
 # collide with an already-archived capture, and the next archive move would overwrite it.
 RAW_WRITERS = tuple(
-    BRAIN / "skills" / name / "SKILL.md"
+    BRAIN / "procedures" / f"{name}.md"
     for name in ("brain-dump", "interview-brain", "consult-brain", "absorb-projects")
 )
 
-# Skills that copy a file in under its own name. That path is more dangerous than a dated
+# Procedures that copy a file in under its own name. That path is more dangerous than a dated
 # capture: the file it would overwrite may not have been digested, so nothing has read it.
 ATTACHMENT_WRITERS = tuple(
-    BRAIN / "skills" / name / "SKILL.md" for name in ("brain-dump", "interview-brain")
+    BRAIN / "procedures" / f"{name}.md" for name in ("brain-dump", "interview-brain")
 )
 
 # Standardized sentinel phrases. They are deliberately fixed wording so they can be checked;
@@ -751,7 +780,7 @@ def check_brain_invariants() -> None:
             )
 
     # 4. query-brain is read-only. It may name a proposal; it may never write one.
-    query = BRAIN / "skills" / "query-brain" / "SKILL.md"
+    query = BRAIN / "procedures" / "query-brain.md"
     query_text = query.read_text()
     if "Read-only." not in flat(query_text):
         fail(f"{query.relative_to(ROOT)}: no longer states its read-only contract")
@@ -819,20 +848,120 @@ def check_plugin_isolation() -> None:
                         "it resolves in this repository and breaks in an installed plugin"
                     )
 
-    # The shared precedence document: one source, three copies, byte-identical. A drifted copy means
-    # two plugins arbitrating between themselves under different rules.
-    if not PRECEDENCE_SOURCE.is_file():
-        fail("shared/PRECEDENCE.md: missing — it is the source of every plugin's copy")
-        return
-    expected = PRECEDENCE_SOURCE.read_bytes()
-    for copy in PRECEDENCE_COPIES:
-        if not copy.is_file():
-            fail(f"{copy.relative_to(ROOT)}: missing — copy it from shared/PRECEDENCE.md")
-        elif copy.read_bytes() != expected:
-            fail(
-                f"{copy.relative_to(ROOT)}: differs from shared/PRECEDENCE.md — edit the source "
-                "and re-copy, never the copy"
-            )
+    # Shared documents: one source, a byte-identical copy in each plugin that carries it. A drifted
+    # copy means two plugins working under different versions of the same text.
+    for name, carriers in SHARED_COPIES.items():
+        source = SHARED_DIR / name
+        if not source.is_file():
+            fail(f"shared/{name}: missing — it is the source of every plugin's copy")
+            continue
+        expected = source.read_bytes()
+        for plugin_name in carriers:
+            copy = PLUGINS_DIR / plugin_name / name
+            if not copy.is_file():
+                fail(f"{copy.relative_to(ROOT)}: missing — copy it from shared/{name}")
+            elif copy.read_bytes() != expected:
+                fail(
+                    f"{copy.relative_to(ROOT)}: differs from shared/{name} — edit the source "
+                    "and re-copy, never the copy"
+                )
+
+
+# The one line an adapter file may carry after its frontmatter. The variable is optional because a
+# skill needs it to reach its own plugin from the project's working directory, and an agent may not.
+POINTER_RE = re.compile(r"^Follow `(?:\$\{CLAUDE_PLUGIN_ROOT\}/)?procedures/([\w./-]+\.md)` exactly\.$")
+
+
+def adapter_files(plugin_name: str) -> list[Path]:
+    """Every SKILL.md and agent file a plugin declares."""
+    plugin = load_json(plugin_json(plugin_name)) or {}
+    base = PLUGINS_DIR / plugin_name
+    agents = [base / entry for entry in plugin.get("agents", []) if (base / entry).is_file()]
+    return skill_files(plugin_name) + agents
+
+
+def check_adapters() -> None:
+    """In a converted plugin, a skill or agent file is settings and a pointer, and nothing else.
+
+    The steps live in `procedures/`, which any runtime can read. A step left in the adapter runs
+    only under Claude Code, and drifts from the procedure the moment someone edits one and not the
+    other. The pointer must also name a procedure that exists: a broken one leaves the skill with
+    nothing to do, and nothing says so.
+    """
+    for plugin_name in CONVERTED_PLUGINS:
+        base = PLUGINS_DIR / plugin_name
+        if not (base / "PROCEDURES.md").is_file():
+            fail(f"plugins/{plugin_name}/PROCEDURES.md: missing — a converted plugin lists its procedures")
+        for adapter in adapter_files(plugin_name):
+            rel = adapter.relative_to(ROOT)
+            text = adapter.read_text()
+            if not text.startswith("---\n") or text.count("---\n") < 2:
+                fail(f"{rel}: no frontmatter — an adapter file is frontmatter and a pointer")
+                continue
+            body = [line for line in text.split("---\n", 2)[2].splitlines() if line.strip()]
+            match = POINTER_RE.match(body[0].strip()) if len(body) == 1 else None
+            if not match:
+                fail(
+                    f"{rel}: holds {len(body)} line(s) after its frontmatter — it must hold only "
+                    "\"Follow `${CLAUDE_PLUGIN_ROOT}/procedures/<name>.md` exactly.\" (the variable "
+                    "may be left out) — AGENTS.md, procedures"
+                )
+            elif not (base / "procedures" / match.group(1)).is_file():
+                fail(f"{rel}: points at procedures/{match.group(1)}, which does not exist")
+
+
+# Locked rules are listed in one place in each ruleset: a `## Locked rules` section holding a table,
+# one row per rule — `| # | Rule | Why it is locked |`. The Rule cell names the rule the way the
+# ruleset writes it: its number (`14`), or its heading or bold title text (`Non-Negotiable Rules`).
+# An extension file may add to a locked rule but never replace it; this table is how a check finds
+# them. Decided by Brinn, 2026-11-15, over a marker written on each rule, because the three
+# rulesets are laid out differently and one table needs one check where a marker needs three.
+LOCKED_HEADING = "## Locked rules"
+LOCKED_ROW_RE = re.compile(r"^\|\s*(\d+)\s*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|\s*$")
+TITLE_RE = re.compile(r"^(?:#+\s+(?:(\d+)\.\s+)?(.+?)|(\d+)\.\s+\*\*(.+?)\*\*.*)\s*$", re.M)
+
+
+def check_locked_rules() -> None:
+    """Each ruleset marks its locked rules in one agreed way, and each one it names exists.
+
+    A locked rule nobody can find is not locked: the extension-file check would let a project
+    replace it. So the section is optional, but if present it is the only one, it is a table, and
+    every row names a rule this file defines.
+    """
+    for plugin_name in PLUGIN_NAMES:
+        rules = PLUGINS_DIR / plugin_name / "RULES.md"
+        if not rules.is_file():
+            continue
+        rel = rules.relative_to(ROOT)
+        text = _before_history(rules.read_text())
+        count = text.count(f"\n{LOCKED_HEADING}\n")
+        if count == 0:
+            continue
+        if count > 1:
+            fail(f"{rel}: '{LOCKED_HEADING}' appears {count} times — locked rules are listed in one place")
+            continue
+        section = text.split(f"\n{LOCKED_HEADING}\n", 1)[1].split("\n## ", 1)[0]
+        table = [line for line in section.splitlines() if line.startswith("|")]
+        rows = [LOCKED_ROW_RE.match(line) for line in table[2:]]
+        if len(table) < 3:
+            fail(f"{rel}: '{LOCKED_HEADING}' has no table — one row per rule: | # | Rule | Why it is locked |")
+            continue
+        numbers: set[str] = set()
+        titles: set[str] = set()
+        for match in TITLE_RE.finditer(text):
+            heading_no, heading, rule_no, rule_title = match.groups()
+            numbers.update(n for n in (heading_no, rule_no) if n)
+            titles.update(s.strip().rstrip(".") for s in (heading, rule_title) if s)
+        for line, row in zip(table[2:], rows):
+            if not row:
+                fail(f"{rel}: locked-rules row is not '| # | Rule | Why it is locked |': {line}")
+                continue
+            rule, why = row.group(2).strip("`"), row.group(3)
+            if not why:
+                fail(f"{rel}: locked rule '{rule}' gives no reason it is locked")
+            found = rule in numbers if rule.isdigit() else rule.rstrip(".") in titles
+            if not found:
+                fail(f"{rel}: '{LOCKED_HEADING}' names '{rule}', which is not a rule in this file")
 
 
 def main() -> int:
@@ -848,6 +977,8 @@ def main() -> int:
     check_shell_commands()
     check_gate_coverage()
     check_plugin_isolation()
+    check_adapters()
+    check_locked_rules()
     check_brain_invariants()
     if errors:
         print(f"✘ {len(errors)} problem(s):\n")

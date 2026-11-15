@@ -28,6 +28,11 @@ consuming project's instructions, and `RULES.md` control the work.
 `<brain-root>` and who the human is are defined by the consuming project's own `CLAUDE.md` — read
 that first.
 
+Then read `<brain-root>/BRAIN-RULES.md` where it exists: the brain's own rules, added to the
+kernel's. Where it changes a rule, it wins, unless that rule is locked; a `## Changed` entry
+naming a locked rule is not applied, and the report says so (*Locked rules* in
+[RULES.md](../RULES.md)).
+
 Rules (the consuming project's `CLAUDE.md` and this kernel's `RULES.md` are authoritative; this is
 the working summary):
 

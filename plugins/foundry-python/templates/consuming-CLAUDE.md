@@ -86,6 +86,10 @@ speaks for itself.*
   delete the section; the audit then treats the declared layers as applying everywhere.
 - Do **not** restate framework rules here — the plugin already carries them, and a stale copy is
   worse than no copy. Reference them by ID.
+- Rules of the project's own, on top of the framework's `RULES.md`, go in `PYTHON-RULES.md` at the
+  project root, written from the plugin's `templates/PYTHON-RULES.md` — not in this block. This
+  block keeps the settings, and its `### Overrides` table keeps the rubric items the project
+  suspends.
 - L2 and L3 rubrics belong to the project, not the plugin. See
   [../rubrics/README.md](../rubrics/README.md) for when an L2 rubric earns its own shared plugin
   instead.

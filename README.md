@@ -1,20 +1,21 @@
 # Foundry
 
-Three plugins in one repository, from three repositories before that: knowledge capture, Python
-standards, and an SDLC delivery flow. Each installs on its own, versions on its own, and works
-without the other two.
+Four plugins in one repository: knowledge capture, Python standards, an SDLC delivery flow, and
+writing tools with session handoff. The first three came from three repositories; the fourth was
+added on 2026-11-15. Each installs on its own, versions on its own, and works without the others.
 
 ```bash
 /plugin marketplace add https://github.com/bcrowdus/foundry.git
 /plugin install foundry-sdlc      # role agents and delivery flow
 /plugin install foundry-python    # Python standards and rubrics
 /plugin install foundry-brain     # knowledge capture
+/plugin install foundry-productivity   # writing tools and session handoff
 ```
 
-Install one, two, or all three. A project that only wants a brain installs `foundry-brain`, runs
-`/foundry-brain:init-brain`, and never sees the other twenty-one commands.
+Install any of them, or all four. A project that only wants a brain installs `foundry-brain`, runs
+`/foundry-brain:init-brain`, and never sees the other twenty commands.
 
-> **Upgrading from Foundry 1.x?** The single `foundry` plugin became these three at 2.0.0, and the
+> **Upgrading from Foundry 1.x?** The single `foundry` plugin became three plugins at 2.0.0, and the
 > command prefix moved with it: `/foundry:query-brain` is now `/foundry-brain:query-brain`. Skill
 > *names* did not change — only the plugin in front of the colon. Agents generated before 2.0.0 name
 > the old prefix in their frontmatter and must be regenerated with `/foundry-sdlc:create-agent`. See
@@ -29,8 +30,9 @@ Install one, two, or all three. A project that only wants a brain installs `foun
 | **foundry-brain** | Durable knowledge: capture, query, digest, review | `init-brain`, `query-brain`, `brain-dump`, `interview-brain`, `digest-brain`, `review-brain`, `validate-brain`, `absorb-projects`, `upgrade-brain`, `consult-brain` |
 | **foundry-python** | Python/FastAPI standards, guides, layered rubrics | `init-standards`, `architect-feature`, `rubric-audit`, `rubric-remediate`, `promote-finding`, `review-python` |
 | **foundry-sdlc** | Delivery flow, roles, work-item contract, High-risk gates | `architect`, `developer`, `code-reviewer`, `qa`, `story-editor`, `re-explain`, `create-agent`, `init-tracker`, `init-foundry`, `foundry-doctor` |
+| **foundry-productivity** | Writing for a reader, the humanizer, session handoff | `humanize`, `write-for-reader`, `session-handoff`, `init-writing` |
 
-Twenty-six skills and one agent (`python-auditor`), across three installs. The plugins compose; none
+Thirty skills and two agents (`python-auditor`, `plain-checker`), across four installs. The plugins compose; none
 depends on another. A missing plugin degrades to a skipped section and a warning, never an error.
 
 ---
@@ -41,7 +43,7 @@ depends on another. A missing plugin degrades to a skipped section and a warning
 /foundry-sdlc:init-foundry
 ```
 
-It detects which of the three you have installed, asks which roles you want and what stack you are
+It detects which of the other plugins your project uses, asks which roles you want and what stack you are
 on, then delegates: `init-standards` sets up Python gate config, `init-brain` sets up the brain, and
 `create-agent` writes one agent per role into `.claude/agents/`. Where a plugin is missing it names
 it and gives the install command rather than dropping the option silently.
@@ -106,13 +108,14 @@ Nothing forces the whole stack on a project, and now nothing installs it either.
 | Knowledge capture only | `foundry-brain` | `/foundry-brain:init-brain`, then `brain-dump`, `query-brain`, `digest-brain` |
 | Python standards only | `foundry-python` | `/foundry-python:init-standards`, then `rubric-audit` |
 | Delivery flow only | `foundry-sdlc` | `/foundry-sdlc:init-foundry`, decline the brain and pick `generic`; then `init-tracker` |
-| All three | all three | `/foundry-sdlc:init-foundry` |
+| Writing tools only | `foundry-productivity` | `/foundry-productivity:init-writing`, then `humanize`, `write-for-reader`, `session-handoff` |
+| The delivery flow with everything | all four | `/foundry-sdlc:init-foundry`, then `/foundry-productivity:init-writing` |
 
 ---
 
 ## Where the boundaries are
 
-Three plugins can overlap, so the boundaries are stated once in
+Four plugins can overlap, so the boundaries are stated once in
 [shared/PRECEDENCE.md](shared/PRECEDENCE.md) rather than argued per project:
 
 - **Knowledge capture belongs to foundry-brain.** The SDLC describes the trust boundary; brain does
@@ -122,14 +125,42 @@ Three plugins can overlap, so the boundaries are stated once in
   packet. `review-python` suggests. `rubric-audit` gates Pass/Fail. None substitutes for another.
 - **`architect` then `architect-feature`**, in that order. The first produces the packet; the
   second derives the blueprint and Layer 3 rubric from it.
+- **Writing tools and session handoff belong to foundry-productivity.** It is the home of the
+  plain-language standard, the writing rules and the humanizer. `story-editor` uses its own copies
+  of them; it does not build a second set of writing tools.
 
-Precedence runs **project > plugin > Foundry > skill default**. A project's own `CLAUDE.md` always
-wins, and a plugin's numbered rules outrank Foundry's general ones.
+Precedence runs **project > plugin > Foundry > skill default**. A project's own `CLAUDE.md` and
+extension files win, except over a locked rule, and a plugin's numbered rules outrank Foundry's
+general ones.
+
+---
+
+## Extending a plugin from your project
+
+Each plugin reads one file your project owns, after its own `RULES.md`:
+
+| Plugin | Your file | Default location |
+|---|---|---|
+| foundry-brain | `BRAIN-RULES.md` | the brain root |
+| foundry-python | `PYTHON-RULES.md` | the project root |
+| foundry-sdlc | `SDLC-RULES.md` | the project root |
+| foundry-productivity | `WRITING-RULES.md` | the project root |
+
+It has two sections: `## Added` for your own rules, numbered "Local rule 1", "Local rule 2", and
+`## Changed` for a plugin rule you replace, by number, with why and who decided. Your file wins
+where the two disagree, except over a **locked** rule: each plugin lists a few in a
+`## Locked rules` table in its `RULES.md`, and you may make one stricter but never replace it. Each
+plugin ships the file as a template in its `templates/` folder.
 
 **No plugin may read another's files.** Each installs as an isolated copy of its own directory, so a
 path reaching a sibling finds nothing — silently. A plugin detects a sibling by what the consuming
 project declares in its `CLAUDE.md`, never by a filesystem path. `scripts/validate_repo.py` enforces
-this, and also proves the three copies of `PRECEDENCE.md` are byte-identical.
+this, and also proves each shared document's copies are byte-identical to the source in `shared/`.
+
+**A skill's steps live in a procedure.** Each plugin has a `procedures/` folder and a
+`PROCEDURES.md` index; a skill or agent file holds only its settings and one line pointing at its
+procedure. The procedures name actions, not Claude Code tools, so another agent tool can follow
+them.
 
 ---
 
@@ -151,15 +182,16 @@ Versions diverge from 2.0.0 onward: a fix to one plugin no longer forces a relea
 - [FOUNDRY.md](FOUNDRY.md) — how the pieces fit together, and the measured Claude Code mechanics
 - [shared/PRECEDENCE.md](shared/PRECEDENCE.md) — precedence and ownership boundaries, copied into each plugin
 - [docs/getting-started.md](docs/getting-started.md) — first project, start to finish
-- [foundry-brain](plugins/foundry-brain/README.md) · [foundry-python](plugins/foundry-python/README.md) · [foundry-sdlc](plugins/foundry-sdlc/README.md) — per plugin
+- [foundry-brain](plugins/foundry-brain/README.md) · [foundry-python](plugins/foundry-python/README.md) · [foundry-sdlc](plugins/foundry-sdlc/README.md) · [foundry-productivity](plugins/foundry-productivity/README.md) — per plugin
 
 ---
 
 ## Contributing
 
-One repository, three independently versioned plugins. A plugin's rules belong in its own
-`RULES.md`; `shared/PRECEDENCE.md` arbitrates between plugins and is never edited in a plugin's
-copy — edit the source in `shared/` and re-copy, which `scripts/validate_repo.py` checks.
+One repository, four independently versioned plugins. A plugin's rules belong in its own
+`RULES.md`; `shared/PRECEDENCE.md` arbitrates between plugins. A shared document is never edited in
+a plugin's copy — edit the source in `shared/` and re-copy, which `scripts/validate_repo.py`
+checks. The rules for changing the repository are in [AGENTS.md](AGENTS.md).
 
 Run both gates before pushing:
 

@@ -3,8 +3,9 @@
 Cutting a release is four steps in a fixed order. The order is the whole point: three separate
 incidents have come from doing them out of order or skipping one.
 
-**Since 2.0.0 you release one plugin at a time.** Foundry publishes three plugins from this
-repository — `foundry-brain`, `foundry-python`, `foundry-sdlc` — and each has its own version. A fix
+**Since 2.0.0 you release one plugin at a time.** Foundry publishes four plugins from this
+repository — `foundry-brain`, `foundry-python`, `foundry-sdlc`, and since 2026-11-15
+`foundry-productivity` — and each has its own version. A fix
 to one does not require touching the others. Everything below is per plugin; `<plugin>` means the one
 you are shipping.
 
@@ -32,7 +33,7 @@ doing, for different reasons — do not treat the tag as the cache-busting step.
 ## The checklist
 
 1. **Bump the one plugin you are shipping.** Edit `plugins/<plugin>/.claude-plugin/plugin.json`.
-   Leave the other two alone, and leave `marketplace.json` alone unless the published set changed.
+   Leave the others alone, and leave `marketplace.json` alone unless the published set changed.
    - **Patch** — wording, a doc fix, a check with no behaviour change.
    - **Minor** — a new skill, a new rubric item, a changed verify mode, a new declaration block a
      project is expected to write.
@@ -40,9 +41,11 @@ doing, for different reasons — do not treat the tag as the cache-busting step.
      plugin *name* is always major: the name is the slash-command prefix, so every generated agent
      naming the old one silently resolves to nothing.
 
-   **If the change touches `shared/PRECEDENCE.md`, it is a release of all three.** Edit the source in
-   `shared/`, re-copy it into each plugin, and bump all three — the copies must stay byte-identical,
-   and `validate_repo.py` fails the build if they drift.
+   **If the change touches a document in `shared/`, it is a release of every plugin that carries
+   it.** `PRECEDENCE.md` is in all four; `plain-language.md`, `writing-rules.md` and `humanizer.md`
+   are in `foundry-productivity` and `foundry-sdlc`. Edit the source in `shared/`, re-copy it into
+   each plugin that carries it, and bump each of them — the copies must stay byte-identical, and
+   `validate_repo.py` fails the build if they drift.
 
 2. **Run both validators, and read the output.**
 
@@ -97,7 +100,7 @@ doing, for different reasons — do not treat the tag as the cache-busting step.
 | # | Step | The incident behind it |
 |---:|---|---|
 | 1 | Bump before shipping changes | Commits `a5d18da` and `e43976f` made runtime safety corrections while still declaring `1.3.0`, so an installed 1.3.0 and a working-tree 1.3.0 were different software |
-| 1 | Bump all three for a `PRECEDENCE.md` change | The copies are the only way a plugin reads shared rules, and a drifted copy means two plugins arbitrating between themselves under different text |
+| 1 | Bump every carrier for a shared-document change | The copies are the only way a plugin reads shared rules, and a drifted copy means two plugins arbitrating between themselves under different text |
 | 2 | Validate each plugin, not just `.` | The root validate reads the marketplace manifest and never opens a `plugin.json`; before 2.0.0 there was one manifest at the root and `.` covered it |
 | 3 | Tag the release | No `v1.2.0` or `v1.3.0` tag exists, so neither can be checked out or diffed |
 | 4 | Diff the cache | Measured 2026-08-23: an installed `1.3.0` differed from the working tree in 10 files, including **both rubrics**. An audit run from that cache graded against superseded items while citing IDs that read as current |

@@ -1,7 +1,8 @@
 # How Foundry Fits Together
 
-Three rulesets that grew up separately, published as three plugins out of one repository. This
-document explains the seams — what each plugin owns, why they cannot reach each other, and which
+Four plugins published out of one repository: three rulesets that grew up separately, and
+`foundry-productivity`, added on 2026-11-15 for the writing tools and session handoff every project
+can use. This document explains the seams — what each plugin owns, why they cannot reach each other, and which
 design decisions were deliberate.
 
 **This document does not ship.** It lives at the repository root, which no installed plugin can read;
@@ -12,7 +13,7 @@ and why it was not duplicated wholesale.
 For the boundaries themselves see [shared/PRECEDENCE.md](shared/PRECEDENCE.md). For getting a project
 running see [docs/getting-started.md](docs/getting-started.md).
 
-## Why three plugins out of one repository
+## Why separate plugins out of one repository
 
 The three original repositories drifted. Each carried its own marketplace, its own version, its own
 install step, and the same idea implemented twice — the SDLC's `scribe`/`curator` pair and the
@@ -36,18 +37,29 @@ separately-installable plugins share one prefix — separate installability is e
 single namespace. Skill *names* are untouched, and `marketplace.json`'s `renames` field carries a
 1.x `foundry` install forward to `foundry-sdlc`.
 
+The reorganization of 2026-11-15 added the fourth plugin, `foundry-productivity`, rather than
+putting its tools in one of the three: the humanizer, the writing rules and session handoff are not
+about the SDLC, Python or a brain, and a project that wants only them should not install any of
+those. The same change gave every plugin the layout described under
+[Procedures, extension files and shared copies](#procedures-extension-files-and-shared-copies).
+
 ## How content is reached
 
 `${CLAUDE_PLUGIN_ROOT}` resolves to the install directory of **the plugin whose skill is running** —
 not the repository, and not a shared parent. Each plugin's content sits directly at its own root:
 
 ```
-foundry-brain    ${CLAUDE_PLUGIN_ROOT}/  RULES.md, PRECEDENCE.md, MECHANICS.md,
-                                         prompts/, templates/, migrations/, skills/
-foundry-python   ${CLAUDE_PLUGIN_ROOT}/  RULES.md, PRECEDENCE.md, FRAMEWORK.md, DELIVERY.md,
-                                         guides/, rubrics/, templates/, agents/, skills/
-foundry-sdlc     ${CLAUDE_PLUGIN_ROOT}/  RULES.md, PRECEDENCE.md, MECHANICS.md,
-                                         docs/sdlc/, templates/, skills/, tools/
+foundry-brain         ${CLAUDE_PLUGIN_ROOT}/  RULES.md, PRECEDENCE.md, PROCEDURES.md, MECHANICS.md,
+                                              procedures/, prompts/, templates/, migrations/, skills/
+foundry-python        ${CLAUDE_PLUGIN_ROOT}/  RULES.md, PRECEDENCE.md, PROCEDURES.md, FRAMEWORK.md,
+                                              DELIVERY.md, procedures/, guides/, rubrics/, templates/,
+                                              agents/, skills/
+foundry-sdlc          ${CLAUDE_PLUGIN_ROOT}/  RULES.md, PRECEDENCE.md, PROCEDURES.md, MECHANICS.md,
+                                              plain-language.md, writing-rules.md, humanizer.md,
+                                              procedures/, docs/sdlc/, templates/, skills/, tools/
+foundry-productivity  ${CLAUDE_PLUGIN_ROOT}/  RULES.md, PRECEDENCE.md, PROCEDURES.md,
+                                              plain-language.md, writing-rules.md, humanizer.md,
+                                              procedures/, templates/, agents/, skills/, hooks/, tools/
 ```
 
 A plugin installs as an **isolated copy of its own directory**. Verified against the install cache:
@@ -80,8 +92,44 @@ Two cross-plugin needs survive, and neither is a path:
 
 | Need | How it is met |
 |---|---|
-| Shared arbitration rules | `shared/PRECEDENCE.md` is copied into all three plugins, byte-identical, checked |
-| "Is a sibling present?" | The consuming project's `CLAUDE.md` declaration — a `<brain-root>` line, a `## Python Standards` block — never a filesystem test |
+| Shared documents | Each has one source in `shared/` and a byte-identical copy in every plugin that needs it, checked (see below) |
+| "Is a sibling present?" | The consuming project's `CLAUDE.md` declaration — a `<brain-root>` line, a `## Python Standards` block, a `## Writing` block — never a filesystem test |
+
+## Procedures, extension files and shared copies
+
+Three parts of the layout come from the reorganization of 2026-11-15
+([docs/foundry-reorganization.md](docs/foundry-reorganization.md)), and every plugin has all three.
+
+**A skill's steps live in a procedure.** Each plugin has a `procedures/` folder, one file per
+procedure, and a `PROCEDURES.md` that lists each one with a line on when to use it. A `SKILL.md` or
+agent file holds its frontmatter and one line, "Follow `${CLAUDE_PLUGIN_ROOT}/procedures/<name>.md`
+exactly." The frontmatter is the only part that belongs to Claude Code. A procedure names the
+action, never the tool, and carries no plugin-root variable as a path, so another agent tool can
+read and follow it; `PROCEDURES.md` is how that tool finds one, since it has no skill
+`description` to search. `validate_repo.py` checks that an adapter file holds nothing past its
+pointer, and that the procedure it points at exists.
+
+**A project extends a plugin with a file of its own.** Each plugin reads one extension file the
+project owns — `BRAIN-RULES.md`, `PYTHON-RULES.md`, `SDLC-RULES.md`, `WRITING-RULES.md` — after its
+own `RULES.md`, and the project's file wins where they conflict. The file has an `## Added` section
+for local rules and a `## Changed` section naming each plugin rule it replaces and why. A few rules
+in each plugin are **locked**: listed in a `## Locked rules` table in that plugin's `RULES.md`,
+they may be made stricter but never replaced, from the extension file or from `CLAUDE.md`. Each
+plugin ships its extension file as a template. The full rules are in
+[shared/PRECEDENCE.md](shared/PRECEDENCE.md), *Extending a plugin from the project*.
+
+**A shared document is copied, never reached.** A plugin cannot read a sibling's files, so a
+document two plugins need is copied into each:
+
+| Source in `shared/` | Copied into |
+|---|---|
+| `PRECEDENCE.md` | every plugin |
+| `plain-language.md` | `foundry-productivity`, `foundry-sdlc` |
+| `writing-rules.md` | `foundry-productivity`, `foundry-sdlc` |
+| `humanizer.md` | `foundry-productivity`, `foundry-sdlc` |
+
+The source in `shared/` is the only one edited; `validate_repo.py` holds this table and fails when a
+copy is missing or differs by a single byte.
 
 ## Discovery
 
@@ -96,7 +144,7 @@ Two cross-plugin needs survive, and neither is a path:
 "agents": ["./agents/python-auditor.md"]
 ```
 
-There are three of these now, one per plugin, and **each plugin's `name` is its slash-command
+There are four of these now, one per plugin, and **each plugin's `name` is its slash-command
 prefix** — so a name that disagrees with its directory silently renames every command the plugin
 owns. `validate_repo.py` checks that they match. Paths inside a `plugin.json` are relative to its own
 plugin, never to the repository.
@@ -113,7 +161,7 @@ file paths.** A directory in `agents` fails validation outright.
 > Both the manifest and this snippet now name the file.
 
 `.claude-plugin/marketplace.json` is what Claude Code reads at the repository root. It lists the
-three plugins by relative path (`"source": "./plugins/foundry-brain"`) — the same pattern the official
+four plugins by relative path (`"source": "./plugins/foundry-brain"`) — the same pattern the official
 marketplace uses for its 53 in-repository plugins — plus a `renames` map carrying the old `foundry`
 name to `foundry-sdlc`.
 
@@ -125,7 +173,7 @@ Keeping it accurate is a maintenance duty, not a functional requirement.
 ## Agent generation
 
 `create-agent` composes an agent from four inputs: the role card in
-`sdlc/docs/sdlc/agent-roles/`, the role's own skill, optional Python standards, and optional brain
+`plugins/foundry-sdlc/docs/sdlc/agent-roles/`, the role's own skill, optional Python standards, and optional brain
 integration. It renders a `.jinja2` template by substitution — there is no Jinja2 engine; the skill
 is a model and does the substitution itself.
 
@@ -140,12 +188,17 @@ Every generated agent carries:
 
 ```yaml
 skills:
-  - foundry:<role>
+  - foundry-sdlc:<role>
 disallowedTools: Skill
 ```
 
+> **Corrected 2026-11-15.** The block above read `- foundry:<role>`, the prefix of the single
+> plugin before 2.0.0. The templates have named `foundry-sdlc:<role>` since the split.
+
 These are one mechanism, not two independent settings. Preloading injects the skill's full content
-at agent startup; denying the `Skill` tool then stops the agent reaching for anything else. The
+at agent startup; denying the `Skill` tool then stops the agent reaching for anything else. Since the
+reorganization the preloaded role skill is one line pointing at its procedure, with the path
+filled in, so the agent reads the procedure with `Read` before it knows its steps. The
 agent still holds `Read` and (except for `story-editor`) `Bash`, and can consult files freely —
 what it cannot do is invoke a skill outside its role.
 
@@ -157,7 +210,7 @@ what it cannot do is invoke a skill outside its role.
 > alone it could not reach a tracker or search anything.
 
 **Scope:** this narrowing applies to the five SDLC role agents. It is not a repository-wide policy.
-Skills carry no such restriction, and `python/agents/python-auditor.md` keeps `Skill` in its tools
+Skills carry no such restriction, and `plugins/foundry-python/agents/python-auditor.md` keeps `Skill` in its tools
 on purpose, because running the audit → remediate → promote cycle *is* its role.
 
 Two consequences worth knowing:
@@ -215,34 +268,43 @@ Still unmeasured, recorded rather than assumed:
 
 Every document this repository publishes — plugin rulesets, skill instructions, templates,
 migrations, guides, and the design documents under `docs/` — follows one vocabulary standard:
-[plugins/foundry-sdlc/docs/sdlc/plain-language.md](plugins/foundry-sdlc/docs/sdlc/plain-language.md).
+[shared/plain-language.md](shared/plain-language.md).
 
 It rules out words that name parts of a document from an editor's point of view — `prose`, `copy`,
 `boilerplate`, `scaffolding`, `cadence`. They read as ordinary English, so nothing flags them, and
 they only mean something to someone who edits text for a living. Say the concrete thing instead.
 
-That document lives inside `foundry-sdlc` because that plugin owns the Story it was originally
+Its source is in `shared/`, and each plugin that writes for a reader (`foundry-productivity`, its
+home, and `foundry-sdlc`) carries a byte-identical copy, so no skill reaches a sibling plugin. Until
+2026-11-15 it lived inside `foundry-sdlc`, because that plugin owns the Story it was originally
 written for. Citing it here makes it a repository-wide standard, which is a claim about who writes
-Foundry rather than a runtime dependency: no skill reaches a sibling plugin, and none needs to. The
-standard binds the person or agent **editing** a file, not one executing it — so it travels by
-being read here, not by being imported there.
+Foundry: the standard binds the person or agent **editing** any file here, whichever plugin it is
+in.
 
 ## Precedence
 
 ```
-project CLAUDE.md  >  component RULES.md  >  Foundry RULES.md  >  skill default
+project CLAUDE.md and extension file  >  plugin RULES.md  >  PRECEDENCE.md  >  skill default
 ```
 
-Foundry's own rules sit **below** the components deliberately. A component ruleset is specific and
-numbered, and its skills cite rules by index — `brain/RULES.md` rule 13, rule 18. Foundry's root
-document is general. A general statement must never override a specific rule a running skill reads
-by number, so the root `RULES.md` arbitrates between components and says nothing else.
+A locked rule is the one exception: the project level may make it stricter but not replace it.
+
+Foundry's own rules sit **below** the plugins deliberately. A plugin ruleset is specific and
+numbered, and its procedures cite rules by index — `foundry-brain`'s rule 13, rule 18.
+`PRECEDENCE.md` is general. A general statement must never override a specific rule a running
+procedure reads by number, so `PRECEDENCE.md` arbitrates between plugins and says nothing else.
+
+> **Corrected 2026-11-15.** This section read "project CLAUDE.md > component RULES.md > Foundry
+> RULES.md > skill default" and named a root `RULES.md` and `brain/RULES.md`. Both names are from
+> the single plugin before 2.0.0: the root `RULES.md` became `shared/PRECEDENCE.md`, and each
+> plugin's ruleset sits at its own root. The extension file and locked rules came with the
+> reorganization.
 
 ## Graceful degradation
 
-A component may be absent. Skills check before promising a section, warn, and continue. No skill
-hard-depends on another component, and no component imports another's files — they refer to each
-other by skill name, which is why removing one degrades rather than breaks.
+A plugin may be absent. Procedures check before promising a section, warn, and continue. No skill
+hard-depends on another plugin, and no plugin reads another's files — they refer to each other by
+skill name, which is why removing one degrades rather than breaks.
 
 ## What consolidation changed
 
@@ -256,16 +318,25 @@ other by skill name, which is why removing one degrades rather than breaks.
 
 ## Extending
 
-**A Python rubric:** add `python/rubrics/L2-<name>.md` and reference it from `python/RULES.md`.
-Projects pick it up on their next session.
+**A Python rubric:** add `plugins/foundry-python/rubrics/L2-<name>.md` and reference it from
+[foundry-python's RULES.md](plugins/foundry-python/RULES.md). Projects pick it up on their next
+session.
 
-**An SDLC role:** write the role card in `sdlc/docs/sdlc/agent-roles/`, the skill in
-`sdlc/skills/<role>/`, and a template in `sdlc/skills/create-agent/templates/` carrying
-`disallowedTools: Skill` and a `skills:` list. Register it in `manifest.json` and in
-[sdlc/RULES.md](plugins/foundry-sdlc/RULES.md) section 1.
+**An SDLC role:** write the role card in `plugins/foundry-sdlc/docs/sdlc/agent-roles/`, the
+procedure in `plugins/foundry-sdlc/procedures/<role>.md` with its line in `PROCEDURES.md`, the
+skill in `plugins/foundry-sdlc/skills/<role>/` as a pointer to that procedure, and a template in
+`plugins/foundry-sdlc/skills/create-agent/templates/` carrying `disallowedTools: Skill` and a
+`skills:` list. Register it in `.claude-plugin/manifest.json` and in
+[foundry-sdlc's RULES.md](plugins/foundry-sdlc/RULES.md) section 1.
 
-**A brain skill:** add `brain/skills/<name>/SKILL.md`. Discovery is automatic; update
-`brain/README.md` and `manifest.json`.
+**A skill in any plugin:** write the procedure in the plugin's `procedures/`, list it in its
+`PROCEDURES.md`, and add `skills/<name>/SKILL.md` holding the frontmatter and the pointer line.
+Discovery is automatic; update the plugin's `README.md` and `.claude-plugin/manifest.json`.
 
-In all three cases, reach component content through `${CLAUDE_PLUGIN_ROOT}/<component>/`. That
-convention is what keeps the components separable.
+In every case, a skill reaches its own plugin's content through `${CLAUDE_PLUGIN_ROOT}/<path>`, with
+no component folder in between, and never a sibling's.
+
+> **Corrected 2026-11-15.** This section gave paths under `python/`, `sdlc/` and `brain/`, and said
+> to reach content through `${CLAUDE_PLUGIN_ROOT}/<component>/`. Those are the single plugin's paths
+> from before 2.0.0; since the split a component folder is a defect (the repository's `AGENTS.md`).
+> It also had no procedure step, which the reorganization added.

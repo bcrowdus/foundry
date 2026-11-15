@@ -61,22 +61,53 @@
         "plugins/foundry-sdlc/docs/sdlc/agent-roles/qa.md",
         "plugins/foundry-sdlc/docs/sdlc/agent-roles/story-editor.md"
       ]
+    },
+    {
+      "plugin": "foundry-productivity",
+      "path": "plugins/foundry-productivity",
+      "skills": [
+        "humanize",
+        "write-for-reader",
+        "session-handoff",
+        "init-writing"
+      ],
+      "documentation": "plugins/foundry-productivity/README.md",
+      "rules": "plugins/foundry-productivity/RULES.md",
+      "agents": [
+        "plugins/foundry-productivity/agents/plain-checker.md"
+      ]
     }
   ],
   "shared": {
-    "source": "shared/PRECEDENCE.md",
-    "copied_to": [
-      "plugins/foundry-brain/PRECEDENCE.md",
-      "plugins/foundry-python/PRECEDENCE.md",
-      "plugins/foundry-sdlc/PRECEDENCE.md"
-    ],
-    "why": "Each plugin installs as an isolated copy of its own directory, so a repo-root document is unreachable at runtime. The copies are checked byte-identical by scripts/validate_repo.py."
+    "source_dir": "shared/",
+    "copies": {
+      "PRECEDENCE.md": [
+        "plugins/foundry-brain/PRECEDENCE.md",
+        "plugins/foundry-productivity/PRECEDENCE.md",
+        "plugins/foundry-python/PRECEDENCE.md",
+        "plugins/foundry-sdlc/PRECEDENCE.md"
+      ],
+      "plain-language.md": [
+        "plugins/foundry-productivity/plain-language.md",
+        "plugins/foundry-sdlc/plain-language.md"
+      ],
+      "writing-rules.md": [
+        "plugins/foundry-productivity/writing-rules.md",
+        "plugins/foundry-sdlc/writing-rules.md"
+      ],
+      "humanizer.md": [
+        "plugins/foundry-productivity/humanizer.md",
+        "plugins/foundry-sdlc/humanizer.md"
+      ]
+    },
+    "why": "Each plugin installs as an isolated copy of its own directory, so a repo-root document is unreachable at runtime. The copies are checked byte-identical by scripts/validate_repo.py, which holds the same table as SHARED_COPIES."
   },
   "cross_plugin_composition": {
     "principle": "No plugin hard-depends on another. A skill that references absent content says so and continues.",
     "foundry-sdlc": {
       "detects_python_via": "a `## Python Standards` block in the consuming project's CLAUDE.md",
       "detects_brain_via": "a `<brain-root>` declaration in the consuming project's CLAUDE.md",
+      "detects_writing_rules_via": "a `## Writing` block in the consuming project's CLAUDE.md, read by story-editor",
       "why_not_a_path_test": "Under per-plugin installs ${CLAUDE_PLUGIN_ROOT} resolves to the calling plugin's own directory, so a sibling plugin's files are never visible. A project declaration is also the better signal: it reports whether this project has a brain, not merely whether the plugin is installed."
     }
   },

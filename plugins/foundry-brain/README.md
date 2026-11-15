@@ -41,6 +41,10 @@ templates; and the rules that keep a brain trustworthy over time.
 Plugin skills are namespaced by the plugin name. The bare form also works unless another command
 already claims the name.
 
+Each skill's steps are in [procedures/](procedures/), one file per skill, listed in
+[PROCEDURES.md](PROCEDURES.md); the `SKILL.md` holds only its settings and one line pointing there.
+So another agent tool can follow the same steps from the index.
+
 | Skill | What it does | Auto-invocable by Claude? |
 |---|---|---|
 | `/foundry-brain:init-brain` | Bootstraps a new brain in a project: folders, gitignore, `CLAUDE.md` block, registry line. | Yes |
@@ -158,12 +162,20 @@ paying for a diary.
 
 The full ruleset is in [RULES.md](RULES.md) — nothing is ever deleted, wiki entries are merged
 into (never blindly overwritten), drift is recorded with dates instead of erased, and no secrets
-in the wiki, ever. A consuming project's own `CLAUDE.md` may add rules on top of these; it never
-needs to repeat them.
+in the wiki, ever.
 
-Every skill reaches `RULES.md` through the single token `${CLAUDE_PLUGIN_ROOT}/RULES.md`, which
-Claude Code expands to wherever the plugin is installed. That's the one reference point — there
-are no relative paths between kernel files to keep in sync.
+A consuming project adds to these rules, or replaces one, in its own `BRAIN-RULES.md` in the brain
+root ([template](templates/BRAIN-RULES.md)): new rules under `## Added`, replaced ones under
+`## Changed` with the reason. Every procedure reads `RULES.md`, then that file, and the project's
+file wins, except over a locked rule. Rules 1, 7, 8, 14 and 29 are locked — listed with the reason
+under `## Locked rules` in [RULES.md](RULES.md) — so a project may make them stricter but never
+replace them. `validate-brain` reports a `## Changed` entry that names one.
+
+> **Changed 2026-11-15.** This section said "A consuming project's own `CLAUDE.md` may add rules
+> on top of these", and that every skill reaches `RULES.md` through `${CLAUDE_PLUGIN_ROOT}/RULES.md`.
+> Since the reorganization a project's rules go in `BRAIN-RULES.md` (a `CLAUDE.md` section still
+> works), and the procedures, which carry no plugin-root variable, link to `RULES.md` by a path
+> relative to the plugin.
 
 ## Reusable assets
 
@@ -176,11 +188,13 @@ are no relative paths between kernel files to keep in sync.
   an active project.
 - [Consuming-project `CLAUDE.md` template](templates/consuming-CLAUDE.md) — the block that tells
   the skills where `<brain-root>` is. **Start here when adopting the plugin in a project.**
+- [`BRAIN-RULES.md` template](templates/BRAIN-RULES.md) — the project's own additions to the
+  rules, and its replacements.
 
 ## Installing
 
-The brain is its own plugin, `foundry-brain`. It installs, versions, and works on its own — neither
-`foundry-sdlc` nor `foundry-python` is required, and nothing here reads them.
+The brain is its own plugin, `foundry-brain`. It installs, versions, and works on its own — no other
+Foundry plugin is required, and nothing here reads them.
 
 > **Changed 2026-09-12.** This section previously said "The brain ships inside the `foundry` plugin.
 > There is no separate brain-kernel install." Both sentences were true until 2.0.0, when Foundry
@@ -191,9 +205,10 @@ The brain is its own plugin, `foundry-brain`. It installs, versions, and works o
 /plugin marketplace add https://github.com/bcrowdus/foundry.git
 /plugin install foundry-brain
 
-# Optional, and independent — install either, both, or neither:
+# Optional, and independent — install any of them, or none:
 #   /plugin install foundry-sdlc
 #   /plugin install foundry-python
+#   /plugin install foundry-productivity
 ```
 
 Installing at user scope makes it available in every project on the machine. Run `/reload-plugins`

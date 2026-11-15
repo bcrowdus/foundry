@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: init-standards-src-layout
+context:
+  scaffold_script: scaffold.sh
