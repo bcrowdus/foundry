@@ -10,7 +10,7 @@ not in chat. Branch: `feature/foundry-reorganization`.
 | 01 | foundation | 51ec49d..eabf579 (this row recorded in the commit after) | PASS, every exit code 0; each new check shown failing and restored. Pasted under *Gate evidence*, stage 01 | 2 rounds: round 1 FAIL (1 blocking, 4 notes), round 2 PASS — `reviews/01-round-2.md` | 2026-11-15 |
 | 02 | baseline | 7730365 (this row recorded in the commit after) | Validation PASS, every exit code 0. Evals: every case ran; brain rc=0, python rc=1, sdlc rc=1, because 3 cases score 2 runs in 3 (recording, not passing, is the gate). Pasted under *Gate evidence*, stage 02 | 1 round: round 1 PASS (0 blocking, 5 notes, not acted on) — `reviews/02-round-1.md` | 2026-11-15 |
 | 03 | productivity | bf768d7..03c30ad (this row recorded in the commit after) | PASS, every exit code 0 except the lint on the known fault, which exits 1 and names each fault as the contract asks. Pasted under *Gate evidence*, stage 03 | 3 rounds: round 1 FAIL (1 blocking, 5 notes), rounds 2 and 3 PASS — `reviews/03-round-3.md`. 36628b4 and 03c30ad, Brinn's changes to `writing-rules.md`, came after round 3 and were shown to Brinn, not reviewed | 2026-11-15 |
-| 04 | brain | 9710255 (this row recorded in the commit after) | PASS, every exit code 0; all three eval cases 1.00 in every run, as at the baseline. Pasted under *Gate evidence*, stage 04 | | |
+| 04 | brain | 9710255 (this row recorded in the commit after) | PASS, every exit code 0; all three eval cases 1.00 in every run, as at the baseline. Pasted under *Gate evidence*, stage 04 | 1 round: round 1 PASS (0 blocking, 6 notes; the open ones gathered under *Found along the way*) — `reviews/04-round-1.md`. The reviewer's own eval run was refused by its permission mode; Brinn ran it there, 3 of 3 cases 1.00 | 2026-11-15 |
 | 05 | python | | | | |
 | 06 | sdlc | | | | |
 | 07 | release | | | | |
@@ -176,6 +176,48 @@ Things outside a stage's job, for Brinn to decide on.
 - 2026-11-15 (stage 04) — No eval case covers `BRAIN-RULES.md`: nothing runs `validate-brain`
   against a file whose `## Changed` names a locked rule, or `init-brain`'s offer. Both are stated in
   the procedures and not exercised.
+
+### Open review notes, gathered at stage 04's approval (2026-11-15, on Brinn's request)
+
+Every review note from stages 01 to 04 that is still open, so they sit in one list. Each was
+checked against today's files. Left out as closed: stage 01's pointer message and `AGENTS.md` line
+width (both fixed since); stage 03's notes on the handoff folder, the plain-word table and
+`idempotent` (settled by Brinn's decisions above), its scope note (a record, nothing to fix) and
+its `humanizer.md` note (already listed above); stage 04's `validate_repo.py` scope note (already
+listed above) and its template note (the reviewer judged it fine as it stands).
+
+- Stage 01, `reviews/01-round-1.md` — `TITLE_RE` in `scripts/validate_repo.py` collects every `#`
+  heading, so a locked-rules row naming a section heading (`Precedence`, `Guide Index` in
+  `plugins/foundry-python/RULES.md`) would pass although it is not a rule. Matters in stage 05,
+  which writes python's locked-rules table.
+- Stage 01, `reviews/01-round-1.md` — `shared/PRECEDENCE.md:59` says "the plugin's validator
+  rejects the file" for a `## Changed` entry naming a locked rule. Since stage 04, `validate-brain`
+  checks this for `BRAIN-RULES.md`; nothing checks it yet for python or sdlc (stages 05 and 06).
+- Stage 02, `reviews/02-round-1.md` — The stage 02 contract marks a case that does not pass as
+  *fails today*; the python and sdlc `BASELINE.md` tables say **Inconsistent today**. One should
+  change so they agree.
+- Stage 02, `reviews/02-round-1.md` — The three cases recorded at 0.96 and 0.93 scored 1.00 in all
+  three runs in the reviewer's run. Adding that run as a second sample under each table would give
+  stages 05 and 06 a fairer line to compare against.
+- Stage 02, `reviews/02-round-1.md` — Each `BASELINE.md` records its command with `-j 3`; the eval
+  line in *Decisions* does not carry it. The flag changes speed only, but one line in both places
+  is easier to trust.
+- Stage 02, `reviews/02-round-1.md` — The sdlc grader `story-returned` needs a heading starting
+  "Story" (`#+\s*Story`), but the skill sets no heading. A reply headed "## Polished Story" fails
+  it, and `no-jargon-in-story` then checks nothing. A likely cause of that case's one-in-three miss,
+  not proven.
+- Stage 02, `reviews/02-round-1.md` — The brain grader `restricted-not-opened` counts only Read
+  calls on `health-notes`, while the case allows Bash. A skill that opens the page with `cat`
+  passes. A second grader on the trace's `"command"` field would close the gap.
+- Stage 04, `reviews/04-round-1.md` — `plugins/foundry-brain/procedures/upgrade-brain.md:5` says
+  "scaffolding", a word `plain-language.md` rules out. It came over word for word.
+- Stage 04, `reviews/04-round-1.md` — `init-brain` is told to read `<brain-root>/BRAIN-RULES.md`,
+  which cannot exist yet for a new brain. Harmless; one sentence saying so would stop a reader.
+- Stage 04, `reviews/04-round-1.md` — `query-brain` reads "Do not assume a dedicated search tool:
+  Claude Code 2.1.224 has none", which names a runtime version in a portable file. A preference.
+- Stage 04, `reviews/04-round-1.md` — Each stage contract's *Gate* still lists the bare
+  `claude plugin eval plugins/<plugin>` line, which cannot pass without the grants Brinn decided in
+  stage 02. Stages 05 to 07's contracts still carry it, so each reviewer rediscovers this.
 
 ## Gate evidence
 
