@@ -5,7 +5,7 @@ description: Polish only the Story in an existing Architect packet so a Product 
 
 # Story Editor
 
-Use `plain-language.md` from ${CLAUDE_PLUGIN_ROOT}/docs/sdlc/, or the project's own configured SDLC location where it has one. Read the entire Architect packet before editing the Story.
+Use ${CLAUDE_PLUGIN_ROOT}/plain-language.md, or the project's own configured SDLC location where it has one. Read the entire Architect packet before editing the Story.
 
 - Rewrite only the Story for clarity: use short sentences, name who experiences the outcome, and replace unexplained internal terms.
 - Preserve the accepted scope, acceptance criteria, risk assessment, and technical plan exactly.

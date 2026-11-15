@@ -215,17 +215,18 @@ Still unmeasured, recorded rather than assumed:
 
 Every document this repository publishes — plugin rulesets, skill instructions, templates,
 migrations, guides, and the design documents under `docs/` — follows one vocabulary standard:
-[plugins/foundry-sdlc/docs/sdlc/plain-language.md](plugins/foundry-sdlc/docs/sdlc/plain-language.md).
+[shared/plain-language.md](shared/plain-language.md).
 
 It rules out words that name parts of a document from an editor's point of view — `prose`, `copy`,
 `boilerplate`, `scaffolding`, `cadence`. They read as ordinary English, so nothing flags them, and
 they only mean something to someone who edits text for a living. Say the concrete thing instead.
 
-That document lives inside `foundry-sdlc` because that plugin owns the Story it was originally
+Its source is in `shared/`, and each plugin that writes for a reader (`foundry-productivity`, its
+home, and `foundry-sdlc`) carries a byte-identical copy, so no skill reaches a sibling plugin. Until
+2026-11-15 it lived inside `foundry-sdlc`, because that plugin owns the Story it was originally
 written for. Citing it here makes it a repository-wide standard, which is a claim about who writes
-Foundry rather than a runtime dependency: no skill reaches a sibling plugin, and none needs to. The
-standard binds the person or agent **editing** a file, not one executing it — so it travels by
-being read here, not by being imported there.
+Foundry: the standard binds the person or agent **editing** any file here, whichever plugin it is
+in.
 
 ## Precedence
 

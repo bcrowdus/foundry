@@ -5,7 +5,7 @@ description: "Create or revise the Architect's packet for a backlog item: invest
 
 # Architect
 
-Use `agentic-flow.md`, `work-items.md`, and `plain-language.md` from ${CLAUDE_PLUGIN_ROOT}/docs/sdlc/, or the project's own configured SDLC location where it has one. The project instruction file supplies the stack, conventions, and durable location for the issue packet.
+Use `agentic-flow.md` and `work-items.md` from ${CLAUDE_PLUGIN_ROOT}/docs/sdlc/ and `plain-language.md` from ${CLAUDE_PLUGIN_ROOT}/, or the project's own configured SDLC location where it has one. The project instruction file supplies the stack, conventions, and durable location for the issue packet.
 
 1. Read the initial issue summary and any supplied context, then inspect the relevant code or product. Treat its claims as a hypothesis, not as established fact.
 2. Propose the smallest change that meets the need. Identify what is explicitly out of scope.

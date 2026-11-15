@@ -61,6 +61,21 @@
         "plugins/foundry-sdlc/docs/sdlc/agent-roles/qa.md",
         "plugins/foundry-sdlc/docs/sdlc/agent-roles/story-editor.md"
       ]
+    },
+    {
+      "plugin": "foundry-productivity",
+      "path": "plugins/foundry-productivity",
+      "skills": [
+        "humanize",
+        "write-for-reader",
+        "session-handoff",
+        "init-writing"
+      ],
+      "documentation": "plugins/foundry-productivity/README.md",
+      "rules": "plugins/foundry-productivity/RULES.md",
+      "agents": [
+        "plugins/foundry-productivity/agents/plain-checker.md"
+      ]
     }
   ],
   "shared": {

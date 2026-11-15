@@ -31,7 +31,7 @@ The included [Work item Issue Form](../../templates/work-item.yml) is intentiona
 
 ## Write the story for the Product Owner
 
-The **Story** explains behavior and reason in ordinary language. It should not expose internal identifiers, implementation jargon, or the full technical investigation. Apply [plain-language.md](plain-language.md).
+The **Story** explains behavior and reason in ordinary language. It should not expose internal identifiers, implementation jargon, or the full technical investigation. Apply [plain-language.md](../../plain-language.md).
 
 After the Architect writes the packet, a Story Editor may polish the Story. The editor may shorten sentences, replace unexplained jargon, clarify who experiences the outcome and why it matters, and flag wording that became ambiguous.
 
@@ -54,4 +54,4 @@ The technical plan is for the agents; the Story is for a non-technical reader. B
 
 ---
 
-**Scope:** This document owns the issue packet created in Architecture & Design. See [agentic-flow.md](agentic-flow.md) for board movement and [quality-and-risk.md](quality-and-risk.md) for verification and completion. See [plain-language.md](plain-language.md) for the Story Editor's standards.
+**Scope:** This document owns the issue packet created in Architecture & Design. See [agentic-flow.md](agentic-flow.md) for board movement and [quality-and-risk.md](quality-and-risk.md) for verification and completion. See [plain-language.md](../../plain-language.md) for the Story Editor's standards.

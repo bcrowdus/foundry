@@ -73,12 +73,12 @@ running skill. Anything a skill must read lives inside its own plugin.
 - **Do not add tracker, stack, product, or project-specific examples to core SDLC documents.**
 - **Prefer clarifying an existing rule over adding a new one.**
 - **One vocabulary standard covers every document here.**
-  [plugins/foundry-sdlc/docs/sdlc/plain-language.md](plugins/foundry-sdlc/docs/sdlc/plain-language.md)
+  [shared/plain-language.md](shared/plain-language.md)
   rules out words that name parts of a document from an editor's point of view — `prose`, `copy`,
   `boilerplate`, `scaffolding`, `cadence`. They pass as ordinary English and only mean something to
   someone who edits text for a living. It applies to rulesets, skill instructions, templates,
   migrations, guides, and `docs/`, not only to the SDLC Story it was written for. See
-  [FOUNDRY.md](FOUNDRY.md) for why a document inside one plugin can bind all three.
+  [FOUNDRY.md](FOUNDRY.md) for why one document binds every plugin.
 - **A skill's frontmatter needs `name` and `description`.** Without a description the model cannot
   route to it.
 - **`disallowedTools: Skill` belongs to the five SDLC role agent templates only.** It is not a

@@ -29,8 +29,9 @@ Install one, two, or all three. A project that only wants a brain installs `foun
 | **foundry-brain** | Durable knowledge: capture, query, digest, review | `init-brain`, `query-brain`, `brain-dump`, `interview-brain`, `digest-brain`, `review-brain`, `validate-brain`, `absorb-projects`, `upgrade-brain`, `consult-brain` |
 | **foundry-python** | Python/FastAPI standards, guides, layered rubrics | `init-standards`, `architect-feature`, `rubric-audit`, `rubric-remediate`, `promote-finding`, `review-python` |
 | **foundry-sdlc** | Delivery flow, roles, work-item contract, High-risk gates | `architect`, `developer`, `code-reviewer`, `qa`, `story-editor`, `re-explain`, `create-agent`, `init-tracker`, `init-foundry`, `foundry-doctor` |
+| **foundry-productivity** | Writing for a reader, the humanizer, session handoff | `humanize`, `write-for-reader`, `session-handoff`, `init-writing` |
 
-Twenty-six skills and one agent (`python-auditor`), across three installs. The plugins compose; none
+Thirty skills and two agents (`python-auditor`, `plain-checker`), across four installs. The plugins compose; none
 depends on another. A missing plugin degrades to a skipped section and a warning, never an error.
 
 ---

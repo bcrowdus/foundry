@@ -19,10 +19,10 @@ ROOT = Path(__file__).resolve().parent.parent
 MARKETPLACE_JSON = ROOT / ".claude-plugin" / "marketplace.json"
 MANIFEST_JSON = ROOT / ".claude-plugin" / "manifest.json"
 
-# Foundry ships as three plugins out of one repository. Each installs as an isolated copy of its
+# Foundry ships as four plugins out of one repository. Each installs as an isolated copy of its
 # own directory, so every path below is relative to a *plugin* root, never the repository root.
 PLUGINS_DIR = ROOT / "plugins"
-PLUGIN_NAMES = ("foundry-brain", "foundry-python", "foundry-sdlc")
+PLUGIN_NAMES = ("foundry-brain", "foundry-python", "foundry-sdlc", "foundry-productivity")
 SDLC = PLUGINS_DIR / "foundry-sdlc"
 PYTHON = PLUGINS_DIR / "foundry-python"
 BRAIN = PLUGINS_DIR / "foundry-brain"
@@ -41,12 +41,15 @@ EXPECTED_ROLES = 5
 SHARED_DIR = ROOT / "shared"
 SHARED_COPIES: dict[str, tuple[str, ...]] = {
     "PRECEDENCE.md": PLUGIN_NAMES,
+    "plain-language.md": ("foundry-productivity", "foundry-sdlc"),
+    "writing-rules.md": ("foundry-productivity", "foundry-sdlc"),
+    "humanizer.md": ("foundry-productivity", "foundry-sdlc"),
 }
 
 # Plugins whose skills and agents have moved their steps into `procedures/`. In one of these, an
 # adapter file (a SKILL.md or an agent file) holds frontmatter and a single pointer line and nothing
 # else. A plugin joins this list in the change that converts it, never before.
-CONVERTED_PLUGINS: tuple[str, ...] = ()
+CONVERTED_PLUGINS: tuple[str, ...] = ("foundry-productivity",)
 
 # marketplace.json accepts these at the top level; anything else is ignored at load time and
 # is reported as a warning by `claude plugin validate --strict`. `renames` redirects an old plugin
@@ -412,17 +415,22 @@ PORTABLE_DIRS = (
     "plugins/foundry-brain/migrations",
     "plugins/foundry-brain/prompts",
     "plugins/foundry-sdlc/docs",
+    "plugins/foundry-productivity/templates",
 )
 
 # The rulesets are portable too — another runtime consuming Foundry reads the precedence chain and
 # each plugin's rules. They are files rather than a directory, and they carry one exemption.
-# The precedence document is listed at its source only; the per-plugin copies are asserted
-# byte-identical to it, so checking one checks all four.
+# Each shared document is listed at its source only; the per-plugin copies are asserted
+# byte-identical to it, so checking the source checks every copy.
 PORTABLE_FILES = (
     "shared/PRECEDENCE.md",
+    "shared/plain-language.md",
+    "shared/writing-rules.md",
+    "shared/humanizer.md",
     "plugins/foundry-brain/RULES.md",
     "plugins/foundry-python/RULES.md",
     "plugins/foundry-sdlc/RULES.md",
+    "plugins/foundry-productivity/RULES.md",
 )
 
 # A change log records what was true, including a defect specific to one runtime. Rewriting history

@@ -998,7 +998,7 @@ strict manifest validation.
 |---|---|
 | [`agentic-flow.md`](sdlc/agentic-flow.md) | Owns the seven visible board states, stage owners and exits, Normal/High-risk classification, recoverability, Product Owner routing, durable handoffs, and role boundaries. Start here. |
 | [`work-items.md`](sdlc/work-items.md) | Owns the Architect packet: Story, one-to-four criteria, out-of-scope boundary, technical plan/verification, and risk/decisions. Explains why intake stays short and why Story editing cannot alter scope. |
-| [`plain-language.md`](sdlc/plain-language.md) | Owns wording of the Story only. Requires named actors, one idea per sentence, consistent terms, common words, and behavior before implementation detail. It does not simplify technical engineering material. |
+| [`plain-language.md`](../plain-language.md) | Owns wording of the Story only. Requires named actors, one idea per sentence, consistent terms, common words, and behavior before implementation detail. It does not simplify technical engineering material. |
 | [`quality-and-risk.md`](sdlc/quality-and-risk.md) | Owns Development self-check, fresh-context Code Review, deeper High-risk review, QA evidence, completion conditions, and Product Owner gates. It explicitly rejects completing on a disclaimer or certifying subjective outcomes. |
 
 ### 10.3 Optional extensions and adapters
@@ -1122,7 +1122,7 @@ For a new operator:
 2. [Work items](sdlc/work-items.md)
 3. [Quality and risk](sdlc/quality-and-risk.md)
 4. The card for the role being performed under [`agent-roles/`](sdlc/agent-roles/)
-5. [Plain language](sdlc/plain-language.md) when editing a Story
+5. [Plain language](../plain-language.md) when editing a Story
 6. [Tracker adapter](sdlc/tracker-adapter.md) when configuring a board
 7. [Task contract](sdlc/task-contract.md) only when software needs to consume state
 8. [Ownership boundaries between the three plugins](../PRECEDENCE.md) when composing them; the Foundry repository's `FOUNDRY.md` holds the wider integration record, which does not ship

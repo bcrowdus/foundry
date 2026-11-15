@@ -1,0 +1,24 @@
+{
+  "name": "foundry-productivity",
+  "displayName": "Foundry Productivity: Writing and Session Handoff",
+  "version": "1.0.0",
+  "description": "Tools that serve every project: rewrite text so it does not read as machine-written, write for a reader outside the conversation with a lint script and a cold checker, and hand a long session to a fresh context. Installs and versions independently of the other Foundry plugins.",
+  "author": {
+    "name": "Brinn Crowdus",
+    "email": "brinn@crowdus.com"
+  },
+  "homepage": "https://github.com/bcrowdus/foundry",
+  "license": "MIT",
+  "keywords": [
+    "writing",
+    "plain-language",
+    "humanizer",
+    "session-handoff"
+  ],
+  "skills": [
+    "./skills/"
+  ],
+  "agents": [
+    "./agents/plain-checker.md"
+  ]
+}

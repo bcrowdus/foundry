@@ -17,7 +17,7 @@ Confirm it loaded:
 /plugin list
 ```
 
-You should see `foundry` with 26 skills — 10 brain, 6 Python, 10 SDLC. If skills are missing, the
+You should see `foundry` with 30 skills — 10 brain, 6 Python, 10 SDLC, 4 productivity. If skills are missing, the
 plugin did not load — check
 `/doctor` rather than continuing.
 

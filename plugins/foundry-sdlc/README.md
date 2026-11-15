@@ -37,7 +37,7 @@ The default is **Normal** work. High-risk describes an agent action or decision 
 
 **When the Story needs refinement:**
 
-- [plain-language.md](docs/sdlc/plain-language.md) — Standards for clear, reader-facing issue text
+- [plain-language.md](plain-language.md) — Standards for clear, reader-facing issue text
 
 **Quick lookup by concern:**
 
@@ -45,7 +45,7 @@ The default is **Normal** work. High-risk describes an agent action or decision 
 |---|---|
 | [agentic-flow.md](docs/sdlc/agentic-flow.md) | Board stages, role handoffs, and the Product Owner exception path |
 | [work-items.md](docs/sdlc/work-items.md) | The Architect's issue packet, plain-English story, scope, and acceptance criteria |
-| [plain-language.md](docs/sdlc/plain-language.md) | The Story Editor's standard for readable Product Owner-facing issue text |
+| [plain-language.md](plain-language.md) | The Story Editor's standard for readable Product Owner-facing issue text |
 | [quality-and-risk.md](docs/sdlc/quality-and-risk.md) | Self-check, code review, QA, completion evidence, and High-risk gates |
 | [agent-roles/](docs/sdlc/agent-roles/) | Small, tool-agnostic role templates for the agents in this flow |
 

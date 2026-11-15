@@ -91,11 +91,17 @@ Two tiers, and they reach different distances.
 **The vocabulary standard applies to everything Foundry publishes** — plugin rulesets, skill
 instructions, templates, migrations, guides, and the design documents under `docs/`. That is the
 Common Offenders table, the writing-trade rule above it, and the four-way split for "prose". It
-binds whoever edits a file, never a running skill: no plugin can read a sibling's files, so this is
-a standard for authors, cited from the repository root rather than reached at runtime.
+binds whoever edits a file. Its source is in the repository's `shared/` folder, and each plugin that
+writes for a reader carries a byte-identical copy, so a running skill reads its own plugin's copy.
 
 **The plain-language requirement applies to the Story only.** Everything else here — one idea per
 sentence, name the actor, define a domain term once, keep the technical detail — owns how the Story
-in a work item is written for the Product Owner, and applies to the Story section in
-[work-items.md](work-items.md). It does not simplify the technical plan, code comments, test names,
-or other engineering material.
+in a work item is written for the Product Owner, and applies to the Story section that foundry-sdlc's
+`work-items.md` describes. It does not simplify the technical plan, code comments, test names, or
+other engineering material.
+
+## Change log
+
+| Date | Change |
+|---|---|
+| 2026-11-15 | Moved from `foundry-sdlc`'s `docs/sdlc/` to the repository's `shared/` folder, copied into each plugin that carries it. *Scope* previously said the standard "binds whoever edits a file, never a running skill … cited from the repository root rather than reached at runtime", and linked `work-items.md` beside it. Both stopped being true with the move: a running skill now reads its plugin's copy, and a link that resolves in one copy's folder breaks in another's. |

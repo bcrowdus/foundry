@@ -1,0 +1,16 @@
+{
+  "description": "Hand a session its handoff file on the first prompt after /clear (procedures/session-handoff.md).",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/session_handoff_hook.py\""
+          }
+        ]
+      }
+    ]
+  }
+}
