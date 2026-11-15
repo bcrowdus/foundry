@@ -115,7 +115,8 @@ Things outside a stage's job, for Brinn to decide on.
 - **Stage 01, 2026-11-15 — repository documents still count four plugins.** `README.md` (lines 3,
   35, 112, 118, 191), `FOUNDRY.md` (lines 3, 40, 147, 164) and `docs/getting-started.md` (line 21)
   describe four plugins and do not list foundry-flow. None is among stage 01's outputs. Recommended:
-  update them at stage 10, when foundry-flow is released and has skills to describe.
+  update them at stage 10, when foundry-flow is released and has skills to describe. **Answer
+  (Brinn, 2026-11-15): approved; stage 10 updates them.**
 - **Stage 01, 2026-11-15 — foundry-sdlc could depend on foundry-productivity too** (asked by
   Brinn). Its `story-editor` reads foundry-sdlc's own copies of `writing-rules.md`, `humanizer.md`
   and `plain-language.md` (`plugins/foundry-sdlc/procedures/story-editor.md:4-6`), the case just
@@ -124,7 +125,8 @@ Things outside a stage's job, for Brinn to decide on.
   (`plugins/foundry-sdlc/procedures/create-agent.md:69-80`), and should stay optional: a dependency
   would install them on projects that do not use them. foundry-brain and foundry-python name no
   sibling. Recommended: a small change to foundry-sdlc after this run, which must not change it;
-  no separate plan needed.
+  no separate plan needed. **Answer (Brinn, 2026-11-15): approved; a small foundry-sdlc change
+  after this run.**
 
 ## Gate evidence
 
