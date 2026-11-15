@@ -93,7 +93,7 @@ apply it, and says so.
 | # | Rule | Why it is locked |
 |---|---|---|
 | 1 | Commit only what the work item owns | Without it, the Developer can sweep a person's unfinished work into a commit they never reviewed |
-| 2 | 3 | Without it, a project can let an agent take an irreversible action, open sensitive access, or add a dependency with no person deciding, or let the building session clear its own Code Review |
+| 2 | High-risk | Without it, a project can let an agent take an irreversible action, open sensitive access, or add a dependency with no person deciding, or let the building session clear its own Code Review |
 
 ## The project's file
 

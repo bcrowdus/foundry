@@ -19,6 +19,6 @@ so the framework can renumber its rules without breaking this file. -->
 decided and when. A locked rule cannot be replaced; the framework's RULES.md lists them under
 "Locked rules". For example:
 
-- Replaces rule 2, one to four acceptance criteria: an item may carry up to six.
+- Replaces *Work-item contract*, one to four acceptance criteria: an item may carry up to six.
   Why: our migration items each touch one table per criterion. ([who], [YYYY-MM-DD])
 -->

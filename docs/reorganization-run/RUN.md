@@ -126,6 +126,9 @@ Each decision: the date, what was decided, who decided, and why.
   Left unlocked: sections 1, 2 and 4 are how the flow is organized, which a project may rightly
   change; section 5 is how Claude Code loads the skills. Brinn was also offered locking only the
   commit rule, or adding section 5.
+  Corrected 2026-11-15, after review round 1 (a note, fixed on Brinn's request): section 3 is named
+  in the table by its heading, `High-risk`, not by its number. This entry first said "Section 3,
+  High-risk, by number", and the table's row read `| 2 | 3 | … |`. The rule locked is the same.
 - 2026-11-15 — The five role procedures, `create-agent`, `init-foundry` and `foundry-doctor` read
   `RULES.md`, then `SDLC-RULES.md`; `init-tracker` and `re-explain` do not. (Brinn, on the
   builder's recommendation) Why: the contract says "every procedure that reads `RULES.md`", which
