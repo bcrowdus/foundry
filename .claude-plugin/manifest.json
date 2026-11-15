@@ -76,6 +76,13 @@
       "agents": [
         "plugins/foundry-productivity/agents/plain-checker.md"
       ]
+    },
+    {
+      "plugin": "foundry-flow",
+      "path": "plugins/foundry-flow",
+      "skills": [],
+      "documentation": "plugins/foundry-flow/README.md",
+      "rules": "plugins/foundry-flow/RULES.md"
     }
   ],
   "shared": {
@@ -83,11 +90,13 @@
     "copies": {
       "PRECEDENCE.md": [
         "plugins/foundry-brain/PRECEDENCE.md",
+        "plugins/foundry-flow/PRECEDENCE.md",
         "plugins/foundry-productivity/PRECEDENCE.md",
         "plugins/foundry-python/PRECEDENCE.md",
         "plugins/foundry-sdlc/PRECEDENCE.md"
       ],
       "plain-language.md": [
+        "plugins/foundry-flow/plain-language.md",
         "plugins/foundry-productivity/plain-language.md",
         "plugins/foundry-sdlc/plain-language.md"
       ],

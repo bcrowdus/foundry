@@ -202,9 +202,11 @@ and the Claude Code adapter layer that may use it.
   `FLOW-RULES.md`.
 - `templates/` — `intent.md`, `spec.md`, `plan.md`, `evidence.md`, `REVIEW.md`, the
   "Verifying your work" section for `CLAUDE.md`, `bands.yaml`, an eval case.
-- Shared copies of `plain-language.md`, `writing-rules.md` and `humanizer.md`, whose source is in
-  `shared/` (corrected 2026-11-15: the earlier draft moved `plain-language.md` into this plugin;
-  it now lives in `foundry-productivity`, with copies wherever it is used).
+- A shared copy of `plain-language.md`, whose source is in `shared/` (corrected 2026-11-15: the
+  earlier draft moved `plain-language.md` into this plugin; it now lives in `foundry-productivity`,
+  with copies wherever it is used). **Corrected 2026-11-15, in stage 01:** this line also listed
+  copies of `writing-rules.md` and `humanizer.md`. Brinn chose to declare `foundry-productivity` as
+  a dependency instead, so those two are not copied.
 
 **Adapter** (`skills/`, `agents/`, `hooks/`, `.claude-plugin/`):
 
@@ -234,9 +236,12 @@ The rule that no plugin reads another stays: each composes through the consuming
   "when Claude makes a mistake twice, the correction goes into `CLAUDE.md`" rule (p.23) become
   `brain-dump` captures; `intent-writer` and `designer` read the brain with `query-brain` for
   context.
-- **foundry-productivity declared**: the writer and checker run from that plugin, with the
-  project's `WRITING-RULES.md`. Undeclared, `foundry-flow` uses its own shared copies of the same
-  rules, so nothing depends on the sibling being installed.
+- **foundry-productivity is a declared dependency**: the writer and checker run from that plugin,
+  with the project's `WRITING-RULES.md`, and installing `foundry-flow` installs it.
+  (Corrected 2026-11-15, in stage 01: this said "Undeclared, `foundry-flow` uses its own shared
+  copies of the same rules, so nothing depends on the sibling being installed". Brinn chose the
+  dependency in `plugin.json` over the copies; `PRECEDENCE.md` now allows a dependency declared
+  there.)
 - **A tracker** is linked, never mirrored, by default — the playbook's "linkage as the minimum
   bar" (p.22): `RUN.md` holds the tracker item's link, and the tracker item gets the pull
   request and each approved stage file. Moving the tracker's stage column is optional and lives

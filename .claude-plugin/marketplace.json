@@ -1,6 +1,6 @@
 {
   "name": "foundry-marketplace",
-  "description": "Foundry: four independently-installable plugins for agentic delivery — SDLC role agents, Python standards and rubrics, a project second brain, and writing tools with session handoff. Install any of them, or all four.",
+  "description": "Foundry: five independently-installable plugins for agentic delivery — SDLC role agents, a staged delivery flow, Python standards and rubrics, a project second brain, and writing tools with session handoff. Install any of them; foundry-sdlc and foundry-flow are alternatives, so a project uses one of the two.",
   "version": "3.0.0",
   "owner": {
     "name": "Brinn Crowdus",
@@ -33,6 +33,12 @@
       "source": "./plugins/foundry-productivity",
       "displayName": "Foundry Productivity: Writing and Session Handoff",
       "description": "Writing tools and session handoff for any project: a humanizer, a writer-and-checker pair for text a person reads without the conversation, and a handoff file a fresh context picks up after /clear. Useful on its own, with no dependency on the other three."
+    },
+    {
+      "name": "foundry-flow",
+      "source": "./plugins/foundry-flow",
+      "displayName": "Foundry Flow: The AI-Native Delivery Flow",
+      "description": "A six-stage delivery flow — Plan, Design, Build, Test, Deploy, Maintain — where each stage commits one file the next reads and a person approves at the points the work's tier keeps. An alternative to foundry-sdlc; a project uses one of the two."
     }
   ]
 }

@@ -7,7 +7,7 @@ not in chat. Branch: `feature/foundry-flow`.
 
 | #   | Stage              | Commits (first..last) | Gate | Review | Approved |
 | --- | ------------------ | --------------------- | ---- | ------ | -------- |
-| 01  | foundation         |                       |      |        |          |
+| 01  | foundation         | after `7e028d3`: see the next commit | PASS (validate_repo rc=0; plugin validate rc=0 ×6) |        |          |
 | 02  | workspace          |                       |      |        |          |
 | 03  | plan and build     |                       |      |        |          |
 | 04  | guardrails         |                       |      |        |          |
@@ -72,10 +72,99 @@ Each decision: the date, what was decided, who decided, and why.
   foundry-flow links a feature to its tracker item and nothing more; reo moves the card by hand or
   with its own skill later. (Brinn, on the builder's recommendation)
 
+### Stage 01 questions, asked 2026-11-15
+
+- **Which of foundry-flow's rules are locked?** Recommended: rules 2 (no stage starts without its
+  recorded approval), 3 (Normal and High-risk), 5 (release manager approves production, already
+  decided as locked), 6 (an agent never certifies a product-judgement criterion), 8 (stage by
+  explicit path) and 9 (review independence). Left open to a project: 1 (one file per stage), 4
+  (the approvals each tier keeps, apart from production), 7 (decision requests) and 10 (finding
+  marks). This copies foundry-sdlc, which locks its commit rule and its High-risk section, and adds
+  the two rules that make an approval mean something. **Answer (Brinn, 2026-11-15): lock rules 3,
+  5 and 8 only** — High-risk, the production approval, and staging by explicit path. Rules 2, 6 and
+  9 stay open to a project.
+- **The two rubrics.** Drafts: a five-row triage rubric (High-risk, an undecided choice, a live or
+  guarded surface → L; visible new behaviour or several modules → M; small and mechanical → S;
+  unsure → the higher tier), and the choice rubric with dts7x's six criteria made general (criterion
+  2 becomes "matches what the project already does"), its 85-point and 20-point-lead bar, and a
+  record line in `RUN.md`. Recommended: approve as drafted. **Answer (Brinn, 2026-11-15): approved
+  as drafted.**
+- **The declaration block's name** in a project's `CLAUDE.md`, for `PRECEDENCE.md`'s detection
+  table. Recommended: `## Feature Flow`, naming the `feature-run/` folder and where `FLOW-RULES.md`
+  is. **Answer (Brinn, 2026-11-15): `## Feature Flow`.**
+- **The writing copies** (asked by Brinn during the stage). Contract step 7 copies
+  `writing-rules.md` and `humanizer.md` into foundry-flow, so its writer-and-checker pass works when
+  foundry-productivity is not declared (plan, *Composition with the other plugins*). Recommended:
+  keep the copies. **Answer (Brinn, 2026-11-15): depend on foundry-productivity instead.** Asked
+  whether an install could check for it: `plugin.json` takes a `dependencies` field, which
+  `claude plugin install` fulfils by installing the dependency, and keeps the dependent plugin
+  disabled while it is missing (Claude Code docs, *plugins/dependencies*; `claude plugin validate
+  --strict` accepts the field, run here). Brinn chose to declare it, drop foundry-flow's copies of
+  `writing-rules.md` and `humanizer.md`, keep `plain-language.md`, and amend `PRECEDENCE.md`, which
+  said no plugin may depend on a sibling. This changes contract step 7 and the plan's
+  *Composition* section; the plan carries a dated correction.
+
 ## Found along the way
 
 Things outside a stage's job, for Brinn to decide on.
 
+- **Stage 01, 2026-11-15 — the plan files were committed before the stage.** On Brinn's request the
+  plan and this run's files went in as `7e028d3` and were pushed before any stage work, rather than
+  with stage 01's first commit as `AGENTS.md` *Branch and pull request* says. Stage 01's review range
+  starts after `7e028d3`.
+- **Stage 01, 2026-11-15 — repository documents still count four plugins.** `README.md` (lines 3,
+  35, 112, 118, 191), `FOUNDRY.md` (lines 3, 40, 147, 164) and `docs/getting-started.md` (line 21)
+  describe four plugins and do not list foundry-flow. None is among stage 01's outputs. Recommended:
+  update them at stage 10, when foundry-flow is released and has skills to describe.
+- **Stage 01, 2026-11-15 — foundry-sdlc could depend on foundry-productivity too** (asked by
+  Brinn). Its `story-editor` reads foundry-sdlc's own copies of `writing-rules.md`, `humanizer.md`
+  and `plain-language.md` (`plugins/foundry-sdlc/procedures/story-editor.md:4-6`), the case just
+  settled for foundry-flow by a declared dependency. foundry-sdlc's links to foundry-brain and
+  foundry-python are optional by design, detected from the project's `CLAUDE.md`
+  (`plugins/foundry-sdlc/procedures/create-agent.md:69-80`), and should stay optional: a dependency
+  would install them on projects that do not use them. foundry-brain and foundry-python name no
+  sibling. Recommended: a small change to foundry-sdlc after this run, which must not change it;
+  no separate plan needed.
+
 ## Gate evidence
 
 Each stage's gate, pasted as run: the command, its output, its exit code.
+
+### Stage 01
+
+```
+$ python3 scripts/validate_repo.py; echo rc=$?
+✔ repository structure checks passed
+rc=0
+
+$ for target in . plugins/*; do claude plugin validate "$target" --strict; echo "$target rc=$?"; done
+. rc=0
+plugins/foundry-brain rc=0
+plugins/foundry-flow rc=0
+plugins/foundry-productivity rc=0
+plugins/foundry-python rc=0
+plugins/foundry-sdlc rc=0
+```
+
+Each run printed only advice that does not change the verdict: an icon warning, and "This README
+has no line that installs … from a marketplace", for every plugin alike.
+
+The new checks catch a fault, each restored afterwards:
+
+```
+$ (plugins/foundry-flow/plain-language.md broken by one line) python3 scripts/validate_repo.py; echo rc=$?
+✘ 1 problem(s):
+  • plugins/foundry-flow/plain-language.md: differs from shared/plain-language.md — edit the source and re-copy, never the copy
+rc=1
+
+$ (the locked-rules table names rule 11, which does not exist) python3 scripts/validate_repo.py; echo rc=$?
+✘ 1 problem(s):
+  • plugins/foundry-flow/RULES.md: '## Locked rules' names '11', which is not a rule in this file
+rc=1
+
+$ (both restored) python3 scripts/validate_repo.py; echo rc=$?
+✔ repository structure checks passed
+rc=0
+```
+
+The contract's *On stop* case did not arise: a plugin with no skills passes both validators.

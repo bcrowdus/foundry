@@ -19,10 +19,12 @@ ROOT = Path(__file__).resolve().parent.parent
 MARKETPLACE_JSON = ROOT / ".claude-plugin" / "marketplace.json"
 MANIFEST_JSON = ROOT / ".claude-plugin" / "manifest.json"
 
-# Foundry ships as four plugins out of one repository. Each installs as an isolated copy of its
+# Foundry ships as five plugins out of one repository. Each installs as an isolated copy of its
 # own directory, so every path below is relative to a *plugin* root, never the repository root.
 PLUGINS_DIR = ROOT / "plugins"
-PLUGIN_NAMES = ("foundry-brain", "foundry-python", "foundry-sdlc", "foundry-productivity")
+PLUGIN_NAMES = (
+    "foundry-brain", "foundry-python", "foundry-sdlc", "foundry-productivity", "foundry-flow",
+)
 SDLC = PLUGINS_DIR / "foundry-sdlc"
 PYTHON = PLUGINS_DIR / "foundry-python"
 BRAIN = PLUGINS_DIR / "foundry-brain"
@@ -41,7 +43,7 @@ EXPECTED_ROLES = 5
 SHARED_DIR = ROOT / "shared"
 SHARED_COPIES: dict[str, tuple[str, ...]] = {
     "PRECEDENCE.md": PLUGIN_NAMES,
-    "plain-language.md": ("foundry-productivity", "foundry-sdlc"),
+    "plain-language.md": ("foundry-productivity", "foundry-sdlc", "foundry-flow"),
     "writing-rules.md": ("foundry-productivity", "foundry-sdlc"),
     "humanizer.md": ("foundry-productivity", "foundry-sdlc"),
 }
@@ -50,7 +52,7 @@ SHARED_COPIES: dict[str, tuple[str, ...]] = {
 # adapter file (a SKILL.md or an agent file) holds frontmatter and a single pointer line and nothing
 # else. A plugin joins this list in the change that converts it, never before.
 CONVERTED_PLUGINS: tuple[str, ...] = (
-    "foundry-productivity", "foundry-brain", "foundry-python", "foundry-sdlc",
+    "foundry-productivity", "foundry-brain", "foundry-python", "foundry-sdlc", "foundry-flow",
 )
 
 # marketplace.json accepts these at the top level; anything else is ignored at load time and
@@ -418,6 +420,8 @@ PORTABLE_DIRS = (
     "plugins/foundry-brain/prompts",
     "plugins/foundry-sdlc/docs",
     "plugins/foundry-productivity/templates",
+    "plugins/foundry-flow/docs",
+    "plugins/foundry-flow/templates",
 )
 
 # The rulesets are portable too — another runtime consuming Foundry reads the precedence chain and
@@ -433,6 +437,7 @@ PORTABLE_FILES = (
     "plugins/foundry-python/RULES.md",
     "plugins/foundry-sdlc/RULES.md",
     "plugins/foundry-productivity/RULES.md",
+    "plugins/foundry-flow/RULES.md",
 )
 
 # A change log records what was true, including a defect specific to one runtime. Rewriting history

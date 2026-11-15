@@ -1,0 +1,27 @@
+# Flow rules — added to foundry-flow's RULES.md
+
+The project's own rules, on top of the framework's. Every foundry-flow stage reads the framework's
+`RULES.md`, then this file; where the two disagree, this file wins, except on a locked rule. It
+lives in the project's `feature-run/` folder unless the project's `CLAUDE.md` names another place.
+Delete it if the project has no rules of its own.
+
+## Added
+
+- Local rule 1: [Any project-specific rule: who holds each approving role, what counts as
+  production, a check every change must pass, a ruling the project has settled.]
+
+<!-- Add a local rule as the next number: "Local rule 2: …". Local rules are numbered on their own,
+so the framework can renumber its rules without breaking this file.
+
+A settled ruling is a local rule quoted word for word, with who decided and when. The choice rubric
+counts a partial match to one. -->
+
+## Changed
+
+<!-- Each entry names the framework rule it replaces, by number, says what replaces it, and says why,
+with who decided and when. A locked rule cannot be replaced; the framework's RULES.md lists them
+under "Locked rules". For example:
+
+- Replaces rule 4, the approvals tier M keeps: the technical lead also approves the plan.
+  Why: our tier M work touches the billing module, which has no tests yet. ([who], [YYYY-MM-DD])
+-->
