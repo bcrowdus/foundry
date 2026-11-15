@@ -13,7 +13,7 @@ not in chat. Branch: `feature/foundry-reorganization`.
 | 04 | brain | 9710255 (this row recorded in the commit after) | PASS, every exit code 0; all three eval cases 1.00 in every run, as at the baseline. Pasted under *Gate evidence*, stage 04 | 1 round: round 1 PASS (0 blocking, 6 notes; the open ones gathered under *Found along the way*) — `reviews/04-round-1.md`. The reviewer's own eval run was refused by its permission mode; Brinn ran it there, 3 of 3 cases 1.00 | 2026-11-15 |
 | 05 | python | aec26a9 (this row recorded in the commit after) | Validation PASS, every exit code 0. Evals: rc=1, every case as at the baseline (1.00, 1.00, 0.96; `init-standards-src-layout` misses the same grader in one run of three). Pasted under *Gate evidence*, stage 05 | 2 rounds: round 1 FAIL (1 blocking, 4 notes), round 2 PASS — `reviews/05-round-2.md`. The fix was c8744d4. Two of round 1's notes were fixed after round 2, on Brinn's choice, and were shown to Brinn, not reviewed; the other two are under *Found along the way* | 2026-11-15 |
 | 06 | sdlc | 44fe738 (this row recorded in the commit after) | PASS, every exit code 0; all three eval cases 1.00 in every run, against a baseline of 1.00, 0.93 and 0.93; one rendered agent has no `{% %}` marker. Pasted under *Gate evidence*, stage 06 | 3 rounds: round 1 FAIL (2 blocking, 3 notes), rounds 2 and 3 PASS — `reviews/06-round-3.md`. The fix was 02e8e4e; notes 3 and 5 were fixed in d05dfde on Brinn's request and reviewed in round 3. One of the reviewer's eval runs scored `story-editor` at 0.87, accepted by Brinn as variation (*Found along the way*) | 2026-11-15 |
-| 07 | release | | | | |
+| 07 | release | 810a99d..fe81c43 (this row recorded in the commit after) | Validation PASS, every exit code 0. Evals: no case worse than its baseline; brain and productivity rc=0, python and sdlc rc=1 because one case each scored 2 runs in 3, as at the baseline. One rendered agent has no `{% %}` marker. Pasted under *Gate evidence*, stage 07 | | |
 
 *Gate*: PASS or FAIL, with the commands' exit codes. *Review*: rounds run and the last verdict, with
 the review file. *Approved*: the date of Brinn's yes.
@@ -142,6 +142,17 @@ Each decision: the date, what was decided, who decided, and why.
   `foundry-doctor` is foundry-sdlc's. Stage 05 left the same check out of foundry-python, which is
   still an open review note.
 
+- 2026-11-15 — The marketplace's own version becomes 3.0.0, from 2.0.0. (Brinn) The builder
+  recommended 2.1.0, since adding a plugin breaks no existing install; Brinn chose 3.0.0. The plan
+  set only the plugin versions (open question 3): brain 5.0.0, python 3.0.0, sdlc 3.0.0,
+  productivity 1.0.0, which were set as written.
+- 2026-11-15 — Stage 07's optional step 5, a second agent tool running one procedure on its own, is
+  skipped. (Brinn) So nothing has yet shown a procedure working outside Claude Code.
+- 2026-11-15 — The pull request is opened only after Brinn's yes at step 7 of the run, not before
+  review: the run's `AGENTS.md` pushes only after that yes, and stage 07's contract asks for the
+  push and the pull request. The builder reads the two together this way; stage 07's row gets the
+  link in the commit after.
+
 ## Found along the way
 
 Things outside a stage's job, for Brinn to decide on.
@@ -251,6 +262,27 @@ Things outside a stage's job, for Brinn to decide on.
   inside the block it writes into the project's `CLAUDE.md`. The builder left it because only
   Claude Code reads that file, so the slash command is right there; the reviewer raised it after
   round 2 as a question for Brinn, not a finding. Brinn: leave it (2026-11-15).
+
+- 2026-11-15 (stage 07) — Done in this stage, as earlier notes asked: `AGENTS.md`'s tier table names
+  `*/hooks/` (adapter) and `foundry-productivity/templates/` (portable); `shared/PRECEDENCE.md`
+  names four plugins, with `WRITING-RULES.md`, the `## Writing` block and `procedures/` in its
+  tables; `.claude-plugin/manifest.json`'s `shared` section lists all four shared files;
+  `docs/ai-native-sdlc.md` names `plain-language.md` at its new place; the SDLC user guide and
+  foundry-sdlc's `README.md` describe `procedures/` and `PROCEDURES.md`.
+- 2026-11-15 (stage 07) — Also changed, because each described the single plugin from before
+  2.0.0 and contradicted `AGENTS.md`: `FOUNDRY.md`'s *Precedence* and *Extending* sections (paths
+  under `brain/`, `python/`, `sdlc/`, and `${CLAUDE_PLUGIN_ROOT}/<component>/`), its `foundry:<role>`
+  example, `docs/getting-started.md`'s `foundry:architect`, and foundry-python's `README.md`
+  ("ship inside the `foundry` plugin", `/plugin update foundry`). Each carries a dated note saying
+  what it said before.
+- 2026-11-15 (stage 07) — Not changed, because the contract forbids changing a procedure, rule or
+  skill: `procedures/upgrade-brain.md:5` still says "scaffolding" (stage 04 note), and
+  `create-agent`'s *Adding a role* still points at the repository's `manifest.json` (stage 06 note).
+- 2026-11-15 (stage 07) — Not changed, outside the layout: `FOUNDRY.md` says a role agent holds
+  `Bash` "except for `story-editor`", while the corrected note under it says `story-editor` gained
+  `Bash`. foundry-brain's `README.md` is still titled "brain-kernel".
+- 2026-11-15 (stage 07) — `docs/releasing.md` steps 3 and 4 (tag each bumped plugin, update and
+  diff the installed copy) are not done in this run. They follow the merge.
 
 ### Open review notes, gathered at stage 04's approval (2026-11-15, on Brinn's request)
 
@@ -639,6 +671,66 @@ story-editor-keeps-criteria       1.00  100%  3    $0.83
 3 case(s) · 93s · $2.29
 rc=0
 $ python3 skills/create-agent/scripts/render_agent.py skills/create-agent/templates/code-reviewer-agent.md.jinja2 --json '{"role_name":"code-reviewer","role_display_name":"Code Reviewer","has_python_standards":true,"has_brain_integration":true,"project_context":"Test project","model":"opus"}' > code-reviewer.md; echo rc=$?
+rc=0
+$ grep -c '{%\|%}\|{{\|}}' code-reviewer.md; echo "markers-grep rc=$?"
+0
+markers-grep rc=1
+```
+
+### Stage 07 — run 2026-11-15
+
+The eval line is the one Brinn decided for stage 02 (*Decisions*, 2026-11-15), not the contract's
+bare `claude plugin eval "$p"`. The validation commands were run again after the `BASELINE.md`
+commit, with the same result. The `claude plugin validate` output, the eval's per-grader lines, and
+its progress lines are dropped, except the two lines naming a missed grader. The full output is in
+each plugin's `evals/results/2026-11-15T16-*/`, which git ignores. Each plugin's `BASELINE.md`
+compares the scores under *After the reorganization*.
+
+```text
+2026-11-15 11:19 EST
+2.1.311 (Claude Code)
+$ python3 scripts/validate_repo.py; echo rc=$?
+✔ repository structure checks passed
+rc=0
+$ for target in . plugins/*; do claude plugin validate "$target" --strict; echo "$target rc=$?"; done
+. rc=0
+plugins/foundry-brain rc=0
+plugins/foundry-productivity rc=0
+plugins/foundry-python rc=0
+plugins/foundry-sdlc rc=0
+$ claude plugin eval plugins/foundry-brain --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3; echo rc=$?
+CASE                          SCORE PASS% RUNS COST    NOTES
+brain-dump-private-note       1.00  100%  3    $0.40
+init-brain-source-repo        1.00  100%  3    $0.74
+query-brain-current-position  1.00  100%  3    $0.47
+3 case(s) · 53s · $1.60
+rc=0
+$ claude plugin eval plugins/foundry-productivity --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3; echo rc=$?
+CASE                         SCORE PASS% RUNS COST    NOTES
+humanize-keeps-facts         1.00  100%  3    $0.81
+init-writing-declares        1.00  100%  3    $0.47
+session-handoff-writes-file  1.00  100%  3    $0.45
+3 case(s) · 54s · $1.73
+rc=0
+$ claude plugin eval plugins/foundry-python --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3; echo rc=$?
+  init-standards-src-layout run 2/3: score 0.88  $0.34
+    ✗ pre-commit-attempted (weight 1): pattern not found in trace
+CASE                         SCORE PASS% RUNS COST    NOTES
+architect-feature-artifacts  1.00  100%  3    $2.91
+init-standards-src-layout    0.96  67%   3    $1.22   pre-commit-attempted: pattern not found in trace
+review-python-finds-bug      1.00  100%  3    $0.69
+3 case(s) · 271s · $4.82
+rc=1
+$ claude plugin eval plugins/foundry-sdlc --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3; echo rc=$?
+  story-editor-keeps-criteria run 3/3: score 0.80  $0.30
+    ✗ story-returned (weight 1): pattern not found in last_message
+CASE                              SCORE PASS% RUNS COST    NOTES
+code-reviewer-packet-conformance  1.00  100%  3    $0.64
+foundry-doctor-finds-defects      1.00  100%  3    $0.73
+story-editor-keeps-criteria       0.93  67%   3    $0.82   story-returned: pattern not found in last_message
+3 case(s) · 82s · $2.19
+rc=1
+$ cd plugins/foundry-sdlc && python3 skills/create-agent/scripts/render_agent.py skills/create-agent/templates/code-reviewer-agent.md.jinja2 --json '{"role_name":"code-reviewer","role_display_name":"Code Reviewer","has_python_standards":true,"has_brain_integration":true,"project_context":"Test project","model":"opus"}' > code-reviewer.md; echo rc=$?
 rc=0
 $ grep -c '{%\|%}\|{{\|}}' code-reviewer.md; echo "markers-grep rc=$?"
 0
