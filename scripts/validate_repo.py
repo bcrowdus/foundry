@@ -49,7 +49,7 @@ SHARED_COPIES: dict[str, tuple[str, ...]] = {
 # Plugins whose skills and agents have moved their steps into `procedures/`. In one of these, an
 # adapter file (a SKILL.md or an agent file) holds frontmatter and a single pointer line and nothing
 # else. A plugin joins this list in the change that converts it, never before.
-CONVERTED_PLUGINS: tuple[str, ...] = ("foundry-productivity", "foundry-brain")
+CONVERTED_PLUGINS: tuple[str, ...] = ("foundry-productivity", "foundry-brain", "foundry-python")
 
 # marketplace.json accepts these at the top level; anything else is ignored at load time and
 # is reported as a warning by `claude plugin validate --strict`. `renames` redirects an old plugin
@@ -538,7 +538,7 @@ COMMIT_EXEMPT = {
     "plugins/foundry-brain/skills/validate-brain/SKILL.md": "a pointer; 'commit' is in its description, 'before review or commit'",
     "plugins/foundry-brain/procedures/query-brain.md": "read-only; mentions the archive, does not write",
     "plugins/foundry-sdlc/skills/foundry-doctor/SKILL.md": "read-only; 'commit' appears as a noun in its findings",
-    "plugins/foundry-python/agents/python-auditor.md": "states 'Never commit, push, or open a pull request'",
+    "plugins/foundry-python/procedures/python-auditor.md": "states 'Never commit, push, or open a pull request'",
 }
 
 
