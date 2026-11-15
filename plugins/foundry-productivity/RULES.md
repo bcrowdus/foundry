@@ -38,7 +38,7 @@ A project extends these rules in its own `WRITING-RULES.md` (see *The project's 
    listed once. Where the script cannot run, the writer checks the same faults by hand.
 7. **A handoff file holds pointers, never secrets, and is never committed.** It names commits, paths
    and ticket ids that the next context can open. It holds no credential, token or key, and nothing
-   read from a secrets file. It lives in `.claude/session-handoff/`, which the project's
+   read from a secrets file. It lives in `.session-handoff/`, which the project's
    `.gitignore` ignores.
 8. **Land durable facts before handing off.** A decision, a result or a changed state belongs in the
    project's own files, where the next person finds it. The handoff file only points at them.

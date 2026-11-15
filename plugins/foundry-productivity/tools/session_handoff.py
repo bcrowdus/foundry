@@ -8,7 +8,7 @@ directly:
 
   python3 tools/session_handoff.py [PROJECT_ROOT] [SESSION_NAME]
 
-It reads `PROJECT_ROOT/.claude/session-handoff/SESSION_NAME.md`, or, with no name, the newest file
+It reads `PROJECT_ROOT/.session-handoff/SESSION_NAME.md`, or, with no name, the newest file
 there that has not been used. It prints the file with the steps the new context must take, renames
 it `.consumed` so it is not handed over twice, and exits 0. With no file it prints nothing and
 exits 0. Standard library only.
@@ -31,7 +31,7 @@ def take(root: Path, session_name: str = "") -> tuple[str, str] | None:
 
     The file is renamed `.consumed` before this returns, so a second call hands nothing over.
     """
-    handoff = root / ".claude" / "session-handoff"
+    handoff = root / ".session-handoff"
     if not handoff.is_dir():
         return None
     session_name = session_name.strip()

@@ -86,6 +86,10 @@ text. Text for the reader keeps rules 1 to 10, and adds these.
     | salient, nuance | important, small difference |
     | artifact | the file, the output (name it) |
     | upstream, downstream | the step before, the step after (name it) |
+    | boilerplate | text repeated unchanged everywhere it appears |
+    | scaffolding | the empty structure, before anything fills it |
+    | cadence | how often it happens |
+    | narrative | the explanation, in sentences |
 
     A project adds its own rows in its `WRITING-RULES.md`, in a table with the same two headings.
 23. **Know the reader.** A word the project's `WRITING-RULES.md` lists as known, or one the

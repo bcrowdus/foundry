@@ -57,6 +57,18 @@ Each decision: the date, what was decided, who decided, and why.
   - By default each case also runs without the plugin, which doubles the cost, and the report is
     published to claude.ai unless `--no-publish` is passed.
 
+- 2026-11-15 — The session handoff folder is `.session-handoff/` at the project root, not
+  `.claude/session-handoff/`, so it belongs to no one agent tool. (Brinn) Why: the procedure and
+  the tool are portable, and a project run by another agent tool has no `.claude/` folder (stage 03
+  review round 1, a note). The eval harness also refused every write under `.claude/`; it allows this
+  one, so the eval case now checks the written file.
+- 2026-11-15 — Writing rule 22's plain-word table gains `boilerplate`, `scaffolding`, `cadence` and
+  `narrative`, so the lint catches the editor's words that `plain-language.md` rules out. (Brinn)
+  `copy` was left out by the builder: as a word it is ordinary ("a copy of the file"), and the lint
+  cannot tell the two meanings apart, so it would flag nearly every use.
+- 2026-11-15 — `shared/humanizer.md` stays as copied, with its "§" codes, "prose" and its first note
+  naming Brinn, as the contract's "unchanged" asks. (Brinn)
+
 ## Found along the way
 
 Things outside a stage's job, for Brinn to decide on.
@@ -327,3 +339,43 @@ canonical inside code is fine
 
 `clean.md`: "# Summary", then "The release report now lists each failed check by name. You need to
 do nothing."
+
+### Stage 03 — run 2026-11-15, after Brinn's decisions on the handoff folder and the word table
+
+Run after the two decisions above changed `shared/writing-rules.md` and the handoff folder. The
+first line of output is the date. `cadence.md` holds one line, "The cadence is weekly.", to show the
+new table rows reach the lint. The `claude plugin validate` output and the eval's per-grader lines
+are dropped, as in the run above.
+
+```text
+2026-11-15 03:40 EST
+$ python3 scripts/validate_repo.py; echo rc=$?
+✔ repository structure checks passed
+rc=0
+$ for target in . plugins/*; do claude plugin validate "$target" --strict; echo "$target rc=$?"; done
+. rc=0
+plugins/foundry-brain rc=0
+plugins/foundry-productivity rc=0
+plugins/foundry-python rc=0
+plugins/foundry-sdlc rc=0
+$ claude plugin eval plugins/foundry-productivity --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3; echo rc=$?
+CASE                         SCORE PASS% RUNS COST    NOTES
+humanize-keeps-facts         1.00  100%  3    $0.82
+init-writing-declares        1.00  100%  3    $0.46
+session-handoff-writes-file  1.00  100%  3    $0.44
+
+3 case(s) · 49s · $1.71
+rc=0
+$ python3 plugins/foundry-productivity/tools/lint_text.py known-fault.md; echo rc=$?
+known-fault.md:6: `make` has 1 plain words beside it, fewer than 4: 'Run `make`.'
+known-fault.md:6: a bare code '§4.2'; say what it means
+known-fault.md:6: 'canonical' is in the plain-word table; use the plain word
+known-fault.md:8: a sentence of 24 words, over 20: 'This sentence is far too long for a reader because it keeps '
+known-fault.md:9: a sentence said twice (also at line 6): 'The canonical copy of the report changed, as §4.2 asks.'
+known-fault.md:9: a bare code '§4.2'; say what it means
+known-fault.md:9: 'canonical' is in the plain-word table; use the plain word
+rc=1
+$ python3 plugins/foundry-productivity/tools/lint_text.py cadence.md; echo rc=$?
+cadence.md:1: 'cadence' is in the plain-word table; use the plain word
+rc=1
+```

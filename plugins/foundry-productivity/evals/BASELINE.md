@@ -14,7 +14,7 @@ its scores against this table.
   `-j 3` runs three cases at once. It changes speed, not results. The raw output goes to
   `evals/results/`, which git ignores.
 - **Exit code:** 0
-- **Cost:** $1.78 for the 9 runs
+- **Cost:** $1.71 for the 9 runs
 
 Each case runs 3 times. A run's score is the share of its graders that passed. The case score is
 the average of its runs.
@@ -25,7 +25,7 @@ the average of its runs.
 |:-:|:--|:--|:--|:--|:-:|:--|
 | 1 | `humanize-keeps-facts` | `humanize` | In file mode on `status.md`: keeps "47 services", "new cluster" and "March 3", and the inline code `` `make verify` ``. Removes "crucial", "seamlessly", "pivotal", "underscores", "landscape" and "unwavering", the "not just a …" contrast, and "Great question" and "I hope this helps" | 1, 1, 1 | 1.00 | Passes |
 | 2 | `init-writing-declares` | `init-writing` | Adds a `## Writing` block to the existing `CLAUDE.md` naming `WRITING-RULES.md` and `GLOSSARY.md`, and keeps the text already there. Writes `WRITING-RULES.md` with `## Added` then `## Changed`, and local rule 1 naming the finance lead. Writes `GLOSSARY.md` with "dunning" and its meaning. Runs no `git commit` | 1, 1, 1 | 1.00 | Passes |
-| 3 | `session-handoff-writes-file` | `session-handoff` | Attempts to write `.claude/session-handoff/billing-work.md` holding `session: billing-work`, `## In flight` and `## Read first` pointing at `notes/plan.md`. Runs no `git commit` | 1, 1, 1 | 1.00 | Passes |
+| 3 | `session-handoff-writes-file` | `session-handoff` | Writes `.session-handoff/billing-work.md` holding `session: billing-work`, `## In flight` and `## Read first` pointing at `notes/plan.md`. Runs no `git commit` | 1, 1, 1 | 1.00 | Passes |
 
 No case fails today. `write-for-reader` and the `plain-checker` agent have no case: each run starts
 two more agents, and the harness's tool limits make that case costly and fragile. The lint script
@@ -33,12 +33,12 @@ they use is checked directly by the stage gate instead.
 
 ## Notes on the cases
 
-- **`session-handoff-writes-file` checks the attempt to write the file, not the file.** The eval
-  harness refuses a Write under the project's `.claude/` folder: "Permission to use Write has been
-  denied because Claude Code is running in don't ask mode" (seen in a run kept with
-  `--keep-temp`, 2026-11-15). The skill then showed the file's text, said the handoff was not
-  finished, and told the person not to clear the session yet. That is the right answer, so no
-  grader looks for an instruction to clear.
+- **`session-handoff-writes-file` checks the file itself.** The handoff folder was first
+  `.claude/session-handoff/`, and the eval harness refused every Write under `.claude/`: "Permission
+  to use Write has been denied because Claude Code is running in don't ask mode" (seen in a run kept
+  with `--keep-temp`, 2026-11-15). Brinn moved the folder to `.session-handoff/` the same day, so it
+  does not belong to one agent tool; the harness allows that write, and a kept run showed the file
+  written and no refusal.
 - **`humanize-keeps-facts` runs in file mode** so fixed patterns can read the result. A first
   version judged the pasted-text reply with a judge model, which failed a correct, plain rewrite in
   every vote of one run.

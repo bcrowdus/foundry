@@ -24,8 +24,8 @@ no task half-done. Let a running task report and land first.
    (rule 8 of [RULES.md](../RULES.md)). Commit them only under the project's own rules for
    committing: inspect `git status` first and stage each file by explicit path.
 2. **Make sure the handoff folder is ignored.** If the project's `.gitignore` does not ignore
-   `.claude/session-handoff/`, add that line to it and tell the person you did.
-3. **Write `.claude/session-handoff/<name>.md`** in this shape, at most about 40 lines:
+   `.session-handoff/`, add that line to it and tell the person you did.
+3. **Write `.session-handoff/<name>.md`** in this shape, at most about 40 lines:
 
    ```text
    session: <name>
@@ -57,7 +57,7 @@ no task half-done. Let a running task report and land first.
 ## On the other side
 
 The hook acts only on a session start that follows a clear. It hands the new context
-`.claude/session-handoff/<name>.md`, then renames the file `<name>.md.consumed` so it is not handed
+`.session-handoff/<name>.md`, then renames the file `<name>.md.consumed` so it is not handed
 over twice. The runtime does not tell the hook the session's name today, so the hook takes the
 newest file that has not been used, and says so. The text it hands over tells the new context to:
 
@@ -70,7 +70,7 @@ newest file that has not been used, and says so. The text it hands over tells th
 
 **When no hook runs.** A restart, a new window, a resumed session, a summarised context, or a
 runtime with no session-start hook never hands the file over. Then a first message of
-`resume handoff` means: read your own file, `.claude/session-handoff/<name>.md`, rename it
+`resume handoff` means: read your own file, `.session-handoff/<name>.md`, rename it
 `<name>.md.consumed` as the hook does, and follow the two steps above. The plugin's
 `tools/session_handoff.py` does the read and the rename, and prints the same text the hook hands
 over:
@@ -85,5 +85,5 @@ write, clear, confirm, then the next.
 
 ## Output
 
-`.claude/session-handoff/<name>.md`, ignored by git and never committed. That session's next clear
+`.session-handoff/<name>.md`, ignored by git and never committed. That session's next clear
 renames it `.consumed`. Step 1 may commit durable facts; the handoff file is never one of them.
