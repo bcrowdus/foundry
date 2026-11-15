@@ -68,6 +68,9 @@ Each decision: the date, what was decided, who decided, and why.
   cannot tell the two meanings apart, so it would flag nearly every use.
 - 2026-11-15 — `shared/humanizer.md` stays as copied, with its "§" codes, "prose" and its first note
   naming Brinn, as the contract's "unchanged" asks. (Brinn)
+- 2026-11-15 — Writing rule 22's plain-word table drops `idempotent`, which the dts7x table
+  had. (Brinn) Why: it is a technical word a developer knows, and Brinn's own rules list it as
+  needing no definition, so the lint would flag a correct use.
 
 ## Found along the way
 

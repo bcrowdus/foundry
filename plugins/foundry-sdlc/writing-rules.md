@@ -76,7 +76,6 @@ text. Text for the reader keeps rules 1 to 10, and adds these.
     |---|---|
     | prose | text, writing |
     | canonical | the official copy, the one to follow |
-    | idempotent | safe to run twice |
     | invariant | a rule that always holds |
     | orthogonal | separate, unrelated |
     | heuristic | rule of thumb, a best guess |
