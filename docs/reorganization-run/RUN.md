@@ -7,7 +7,7 @@ not in chat. Branch: `feature/foundry-reorganization`.
 
 | # | Stage | Commits (first..last) | Gate | Review | Approved |
 |---|---|---|---|---|---|
-| 01 | foundation | 51ec49d..eabf579 (this row recorded in the commit after) | PASS, every exit code 0; each new check shown failing and restored. Pasted under *Gate evidence*, stage 01 | | |
+| 01 | foundation | 51ec49d..eabf579 (this row recorded in the commit after) | PASS, every exit code 0; each new check shown failing and restored. Pasted under *Gate evidence*, stage 01 | 2 rounds: round 1 FAIL (1 blocking, 4 notes), round 2 PASS — `reviews/01-round-2.md` | 2026-11-15 |
 | 02 | baseline | | | | |
 | 03 | productivity | | | | |
 | 04 | brain | | | | |
