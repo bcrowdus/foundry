@@ -5,7 +5,7 @@ its `CLAUDE.md`, may add rules on top of these and may override any of them that
 never needs to repeat what is here, and a stale copy is worse than no copy. See *The project's
 file*, at the end.
 
-Paths below are relative to this file. In a skill, reach them through `${CLAUDE_PLUGIN_ROOT}`.
+Paths below are relative to this file, and the procedures reach them the same way.
 
 ---
 

@@ -52,7 +52,7 @@ review that mandates what it should suggest, or shrugs at what it should block.
 
 **Never commit, push, or open a pull request.** Leave every change unstaged for the human to review.
 
-**Never edit the plugin's own files** — L0, L1, the guides, these skills. A finding that belongs
+**Never edit the plugin's own files** — L0, L1, the guides, these procedures. A finding that belongs
 upstream gets drafted for the human to carry there, because changing it changes the rules for every
 project at once.
 
