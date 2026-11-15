@@ -11,7 +11,7 @@ not in chat. Branch: `feature/foundry-reorganization`.
 | 02 | baseline | 7730365 (this row recorded in the commit after) | Validation PASS, every exit code 0. Evals: every case ran; brain rc=0, python rc=1, sdlc rc=1, because 3 cases score 2 runs in 3 (recording, not passing, is the gate). Pasted under *Gate evidence*, stage 02 | 1 round: round 1 PASS (0 blocking, 5 notes, not acted on) — `reviews/02-round-1.md` | 2026-11-15 |
 | 03 | productivity | bf768d7..03c30ad (this row recorded in the commit after) | PASS, every exit code 0 except the lint on the known fault, which exits 1 and names each fault as the contract asks. Pasted under *Gate evidence*, stage 03 | 3 rounds: round 1 FAIL (1 blocking, 5 notes), rounds 2 and 3 PASS — `reviews/03-round-3.md`. 36628b4 and 03c30ad, Brinn's changes to `writing-rules.md`, came after round 3 and were shown to Brinn, not reviewed | 2026-11-15 |
 | 04 | brain | 9710255 (this row recorded in the commit after) | PASS, every exit code 0; all three eval cases 1.00 in every run, as at the baseline. Pasted under *Gate evidence*, stage 04 | 1 round: round 1 PASS (0 blocking, 6 notes; the open ones gathered under *Found along the way*) — `reviews/04-round-1.md`. The reviewer's own eval run was refused by its permission mode; Brinn ran it there, 3 of 3 cases 1.00 | 2026-11-15 |
-| 05 | python | aec26a9 (this row recorded in the commit after) | Validation PASS, every exit code 0. Evals: rc=1, every case as at the baseline (1.00, 1.00, 0.96; `init-standards-src-layout` misses the same grader in one run of three). Pasted under *Gate evidence*, stage 05 | | |
+| 05 | python | aec26a9 (this row recorded in the commit after) | Validation PASS, every exit code 0. Evals: rc=1, every case as at the baseline (1.00, 1.00, 0.96; `init-standards-src-layout` misses the same grader in one run of three). Pasted under *Gate evidence*, stage 05 | 2 rounds: round 1 FAIL (1 blocking, 4 notes), round 2 PASS — `reviews/05-round-2.md`. The fix was c8744d4. Two of round 1's notes were fixed after round 2, on Brinn's choice, and were shown to Brinn, not reviewed; the other two are under *Found along the way* | 2026-11-15 |
 | 06 | sdlc | | | | |
 | 07 | release | | | | |
 
@@ -234,6 +234,13 @@ listed above) and its template note (the reviewer judged it fine as it stands).
 - Stage 04, `reviews/04-round-1.md` — Each stage contract's *Gate* still lists the bare
   `claude plugin eval plugins/<plugin>` line, which cannot pass without the grants Brinn decided in
   stage 02. Stages 05 to 07's contracts still carry it, so each reviewer rediscovers this.
+- Stage 05, `reviews/05-round-1.md` — foundry-python has no validate procedure, so nothing checks a
+  project's `PYTHON-RULES.md` for a `## Changed` entry naming a locked rule, apart from each
+  procedure when it reads the file. `shared/PRECEDENCE.md` says the plugin's validator rejects it.
+- Stage 05, `reviews/05-round-1.md` — `procedures/init-standards.md` links to the adapter file
+  `agents/python-auditor.md`, so a project copy can take its settings. Allowed, and it follows
+  Brinn's decision on the project copy; it is the one place a python procedure depends on the
+  Claude Code layer existing.
 
 ## Gate evidence
 
