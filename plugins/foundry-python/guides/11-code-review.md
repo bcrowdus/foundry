@@ -9,6 +9,11 @@ explicitly when the code is fine as it stands. A working, readable implementatio
 pattern is not wrong — it is a judgment call, and the review should say so rather than treat every
 deviation as a defect.
 
+**Sources.** The design checks draw on Robert C. Martin's *Clean Code* and SOLID (guides 01 and 02),
+Martin Fowler's *Refactoring* (2nd edition) for the smells and the names of the changes that fix
+them, and Steve McConnell's *Code Complete* (2nd edition) for the construction checks. A reviewer
+who knows those books will recognise the names; one who does not needs nothing beyond this guide.
+
 ---
 
 ## Two Modes of Review
@@ -23,7 +28,7 @@ should suggest, or shrugs at what it should block.
 | **Skill** | `review-python` | `rubric-audit` |
 | **Asks** | "Should this change be improved?" | "Does this violate a rule already agreed to?" |
 | **Voice** | Suggest, never mandate. Always a "Looks Good" | Pass/Fail per item. No diplomacy, no style feedback |
-| **Output** | Prose, correctness → design → style → optional | A compliance table, plus adversarial critique |
+| **Output** | Suggestions in sentences, grouped correctness → design → style → optional | A compliance table, plus adversarial critique |
 | **"Leave this as-is"** | Yes — often, and it is a required output | Never |
 | **Blocks a merge** | No | Yes |
 
@@ -241,6 +246,133 @@ Raise these only with a concrete benefit for *this* codebase, and say the decisi
 | A class with one method and no state | A function with extra steps | Make it a function |
 | A `@classmethod create()` that just calls `__init__` | Factory with nothing to decide | Delete it |
 | Duplicated validation in both model and service | The two will drift | Keep it in one place |
+
+---
+
+## Code Smells
+
+A smell is a surface sign that the design *may* have a problem — not proof that it does. Each row
+gives Fowler's name for the smell, what it looks like in Python, the change to suggest (named as in
+*Refactoring*, so the author can look it up), and when to leave it alone. **These are Design-tier
+suggestions.** None of them blocks a merge, and every one has a "leave it" case.
+
+Smells that guides 01–03 already cover by another name — long functions, long parameter lists, flag
+arguments, magic numbers, comments explaining unclear code, classes with nothing to do, speculative
+generality, pass-through classes — are not repeated here.
+
+| Smell | What it looks like | Suggest | Leave it when |
+|---|---|---|---|
+| **Feature Envy** | A method that reads four fields of another object and none of its own | *Move Function* to the object whose data it uses | The other object is a Pydantic schema or ORM model you deliberately keep free of behaviour |
+| **Data Clumps** | The same three values travel together through several signatures — `street, city, postcode` | *Introduce Parameter Object* — a `@dataclass` or Pydantic model | They appear together once |
+| **Primitive Obsession** | A `str` that is really an email, an ID, or a status; `if status == "paid"` in several places | A `StrEnum` for a fixed set; a small type (`NewType` or a frozen dataclass) for a value with rules | The value has no rules and no fixed set of values |
+| **Repeated Switches** | The same `if/elif` or `match` on a kind or status in more than one place | *Replace Conditional with Polymorphism* — a dict of handlers, or a Strategy (guide 03) | There is one such switch, and it is short |
+| **Shotgun Surgery** | One small change in meaning needs edits in many modules | *Move Function* / *Combine Functions into Class* to gather the scattered pieces | The edits are in a layer the change genuinely crosses — a schema, a migration, a service |
+| **Divergent Change** | One module changes for several unrelated reasons — formatting, pricing, persistence | *Split Phase* or *Extract Class* along the reasons | The module is small and the reasons rarely change |
+| **Message Chains** | `order.customer.account.billing.address.postcode` | *Hide Delegate* — ask the nearest object for what you need | The chain walks plain data (a parsed response, a settings object), not behaviour |
+| **Temporary Field** | An attribute set only on some paths and `None` the rest of the time | *Extract Class*, or pass the value as an argument to the one method that needs it | — |
+| **Mutable Data shared widely** | A module-level list or dict that several functions change | *Encapsulate Variable* — one owner that controls changes; or return new values (guide 01, No Hidden Side Effects) | It is a cache with a single owner |
+| **Refused Bequest** | A subclass that overrides an inherited method to raise `NotImplementedError` | *Replace Subclass with Delegate*, or a Protocol in place of the base class | — |
+| **Duplicated Code** | The same logic in two functions, differing only in a value or two | *Extract Function*, with the differences as parameters | The two copies only look alike and will change for different reasons — merging them couples two things that are not the same |
+
+```python
+# Feature Envy — Flag
+class InvoiceService:
+    def late_fee(self, invoice: Invoice) -> Decimal:
+        days_late = (invoice.paid_on - invoice.due_on).days
+        return invoice.amount * invoice.terms.late_rate * days_late
+
+# Suggest — the calculation lives with the data it reads
+@dataclass(frozen=True)
+class Invoice:
+    ...
+    def late_fee(self) -> Decimal:
+        days_late = (self.paid_on - self.due_on).days
+        return self.amount * self.terms.late_rate * days_late
+```
+
+```python
+# Repeated Switches — Flag (this `if/elif` also appears in the notifier and the report)
+if invoice.status == "paid":
+    label = "Paid"
+elif invoice.status == "overdue":
+    label = "Overdue"
+elif invoice.status == "draft":
+    label = "Draft"
+
+# Suggest — one StrEnum, one table; adding a status is one edit, and pyright sees typos
+class InvoiceStatus(StrEnum):
+    PAID = "paid"
+    OVERDUE = "overdue"
+    DRAFT = "draft"
+
+STATUS_LABEL: Final[dict[InvoiceStatus, str]] = {
+    InvoiceStatus.PAID: "Paid",
+    InvoiceStatus.OVERDUE: "Overdue",
+    InvoiceStatus.DRAFT: "Draft",
+}
+```
+
+**Refactoring and behaviour change are separate commits.** Fowler calls this wearing one hat at a
+time: a refactoring commit changes structure and nothing else, so its tests stay green without being
+edited; a behaviour commit changes what the code does. When a suggestion is a refactoring, say so,
+and suggest it as its own commit — mixed in with a feature, a regression cannot be traced to either.
+
+---
+
+## Construction Checks
+
+From *Code Complete*: smaller than smells, about how a single function reads.
+
+**Deep nesting.** More than three levels of `if`/`for`/`with`/`try` inside one function is hard to
+follow. ruff's nesting rule (`PLR1702`) is still a preview rule and is not enforced by the gate, so
+this one is the reviewer's. Suggest guard clauses (guide 01), or extracting the inner block into a
+named function.
+
+```python
+# Flag — four levels deep
+for invoice in invoices:
+    if invoice.is_open:
+        for line in invoice.lines:
+            if line.amount > 0:
+                totals[line.account] += line.amount
+
+# Suggest — the inner work has a name, and nothing nests past two
+def open_positive_lines(invoices: Iterable[Invoice]) -> Iterator[InvoiceLine]:
+    for invoice in invoices:
+        if not invoice.is_open:
+            continue
+        yield from (line for line in invoice.lines if line.amount > 0)
+
+for line in open_positive_lines(invoices):
+    totals[line.account] += line.amount
+```
+
+**A condition that needs reading twice.** Name it. A well-named boolean or function turns a
+condition into a sentence.
+
+```python
+# Flag
+if user.role in ("admin", "owner") and not user.suspended and (org.plan != "free" or user.is_staff):
+
+# Suggest
+can_manage_billing = user.role in MANAGER_ROLES and not user.suspended
+billing_enabled = org.plan != Plan.FREE or user.is_staff
+if can_manage_billing and billing_enabled:
+```
+
+**A variable declared far from where it is used.** Declare it just before its first use, and keep
+the distance between its first and last use short. A variable set at the top of a forty-line function
+and read once at the bottom makes the reader carry it the whole way.
+
+**A long `if/elif` chain that maps an input to a value.** Suggest a dict lookup — *table-driven
+logic* in McConnell's terms. The data becomes visible at a glance, and adding a case is one line. Leave
+it when each branch does different *work* rather than choosing a different *value*.
+
+**`assert` used to check input or outside data.** `assert` is for "this cannot happen unless the
+code itself is wrong". Python removes every `assert` when run with `-O`, so a check on user input, a
+response body, or a file must be an `if` that raises. ruff's `S101` flags `assert` outside tests;
+the review question is the opposite case — an `if/raise` guarding something that genuinely cannot
+happen, which an `assert` states more honestly.
 
 ---
 

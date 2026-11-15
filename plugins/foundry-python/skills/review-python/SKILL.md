@@ -33,8 +33,8 @@ format. This file is the entry point; that guide is the substance.
    **If correct and readable and the benefit is unclear, leave it alone and say so.**
 
 3. **Work the checklists in [guides/11-code-review.md](${CLAUDE_PLUGIN_ROOT}/guides/11-code-review.md)**
-   — correctness, then design, then style. Lead with correctness; never bury a bug under style
-   feedback.
+   — correctness, then design (including the Code Smells and Construction Checks sections), then
+   style. Lead with correctness; never bury a bug under style feedback.
 
 4. **Spend the attention where no tool can help.** Constructor injection and interface-first design
    are the structural judgments a linter cannot make. Formatting, import order, unused names, and

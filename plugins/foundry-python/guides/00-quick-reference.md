@@ -452,6 +452,15 @@ those.
 with f-strings, naive datetimes, N+1 queries, mutable defaults, unhandled `None`, `==` on a secret,
 `float` for money.
 
+**Design smells to name** (Fowler's *Refactoring*), each with a "leave it" case: Feature Envy, Data
+Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Message Chains,
+Temporary Field, widely shared mutable data, Refused Bequest, Duplicated Code. Suggest a refactoring
+as its own commit, never mixed with a behaviour change.
+
+**Construction checks** (McConnell's *Code Complete*): nesting past three levels, conditions that need
+naming, variables declared far from their use, `if/elif` chains that should be a dict, `assert` on
+outside data.
+
 **Don't flag these — they're correct Python:**
 
 | Looks wrong | Why it's fine |
