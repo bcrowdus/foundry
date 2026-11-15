@@ -13,7 +13,7 @@ not in chat. Branch: `feature/foundry-reorganization`.
 | 04 | brain | 9710255 (this row recorded in the commit after) | PASS, every exit code 0; all three eval cases 1.00 in every run, as at the baseline. Pasted under *Gate evidence*, stage 04 | 1 round: round 1 PASS (0 blocking, 6 notes; the open ones gathered under *Found along the way*) — `reviews/04-round-1.md`. The reviewer's own eval run was refused by its permission mode; Brinn ran it there, 3 of 3 cases 1.00 | 2026-11-15 |
 | 05 | python | aec26a9 (this row recorded in the commit after) | Validation PASS, every exit code 0. Evals: rc=1, every case as at the baseline (1.00, 1.00, 0.96; `init-standards-src-layout` misses the same grader in one run of three). Pasted under *Gate evidence*, stage 05 | 2 rounds: round 1 FAIL (1 blocking, 4 notes), round 2 PASS — `reviews/05-round-2.md`. The fix was c8744d4. Two of round 1's notes were fixed after round 2, on Brinn's choice, and were shown to Brinn, not reviewed; the other two are under *Found along the way* | 2026-11-15 |
 | 06 | sdlc | 44fe738 (this row recorded in the commit after) | PASS, every exit code 0; all three eval cases 1.00 in every run, against a baseline of 1.00, 0.93 and 0.93; one rendered agent has no `{% %}` marker. Pasted under *Gate evidence*, stage 06 | 3 rounds: round 1 FAIL (2 blocking, 3 notes), rounds 2 and 3 PASS — `reviews/06-round-3.md`. The fix was 02e8e4e; notes 3 and 5 were fixed in d05dfde on Brinn's request and reviewed in round 3. One of the reviewer's eval runs scored `story-editor` at 0.87, accepted by Brinn as variation (*Found along the way*) | 2026-11-15 |
-| 07 | release | 810a99d..fe81c43 (this row recorded in the commit after) | Validation PASS, every exit code 0. Evals: no case worse than its baseline; brain and productivity rc=0, python and sdlc rc=1 because one case each scored 2 runs in 3, as at the baseline. One rendered agent has no `{% %}` marker. Pasted under *Gate evidence*, stage 07 | | |
+| 07 | release | 810a99d..fe81c43 (this row recorded in the commit after) | Validation PASS, every exit code 0. Evals: no case worse than its baseline; brain and productivity rc=0, python and sdlc rc=1 because one case each scored 2 runs in 3, as at the baseline. One rendered agent has no `{% %}` marker. Pasted under *Gate evidence*, stage 07 | 1 round: round 1 PASS (0 blocking, 3 notes) — `reviews/07-round-1.md`. The reviewer's eval run scored 1.00 on every case. The pull request is Brinn's, opened after the push, so its link is not in this row | 2026-11-15 |
 
 *Gate*: PASS or FAIL, with the commands' exit codes. *Review*: rounds run and the last verdict, with
 the review file. *Approved*: the date of Brinn's yes.
@@ -148,10 +148,13 @@ Each decision: the date, what was decided, who decided, and why.
   productivity 1.0.0, which were set as written.
 - 2026-11-15 — Stage 07's optional step 5, a second agent tool running one procedure on its own, is
   skipped. (Brinn) So nothing has yet shown a procedure working outside Claude Code.
-- 2026-11-15 — The pull request is opened only after Brinn's yes at step 7 of the run, not before
-  review: the run's `AGENTS.md` pushes only after that yes, and stage 07's contract asks for the
-  push and the pull request. The builder reads the two together this way; stage 07's row gets the
-  link in the commit after.
+- 2026-11-15 — After Brinn's yes on stage 07, the builder commits and pushes the branch; Brinn
+  opens the pull request himself and pulls `main`. (Brinn) So stage 07's row holds no pull request
+  link, which the contract's *Outputs* listed.
+  Corrected 2026-11-15, after review round 1 (a note): this entry first said, as the builder's own
+  reading, that the builder opens the pull request after Brinn's yes and records its link in the
+  commit after. It was written as a conclusion, not put to Brinn as a question; Brinn then decided
+  as above.
 
 ## Found along the way
 
@@ -281,6 +284,11 @@ Things outside a stage's job, for Brinn to decide on.
 - 2026-11-15 (stage 07) — Not changed, outside the layout: `FOUNDRY.md` says a role agent holds
   `Bash` "except for `story-editor`", while the corrected note under it says `story-editor` gained
   `Bash`. foundry-brain's `README.md` is still titled "brain-kernel".
+- 2026-11-15 (stage 07) — Review round 1's other two notes were left as they are, on the builder's
+  recommendation: `FOUNDRY.md:252`'s `foundry:python-auditor` is inside the measured record of
+  2026-08-17, taken against the single plugin, so it was true when written; and
+  `shared/PRECEDENCE.md`'s contents table leaves out `CONTEXT.md.example`, as it leaves out
+  `evals/`, because it does not try to list everything.
 - 2026-11-15 (stage 07) — `docs/releasing.md` steps 3 and 4 (tag each bumped plugin, update and
   diff the installed copy) are not done in this run. They follow the merge.
 
