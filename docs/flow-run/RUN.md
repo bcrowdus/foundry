@@ -8,7 +8,7 @@ not in chat. Branch: `feature/foundry-flow`.
 | #   | Stage              | Commits (first..last) | Gate | Review | Approved |
 | --- | ------------------ | --------------------- | ---- | ------ | -------- |
 | 01  | foundation         | `7e028d3..7b7b363` | PASS (validate_repo rc=0; plugin validate rc=0 ×6) | 2 rounds; round 1 FAIL (1 blocking), round 2 PASS — `reviews/01-round-2.md` | 2026-11-15 |
-| 02  | workspace          |                       |      |        |          |
+| 02  | workspace          | `c1a5f53..357c9ea` | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 3 cases 1.00, on a copy without the dependency; run_status rc=1 on the malformed row, as required) | | |
 | 03  | plan and build     |                       |      |        |          |
 | 04  | guardrails         |                       |      |        |          |
 | 05  | first proof        |                       |      |        |          |
@@ -111,7 +111,9 @@ Each decision: the date, what was decided, who decided, and why.
 
 ### Stage 02 decisions, 2026-11-15
 
-Made by Brinn at stage 02's human check, after reading the router and the Plan stage template.
+Made by Brinn at stage 02's human check, after reading the router and the Plan stage template. Brinn
+agreed to the router and the Plan stage template on 2026-11-15, after these changes; the other six
+contracts were written then.
 They change stage 01's approved files: `plugins/foundry-flow/RULES.md` rules 4, 10 and 11, the
 Design, Build, Test and Deploy stage documents, `README.md` and the `FLOW-RULES.md` example.
 
@@ -160,6 +162,24 @@ Design, Build, Test and Deploy stage documents, `README.md` and the `FLOW-RULES.
   to `feature-run/stages/NN_<name>/CONTEXT.md`, and that copy wins. The router is still copied, since
   it must sit in the project, and an update does not refresh it. This changes stage 02's contract
   steps 1 and 4, and the plan's workspace drawing.
+
+### Stage 02 question, asked 2026-11-15 — the eval cannot load foundry-flow
+
+- **The eval harness cannot load a plugin's dependency, so foundry-flow is disabled in every eval
+  run.** Seen in a kept run (`--keep-temp`, trace of `start-feature-writes-run`): the session
+  replied "`/foundry-flow:start-feature` isn't installed in this session". Reproduced: `claude -p
+  --plugin-dir plugins/foundry-flow` lists no `foundry-flow:` skill; adding `--plugin-dir
+  plugins/foundry-productivity` lists all three. `claude plugin eval --help` has no option to load a
+  second plugin. The first eval run scored 0.67, 0.48 and 0.50, from runs that imitated the skills
+  by hand. The contract's *On stop* says to change the case, not the skill, only with Brinn's yes.
+  Options: (A) run the gate's eval on a scratch copy of the plugin with the `dependencies` line
+  removed, recorded in `evals/BASELINE.md` as such — the repository is unchanged; (B) install
+  foundry-flow and foundry-productivity from the branch and eval the installed plugin, which
+  changes Brinn's Claude Code setup and may still not reach the eval's sealed home; (C) drop the
+  dependency and go back to copies of the writing rules. Recommended: A.
+  **Answer (Brinn, 2026-11-15): A.** The eval ran on a scratch copy without the line and scored
+  1.00 on every case; `plugins/foundry-flow/evals/BASELINE.md` says how it was run. Later stages
+  run the eval the same way until the harness can load a dependency.
 
 ## Found along the way
 
@@ -239,3 +259,64 @@ rc=0
 ```
 
 The contract's *On stop* case did not arise: a plugin with no skills passes both validators.
+
+### Stage 02
+
+```
+$ python3 scripts/validate_repo.py; echo rc=$?
+✔ repository structure checks passed
+rc=0
+
+$ for target in . plugins/*; do claude plugin validate "$target" --strict; echo "$target rc=$?"; done
+. rc=0
+plugins/foundry-brain rc=0
+plugins/foundry-flow rc=0
+plugins/foundry-productivity rc=0
+plugins/foundry-python rc=0
+plugins/foundry-sdlc rc=0
+```
+
+The eval, first on the plugin as shipped, from the repository root:
+
+```
+$ claude plugin eval plugins/foundry-flow --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3; echo rc=$?
+CASE                               SCORE PASS% RUNS COST    NOTES
+feature-status-not-approved        0.67  0%    3    $0.33   reports-not-approved: pattern not found in trace
+init-feature-run-writes-workspace  0.48  0%    3    $0.33   declares-block: pattern not found in file CLAUDE.md
+start-feature-writes-run           0.50  33%   3    $0.48   keeps-request: pattern not found in trace
+rc=1
+```
+
+A kept run's trace: "`/foundry-flow:start-feature` isn't installed in this session". The plugin is
+disabled because its dependency is missing (*Stage 02 question* above). Then, by Brinn's answer A,
+on a scratch copy with the `dependencies` line removed:
+
+```
+$ claude plugin eval foundry-flow --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3; echo rc=$?
+CASE                               SCORE PASS% RUNS COST    NOTES
+feature-status-not-approved        1.00  100%  3    $0.37
+init-feature-run-writes-workspace  1.00  100%  3    $0.92
+start-feature-writes-run           1.00  100%  3    $0.57
+3 case(s) · 72s · $1.86
+rc=0
+```
+
+`tools/run_status.py` on a scratch run: the plan approved, the merge's stage file present with no
+approval row, and a production row with a malformed date:
+
+```
+$ python3 plugins/foundry-flow/tools/run_status.py <scratch>/feature-run; echo rc=$?
+2026-11-20-payday-list  (tier M)
+  00_verify  verify.md    present
+  01_plan    intent.md    present
+  02_design  spec.md      present
+  03_build   plan.md      present  — plan approved by Brinn Crowdus, 2026-11-20
+  04_test    evidence.md  present
+  05_deploy  review.md    present  — merge: NOT APPROVED, no approval row; production: NOT APPROVED, no approval row
+  MALFORMED approval row — date '20-11-2026' is not YYYY-MM-DD: | 2 | 05_deploy | production | Vicki | release manager | 20-11-2026 | message: chat |
+rc=1
+```
+
+With the date fixed it reports "production approved by Vicki, 2026-11-21" and exits 0. With no
+`runs/` folder it exits 2. A run copied from the `RUN.md` template, tier not set, reports the merge
+and production approvals as not approved (every tier keeps them) and the plan as not known.
