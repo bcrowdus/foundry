@@ -8,7 +8,7 @@ not in chat. Branch: `feature/foundry-flow`.
 | #   | Stage              | Commits (first..last) | Gate | Review | Approved |
 | --- | ------------------ | --------------------- | ---- | ------ | -------- |
 | 01  | foundation         | `7e028d3..7b7b363` | PASS (validate_repo rc=0; plugin validate rc=0 ×6) | 2 rounds; round 1 FAIL (1 blocking), round 2 PASS — `reviews/01-round-2.md` | 2026-11-15 |
-| 02  | workspace          | `c1a5f53..357c9ea` | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 3 cases 1.00, on a copy without the dependency; run_status rc=1 on the malformed row, as required) | | |
+| 02  | workspace          | `c2fad73..d06c9d2` | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 3 cases 1.00, on a copy without the dependency; run_status rc=1 on the malformed row, as required) | round 1 FAIL (1 blocking: this row's range left out `c1a5f53`), fixed here; round 2 pending | |
 | 03  | plan and build     |                       |      |        |          |
 | 04  | guardrails         |                       |      |        |          |
 | 05  | first proof        |                       |      |        |          |
