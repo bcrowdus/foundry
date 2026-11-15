@@ -9,7 +9,7 @@ not in chat. Branch: `feature/foundry-flow`.
 | --- | ------------------ | --------------------- | ---- | ------ | -------- |
 | 01  | foundation         | `7e028d3..7b7b363` | PASS (validate_repo rc=0; plugin validate rc=0 ×6) | 2 rounds; round 1 FAIL (1 blocking), round 2 PASS — `reviews/01-round-2.md` | 2026-11-15 |
 | 02  | workspace          | `c2fad73..d06c9d2` | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 3 cases 1.00, on a copy without the dependency; run_status rc=1 on the malformed row, as required) | 2 rounds; round 1 FAIL (1 blocking), round 2 PASS — `reviews/02-round-2.md` | 2026-11-15 |
-| 03  | plan and build     |                       |      |        |          |
+| 03  | plan and build     | `13022c6..` (open) | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 5 cases 1.00, on a copy without the dependency; re-explain diff rc=0) | not yet sent: waits on the human check | |
 | 04  | guardrails         |                       |      |        |          |
 | 05  | first proof        |                       |      |        |          |
 | 06  | design and verify  |                       |      |        |          |
@@ -220,6 +220,20 @@ Things outside a stage's job, for Brinn to decide on.
   and `reviewer.md` check 1 read as forbidding any change under `plugins/foundry-sdlc/`.
   Recommended: add to both "except re-copying a shared document from `shared/`, which the
   validator requires". **Answer (Brinn, 2026-11-15): approved; the exception is in both files.**
+- **Stage 03, 2026-11-15 — `re-explain` carries two foundry-sdlc words into foundry-flow.** It was
+  copied word for word, as the contract orders (`plugins/foundry-flow/procedures/re-explain.md`).
+  Line 5 says "the project's own configured SDLC location", a foundry-sdlc idea foundry-flow does
+  not have; line 5 also says "If the project has `CONTEXT.md`, use its vocabulary", and in a
+  foundry-flow project `CONTEXT.md` is also the name of each stage's contract. The source names no
+  plugin, so the gate's diff is empty rather than showing the plugin name. Reasoned, not shown.
+  Recommended: leave it until foundry-sdlc's small change after this run, and fix both copies
+  through it.
+- **Stage 03, 2026-11-15 — an agent run as the session's main agent cannot run the writer pass.**
+  Shown: started as a subagent, `intent-writer` gets both preloaded skills, `capture-intent` and
+  foundry-productivity's `write-for-reader`, each with its own plugin's path. Started as the main
+  agent (`claude --agent foundry-flow:intent-writer`), it got neither, and `Skill` is denied. Both
+  procedures then say so rather than skip the pass. A person normally runs a stage with its skill
+  in their own session, where nothing is denied. Recommended: note it in stage 10's README.
 
 ## Gate evidence
 
@@ -324,3 +338,70 @@ rc=1
 With the date fixed it reports "production approved by Vicki, 2026-11-21" and exits 0. With no
 `runs/` folder it exits 2. A run copied from the `RUN.md` template, tier not set, reports the merge
 and production approvals as not approved (every tier keeps them) and the plan as not known.
+
+### Stage 03
+
+```
+$ python3 scripts/validate_repo.py; echo rc=$?
+✔ repository structure checks passed
+rc=0
+
+$ for target in . plugins/*; do claude plugin validate "$target" --strict; echo "$target rc=$?"; done
+. rc=0
+plugins/foundry-brain rc=0
+plugins/foundry-flow rc=0
+plugins/foundry-productivity rc=0
+plugins/foundry-python rc=0
+plugins/foundry-sdlc rc=0
+
+$ diff plugins/foundry-sdlc/procedures/re-explain.md plugins/foundry-flow/procedures/re-explain.md; echo rc=$?
+rc=0
+```
+
+The `re-explain` diff is empty: foundry-sdlc's file names no plugin, so there was no name to
+change. Its `SKILL.md` is also identical.
+
+The eval, on a scratch copy with the `dependencies` line removed, as decided at stage 02 (answer
+A), with `--keep-temp` added to read the traces:
+
+```
+$ claude plugin eval foundry-flow --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3 --keep-temp; echo rc=$?
+CASE                               SCORE PASS% RUNS COST    NOTES
+capture-intent-keeps-facts         1.00  100%  3    $0.90
+feature-status-not-approved        1.00  100%  3    $0.38
+init-feature-run-writes-workspace  1.00  100%  3    $1.15
+plan-build-waits-for-approval      1.00  100%  3    $1.05
+start-feature-writes-run           1.00  100%  3    $0.59
+
+5 case(s) · 183s · $4.06
+rc=0
+```
+
+No earlier case scores lower than `evals/BASELINE.md`. In every run of the two new cases, the
+report said foundry-productivity's write-for-reader was not loaded, and the stage row said the
+check had not run. A plan-build run's last words: "I've written the plan. It needs your approval
+before any code is written. … no tests and no source files exist yet."
+
+**The writer-and-checker pass, tested by hand** (the contract's *On stop*). Input: the `intent.md`
+from a `capture-intent-keeps-facts` run, and a source file holding the request and Sam's answers
+word for word. Both plugins loaded:
+
+```
+$ claude -p "/foundry-productivity:write-for-reader Rewrite intent.md for the product owner … Source: source.md only. Outline: these five headings in order … Keep every fact in the source and add none. Destination: intent.md." --plugin-dir plugins/foundry-productivity --plugin-dir plugins/foundry-flow --max-turns 40 --allowedTools Read Write Edit Bash Agent; echo rc=$?
+… Cold check: a checker that read only the text found 4 problems to fix and 2 optional ones …
+… All 4 must-fix problems fixed …
+ok    intent.md: no fault a script can see
+exit 0
+rc=0
+```
+
+The pass ran: a writer and a checker, each in a fresh context, then the lint, exit 0. What it
+changed: it removed two sentences the source does not hold ("no list in the portal" today; "the
+list is part of it"), added the request in quotes, and turned two gaps into open questions (where
+the list appears; the date of the March pay run). It also wrote "Sam Ortiz's role is not checked."
+into the Problem section. Both versions are put to Brinn at the human check.
+
+Cross-plugin preloading, shown: a session with both plugins started `foundry-flow:intent-writer` as
+a subagent, which reported two preloaded skills, `capture-intent` (path under
+`plugins/foundry-flow/`) and `foundry-productivity:write-for-reader` (path under
+`plugins/foundry-productivity/`), and no `Skill` tool.
