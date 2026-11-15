@@ -18,8 +18,8 @@ by hand.
 2. **Beyond 2σ**: diagnose the cause with read-only tools. Make a new run folder,
    `runs/<date>-<name>/`, and write its `RUN.md` and `01_plan/intent.md`: the anomaly and its
    evidence, a proposed outcome, the affected systems, and open questions, with a `## Summary` for
-   the service owner (rule 11). The reading is the evidence, so the new run's stage 00 row reads
-   "not needed: observed by the monitor" with the reading.
+   the service owner (rule 11). Write the new run's `00_verify/verify.md` too, from the template:
+   the reading is the evidence, marked observed, and the verdict is proceed.
 3. **Beyond 3σ**: also either propose a fix as a pull request, which goes through every stage like
    any other work, or run a runbook a person approved in advance, and record what it did.
 4. **Commit** the new run's files by explicit path (rule 8).
@@ -27,7 +27,7 @@ by hand.
 ## Outputs
 
 - Beyond 1σ: a log line
-- Beyond 2σ: a new run folder with `RUN.md` and `01_plan/intent.md`
+- Beyond 2σ: a new run folder with `RUN.md`, `00_verify/verify.md` and `01_plan/intent.md`
 - Beyond 3σ: also the proposed pull request, or the record of the runbook run
 
 ## Gate

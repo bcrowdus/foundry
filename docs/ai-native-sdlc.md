@@ -158,8 +158,10 @@ worktrees, and its release-notes pin.
 This answers the playbook's open question of where `intent.md` lives ("an intent/ folder in the
 product repo" for a single product, p.12): one folder per feature, holding every stage's file, so
 each stage can read everything earlier without searching. The stage contracts (`CONTEXT.md`) ship
-in the plugin as templates and are copied in by the setup skill; the run folders belong to the
-project.
+in the plugin and are read from it; a project copies one only to replace it. The run folders belong
+to the project. (Corrected 2026-11-15, in stage 02: this said the contracts "ship in the plugin as
+templates and are copied in by the setup skill"; Brinn chose to read them from the plugin, so a
+plugin update fixes them. See `flow-run/RUN.md`, *Stage 02 decisions*.)
 
 ---
 
