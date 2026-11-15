@@ -132,6 +132,18 @@ Things outside a stage's job, for Brinn to decide on.
   sibling. Recommended: a small change to foundry-sdlc after this run, which must not change it;
   no separate plan needed. **Answer (Brinn, 2026-11-15): approved; a small foundry-sdlc change
   after this run.**
+- **Stage 01 review, round 1 — a High-risk review is not yet stricter than a Normal one.**
+  foundry-sdlc's locked High-risk section has the reviewer check High-risk work "explicitly
+  against each condition that made it High-risk, with no benefit of the doubt extended to an
+  unverified claim" (`plugins/foundry-sdlc/RULES.md:54-57`); foundry-flow's Deploy document has no
+  such depth (`plugins/foundry-flow/docs/stages/05-deploy.md:8-11`). Reasoned by the reviewer, not
+  shown. Recommended: settle it in stage 07, which writes the `reviewer` procedure.
+- **Stage 01 review, round 1, for Brinn — the rule "foundry-sdlc is not changed" needs an
+  exception.** Stage 01's contract step 8 re-copies `shared/PRECEDENCE.md` into every plugin, and
+  `validate_repo.py` fails without it, but `docs/flow-run/AGENTS.md` (*Rules every stage obeys*)
+  and `reviewer.md` check 1 read as forbidding any change under `plugins/foundry-sdlc/`.
+  Recommended: add to both "except re-copying a shared document from `shared/`, which the
+  validator requires".
 
 ## Gate evidence
 

@@ -138,7 +138,7 @@ since 2026-10-23. Read on 2026-11-14; adopted 2026-11-15. Paths are in that repo
 
 | What it does | What foundry-flow takes | dts7x source |
 |---|---|---|
-| A fresh writer drafts anything the person reads; a lint script catches what a script can see; a cold checker that reads only the text lists Must fix and Could fix; one fix round | Every file a product owner approves goes through `foundry-productivity`'s writer and checker, or the plugin's own shared copy when that plugin is absent. This replaces the Story Editor pass | `_shared/procedures/tooling-digest-summary.md` |
+| A fresh writer drafts anything the person reads; a lint script catches what a script can see; a cold checker that reads only the text lists Must fix and Could fix; one fix round | Every file a product owner approves goes through `foundry-productivity`'s writer and checker, a declared dependency, so it is always installed (corrected 2026-11-15, in stage 01: this said "or the plugin's own shared copy when that plugin is absent"). This replaces the Story Editor pass | `_shared/procedures/tooling-digest-summary.md` |
 | The person approves a few named things; every other step runs on without asking | The stage table below lists every point where a person could approve; open question 7 decides which of them each tier keeps, so a small change does not stop between every pair of stages | `issues/CONTEXT.md`, *Tiers* |
 | Each gate is a recorded fact a script checks, never an opinion | Approval is a recorded line in `RUN.md`; a script reads it. This settles open question 4 | `issues/CONTEXT.md`; `scripts/check_evidence.py` |
 | Tiers S, M, L set how much process a piece of work gets, from an ordered rubric | Tiers beside Normal / High-risk: plan review and code review scale with the tier | `issues/references/triage-rubric.md` |
@@ -216,7 +216,7 @@ and the Claude Code adapter layer that may use it.
 | Skill | `start-feature` | Make a run folder from a one-line request or a tracker item, and write `RUN.md` |
 | Skill | `feature-status` | Report where each run stands by which stage files exist and which are approved — never treating a file that exists as approved (the bpo-run lesson) |
 | Skill | One per stage: `capture-intent`, `design-spec`, `plan-build`, `verify-change`, `review-change`, `prepare-release`, `close-loop` | The procedure for that stage. Each agent preloads its own skill |
-| Skill | `create-agent` | Copied from foundry-sdlc: write a project copy of a role agent with the project's stack, standards and context |
+| Skill | `create-agent` | **Not built in this run** (Brinn, 2026-11-15: agents are ready-made only; `flow-run/RUN.md`, *Decisions*). The row said: copied from foundry-sdlc, to write a project copy of a role agent with the project's stack, standards and context |
 | Skill | `re-explain` | Copied from foundry-sdlc unchanged |
 | Agent | `intent-writer`, `designer`, `developer`, `verifier`, `reviewer`, `releaser`, `monitor` | One per stage, each with its stage skill preloaded and `Skill` denied so it cannot do another stage's work (foundry-sdlc's rule). `verifier` and `reviewer` run in a fresh context by construction |
 | Agent | `simplifier`, `researcher` | Optional helpers the playbook names (p.29) |

@@ -8,8 +8,10 @@ outcome wanted, before anyone designs anything. The playbook calls this capturin
 - The `intent-writer` agent asks the questions an analyst would: what is in scope, who is affected,
   what limits apply, and what success looks like (p.12). It reads the originator's words and the
   tracker item, if there is one.
-- Before the file is offered to anyone, it goes through the writer and the cold checker, because the
-  product owner reads it without the conversation behind it.
+- Before the file is offered to anyone, it goes through foundry-productivity's writer and cold
+  checker: a second agent that reads only the finished text, with no access to the conversation,
+  and lists what a reader would stop at. The product owner reads `intent.md` without the
+  conversation behind it, so it is checked the same way.
 - The product owner corrects it until it says what they meant.
 
 **The file it writes.** `intent.md` in the feature's run folder, with five sections (p.13): Problem,

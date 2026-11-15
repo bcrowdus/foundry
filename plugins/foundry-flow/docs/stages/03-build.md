@@ -4,8 +4,8 @@
 
 **Who does what.**
 
-- The `developer` agent starts in plan mode: nothing is built without an accepted plan (p.19). It
-  reads `intent.md` and `spec.md` and writes `plan.md`.
+- The `developer` agent starts by writing the plan, and builds nothing until the plan is accepted
+  (p.19). It reads `intent.md` and `spec.md` and writes `plan.md`.
 - At tier L, or for any High-risk work, the technical lead approves the plan before the build
   starts (p.20; [RULES.md](../../RULES.md) rule 4). At tiers S and M the build goes on at once.
 - The developer builds the change with its tests, keeps `plan.md` in step with what it actually

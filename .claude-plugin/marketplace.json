@@ -26,13 +26,13 @@
       "name": "foundry-brain",
       "source": "./plugins/foundry-brain",
       "displayName": "Foundry Brain: Knowledge Capture",
-      "description": "A second brain for a project: capture, curate, query, and review durable knowledge. Useful on its own, with no dependency on the other three."
+      "description": "A second brain for a project: capture, curate, query, and review durable knowledge. Useful on its own, with no dependency on the other plugins."
     },
     {
       "name": "foundry-productivity",
       "source": "./plugins/foundry-productivity",
       "displayName": "Foundry Productivity: Writing and Session Handoff",
-      "description": "Writing tools and session handoff for any project: a humanizer, a writer-and-checker pair for text a person reads without the conversation, and a handoff file a fresh context picks up after /clear. Useful on its own, with no dependency on the other three."
+      "description": "Writing tools and session handoff for any project: a humanizer, a writer-and-checker pair for text a person reads without the conversation, and a handoff file a fresh context picks up after /clear. Useful on its own, with no dependency on the other plugins."
     },
     {
       "name": "foundry-flow",

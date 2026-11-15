@@ -29,8 +29,9 @@ stage skills and agents, and the hooks are added in later releases.
 A project extends the rules in its own `FLOW-RULES.md`, kept in its `feature-run/` folder.
 
 **It needs foundry-productivity**, and installing foundry-flow installs it too. Every file the
-product owner reads goes through that plugin's writer and cold checker before it is offered for
-approval. foundry-flow keeps no copy of the writing rules; it carries only
+product owner reads goes through that plugin's writer, and then its cold checker (a second agent
+that reads only the finished text, not the conversation behind it, and lists what a reader would
+stop at), before it is offered for approval. foundry-flow keeps no copy of the writing rules; it carries only
 [plain-language.md](plain-language.md), the word list its own documents follow, and
 [PRECEDENCE.md](PRECEDENCE.md), how the Foundry plugins divide their work. Both are shared
 documents, copied unchanged into each plugin that uses them.
