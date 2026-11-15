@@ -143,7 +143,7 @@ Things outside a stage's job, for Brinn to decide on.
   `validate_repo.py` fails without it, but `docs/flow-run/AGENTS.md` (*Rules every stage obeys*)
   and `reviewer.md` check 1 read as forbidding any change under `plugins/foundry-sdlc/`.
   Recommended: add to both "except re-copying a shared document from `shared/`, which the
-  validator requires".
+  validator requires". **Answer (Brinn, 2026-11-15): approved; the exception is in both files.**
 
 ## Gate evidence
 

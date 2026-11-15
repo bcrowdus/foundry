@@ -25,7 +25,8 @@ Confirm your session name is `foundry-reviewer`. If not, ask Brinn to `/rename` 
 ## Check, in this order
 
 1. **The contract.** Each item under *Outputs* exists, and the stage did not do work outside its
-   one job. Nothing under `plugins/foundry-sdlc/` changed.
+   one job. Nothing under `plugins/foundry-sdlc/` changed, except a shared document re-copied
+   from `shared/` byte for byte (Brinn, 2026-11-15).
 2. **The gate.** Run every command in the contract's *Gate* yourself. Paste each command and its
    exit code. Do not trust the builder's `RUN.md` row.
 3. **The tiers.** No `${CLAUDE_PLUGIN_ROOT}` path in a portable file. No path or link reaching

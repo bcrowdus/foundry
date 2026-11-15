@@ -76,8 +76,12 @@ stage with commits but no approval is resumed, not restarted.
 - **foundry-flow is built in the final layout from the start**, as foundry-productivity was: every
   skill and agent is a pointer to a file in `procedures/`, listed in `PROCEDURES.md`, and
   `validate_repo.py` lists the plugin as converted from stage 01.
-- **foundry-sdlc is not changed.** foundry-flow copies from it; it never edits it. A project uses
-  one of the two, never both.
+- **foundry-sdlc is not changed**, except to re-copy a shared document from `shared/`, which
+  `validate_repo.py` requires to be byte-identical in every plugin that carries it. foundry-flow
+  copies from foundry-sdlc; it never edits its rules, skills, procedures or documents. A project
+  uses one of the two, never both. (Exception added 2026-11-15, Brinn, after stage 01's review:
+  this rule said only "foundry-sdlc is not changed", which contradicted the validator whenever a
+  stage changed `shared/PRECEDENCE.md`.)
 - **Do only the stage's one job.** Something found outside it goes in `RUN.md` under *Found along
   the way*, for Brinn, not into this stage's commits.
 - **Never rewrite history.** No amend, no rebase, no force-push. A fix is a new commit, so every
