@@ -71,6 +71,13 @@ Each decision: the date, what was decided, who decided, and why.
 - 2026-11-15 — Writing rule 22's plain-word table drops `idempotent`, which the dts7x table
   had. (Brinn) Why: it is a technical word a developer knows, and Brinn's own rules list it as
   needing no definition, so the lint would flag a correct use.
+- 2026-11-15 — `writing-rules.md` keeps dts7x's record rules 1 to 3 (a line stays only if someone
+  acts on it; a fact is about 40 words and a decision one line; evidence is the literal command and
+  output), as rules 26 to 28 so no other rule is renumbered. Only rule 4, the card section caps, is
+  left out. Rule 23's "the system's owner" becomes "the reader". (Brinn)
+- 2026-11-15 — From here on, wording specific to dts7x (its cards, ICM, icm-session, Brinn as the
+  named reader) is reworded or removed when a stage brings its parts into Foundry; credit lines that
+  name the source project stay. (Brinn)
 
 ## Found along the way
 

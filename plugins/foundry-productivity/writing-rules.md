@@ -3,7 +3,7 @@
 These rules decide how text reads. They cover two kinds of text:
 
 - **The record**: evidence, plans, findings and notes written for the next agent or engineer, who
-  shares the project's context. Rules 1 to 11 apply.
+  shares the project's context. Rules 1 to 11 apply, and rules 26 to 28 decide what stays in it.
 - **Text for the reader**: anything a person reads without the conversation that wrote it, such as
   a summary, a question put to them, a decision they must make, or a report. Rules 1 to 10 apply,
   and rules 12 to 25 are added.
@@ -92,13 +92,24 @@ text. Text for the reader keeps rules 1 to 10, and adds these.
 
     A project adds its own rows in its `WRITING-RULES.md`, in a table with the same two headings.
 23. **Know the reader.** A word the project's `WRITING-RULES.md` lists as known, or one the
-    system's owner would know, gets no definition. This rule wins over rule 14: its "define each
+    reader would know, gets no definition. This rule wins over rule 14: its "define each
     term" covers only a word the reader would not know.
 24. **Say it once, then stop.** Each fact once, in about 40 words at most. No background the reader
     didn't ask for, and no definition where a plainer word would do.
 25. **Fix the place, not the text.** A fix round changes only the places a check quotes and keeps
     the wording everywhere else. For each place, in order: cut it; else use a plainer word; a
     definition comes last, only when the word must stay.
+
+## What stays in the record
+
+These rules apply to the record only. Text for the reader has its own limit in rule 24.
+
+26. **A line stays only if a later step or a reader acts on it**, and no other file already holds
+    it. Otherwise, point to that file.
+27. **A fact is at most about 40 words. A decision is one line**: what was decided, why, who decided,
+    and when.
+28. **Evidence is the literal command and its literal output.** Never describe output you could
+    paste.
 
 ## Where these rules come from
 
@@ -109,4 +120,5 @@ Simplified Technical English (https://www.asd-ste100.org/), the plain English wr
 maintenance manuals.
 
 The rules were adapted on 2026-11-15 from the card-writing rules of the `dts7x-tooling` project
-(its rules 5 to 29), with that project's card sections, tracker and named reader taken out.
+(its rules 1 to 3 and 5 to 29), with that project's card sections, tracker and named reader taken
+out.
