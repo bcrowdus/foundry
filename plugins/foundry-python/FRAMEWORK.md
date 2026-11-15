@@ -17,14 +17,18 @@ Install the plugin and you have all of this, with no project changes:
 
 | What | Where | Notes |
 |---|---|---|
-| **15 prose guides** | [guides/](guides/) | Style, SOLID, patterns, data access, DI, commands, async, testing, FastAPI, messaging, review, tooling, HTTP clients, SQL |
-| **Layer 0 rubric** — 17 universal items | [rubrics/L0-universal.md](rubrics/L0-universal.md) | Stack-agnostic; no tool names |
-| **Layer 1 rubric** — 25 Python/FastAPI items | [rubrics/L1-python-fastapi.md](rubrics/L1-python-fastapi.md) | Includes the six Pass/Fail-decidable non-negotiables |
+| **16 guides** | [guides/](guides/) | Style, SOLID, patterns, data access, DI, commands, async, testing, FastAPI, messaging, review, tooling, HTTP clients, SQL, command-line tools |
+| **Layer 0 rubric** — 20 universal items | [rubrics/L0-universal.md](rubrics/L0-universal.md) | Stack-agnostic; no tool names |
+| **Layer 1 rubric** — 31 Python/FastAPI items | [rubrics/L1-python-fastapi.md](rubrics/L1-python-fastapi.md) | Includes the six Pass/Fail-decidable non-negotiables |
 | **The ruleset** | [RULES.md](RULES.md) | Precedence, the 12 non-negotiables, the two review modes, defaults with escalation thresholds |
 | **Six skills** | [skills/](skills/) | `init-standards`, `architect-feature`, `rubric-audit`, `rubric-remediate`, `promote-finding`, `review-python` |
 | **A default agent** | [agents/python-auditor.md](agents/python-auditor.md) | Runs the cycle unattended. Meant to be replaced |
 | **Gate config templates** | [templates/](templates/) | ruff + pyright + pytest + coverage, and pre-commit |
 | **Rubric templates** | [templates/](templates/) | L2 integration, L3 feature, and the consuming `CLAUDE.md` block |
+
+*Corrected 2026-11-14: this table said 17 Layer 0 items and 25 Layer 1 items. The rubrics had grown to
+20 and 31 without the counts here being updated. The guide row also said "15 prose guides"; guide
+15 (command-line tools) makes 16.*
 
 **None of it is vendored into your repository except the gate config** — because CI cannot read
 plugin files. That is the whole dividing line:

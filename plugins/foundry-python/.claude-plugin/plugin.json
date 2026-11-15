@@ -1,7 +1,7 @@
 {
   "name": "foundry-python",
   "displayName": "Foundry Python: Standards and Rubrics",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Python standards as runnable guides plus layered Pass/Fail rubrics: design a feature, grade it against L0-L3, remediate failures, and promote recurring findings. Installs and versions independently of the other Foundry plugins.",
   "author": {
     "name": "Brinn Crowdus",

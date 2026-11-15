@@ -91,7 +91,7 @@ assumed. Never stop to ask when a sensible default exists.
    Do not report style issues here. The gate owns those, and a rubric audit that drifts into style
    stops being trusted on the things that matter.
 
-8. **Return structured results.** A calling agent needs data, not prose. Emit the compliance table
+8. **Return structured results.** A calling agent needs data, not sentences. Emit the compliance table
    and, alongside it, the machine-usable fields below so
    [`rubric-remediate`](../rubric-remediate/SKILL.md) can consume them without re-parsing English.
 

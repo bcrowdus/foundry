@@ -71,4 +71,4 @@ know. Resolve what is missing and state the assumption rather than asking.
 - **Never write a Layer 2 item from here.** L2 grows by promotion from real findings —
   [`promote-finding`](../promote-finding/SKILL.md) — not by an architect's speculation.
 - **An invariant you cannot make Pass/Fail decidable does not become a rubric item.** Put it in the
-  blueprint prose. An undecidable rubric item makes the whole rubric less trustworthy.
+  blueprint's written explanation. An undecidable rubric item makes the whole rubric less trustworthy.
