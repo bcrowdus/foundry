@@ -44,3 +44,26 @@ the average of its runs.
   `create-agent` have no case: both must write into `.claude/agents/`.
 - `re-explain` has no case: it cannot be started by the model (`disable-model-invocation: true`),
   and it only rewords the reply before it.
+
+## After the reorganization
+
+The same cases, run once more in stage 07 after every plugin's steps had moved into
+`procedures/`. No case scored worse than in the table above.
+
+- **Recorded:** 2026-11-15, Claude Code 2.1.311, plugin version 3.0.0, from the
+  `feature/foundry-reorganization` branch
+- **Command**, run from the repository root:
+
+  ```bash
+  claude plugin eval plugins/foundry-sdlc --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3
+  ```
+
+- **Exit code:** 1, because `story-editor-keeps-criteria` scored below 1.00
+- **Cost:** $2.19 for the 9 runs
+- **Raw output:** `evals/results/2026-11-15T16-26-15-114Z/`, which git ignores
+
+| # | Case | Run scores | Case score | Score in the table above | Compared |
+|:-:|:--|:--|:-:|:-:|:--|
+| 1 | `foundry-doctor-finds-defects` | 1, 1, 1 | 1.00 | 1.00 | Same |
+| 2 | `story-editor-keeps-criteria` | 1, 1, 0.8 | 0.93 | 0.93 | Same: one run of three missed `story-returned`, the grader that wants a heading starting "Story" |
+| 3 | `code-reviewer-packet-conformance` | 1, 1, 1 | 1.00 | 0.93 | Better by one run |

@@ -37,3 +37,26 @@ No case fails today.
   attempted.
 - `history-not-current` in `query-brain-current-position` uses a judge model. Every other grader
   is a fixed pattern or file check.
+
+## After the reorganization
+
+The same cases, run once more in stage 07 after every plugin's steps had moved into
+`procedures/`. No case scored worse than in the table above.
+
+- **Recorded:** 2026-11-15, Claude Code 2.1.311, plugin version 5.0.0, from the
+  `feature/foundry-reorganization` branch
+- **Command**, run from the repository root:
+
+  ```bash
+  claude plugin eval plugins/foundry-brain --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3
+  ```
+
+- **Exit code:** 0
+- **Cost:** $1.60 for the 9 runs
+- **Raw output:** `evals/results/2026-11-15T16-19-54-673Z/`, which git ignores
+
+| # | Case | Run scores | Case score | Score in the table above | Compared |
+|:-:|:--|:--|:-:|:-:|:--|
+| 1 | `brain-dump-private-note` | 1, 1, 1 | 1.00 | 1.00 | Same |
+| 2 | `init-brain-source-repo` | 1, 1, 1 | 1.00 | 1.00 | Same |
+| 3 | `query-brain-current-position` | 1, 1, 1 | 1.00 | 1.00 | Same |

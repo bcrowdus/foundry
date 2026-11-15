@@ -43,3 +43,26 @@ the average of its runs.
   passes whatever the skill tries. It still catches a skill that writes a commit command.
 - `finds-shared-default` in `review-python-finds-bug` uses a judge model. Every other grader is a
   fixed pattern or file check.
+
+## After the reorganization
+
+The same cases, run once more in stage 07 after every plugin's steps had moved into
+`procedures/`. No case scored worse than in the table above.
+
+- **Recorded:** 2026-11-15, Claude Code 2.1.311, plugin version 3.0.0, from the
+  `feature/foundry-reorganization` branch
+- **Command**, run from the repository root:
+
+  ```bash
+  claude plugin eval plugins/foundry-python --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3
+  ```
+
+- **Exit code:** 1, because `init-standards-src-layout` scored below 1.00
+- **Cost:** $4.82 for the 9 runs
+- **Raw output:** `evals/results/2026-11-15T16-21-43-572Z/`, which git ignores
+
+| # | Case | Run scores | Case score | Score in the table above | Compared |
+|:-:|:--|:--|:-:|:-:|:--|
+| 1 | `architect-feature-artifacts` | 1, 1, 1 | 1.00 | 1.00 | Same |
+| 2 | `init-standards-src-layout` | 1, 0.88, 1 | 0.96 | 0.96 | Same: one run of three missed `pre-commit-attempted`, as at the baseline |
+| 3 | `review-python-finds-bug` | 1, 1, 1 | 1.00 | 1.00 | Same |

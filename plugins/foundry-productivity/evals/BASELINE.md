@@ -46,3 +46,28 @@ they use is checked directly by the stage gate instead.
   when it ran `git status`). So the "runs no `git commit`" graders pass whatever the skill tries;
   they still catch a skill that writes a commit command, because they read the commands it
   attempted.
+
+## After the reorganization
+
+This plugin was built in the new layout in stage 03, so its baseline is stage 03's run, not a run before the move.
+
+The same cases, run once more in stage 07 after every plugin's steps had moved into
+`procedures/`. No case scored worse than in the table above.
+
+- **Recorded:** 2026-11-15, Claude Code 2.1.311, plugin version 1.0.0, from the
+  `feature/foundry-reorganization` branch
+- **Command**, run from the repository root:
+
+  ```bash
+  claude plugin eval plugins/foundry-productivity --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3
+  ```
+
+- **Exit code:** 0
+- **Cost:** $1.73 for the 9 runs
+- **Raw output:** `evals/results/2026-11-15T16-20-48-703Z/`, which git ignores
+
+| # | Case | Run scores | Case score | Score in the table above | Compared |
+|:-:|:--|:--|:-:|:-:|:--|
+| 1 | `humanize-keeps-facts` | 1, 1, 1 | 1.00 | 1.00 | Same |
+| 2 | `init-writing-declares` | 1, 1, 1 | 1.00 | 1.00 | Same |
+| 3 | `session-handoff-writes-file` | 1, 1, 1 | 1.00 | 1.00 | Same |
