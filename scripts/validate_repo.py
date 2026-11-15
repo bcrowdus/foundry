@@ -890,7 +890,8 @@ def check_adapters() -> None:
             if not match:
                 fail(
                     f"{rel}: holds {len(body)} line(s) after its frontmatter — it must hold only "
-                    "\"Follow `procedures/<name>.md` exactly.\" (AGENTS.md, procedures)"
+                    "\"Follow `${CLAUDE_PLUGIN_ROOT}/procedures/<name>.md` exactly.\" (the variable "
+                    "may be left out) — AGENTS.md, procedures"
                 )
             elif not (base / "procedures" / match.group(1)).is_file():
                 fail(f"{rel}: points at procedures/{match.group(1)}, which does not exist")

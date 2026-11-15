@@ -51,9 +51,9 @@ running skill. Anything a skill must read lives inside its own plugin.
   rules, no examples. `validate_repo.py` checks this for each plugin listed as converted, and checks
   that the procedure it points at exists.
 - **A procedure names the action, never the tool.** Write "start a reviewer in a fresh context",
-  not the name of a Claude Code tool or slash command. The adapter file's frontmatter settings, such as its `tools` list, are where the tool is chosen.
-  A procedure that names a tool runs only where that tool exists, which undoes the reason it was
-  moved out of the skill.
+  not the name of a Claude Code tool or slash command. The adapter file's frontmatter settings,
+  such as its `tools` list, are where the tool is chosen. A procedure that names a tool runs only
+  where that tool exists, which undoes the reason it was moved out of the skill.
 - **Executable code may ship, under two constraints.** Foundry is mostly prompts and config, but a
   script runs under any agent runtime while a skill runs only under Claude Code — so for anything
   deterministic (rendering, validation), a script is the more portable artifact, not the compromise.
