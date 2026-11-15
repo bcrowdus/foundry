@@ -33,8 +33,14 @@ One job: write a small eval suite for each existing plugin and record its result
 ```bash
 python3 scripts/validate_repo.py; echo rc=$?
 for target in . plugins/*; do claude plugin validate "$target" --strict; echo "$target rc=$?"; done
-for p in foundry-brain foundry-python foundry-sdlc; do claude plugin eval plugins/$p; echo "$p rc=$?"; done
+for p in foundry-brain foundry-python foundry-sdlc; do claude plugin eval plugins/$p --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish; echo "$p rc=$?"; done
 ```
+
+*Changed 2026-11-15, by Brinn's decision recorded in `RUN.md`.* The eval line read
+`claude plugin eval plugins/$p` with no flags. That form cannot run these cases: starting files need
+`--scaffold`, a skill that writes needs `--allow-tools`, and a non-interactive run needs
+`--trust-plugin`. `--ablation none` drops the comparison run without the plugin, and `--no-publish`
+keeps the report on this machine.
 
 The validation exit codes are 0. Every case ran, and each `BASELINE.md` records every result.
 Passing is not required here; recording is.

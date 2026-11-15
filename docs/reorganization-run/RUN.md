@@ -42,6 +42,20 @@ Each decision: the date, what was decided, who decided, and why.
   (Brinn)
 - 2026-11-15 — The branch was renamed `feature/foundry-reorganization` by Brinn, after the
   builder's rename was blocked by the permission check. (Brinn)
+- 2026-11-15 — Stage 02's eval gate line becomes
+  `claude plugin eval plugins/$p --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish`,
+  with 3 runs per case (the default); `BASELINE.md` is committed and `evals/results/` is
+  gitignored. (Brinn) Why: the line as planned, with no flags, cannot run the cases. Measured on
+  Claude Code 2.1.311 with probe cases in a scratch copy of foundry-brain:
+  - A case that checks a file the skill writes cannot pass unless the tool is granted on the
+    command line. Without it the run warned: "grader "wrote" cannot pass with the granted tools …
+    grant it with --allow-tools". With `--allow-tools Write` it passed.
+  - A case starts in an empty folder. Starting files come only from a case's `scaffold_script`,
+    which runs only with `--scaffold`.
+  - The first run in a plugin folder asks a trust question that a non-interactive run cannot
+    answer; `--trust-plugin` answers it.
+  - By default each case also runs without the plugin, which doubles the cost, and the report is
+    published to claude.ai unless `--no-publish` is passed.
 
 ## Found along the way
 
@@ -52,6 +66,25 @@ Things outside a stage's job, for Brinn to decide on.
   moves those steps into `procedures/`, the check must read the procedures instead, or it fails on
   every converted skill (seen in a scratch copy: "query-brain/SKILL.md: no longer states its
   read-only contract"). Stage 04's job, recorded here so it is not missed.
+- 2026-11-15 (stage 02) — Three cases do not pass every run today. Each scored 1.00 in two runs
+  of three and missed one grader in the third: `init-standards-src-layout` (one run never attempted
+  the pre-commit copy), `story-editor-keeps-criteria` (one reply had no Story heading),
+  `code-reviewer-packet-conformance` (one review did not call itself a self-check). The failing
+  runs' files were not kept, so whether this is the skill varying or a grader too narrow is not
+  proven. Each plugin's `evals/BASELINE.md` marks them *inconsistent today*. A later stage should
+  read these as two-in-three, not as a drop when one run misses.
+- 2026-11-15 (stage 02) — The eval harness blocks more than `docs/smoke-test-results.md`
+  records. It refuses a Write of a dotfile at the project root (`.pre-commit-config.yaml`; "running
+  in don't ask mode") and, by one skill's report, every `git` command. So `init-standards` cannot
+  be shown copying its pre-commit file, and every "does not commit" grader passes whatever the
+  skill tries.
+- 2026-11-15 (stage 02) — `claude plugin eval` skips a case whose grader file fails to parse,
+  prints one `✗` line, and exits 1. Nothing else says a case is missing. A `---` inside a grader's
+  pattern does this: the parser takes it as the end of the header block. Count the cases in each
+  summary when re-running.
+- 2026-11-15 (stage 02) — Writing the cases cost about $34 in eval runs, over the $10–30 estimate
+  in *Decisions*. Most of it went on three full re-runs after grader fixes. One run of all three
+  suites now costs about $8.
 
 ## Gate evidence
 
@@ -136,4 +169,54 @@ $ git status --short
 $ python3 scripts/validate_repo.py; echo rc=$?
 ✔ repository structure checks passed
 rc=0
+```
+
+### Stage 02 — run 2026-11-15
+
+Two runs, pasted as run, with the lines for each grader left out. The full output is in each
+plugin's `evals/results/`, which git ignores. The first run is the whole gate. Its SDLC suite ran 2
+cases of 3 because a grader file did not parse (the `✗` line). That grader and two others in the
+SDLC suite were then fixed, and the second run re-ran the SDLC suite alone. The brain and Python
+cases did not change after the first run, so their results there stand.
+
+```text
+2026-11-15 01:36 EST
+2.1.311 (Claude Code)
+$ python3 scripts/validate_repo.py; echo rc=$?
+rc=0
+$ for target in . plugins/*; do claude plugin validate "$target" --strict; echo "$target rc=$?"; done
+. rc=0
+plugins/foundry-brain rc=0
+plugins/foundry-python rc=0
+plugins/foundry-sdlc rc=0
+$ for p in foundry-brain foundry-python foundry-sdlc; do claude plugin eval plugins/$p --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3; echo "$p rc=$?"; done
+CASE                          SCORE PASS% RUNS COST    NOTES
+brain-dump-private-note       1.00  100%  3    $0.36   
+init-brain-source-repo        1.00  100%  3    $0.67   
+query-brain-current-position  1.00  100%  3    $0.46   
+3 case(s) · 55s · $1.49
+foundry-brain rc=0
+CASE                         SCORE PASS% RUNS COST    NOTES
+architect-feature-artifacts  1.00  100%  3    $3.17   
+init-standards-src-layout    0.96  67%   3    $1.13   pre-commit-attempted: pattern not found in trace
+review-python-finds-bug      1.00  100%  3    $0.59   
+3 case(s) · 286s · $4.89
+foundry-python rc=1
+✗ /Users/bcrowdus/source/repos/foundry/plugins/foundry-sdlc/evals/story-editor-keeps-criteria: no-jargon-in-story.md: invalid YAML frontmatter: YAML Parse error: Unexpected EOF
+CASE                              SCORE PASS% RUNS COST    NOTES
+code-reviewer-packet-conformance  0.93  67%   3    $0.57   says-self-check: pattern not found in last_message
+foundry-doctor-finds-defects      1.00  100%  3    $0.64   
+2 case(s) · 64s · $1.21
+foundry-sdlc rc=1
+```
+
+```text
+2026-11-15 01:47 EST
+$ claude plugin eval plugins/foundry-sdlc --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3; echo "foundry-sdlc rc=$?"
+CASE                              SCORE PASS% RUNS COST    NOTES
+code-reviewer-packet-conformance  0.93  67%   3    $0.56   says-self-check: pattern not found in last_message
+foundry-doctor-finds-defects      1.00  100%  3    $0.73   
+story-editor-keeps-criteria       0.93  67%   3    $0.36   story-returned: pattern not found in last_message
+3 case(s) · 80s · $1.66
+foundry-sdlc rc=1
 ```

@@ -2,3 +2,6 @@
 # Python bytecode from scripts/
 __pycache__/
 *.pyc
+
+# claude plugin eval run output; each plugin's evals/BASELINE.md records the scores
+plugins/*/evals/results/
