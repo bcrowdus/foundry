@@ -152,6 +152,14 @@ Design, Build, Test and Deploy stage documents, `README.md` and the `FLOW-RULES.
   the plan, both changed to this. The tier is still set at Design. Stage 02 writes the stage
   document and the contract template; stage 06 builds `verify-request` and `request-verifier`
   (its contract amended). The name `triage` stays with the tier rubric.
+- **The stage contracts are read from the plugin, not copied into a project.** (Brinn, on the
+  builder's recommendation) Asked how a fix to foundry-flow reaches a project: it is fixed here,
+  released, and pulled in with `claude plugin update`, and `claude --plugin-dir` tries a fix before
+  release. But a file `init-feature-run` copies is never refreshed by an update. So a project gets
+  only the router, `FLOW-RULES.md` and `runs/`; a project that wants a different contract copies it
+  to `feature-run/stages/NN_<name>/CONTEXT.md`, and that copy wins. The router is still copied, since
+  it must sit in the project, and an update does not refresh it. This changes stage 02's contract
+  steps 1 and 4, and the plan's workspace drawing.
 
 ## Found along the way
 

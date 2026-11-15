@@ -20,8 +20,12 @@ run in it, and report where each run stands.
    how to resume), one `stages/NN_<name>/CONTEXT.md` per stage with *Inputs*, *Process*,
    *Outputs*, *Gate*, *Human check* and *On stop*, and a run's `RUN.md` template. The `RUN.md`
    template fixes the shape of an approval line, which a script reads: who approved, which stage,
-   the date, and how it is recorded (a merge, or a review closed).
-2. **The stage-file templates**: `intent.md` (Problem, Proposed outcome, Affected users and
+   the date, and how it is recorded (a merge, or a review closed). **The stage contracts are read
+   from the plugin, never copied** (Brinn, 2026-11-15, `RUN.md` *Stage 02 decisions*): a project
+   gets the router, `FLOW-RULES.md` and `runs/`, and a project's own copy of a contract, at
+   `feature-run/stages/NN_<name>/CONTEXT.md`, replaces the plugin's. Stage 00 Verify has a contract
+   too, so there are seven.
+2. **The stage-file templates**: `verify.md`, `intent.md` (Problem, Proposed outcome, Affected users and
    systems, Constraints, Open questions; p.13), `spec.md`, `plan.md` (Files that change, Order of
    work, Risks, Proof; p.20), `evidence.md`. And `templates/verifying-your-work.md`, the section
    `init-feature-run` adds to a project's `CLAUDE.md` (p.33).
@@ -29,7 +33,9 @@ run in it, and report where each run stands.
    whether its approval line is recorded. **A file that exists is never reported as approved**
    (the bpo-run lesson). It exits 0 when it can read the runs, and 1 on a malformed approval line.
 4. **Three skills, each a pointer to its procedure:**
-   - `init-feature-run`: copies the workspace into a project, adds the *Verifying your work*
+   - `init-feature-run`: copies the router, `FLOW-RULES.md` and an empty `runs/` into a project
+     (corrected 2026-11-15: this said "copies the workspace"; the stage contracts stay in the
+     plugin), adds the *Verifying your work*
      section, and offers the plays in the playbook's adoption order (p.9), each one asked, not
      installed by default. It offers only what exists so far; later stages add their steps.
    - `start-feature`: makes `feature-run/runs/<date>-<name>/` from a one-line request or a tracker

@@ -105,6 +105,11 @@ The playbook has the same shape: a stage reads one file, does one job, writes on
 person approves before the next stage starts. So the plugin installs the playbook into a project
 as an ICM workspace:
 
+**Changed 2026-11-15, in the flow run's stage 02:** the `stages/` folder in the drawing below is not
+copied into a project. The stage contracts are read from the plugin, so a plugin update fixes them;
+a project that wants a different one puts its own copy there, and that copy wins. A `00_verify`
+stage now comes before `01_plan`. See `flow-run/RUN.md`, *Stage 02 decisions*.
+
 ```
 <project>/
     CLAUDE.md                 ← the project's; gains a "## Verifying your work" section (p.33)
