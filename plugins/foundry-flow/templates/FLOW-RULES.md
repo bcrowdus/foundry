@@ -22,6 +22,6 @@ counts a partial match to one. -->
 with who decided and when. A locked rule cannot be replaced; the framework's RULES.md lists them
 under "Locked rules". For example:
 
-- Replaces rule 4, the approvals tier M keeps: the technical lead also approves the plan.
+- Replaces rule 4, the approvals tier S keeps: the technical lead also approves the plan.
   Why: our tier M work touches the billing module, which has no tests yet. ([who], [YYYY-MM-DD])
 -->

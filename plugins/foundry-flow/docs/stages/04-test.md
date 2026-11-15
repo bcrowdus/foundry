@@ -11,6 +11,10 @@ build the change (p.29–33).
 - It reads the acceptance criteria in `spec.md`, the Proof section of `plan.md`, and the change. For
   each criterion it runs what proves it and writes what it saw.
 - It marks every finding observed, reproduced or reasoned; only a shown one blocks (rule 10).
+- A blocking finding sends the work back to Build for a fix commit, then a fresh `verifier` runs
+  again. In rounds 2 and 3 a council of three fresh agents first votes fix or accept on each
+  finding, weighing whether a real input reaches it; after round 4 an open finding goes to the
+  technical lead (rule 10).
 - During a bug fix the test files are locked, so a test cannot be changed to pass (p.32).
 - A product-judgement criterion is not certified here. It is listed for the product owner, who
   decides it at the production approval (rule 6).

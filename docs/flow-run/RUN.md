@@ -109,6 +109,38 @@ Each decision: the date, what was decided, who decided, and why.
   meant to approve ahead of the review, so the *Approved* cell is cleared again: stage 01 waits for
   the review, then for his yes, as `AGENTS.md` *One stage, start to finish* orders. (Brinn)
 
+### Stage 02 decisions, 2026-11-15
+
+Made by Brinn at stage 02's human check, after reading the router and the Plan stage template.
+They change stage 01's approved files: `plugins/foundry-flow/RULES.md` rules 4, 10 and 11, the
+Design, Build, Test and Deploy stage documents, `README.md` and the `FLOW-RULES.md` example.
+
+- **The spec is no longer an approval stop; tier M keeps the plan approval.** (Brinn) This
+  replaces the 2026-11-15 decision *Who stops the flow, and when* above, whose table read "M: the
+  spec, merge" and "L: the spec, the plan, merge". Now S stops at the merge and production; M and L
+  at the plan, the merge and production. The check of the spec against `intent.md` moves to the plan
+  approval, where the technical lead reads both.
+- **Tier L keeps M's stops and means deeper review.** (Brinn, on the builder's recommendation) L's
+  difference is the depth of the Test and Deploy checks, which stage 07 settles with the High-risk
+  review depth in *Found along the way*.
+- **An agent merges the pull request, after the technical lead's approval row is written.**
+  (Brinn, on the builder's recommendation) The approval stays a person's; the merge is a step.
+- **The review loop and its council, copied from dts7x-tooling.** (Brinn, on the builder's
+  recommendation) A shown finding at Test or Deploy goes back to Build. Round 1: straight back.
+  Rounds 2 and 3: a council of three fresh agents votes fix or accept on each finding, weighing
+  whether a real input reaches it; two of three decides. Round 4: no council, an open finding goes
+  to the technical lead. Brinn's reason: a review once reported ten defects with only one worth
+  fixing, and some rested on inputs no real use would produce. Written into rule 10; stages 06 and
+  07 build it into `verifier` and `reviewer`.
+- **What a person reviews has a summary written for them.** (Brinn; the builder recommended the
+  section and the rule) Rule 11: every stage file read at an approval, every decision request and
+  every report to a person starts with a `## Summary`, written with foundry-productivity's writer
+  and humanizer and read by its cold checker. Brinn's wording was "be extremely concise and
+  sacrifice grammar for the sake of concision"; asked, he said the aim is text a person can take in,
+  with the context the agent would otherwise assume, so the rule says that rather than the words
+  about grammar, which the humanizer and the plain-language standard would fight.
+- **Each stage names its agent** in the router and its contract. (Brinn)
+
 ## Found along the way
 
 Things outside a stage's job, for Brinn to decide on.

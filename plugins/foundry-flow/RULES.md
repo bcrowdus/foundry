@@ -11,8 +11,8 @@ procedure reads this file, then that one.
 
 The roles below are the playbook's. A small team gives several roles to one person: the **product
 owner** says what is wanted and accepts the intent; the **release manager** authorizes production;
-the **technical lead** is also the engineer and code owner, and approves the spec, the plan and the
-merge where the tier keeps those approvals. The project names who holds each role in its
+the **technical lead** is also the engineer and code owner, and approves the plan and the merge
+where the tier keeps those approvals. The project names who holds each role in its
 `FLOW-RULES.md`.
 
 ## Rules
@@ -67,12 +67,20 @@ merge where the tier keeps those approvals. The project names who holds each rol
    | Tier | The release manager approves | The technical lead approves | Stops |
    | :-- | :-- | :-- | :-: |
    | S: small, Normal | production (rule 5) | the merge of the pull request | 2 |
-   | M: new work, Normal | production (rule 5) | the spec, and the merge | 3 |
-   | L, or any High-risk | production (rule 5) | the spec, the plan, and the merge | 4 |
+   | M: new work, Normal | production (rule 5) | the plan, and the merge | 3 |
+   | L, or any High-risk | production (rule 5) | the plan, and the merge | 3 |
 
-   Every other step runs on without asking: the intent, the design, the build, the tests, the review
-   agent, the release notes. Tests are never a stop. The product owner reads no spec; the technical
-   lead checks the spec against what the product owner asked for in `intent.md`.
+   Every other step runs on without asking: the intent, the design and its spec, the build, the
+   tests, the review agent, the release notes. Tests are never a stop, and the spec is never one.
+   The product owner reads no spec. At the plan approval the technical lead reads the spec with the
+   plan, and checks both against what the product owner asked for in `intent.md`.
+
+   Tier L keeps tier M's stops. What it adds is depth of review: the Test and Deploy checks hold
+   L work to each condition that put it in tier L, and give an unchecked claim no benefit of the
+   doubt.
+
+   The technical lead's approval of the merge is the decision; the merge itself is a step. An agent
+   may merge the pull request once that approval row is written in `RUN.md`, and never before.
 
 5. **The release manager approves before production, at every tier.** Nothing reaches production
    without the release manager's approval line in `RUN.md`. No tier removes this approval. A
@@ -112,6 +120,26 @@ merge where the tier keeps those approvals. The project names who holds each rol
     reproduced finding may block. A reasoned finding is a note: it never blocks, and it says what
     would show it.
 
+    A blocking finding at Test or Deploy sends the work back to Build: a new fix commit, then the
+    check again in a fresh context. Each pass is a round, and there are at most four:
+
+    | Round | A shown finding |
+    | :-: | :-- |
+    | 1 | Goes back to Build |
+    | 2 or 3 | Goes to a council: three fresh agents, each given the finding and the change, vote **fix** or **accept** on each finding, weighing whether a real input ever reaches it. Two of three decides. A round whose findings are all accepted passes; any fix vote goes back to Build |
+    | 4 | No council. A finding still open goes to the technical lead |
+
+    Each council vote is written in `RUN.md`, one line per finding: the verdict, and the votes for
+    it. An accepted finding is recorded, not lost: it may start its own run at Plan.
+
+11. **What a person reviews has a summary written for them.** Every stage file a person reads at
+    an approval stop, every decision request, and every report to a person carries a short summary
+    at its top, under `## Summary`: what was done or found, what it means, and what the person must
+    decide, with the context a reader needs who never saw the conversation. It is written with
+    foundry-productivity's writer and humanizer and read by its cold checker before it is offered.
+    The rest of the file is for the agents. `intent.md` is written for the product owner throughout,
+    so it needs no separate summary.
+
 ## Locked rules
 
 A project's `FLOW-RULES.md`, and its `CLAUDE.md`, may add to these rules with a stricter local rule,
@@ -138,3 +166,4 @@ it replaces, by number, with the reason, who decided, and when. The shape is in
 | Date | Change |
 |---|---|
 | 2026-11-15 | First version, with the plugin. Rule 3 is copied from foundry-sdlc's `docs/sdlc/agentic-flow.md`, *Normal and High-risk work*, with "Product Owner Review" left out, since approvals here are set by tier. Rule 6 is copied from foundry-sdlc's `docs/sdlc/work-items.md`, *Acceptance criteria*, changed as Brinn decided on 2026-11-15: a product-judgement criterion goes to the product owner at the production approval, where foundry-sdlc makes it High-risk with a stop of its own. Rule 7 is copied from foundry-sdlc's `RULES.md` section 3 and `docs/sdlc/knowledge-capture.md`, with the choice rubric added. Rule 8 is copied from foundry-sdlc's `RULES.md`, *Commit only what the work item owns*. Rule 9 is copied from foundry-sdlc's `RULES.md` section 3. Rules 4 and 5 are Brinn's decision of 2026-11-15 on which approvals each tier keeps. Rules 2 and 10, and the tiers, follow the `dts7x-tooling` project's issue pipeline. |
+| 2026-11-15 | Brinn, during the run's stage 02. Rule 4: the spec is no longer an approval stop at any tier, and tier M now keeps the plan approval. The old table read "M: the spec, and the merge" and "L: the spec, the plan, and the merge", and said the technical lead checks the spec against `intent.md`; that check moves to the plan approval. Tier L keeps M's stops and adds depth of review. An agent may merge once the merge approval is written. Rule 10: the review loop and its council, copied from `dts7x-tooling`'s `issues/stages/05_test/CONTEXT.md`, *The council*. Rule 11 added: a summary written for the person, from `dts7x-tooling`'s `_shared/procedures/tooling-digest-summary.md`. |

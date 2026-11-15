@@ -8,7 +8,7 @@ for what, what the agent produced, and who approved it.
 
 A person approves only at the points the work's tier keeps. A small change stops twice: the release
 manager before production, and the technical lead at the merge. Larger or riskier work adds the
-technical lead's approval of the spec, then of the plan. Every other step runs on without asking.
+technical lead's approval of the plan. Every other step runs on without asking.
 
 foundry-flow is an alternative to foundry-sdlc, not an addition to it. foundry-sdlc hands an issue
 from role to role; foundry-flow moves a feature by committed stage files. A project uses one of the

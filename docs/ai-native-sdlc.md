@@ -300,8 +300,10 @@ Settled 2026-11-15: questions 2, 3, 5, 6 and 7, with Brinn, in
 [flow-run/RUN.md](flow-run/RUN.md), *Decisions*. In short: agents are ready-made only, so
 `create-agent` is not copied; one folder per feature; no JSON state file yet; the monday.com column
 stays outside the plugin; and Vicki stops the flow only before production, with Brinn approving the
-spec (tiers M and up), the plan (L and High-risk) and the merge. The wording below is kept as it was
-asked.
+plan (tiers M and up) and the merge. The wording below is kept as it was asked. (Corrected
+2026-11-15, in stage 02: this said Brinn approves "the spec (tiers M and up), the plan (L and
+High-risk) and the merge". Brinn removed the spec approval; see `flow-run/RUN.md`, *Stage 02
+decisions*.)
 
 1. **The plugin's name.** Settled 2026-11-15: `foundry-flow` (Brinn). It is every command's prefix,
    so a short plain word beat the longer `foundry-ai-native-sdlc`.
