@@ -11,7 +11,7 @@ not in chat. Branch: `feature/foundry-reorganization`.
 | 02 | baseline | 7730365 (this row recorded in the commit after) | Validation PASS, every exit code 0. Evals: every case ran; brain rc=0, python rc=1, sdlc rc=1, because 3 cases score 2 runs in 3 (recording, not passing, is the gate). Pasted under *Gate evidence*, stage 02 | 1 round: round 1 PASS (0 blocking, 5 notes, not acted on) — `reviews/02-round-1.md` | 2026-11-15 |
 | 03 | productivity | bf768d7..03c30ad (this row recorded in the commit after) | PASS, every exit code 0 except the lint on the known fault, which exits 1 and names each fault as the contract asks. Pasted under *Gate evidence*, stage 03 | 3 rounds: round 1 FAIL (1 blocking, 5 notes), rounds 2 and 3 PASS — `reviews/03-round-3.md`. 36628b4 and 03c30ad, Brinn's changes to `writing-rules.md`, came after round 3 and were shown to Brinn, not reviewed | 2026-11-15 |
 | 04 | brain | 9710255 (this row recorded in the commit after) | PASS, every exit code 0; all three eval cases 1.00 in every run, as at the baseline. Pasted under *Gate evidence*, stage 04 | 1 round: round 1 PASS (0 blocking, 6 notes; the open ones gathered under *Found along the way*) — `reviews/04-round-1.md`. The reviewer's own eval run was refused by its permission mode; Brinn ran it there, 3 of 3 cases 1.00 | 2026-11-15 |
-| 05 | python | | | | |
+| 05 | python | aec26a9 (this row recorded in the commit after) | Validation PASS, every exit code 0. Evals: rc=1, every case as at the baseline (1.00, 1.00, 0.96; `init-standards-src-layout` misses the same grader in one run of three). Pasted under *Gate evidence*, stage 05 | | |
 | 06 | sdlc | | | | |
 | 07 | release | | | | |
 
