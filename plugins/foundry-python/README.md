@@ -52,6 +52,7 @@ wrong. The numbered guides below are the reference you return to for reasoning a
 | [12-tooling.md](guides/12-tooling.md) | ruff + pyright config, pre-commit, CI, adoption sequence |
 | [13-http-clients.md](guides/13-http-clients.md) | Calling other services — httpx, timeouts, error translation, retries, idempotency |
 | [14-sql-postgresql.md](guides/14-sql-postgresql.md) | PostgreSQL itself — bind parameters, money, commits, upserts, constraints and triggers, pooling |
+| [15-cli.md](guides/15-cli.md) | Command-line tools — Typer, stdout vs. stderr, `--json`, exit codes, no prompts, stored OAuth tokens, packaging |
 
 ### Rubrics
 

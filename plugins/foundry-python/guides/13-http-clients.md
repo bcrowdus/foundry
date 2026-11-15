@@ -374,6 +374,85 @@ touches the network. See [08-testing.md](08-testing.md).
 
 ---
 
+## GraphQL Services
+
+Some services expose one GraphQL endpoint instead of a set of REST URLs. Everything above still
+applies — Protocol first, one client per process, translate errors at the boundary — with four
+differences.
+
+**A GraphQL error usually arrives with status 200.** The server answered, so `raise_for_status()`
+passes, and the failure is in an `errors` array in the body. Check it after every call:
+
+```python
+# app/integrations/tracker_graphql.py
+from typing import Any
+
+import httpx
+
+from app.integrations.exceptions import TrackerRejectedError, TrackerUnavailableError
+
+RATE_LIMIT_CODES = frozenset({"RATE_LIMITED", "COMPLEXITY_BUDGET_EXHAUSTED"})
+
+
+class GraphqlTrackerClient:
+    """Satisfies TrackerClient over GraphQL. The only module that builds a query."""
+
+    def __init__(self, client: httpx.Client, url: str) -> None:
+        self._client = client
+        self._url = url
+
+    def _execute(self, query: str, variables: dict[str, Any]) -> dict[str, Any]:
+        try:
+            response = self._client.post(self._url, json={"query": query, "variables": variables})
+            response.raise_for_status()
+        except httpx.HTTPStatusError as exc:
+            raise TrackerRejectedError(exc.response.status_code, exc.response.text) from exc
+        except httpx.RequestError as exc:
+            raise TrackerUnavailableError(f"GraphQL call failed: {exc}") from exc
+
+        body = response.json()
+        errors = body.get("errors") or []
+        if any(_error_code(error) in RATE_LIMIT_CODES for error in errors):
+            raise TrackerUnavailableError("rate limited")      # retryable, like a 429
+        if errors:
+            raise TrackerRejectedError(response.status_code, str(errors))
+        return body["data"]
+
+
+def _error_code(error: dict[str, Any]) -> str | None:
+    return (error.get("extensions") or {}).get("code")
+```
+
+The error codes in `RATE_LIMIT_CODES` are examples. Each service names its own — read its
+documentation and put the real ones there.
+
+**Values go in `variables`, never into the query text.** Building a query with an f-string is the
+GraphQL form of SQL injection, for the same reason — see
+[14-sql-postgresql.md](14-sql-postgresql.md). The query is a constant; only `variables` changes:
+
+```python
+CREATE_ITEM = """
+mutation ($board: ID!, $name: String!) {
+  create_item(board_id: $board, item_name: $name) { id }
+}
+"""
+
+def create_item(self, board_id: str, name: str) -> str:
+    data = self._execute(CREATE_ITEM, {"board": board_id, "name": name})
+    return data["create_item"]["id"]
+```
+
+**Every call is a POST, so the HTTP method says nothing about retry safety.** Decide by what the
+operation does: a `query` only reads and is safe to retry; a `mutation` follows the POST rules in
+[Retries and Idempotency](#retries-and-idempotency) above.
+
+**Rate limits are often counted by query cost, not by request count.** A query asking for a thousand
+items with all their fields can use up the budget that a hundred small queries would. Ask only for
+the fields the caller needs, and page through large lists rather than asking for all of them at
+once.
+
+---
+
 ## Sync Contexts
 
 Where the surrounding framework is synchronous — a UI framework, a CLI, a script — use
@@ -386,6 +465,8 @@ wasteful as it is in async code.
 Do not reach for `asyncio.run()` around an async client to bridge the gap. It creates and tears down
 an event loop per call, and any client bound to a closed loop is unusable afterwards. Use the sync
 client.
+
+A command-line tool built on this is covered in full in [15-cli.md](15-cli.md).
 
 ---
 
@@ -405,3 +486,5 @@ client.
 | Forgetting `await client.aclose()` | Leaked connections; warnings at shutdown |
 | Secrets in the URL rather than a header | Logged by every proxy in the path |
 | Not invalidating cached reads after a write | Stale data the user reports as a bug |
+| Trusting a 200 from a GraphQL endpoint | An `errors` array read as success |
+| Interpolating values into GraphQL query text | Injection, exactly as with SQL |
