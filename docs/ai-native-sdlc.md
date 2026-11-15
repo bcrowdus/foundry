@@ -12,9 +12,10 @@ new plugin `foundry-flow`.
 **Built after:** [foundry-reorganization.md](foundry-reorganization.md), which sets the layout this
 plugin starts in: procedures outside the skills, `<NAME>-RULES.md` extension files with locked
 rules, shared copies, and `foundry-productivity` for the writing tools.
-**Companion:** the build is a staged run like
-[reorganization-run/](reorganization-run/AGENTS.md), written once that run has merged. This file is
-the argument.
+**Companion:** the build is the staged run in [flow-run/](flow-run/AGENTS.md), shaped like
+[reorganization-run/](reorganization-run/AGENTS.md). This file is the argument.
+**Changed 2026-11-15:** this line said the run would be "written once that run has merged". The
+reorganization merged on 2026-11-15, and the run was drafted the same day.
 
 **Sources.** The playbook PDF is at [AI-Native-SDLC-Playbook.pdf](AI-Native-SDLC-Playbook.pdf);
 page numbers below refer to it. The web article carries the same six stages; the PDF adds the
@@ -289,6 +290,13 @@ dropped, since `foundry-sdlc` stays.)
 ---
 
 ## Open questions
+
+Settled 2026-11-15: questions 2, 3, 5, 6 and 7, with Brinn, in
+[flow-run/RUN.md](flow-run/RUN.md), *Decisions*. In short: agents are ready-made only, so
+`create-agent` is not copied; one folder per feature; no JSON state file yet; the monday.com column
+stays outside the plugin; and Vicki stops the flow only before production, with Brinn approving the
+spec (tiers M and up), the plan (L and High-risk) and the merge. The wording below is kept as it was
+asked.
 
 1. **The plugin's name.** Settled 2026-11-15: `foundry-flow` (Brinn). It is every command's prefix,
    so a short plain word beat the longer `foundry-ai-native-sdlc`.
