@@ -116,6 +116,29 @@ Each decision: the date, what was decided, who decided, and why.
   "Measured 2026-08-16"), so a plain copy would point at nothing. `init-standards` and the auditor's
   procedure say so.
 
+- 2026-11-15 — foundry-sdlc locks two rules. (Brinn, on the builder's recommendation)
+  - The `### Commit only what the work item owns` rule, by heading: without it, the Developer can
+    sweep a person's unfinished work into a commit. It is foundry-brain's locked rule 29 for the
+    SDLC.
+  - Section 3, High-risk, by number: without it, a project can let an agent take an irreversible
+    action, open sensitive access, or add a dependency with no person deciding, or let the
+    building session clear its own Code Review.
+  Left unlocked: sections 1, 2 and 4 are how the flow is organized, which a project may rightly
+  change; section 5 is how Claude Code loads the skills. Brinn was also offered locking only the
+  commit rule, or adding section 5.
+- 2026-11-15 — The five role procedures, `create-agent`, `init-foundry` and `foundry-doctor` read
+  `RULES.md`, then `SDLC-RULES.md`; `init-tracker` and `re-explain` do not. (Brinn, on the
+  builder's recommendation) Why: the contract says "every procedure that reads `RULES.md`", which
+  before this stage was only `create-agent`, so a locked rule would never be read by the role that
+  must keep it. The plan (Change 2) and `shared/PRECEDENCE.md` say every procedure reads the
+  plugin's rules, then the extension file. No rule in `RULES.md` governs `init-tracker` or
+  `re-explain` beyond section 5.
+- 2026-11-15 — `foundry-doctor` checks the project's `SDLC-RULES.md` for a `## Changed` entry
+  naming a locked rule, as one more read-only item under *Declarations*. (Brinn, on the builder's
+  recommendation) Why: the plan says each plugin's validate procedure does this, and
+  `foundry-doctor` is foundry-sdlc's. Stage 05 left the same check out of foundry-python, which is
+  still an open review note.
+
 ## Found along the way
 
 Things outside a stage's job, for Brinn to decide on.
@@ -192,6 +215,27 @@ Things outside a stage's job, for Brinn to decide on.
 - 2026-11-15 (stage 04) — No eval case covers `BRAIN-RULES.md`: nothing runs `validate-brain`
   against a file whose `## Changed` names a locked rule, or `init-brain`'s offer. Both are stated in
   the procedures and not exercised.
+
+- 2026-11-15 (stage 06) — Changed while moving `create-agent`'s paths, not left as found: its
+  renderer command read `<plugin-root>/sdlc/skills/create-agent/…`. The `sdlc/` folder is the
+  component segment `AGENTS.md` calls a defect, left from before the split into three plugins; the
+  procedure now reads `<plugin-root>/skills/create-agent/…`. Its *Adding a role* list also gained
+  "write the procedure and list it in `PROCEDURES.md`", because a skill alone no longer holds a role.
+- 2026-11-15 (stage 06) — Not fixed, outside the contract's outputs. `create-agent`'s *Adding a
+  role* step 4 says to register a role in `.claude-plugin/manifest.json`; that file is at the
+  repository root and ships to nobody, and the plugin's own folder holds only `plugin.json`. The
+  same list has a paragraph between steps 3 and 4.
+- 2026-11-15 (stage 06) — For stage 07. `docs/ai-native-sdlc.md:88` still names
+  `docs/sdlc/plain-language.md`, the place stage 03 moved the file from; every link inside
+  foundry-sdlc already pointed at the new place. `plugins/foundry-sdlc/docs/comprehensive-userguide-sdlc.md`
+  lines 821 and 1032 describe each `SKILL.md` as holding its procedure, and the plugin's `README.md`
+  does not name `procedures/` or `PROCEDURES.md`. `shared/PRECEDENCE.md`'s table of what each
+  plugin carries does not list `procedures/` for foundry-sdlc either.
+- 2026-11-15 (stage 06) — A generated role agent preloads its role skill, which is now one line
+  pointing at a procedure, so the agent must read that file before it knows its steps. Every role
+  template grants `Read`, and the pointer's path is filled in inside preloaded skill text
+  (`plugins/foundry-sdlc/MECHANICS.md`). Not tested on a live generated agent; the evals call the
+  skills directly.
 
 ### Open review notes, gathered at stage 04's approval (2026-11-15, on Brinn's request)
 
@@ -548,4 +592,40 @@ init-standards-src-layout    0.96  67%   3    $1.16   pre-commit-attempted: patt
 review-python-finds-bug      1.00  100%  3    $0.67   
 3 case(s) · 300s · $5.08
 rc=1
+```
+
+### Stage 06 — run 2026-11-15
+
+The eval line is the one Brinn decided for stage 02 (*Decisions*, 2026-11-15), not the contract's
+bare `claude plugin eval plugins/foundry-sdlc`. The `claude plugin validate` output, the eval's
+per-grader lines, and its progress lines are dropped. The full output is in
+`plugins/foundry-sdlc/evals/results/2026-11-15T15-28-37-192Z/`, which git ignores. The baseline
+(`plugins/foundry-sdlc/evals/BASELINE.md`) scored 1.00, 0.93 and 0.93; this run scored 1.00 on
+every case, in every run. The render check used the `code-reviewer` template with every optional
+section on.
+
+```text
+2026-11-15 10:28 EST
+2.1.311 (Claude Code)
+$ python3 scripts/validate_repo.py; echo rc=$?
+✔ repository structure checks passed
+rc=0
+$ for target in . plugins/*; do claude plugin validate "$target" --strict; echo "$target rc=$?"; done
+. rc=0
+plugins/foundry-brain rc=0
+plugins/foundry-productivity rc=0
+plugins/foundry-python rc=0
+plugins/foundry-sdlc rc=0
+$ claude plugin eval plugins/foundry-sdlc --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3; echo rc=$?
+CASE                              SCORE PASS% RUNS COST    NOTES
+code-reviewer-packet-conformance  1.00  100%  3    $0.67   
+foundry-doctor-finds-defects      1.00  100%  3    $0.79   
+story-editor-keeps-criteria       1.00  100%  3    $0.83   
+3 case(s) · 93s · $2.29
+rc=0
+$ python3 skills/create-agent/scripts/render_agent.py skills/create-agent/templates/code-reviewer-agent.md.jinja2 --json '{"role_name":"code-reviewer","role_display_name":"Code Reviewer","has_python_standards":true,"has_brain_integration":true,"project_context":"Test project","model":"opus"}' > code-reviewer.md; echo rc=$?
+rc=0
+$ grep -c '{%\|%}\|{{\|}}' code-reviewer.md; echo "markers-grep rc=$?"
+0
+markers-grep rc=1
 ```

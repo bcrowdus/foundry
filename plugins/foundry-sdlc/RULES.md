@@ -8,6 +8,10 @@ Paths below are relative to this file, which sits at this plugin's root — a sk
 directly under the install root. [PRECEDENCE.md](PRECEDENCE.md) says how each runtime names that
 root.
 
+A consuming project's own `SDLC-RULES.md`, or its `CLAUDE.md`, may add rules on top of these and may
+replace any of them that is not locked. See *The project's file*, after section 5. The steps of each
+skill are in [procedures/](procedures/), listed in [PROCEDURES.md](PROCEDURES.md).
+
 ## 1. Roles
 
 Five roles, each owning one concern. A role does not perform another role's work.
@@ -80,6 +84,27 @@ request per section 3 rather than resolving it in the wiki.
   preloaded. `init-tracker` writes to a live GitHub project.
 - Skills take a single free-form argument string. There are no `--flags`.
 
+## Locked rules
+
+A project's `SDLC-RULES.md`, and its `CLAUDE.md`, may add to these rules with a stricter local rule,
+but may never replace them. A `## Changed` entry that names one is refused: the procedure does not
+apply it, and says so.
+
+| # | Rule | Why it is locked |
+|---|---|---|
+| 1 | Commit only what the work item owns | Without it, the Developer can sweep a person's unfinished work into a commit they never reviewed |
+| 2 | 3 | Without it, a project can let an agent take an irreversible action, open sensitive access, or add a dependency with no person deciding, or let the building session clear its own Code Review |
+
+## The project's file
+
+`SDLC-RULES.md` is the project's extension file, as [PRECEDENCE.md](PRECEDENCE.md) describes. It
+lives at the project root unless the project's `CLAUDE.md` names another place. The five role
+procedures, `create-agent`, `init-foundry` and `foundry-doctor` read this file, then that one.
+Its `## Added` section holds local rules, numbered on their own ("Local rule 1"); its `## Changed`
+section names each rule here that it replaces, by number or heading, with the reason, who decided,
+and when. `init-foundry` offers to write it from [templates/SDLC-RULES.md](templates/SDLC-RULES.md),
+and `foundry-doctor` reports an entry that names a missing or a locked rule.
+
 ## 6. What Foundry changed
 
 Recorded so the difference from the standalone SDLC repository is visible:
@@ -96,9 +121,10 @@ Recorded so the difference from the standalone SDLC repository is visible:
 | 2026-08-16 | Escalation lists in all five templates replaced with the four High-risk conditions from [agentic-flow.md](docs/sdlc/agentic-flow.md). "Architecture violates established patterns" and "Performance SLA at risk" are no longer Product Owner triggers on their own — a pattern departure returns to Architecture & Design. |
 | 2026-08-16 | The `developer` role commits on a feature branch and opens a pull request; it never commits to the default branch and never merges. Recorded because the Python component's skills never commit at all, and the two rules were being read as one. |
 | 2026-08-23 | The Developer stages by explicit path and never `git add -A`. Recorded because nothing previously required inspecting dirty state first: in a worktree holding a human's uncommitted work, a broad stage committed changes nobody reviewed. Mirrors `brain/RULES.md` rule 29. |
+| 2026-11-15 | Each skill's steps moved into [procedures/](procedures/), and each `SKILL.md` became its settings and one line pointing at its procedure. Added *Locked rules* (the commit rule and section 3) and the project's `SDLC-RULES.md`. Previously a project's own rules could only go in its `CLAUDE.md`, and the closing *Precedence* section said "A consuming project's `CLAUDE.md` outranks both", with no exception for a locked rule. Decided by Brinn in Foundry's reorganization, 2026-11-15. |
 | 2026-08-16 | `init-tracker` added: applies the [tracker-adapter.md](docs/sdlc/tracker-adapter.md) board mapping to a GitHub Project and records it in the consuming project's `CLAUDE.md`. The `risk` field stays two-valued — `Normal` / `High-risk`. A third "Lite" tier existed before the 2026-08-14 simplification and is **not** being restored: no role branches on it, so it would be a label nothing acts on. |
 
 ## Precedence
 
 This file outranks [PRECEDENCE.md](PRECEDENCE.md) on anything within the SDLC's scope. A consuming
-project's `CLAUDE.md` outranks both.
+project's `SDLC-RULES.md` and `CLAUDE.md` outrank both, except on a locked rule.
