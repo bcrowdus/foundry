@@ -7,7 +7,7 @@ not in chat. Branch: `feature/foundry-reorganization`.
 
 | # | Stage | Commits (first..last) | Gate | Review | Approved |
 |---|---|---|---|---|---|
-| 01 | foundation | | | | |
+| 01 | foundation | 51ec49d..(this row's commit) | PASS: `validate_repo.py` rc=0; `claude plugin validate --strict` rc=0 for `.`, brain, python, sdlc | | |
 | 02 | baseline | | | | |
 | 03 | productivity | | | | |
 | 04 | brain | | | | |
