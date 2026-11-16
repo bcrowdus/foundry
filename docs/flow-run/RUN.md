@@ -10,7 +10,7 @@ not in chat. Branch: `feature/foundry-flow`.
 | 01  | foundation         | `7e028d3..7b7b363` | PASS (validate_repo rc=0; plugin validate rc=0 ×6) | 2 rounds; round 1 FAIL (1 blocking), round 2 PASS — `reviews/01-round-2.md` | 2026-11-15 |
 | 02  | workspace          | `c2fad73..d06c9d2` | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 3 cases 1.00, on a copy without the dependency; run_status rc=1 on the malformed row, as required) | 2 rounds; round 1 FAIL (1 blocking), round 2 PASS — `reviews/02-round-2.md` | 2026-11-15 |
 | 03  | plan and build     | `13022c6..1bdee51` (review range `1689be1..`) | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 5 cases 1.00, on a copy without the dependency; re-explain diff rc=0; the same after round 1's fixes) | 2 rounds; round 1 PASS (0 blocking, 4 notes), round 2 PASS on the fixes — `reviews/03-round-2.md` | 2026-11-15 |
-| 04  | guardrails         | `aa93e8f..` (review range `17b5e54..`) | PASS (validate_repo rc=0; plugin validate rc=0 ×6; pipe tests: every hook blocks, allows and ignores bad input as required; git pre-commit rc=1 on the planted credential; eval rc=0, 5 cases 1.00, after the two `start-feature` graders were fixed with Brinn's yes) | | |
+| 04  | guardrails         | `aa93e8f..2206741` (review range `17b5e54..`) | PASS (validate_repo rc=0; plugin validate rc=0 ×6; pipe tests: every hook blocks, allows and ignores bad input as required; git pre-commit rc=1 on the planted credential; eval rc=0, 5 cases 1.00, after the two `start-feature` graders were fixed with Brinn's yes; the same after round 1's fix) | 2 rounds; round 1 FAIL (1 blocking, 4 notes), round 2 PASS — `reviews/04-round-2.md` | 2026-11-15 |
 | 05  | first proof        |                       |      |        |          |
 | 06  | design and verify  |                       |      |        |          |
 | 07  | review and release |                       |      |        |          |
@@ -271,6 +271,10 @@ Answers (Brinn, 2026-11-15):
   file reached the commit. The second note, a name git quotes, had the same cause. The script now
   takes names from `--name-only -z` and asks for each file's diff by name, with literal pathspecs.
   Shown fixed in *Gate evidence*.
+- **Round 2: PASS, 0 blocking, 0 notes** (`reviews/04-round-2.md`).
+- **Approve stage 04 without the Windows test.** (Brinn, 2026-11-15) No Windows machine is free for
+  some days. Approval pushes only to this branch; nothing ships before stage 10. **The hooks must be
+  run on Windows, and any error there fixed, before stage 10 opens the pull request.**
 - **Notes, for Brinn; not changed in this stage:**
   1. `keeps-request` also passes on a shell command that only reads the request, such as a `grep`.
      Reasoned. Closing it needs an LLM grader or a check in the scaffold.
