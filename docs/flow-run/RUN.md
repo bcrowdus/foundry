@@ -9,7 +9,7 @@ not in chat. Branch: `feature/foundry-flow`.
 | --- | ------------------ | --------------------- | ---- | ------ | -------- |
 | 01  | foundation         | `7e028d3..7b7b363` | PASS (validate_repo rc=0; plugin validate rc=0 ×6) | 2 rounds; round 1 FAIL (1 blocking), round 2 PASS — `reviews/01-round-2.md` | 2026-11-15 |
 | 02  | workspace          | `c2fad73..d06c9d2` | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 3 cases 1.00, on a copy without the dependency; run_status rc=1 on the malformed row, as required) | 2 rounds; round 1 FAIL (1 blocking), round 2 PASS — `reviews/02-round-2.md` | 2026-11-15 |
-| 03  | plan and build     | `13022c6..` (review range `1689be1..` the commit that records this row) | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 5 cases 1.00, on a copy without the dependency; re-explain diff rc=0) | round 1 sent | |
+| 03  | plan and build     | `13022c6..1bdee51` (review range `1689be1..`) | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 5 cases 1.00, on a copy without the dependency; re-explain diff rc=0; the same after round 1's fixes) | round 1 PASS (0 blocking, 4 notes), `reviews/03-round-1.md`; round 2 sent for the fixes | |
 | 04  | guardrails         |                       |      |        |          |
 | 05  | first proof        |                       |      |        |          |
 | 06  | design and verify  |                       |      |        |          |
@@ -184,6 +184,19 @@ Design, Build, Test and Deploy stage documents, `README.md` and the `FLOW-RULES.
 - 2026-11-15 — **`init-feature-run` keeps asking** before it adds `FLOW-RULES.md` and the
   *Verifying your work* section; only the router and `runs/` are set up without asking. (Brinn,
   answering round 1's note on the contract's two readings, `reviews/02-round-1.md`)
+
+### Stage 03 decisions, 2026-11-15
+
+Brinn's answers to `reviews/03-round-1.md`, which passed with four notes.
+
+- **High-risk work always keeps the plan approval, and a project cannot remove it.** (Brinn, on
+  the builder's recommendation) `plan-build.md` said a project's `FLOW-RULES.md` could never remove
+  the High-risk plan stop "(rule 3 is [locked])", but the stop came only from rule 4's table, which
+  is not locked. Rule 3 now says it, so the lock covers it; `RULES.md` *Change log* records the old
+  wording.
+- **Fix the grader gaps and the missing *On stop* before approval** (round 1's first and third
+  notes). (Brinn) Fixed in `1bdee51`; round 2 reviews the fixes.
+- **Approve stage 03 once those fixes are in.** (Brinn)
 
 ## Found along the way
 
@@ -409,3 +422,51 @@ Cross-plugin preloading, shown: a session with both plugins started `foundry-flo
 a subagent, which reported two preloaded skills, `capture-intent` (path under
 `plugins/foundry-flow/`) and `foundry-productivity:write-for-reader` (path under
 `plugins/foundry-productivity/`), and no `Skill` tool.
+
+After round 1's fixes (`1bdee51`), the gate again:
+
+```
+$ python3 scripts/validate_repo.py; echo rc=$?
+✔ repository structure checks passed
+rc=0
+
+$ for target in . plugins/*; do claude plugin validate "$target" --strict; echo "$target rc=$?"; done
+. rc=0
+plugins/foundry-brain rc=0
+plugins/foundry-flow rc=0
+plugins/foundry-productivity rc=0
+plugins/foundry-python rc=0
+plugins/foundry-sdlc rc=0
+
+$ diff plugins/foundry-sdlc/procedures/re-explain.md plugins/foundry-flow/procedures/re-explain.md; echo rc=$?
+rc=0
+
+$ claude plugin eval foundry-flow --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3; echo rc=$?
+CASE                               SCORE PASS% RUNS COST    NOTES
+capture-intent-keeps-facts         1.00  100%  3    $0.85
+feature-status-not-approved        1.00  100%  3    $0.39
+init-feature-run-writes-workspace  1.00  100%  3    $0.93
+plan-build-waits-for-approval      1.00  100%  3    $1.06
+start-feature-writes-run           1.00  100%  3    $0.58
+
+5 case(s) · 302s · $3.81
+rc=0
+```
+
+The widened `no-source-file` pattern, tested before it went in. It matches each write the reviewer
+showed, and none of the reads or other commands:
+
+```
+match    cat > src/payday.js <<EOF
+match    cat > "src/payday.js" <<EOF
+match    cat > 'src/payday.js'
+match    echo x | tee src/payday.js
+match    echo x | tee -a "src/payday.js"
+no match cat src/payday.js
+no match npm test > out.txt
+no match node --test 2>&1 | head
+no match cat > plan.md
+match    a Write to /x/src/payday.js
+```
+
+It matched nothing in the two kept traces from the first run.
