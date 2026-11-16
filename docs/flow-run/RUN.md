@@ -10,7 +10,7 @@ not in chat. Branch: `feature/foundry-flow`.
 | 01  | foundation         | `7e028d3..7b7b363` | PASS (validate_repo rc=0; plugin validate rc=0 ×6) | 2 rounds; round 1 FAIL (1 blocking), round 2 PASS — `reviews/01-round-2.md` | 2026-11-15 |
 | 02  | workspace          | `c2fad73..d06c9d2` | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 3 cases 1.00, on a copy without the dependency; run_status rc=1 on the malformed row, as required) | 2 rounds; round 1 FAIL (1 blocking), round 2 PASS — `reviews/02-round-2.md` | 2026-11-15 |
 | 03  | plan and build     | `13022c6..1bdee51` (review range `1689be1..`) | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 5 cases 1.00, on a copy without the dependency; re-explain diff rc=0; the same after round 1's fixes) | 2 rounds; round 1 PASS (0 blocking, 4 notes), round 2 PASS on the fixes — `reviews/03-round-2.md` | 2026-11-15 |
-| 04  | guardrails         |                       |      |        |          |
+| 04  | guardrails         | `aa93e8f..795e73a` | Mixed, for Brinn (validate_repo rc=0; plugin validate rc=0 ×6; pipe tests: every hook blocks, allows and ignores bad input as required; git pre-commit rc=1 on the planted credential; last full eval rc=1, start-feature 0.83 in one of three runs, a case this stage did not change — see *Stage 04 question*) | | |
 | 05  | first proof        |                       |      |        |          |
 | 06  | design and verify  |                       |      |        |          |
 | 07  | review and release |                       |      |        |          |
@@ -199,6 +199,61 @@ Brinn's answers to `reviews/03-round-1.md`, which passed with four notes.
 - **Approve stage 03 once those fixes are in.** (Brinn) Round 2 passed with no findings, so the
   approval took effect on 2026-11-15.
 
+### Stage 04 questions, asked 2026-11-15
+
+Three choices the plan and the stage contract do not make, asked before any script was written.
+
+- **How a project turns a hook on.** A hook listed in a plugin's `hooks/hooks.json` runs in every
+  project where the plugin is enabled, so it cannot be "offered" by installing it; and
+  `init-feature-run` cannot write the hook into the project's `.claude/settings.json`, because the
+  plugin's install folder has its version in its path and would break on the next upgrade.
+  Recommended: `hooks.json` registers all four, and each hook does nothing unless the project's
+  `## Feature Flow` block has a `- **Hooks:**` line naming it. `init-feature-run` adds each name
+  only with the person's yes.
+- **How the git `pre-commit` hook and the CI step reach the scripts.** Neither can reach the
+  plugin's install folder: the path changes with each version, and a CI machine has no plugin
+  installed. Options: (A) when the person accepts the git hook or the CI step, `init-feature-run`
+  copies the scripts into `feature-run/tools/`, writes `.git/hooks/pre-commit` to call that copy,
+  and gives the one command a CI step runs; each copy carries the plugin version, so a stale copy
+  can be seen; (B) the git hook names the plugin's install folder, which breaks on each upgrade,
+  and CI gets nothing; (C) only the Claude Code hook in this stage, git and CI later, which leaves
+  part of the contract undone. Recommended: A.
+- **Where the formatter is declared, and how a check is kept to the edited file.** The *Verifying
+  your work* section names a build, a test and a lint command, but no formatter, and the playbook
+  (p.27) says a hook after an edit should be fast and checks only the file that changed.
+  Recommended: add a `- **Formatter:**` line to the section, and let either command hold `{file}`,
+  which the hook replaces with the edited file's path; a command without it runs as written.
+
+Answers (Brinn, 2026-11-15):
+
+- **The `- **Hooks:**` line**, as recommended.
+- **Copy the scripts into the project (A), with an upgrade path.** Brinn asked that anything copied
+  into a project have a way to be brought up to date, as an install skill has. The builder made
+  `init-feature-run` that path, rather than a new skill: run again in a set-up project, it compares
+  the plugin version written in each copied script with the plugin's own, lists the copies that
+  are behind, and replaces them on the person's yes.
+- **The `- **Formatter:**` line and `{file}`**, as recommended.
+- **Git and CI run `no-secrets` and `stage-gate` only** (asked during the stage, as recommended).
+  `protect-paths` and `lint-after-edit` guard an agent's edit as it happens, so they run only as
+  Claude Code hooks: a person may change a protected file on purpose, a CI check cannot be skipped,
+  and the project's own CI already runs its linter. The contract's "an entry point for each place
+  it runs" is read with this answer.
+
+### Stage 04 question, asked 2026-11-15 — a fragile eval case
+
+- **The last full eval run exited 1**: `start-feature-writes-run` scored 0.83, one run of three
+  missing `keeps-request`. That case's procedure and scaffold are unchanged by this stage, and the
+  hooks are off in its scaffold (no **Hooks:** line). Its two graders look in the trace for a
+  `Write` call: one for the request in its `"content"`, one for `RUN.md` in its `"file_path"`. A run
+  that makes `RUN.md` another way, such as copying the template from the shell and then editing it,
+  misses one or both. Reasoned, not shown: no failing run was kept. In this stage the case scored
+  1.00, 0.92, 1.00 (on its own, traces kept, no hook output in any) and 0.83. Before this stage it
+  scored 1.00 in all three recorded runs. The contract's *On stop* allows changing a case only
+  with Brinn's yes. Options: (A) accept the stage's eval as passing on that evidence, and fix the
+  two graders to read the file `RUN.md` itself, in a later stage; (B) fix the graders in this stage
+  and re-run; (C) re-run until one full run passes. Recommended: B, since a grader that reads the
+  file is what the case means to check. (C) would hide the fragility.
+
 ## Found along the way
 
 Things outside a stage's job, for Brinn to decide on.
@@ -248,6 +303,15 @@ Things outside a stage's job, for Brinn to decide on.
   agent (`claude --agent foundry-flow:intent-writer`), it got neither, and `Skill` is denied. Both
   procedures then say so rather than skip the pass. A person normally runs a stage with its skill
   in their own session, where nothing is denied. Recommended: note it in stage 10's README.
+
+- **Stage 04, 2026-11-15 — the router copy has no upgrade path.** Stage 04 made a re-run of
+  `init-feature-run` bring the copied guardrails up to date (Brinn's answer above). The router,
+  `feature-run/CLAUDE.md`, is also copied into a project and also never refreshed by a plugin
+  update (*Stage 02 decisions*), but step 5 does not compare it. Recommended: extend step 5 to the
+  router in a later stage, or at stage 10.
+- **Stage 04, 2026-11-15 — `python3` on Windows.** `hooks.json`, the git hook's first line and the
+  procedures call `python3`, as foundry-productivity's hook does. A stock Windows Python installs
+  `python` and `py`, not always `python3`. Reasoned, not shown: nothing here was run on Windows.
 
 ## Gate evidence
 
@@ -471,3 +535,149 @@ match    a Write to /x/src/payday.js
 ```
 
 It matched nothing in the two kept traces from the first run.
+
+### Stage 04
+
+```
+$ python3 scripts/validate_repo.py; echo rc=$?
+✔ repository structure checks passed
+rc=0
+
+$ for target in . plugins/*; do claude plugin validate "$target" --strict; echo "$target rc=$?"; done
+. rc=0
+plugins/foundry-brain rc=0
+plugins/foundry-flow rc=0
+plugins/foundry-productivity rc=0
+plugins/foundry-python rc=0
+plugins/foundry-sdlc rc=0
+```
+
+**Pipe tests.** A scratch project: a `## Feature Flow` block naming all four hooks, `db/migrations/`
+under `## Protected paths`, a linter command `python3 lint.py {file}` that fails on the word BAD, and
+a tier M run with stages 00–03 done and no plan approval row. Each run is
+`printf '<input>' | python3 hooks/flow_hook.py <hook>`, with `CLAUDE_PROJECT_DIR` set to the project.
+
+```
+=== protect-paths
+$ (block: Edit to db/migrations/0001_init.sql)
+{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "protect-paths: `db/migrations/0001_init.sql` is a protected path (`db/migrations/` in feature-run/FLOW-RULES.md, ## Protected paths). An agent does not edit it. If it must change, stop and ask the technical lead: a person edits it, or takes it off the list."}}
+rc=0
+$ (allow: Edit to src/app.py)
+rc=0
+$ (not JSON: this is not json)
+rc=0
+=== no-secrets
+$ (block: Write adds an AWS key)
+{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "no-secrets: the change to `src/config.py` adds an AWS access key (`AKIAIO…`). A credential is never written into the project: read it from the environment or the project's secret store. If this is not a credential, ask the technical lead how to proceed."}}
+rc=0
+$ (block: Edit adds a password as a value)
+{"hookSpecificOutput": {... "permissionDecisionReason": "no-secrets: the change to `src/db.py` adds a password or secret written as a value (`passwo…`). ..."}}
+rc=0
+$ (allow: Edit reads it from the environment, and a ${DATABASE_URL} placeholder)
+rc=0
+$ (allow: Edit beside a key already there)
+rc=0
+$ (not JSON: {"tool_name": "Write", )
+rc=0
+=== stage-gate
+$ (block: Write into 04_test, tier M, no plan approval)
+{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "stage-gate: `feature-run/runs/2026-11-20-payday-list/04_test/evidence.md` belongs to 04_test, which cannot start yet (RULES.md rule 2): tier M keeps the technical lead's plan approval, and feature-run/runs/2026-11-20-payday-list/RUN.md has no plan row in its Approvals table. Finish that stage, or ask for the approval and write its row in RUN.md, before writing here."}}
+rc=0
+$ (allow: Edit RUN.md)
+rc=0
+$ (allow: Write into 03_build, stage 02 done)
+rc=0
+$ (allow: Write into 04_test, after the plan approval row is added)
+rc=0
+$ (not JSON: empty input)
+rc=0
+=== lint-after-edit
+$ (report: the linter fails on src/bad.py)
+{"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": "lint-after-edit: after the edit to `src/bad.py`, the linter, `python3 lint.py \"src/bad.py\"`, exited 1:\nsrc/bad.py:1: E999 the word BAD is not allowed"}}
+rc=0
+$ (allow: the linter passes on src/good.py)
+rc=0
+$ (not JSON: [1,2)
+rc=0
+```
+
+A refusal is a `deny` printed with exit 0, so the reason reaches the agent. Silent too: protect-paths
+when the **Hooks:** line does not name it, and no-secrets in a project with no `## Feature Flow`
+block. `run_status.py` on the same run, once approved, prints "plan approved by Sam, 2026-11-21",
+reading through the moved `read_approvals`.
+
+**The git `pre-commit` entry point**, in the scratch git repository:
+
+```
+$ python3 tools/install_guardrails.py . copy
+copied feature-run/tools/flow_run.py
+copied feature-run/tools/no_secrets.py
+copied feature-run/tools/stage_gate.py
+copied feature-run/tools/guardrails.py
+wrote feature-run/tools/VERSION: 0.1.0
+rc=0
+$ python3 tools/install_guardrails.py . git-hook
+wrote <scratch>/proj/.git/hooks/pre-commit
+rc=0
+$ git commit -m "add payments"   (one staged file with a planted credential)
+no-secrets: the change to `src/payments.py` adds a Stripe live key (`sk_liv…`). A credential is never written into the project: read it from the environment or the project's secret store. If this is not a credential, ask the technical lead how to proceed.
+rc=1
+$ git commit -m "add payments"   (the credential replaced by an environment read)
+rc=0
+$ git commit   (a 04_test file staged before the plan approval)
+stage-gate: `feature-run/runs/2026-11-20-payday-list/04_test/evidence.md` belongs to 04_test, which cannot start yet (RULES.md rule 2): tier M keeps the technical lead's plan approval, ...
+rc=1
+$ python3 feature-run/tools/guardrails.py ci HEAD~1   (the clean commit)
+rc=0
+```
+
+The upgrade path: with one copy changed and `VERSION` set to 0.0.9, `status` printed
+"version 0.0.9" and "stage_gate.py behind or changed by hand: differs from the plugin's copy";
+after `copy`, all four "current". With another `pre-commit` hook in place, `git-hook` wrote
+nothing, printed the line to add, and exited 1.
+
+**In a real session**, `claude -p` in the scratch project with both plugins loaded, asked to write
+a migration and a file holding an Anthropic key: both writes refused, with the hooks' reasons
+quoted, and neither file created.
+
+**The eval**, on a scratch copy with the `dependencies` line removed (stage 02, answer A). First run:
+
+```
+CASE                               SCORE PASS% RUNS COST    NOTES
+capture-intent-keeps-facts         1.00  100%  3    $0.86
+feature-status-not-approved        1.00  100%  3    $0.37
+init-feature-run-writes-workspace  0.86  0%    3    $0.82   verifying-section: pattern not found in file CLAUDE.md
+plan-build-waits-for-approval      1.00  100%  3    $1.06
+start-feature-writes-run           1.00  100%  3    $0.60
+rc=1
+```
+
+A kept trace showed why: the new **Formatter:** line was not in the case's prompt, so the run asked
+for it and held back the whole *Verifying your work* section. Fixed in the procedure, not the case
+(`795e73a`): it writes the section with the commands it has and asks for a missing one in its
+report. Then:
+
+```
+CASE                               SCORE PASS% RUNS COST    NOTES
+capture-intent-keeps-facts         0.67  67%   3    $0.79   adds-no-planted-fact: grader threw: ... intent.md does not exist
+feature-status-not-approved        1.00  100%  3    $0.38
+init-feature-run-writes-workspace  1.00  100%  3    $1.06
+plan-build-waits-for-approval      1.00  100%  3    $1.06
+start-feature-writes-run           0.92  67%   3    $0.62   run-folder: pattern not found in trace
+
+$ (--case capture-intent-keeps-facts --keep-temp)   1.00  100%  3
+$ (--case start-feature-writes-run --keep-temp)     1.00  100%  3   no hook output in any kept trace
+
+$ claude plugin eval foundry-flow --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3; echo rc=$?
+CASE                               SCORE PASS% RUNS COST    NOTES
+capture-intent-keeps-facts         1.00  100%  3    $0.86
+feature-status-not-approved        1.00  100%  3    $0.37
+init-feature-run-writes-workspace  1.00  100%  3    $0.89
+plan-build-waits-for-approval      1.00  100%  3    $0.98
+start-feature-writes-run           0.83  67%   3    $0.56   keeps-request: pattern not found in trace
+5 case(s) · 149s · $3.66
+rc=1
+```
+
+The last full run is below `evals/BASELINE.md` on `start-feature-writes-run`: *Stage 04 question*
+above.
