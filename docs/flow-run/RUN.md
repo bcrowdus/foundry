@@ -9,7 +9,7 @@ not in chat. Branch: `feature/foundry-flow`.
 | --- | ------------------ | --------------------- | ---- | ------ | -------- |
 | 01  | foundation         | `7e028d3..7b7b363` | PASS (validate_repo rc=0; plugin validate rc=0 ×6) | 2 rounds; round 1 FAIL (1 blocking), round 2 PASS — `reviews/01-round-2.md` | 2026-11-15 |
 | 02  | workspace          | `c2fad73..d06c9d2` | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 3 cases 1.00, on a copy without the dependency; run_status rc=1 on the malformed row, as required) | 2 rounds; round 1 FAIL (1 blocking), round 2 PASS — `reviews/02-round-2.md` | 2026-11-15 |
-| 03  | plan and build     | `13022c6..1bdee51` (review range `1689be1..`) | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 5 cases 1.00, on a copy without the dependency; re-explain diff rc=0; the same after round 1's fixes) | round 1 PASS (0 blocking, 4 notes), `reviews/03-round-1.md`; round 2 sent for the fixes | |
+| 03  | plan and build     | `13022c6..1bdee51` (review range `1689be1..`) | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 5 cases 1.00, on a copy without the dependency; re-explain diff rc=0; the same after round 1's fixes) | 2 rounds; round 1 PASS (0 blocking, 4 notes), round 2 PASS on the fixes — `reviews/03-round-2.md` | 2026-11-15 |
 | 04  | guardrails         |                       |      |        |          |
 | 05  | first proof        |                       |      |        |          |
 | 06  | design and verify  |                       |      |        |          |
@@ -196,7 +196,8 @@ Brinn's answers to `reviews/03-round-1.md`, which passed with four notes.
   wording.
 - **Fix the grader gaps and the missing *On stop* before approval** (round 1's first and third
   notes). (Brinn) Fixed in `1bdee51`; round 2 reviews the fixes.
-- **Approve stage 03 once those fixes are in.** (Brinn)
+- **Approve stage 03 once those fixes are in.** (Brinn) Round 2 passed with no findings, so the
+  approval took effect on 2026-11-15.
 
 ## Found along the way
 
