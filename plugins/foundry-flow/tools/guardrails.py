@@ -31,34 +31,39 @@ import stage_gate
 
 def git(root: Path, *args: str) -> str:
     """What a git command printed; raises CalledProcessError or OSError when it fails."""
-    return subprocess.run(["git", "-c", "core.quotepath=false", "-C", str(root), *args],
+    # --literal-pathspecs: a file name holding `*` or `?` is a name, not a pattern.
+    return subprocess.run(["git", "--literal-pathspecs", "-c", "core.quotepath=false", "-C",
+                           str(root), *args],
                           capture_output=True, text=True, encoding="utf-8", check=True).stdout
 
 
 def changes(root: Path, diff_args: list[str]) -> dict[str, tuple[str, str]]:
-    """Each file the change adds or changes, with (the lines it adds, the lines it removes)."""
-    out = git(root, "diff", "--no-color", "--no-ext-diff", "-U0", "--diff-filter=ACMR", *diff_args)
-    found: dict[str, tuple[list[str], list[str]]] = {}
-    current: str | None = None
-    in_header = False  # between a `diff --git` line and its first `@@`, where `+++` names the file
-    for line in out.splitlines():
-        if line.startswith("diff --git"):
-            current, in_header = None, True
-        elif in_header and line.startswith("@@"):
-            in_header = False
-        elif in_header:
-            if line.startswith("+++ b/"):
-                current = line[6:]
-                found.setdefault(current, ([], []))
-        elif current is None or line.startswith("@@"):
-            continue
-        elif line.startswith("+"):
-            found[current][0].append(line[1:])
-        elif line.startswith("-"):
-            found[current][1].append(line[1:])
-    names = git(root, "diff", "--name-only", "--diff-filter=ACMR", *diff_args).splitlines()
-    return {name: ("\n".join(found.get(name, ([], []))[0]), "\n".join(found.get(name, ([], []))[1]))
-            for name in names if name}
+    """Each file the change adds or changes, with (the lines it adds, the lines it removes).
+
+    Names come from `--name-only -z`, which git never quotes or pads, and each file's diff is asked
+    for by that name. A diff's own `+++ b/<name>` header is never read: git ends it with a tab when
+    the name holds a space, and quotes a name holding `"` or `\\`, so it cannot be matched safely.
+    """
+    names = [name for name in
+             git(root, "diff", "--name-only", "-z", "--diff-filter=ACMR", *diff_args).split("\0")
+             if name]
+    found: dict[str, tuple[str, str]] = {}
+    for name in names:
+        out = git(root, "diff", "--no-color", "--no-ext-diff", "-U0", *diff_args, "--", name)
+        added: list[str] = []
+        removed: list[str] = []
+        in_hunks = False  # past the header, which ends at the first `@@`
+        for line in out.splitlines():
+            if line.startswith("@@"):
+                in_hunks = True
+            elif not in_hunks:
+                continue
+            elif line.startswith("+"):
+                added.append(line[1:])
+            elif line.startswith("-"):
+                removed.append(line[1:])
+        found[name] = ("\n".join(added), "\n".join(removed))
+    return found
 
 
 def main(argv: list[str]) -> int:
