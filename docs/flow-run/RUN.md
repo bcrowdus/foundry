@@ -262,6 +262,24 @@ Answers (Brinn, 2026-11-15):
   the error text is not yet recorded, so its cause is not known. *Found along the way* holds the
   likely cause.
 
+### Stage 04 review, round 1, 2026-11-15
+
+`reviews/04-round-1.md`: FAIL, 1 blocking, 4 notes.
+
+- **Blocking, fixed in `4f83e48`.** `guardrails.py` matched each file by the name in git's
+  `+++ b/<name>` line, which ends with a tab when the name holds a space, so a credential in such a
+  file reached the commit. The second note, a name git quotes, had the same cause. The script now
+  takes names from `--name-only -z` and asks for each file's diff by name, with literal pathspecs.
+  Shown fixed in *Gate evidence*.
+- **Notes, for Brinn; not changed in this stage:**
+  1. `keeps-request` also passes on a shell command that only reads the request, such as a `grep`.
+     Reasoned. Closing it needs an LLM grader or a check in the scaffold.
+  2. `lint-after-edit` says nothing when a formatter rewrites the file and exits 0, so the agent's
+     next edit may miss its text. Recommended: report it when the file's bytes changed.
+  3. `hooks.json` starts three Python processes before each edit, in every project where the plugin
+     is enabled. One command running the three in turn would cost a third. Recommended: leave it;
+     each hook stays separate and readable, and each exits after reading `CLAUDE.md`.
+
 ## Found along the way
 
 Things outside a stage's job, for Brinn to decide on.
@@ -712,3 +730,34 @@ The new patterns, tested before they went in: `keeps-request` matched the reques
 `Write`, by `Edit` and by a shell heredoc, and not the request quoted only in a report's text;
 `run-folder` matched `feature-run/runs/2026-11-15-payday-list/RUN.md` and not an undated folder or
 `feature-run/RUN.md`. `keeps-request` matched all three kept traces from the earlier re-run.
+
+After round 1's fix (`4f83e48`), in a fresh scratch repository with the copies and the git hook
+installed. Each refused commit leaves its file staged, so later refusals list the earlier files too:
+
+```
+$ git commit  (name with a space, planted key)
+no-secrets: the change to `src/my file.py` adds a password or secret written as a value (`api_ke…`). …
+rc=1
+$ git commit  (name with a double quote, planted key)
+no-secrets: the change to `src/a"b.py` adds a password or secret written as a value (`api_ke…`). …
+rc=1
+$ git commit  (name with a *, planted key)
+no-secrets: the change to `src/star*.py` adds a password or secret written as a value (`api_ke…`). …
+rc=1
+$ git commit  (plain name, planted key)
+no-secrets: the change to `src/payments.py` adds a Stripe live key (`sk_liv…`). …
+rc=1
+$ git commit  (a 04_test file before the plan approval)
+stage-gate: `feature-run/runs/2026-11-20-payday-list/04_test/evidence.md` belongs to 04_test, …
+rc=1
+$ git commit  (the same four names, no key)
+rc=0
+$ python3 feature-run/tools/guardrails.py ci HEAD~1
+rc=0
+
+$ python3 scripts/validate_repo.py; echo rc=$?
+✔ repository structure checks passed
+rc=0
+$ claude plugin validate plugins/foundry-flow --strict; echo rc=$?
+rc=0
+```
