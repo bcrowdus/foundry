@@ -9,7 +9,7 @@ not in chat. Branch: `feature/foundry-flow`.
 | --- | ------------------ | --------------------- | ---- | ------ | -------- |
 | 01  | foundation         | `7e028d3..7b7b363` | PASS (validate_repo rc=0; plugin validate rc=0 ×6) | 2 rounds; round 1 FAIL (1 blocking), round 2 PASS — `reviews/01-round-2.md` | 2026-11-15 |
 | 02  | workspace          | `c2fad73..d06c9d2` | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 3 cases 1.00, on a copy without the dependency; run_status rc=1 on the malformed row, as required) | 2 rounds; round 1 FAIL (1 blocking), round 2 PASS — `reviews/02-round-2.md` | 2026-11-15 |
-| 03  | plan and build     | `13022c6..` (open) | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 5 cases 1.00, on a copy without the dependency; re-explain diff rc=0) | not yet sent: waits on the human check | |
+| 03  | plan and build     | `13022c6..` (review range `1689be1..` the commit that records this row) | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 5 cases 1.00, on a copy without the dependency; re-explain diff rc=0) | round 1 sent | |
 | 04  | guardrails         |                       |      |        |          |
 | 05  | first proof        |                       |      |        |          |
 | 06  | design and verify  |                       |      |        |          |
@@ -400,6 +400,10 @@ changed: it removed two sentences the source does not hold ("no list in the port
 list is part of it"), added the request in quotes, and turned two gaps into open questions (where
 the list appears; the date of the March pay run). It also wrote "Sam Ortiz's role is not checked."
 into the Problem section. Both versions are put to Brinn at the human check.
+
+**Human check (Brinn, 2026-11-15): passed.** Brinn read both versions as the product owner would:
+"they are both legible for a human so both are great." The writer pass's added line, "Sam Ortiz's
+role is not checked.", is accepted as it stands.
 
 Cross-plugin preloading, shown: a session with both plugins started `foundry-flow:intent-writer` as
 a subagent, which reported two preloaded skills, `capture-intent` (path under
