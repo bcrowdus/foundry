@@ -284,6 +284,17 @@ Answers (Brinn, 2026-11-15):
      is enabled. One command running the three in turn would cost a third. Recommended: leave it;
      each hook stays separate and readable, and each exits after reading `CLAUDE.md`.
 
+### Stage 05 decisions, 2026-11-15
+
+- **The proof's change is a throwaway reo skill that lists every brain page marked
+  `kind: procedure`**, in `reo-claude-automations`, on a new branch from `origin/main`. reo's real
+  work waits on its CLI, which is not started. (Brinn)
+- **`proof.md` approved, and its three questions answered as recommended.** (Brinn) reo's
+  `FLOW-RULES.md` names Vicki as product owner and release manager and Brinn as technical lead; the
+  proof ends at the merge, with Vicki's production stop recorded as not reached, since the skill
+  writes nowhere and the release step is built in stage 07; `init-feature-run` looks for reo's
+  check commands and writes "none" where reo has none.
+
 ## Found along the way
 
 Things outside a stage's job, for Brinn to decide on.
