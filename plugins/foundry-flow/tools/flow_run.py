@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""What every foundry-flow script reads the same way: a run's `RUN.md`, and the project's settings.
+
+Not run on its own. `run_status.py` and the guardrails import it, so the status report and the
+`stage-gate` hook read approvals through the one function, `read_approvals`, and cannot disagree
+about whether a stage is approved.
+
+The project's settings come from its `CLAUDE.md`: the `## Feature Flow` block names the workspace,
+the project's rules file and the hooks turned on; the `## Verifying your work` section names the
+formatter and the linter. The protected paths are listed in the project's `FLOW-RULES.md`, under
+`## Protected paths`. Standard library only.
+"""
+from __future__ import annotations
+
+import fnmatch
+import re
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+
+STAGES: tuple[tuple[str, str], ...] = (
+    ("00_verify", "verify.md"),
+    ("01_plan", "intent.md"),
+    ("02_design", "spec.md"),
+    ("03_build", "plan.md"),
+    ("04_test", "evidence.md"),
+    ("05_deploy", "review.md"),
+)
+
+# Each approval the flow uses: what is approved, the stage it belongs to, and who gives it (rule 4).
+APPROVALS: dict[str, tuple[str, str]] = {
+    "plan": ("03_build", "technical lead"),
+    "merge": ("05_deploy", "technical lead"),
+    "production": ("05_deploy", "release manager"),
+}
+
+# The approvals each tier keeps (rule 4). High-risk work is tier L whatever its size.
+TIER_KEEPS: dict[str, tuple[str, ...]] = {
+    "S": ("merge", "production"),
+    "M": ("plan", "merge", "production"),
+    "L": ("plan", "merge", "production"),
+}
+
+# The names a project's `- **Hooks:**` line may hold.
+HOOKS = ("protect-paths", "lint-after-edit", "no-secrets", "stage-gate")
+
+RECORDED_AS = ("merge:", "review closed:", "message:")
+COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
+TIER_RE = re.compile(r"^- \*\*Tier:\*\*\s*(\S+)", re.M)
+RISK_RE = re.compile(r"^- \*\*Risk:\*\*\s*(\S+)", re.M)
+BACKTICK_RE = re.compile(r"`([^`]+)`")
+
+
+def section(text: str, heading: str) -> str:
+    """The body of one `## ` section, or '' when the text has none."""
+    parts = re.split(rf"^## {re.escape(heading)}\s*$", text, maxsplit=1, flags=re.M)
+    return re.split(r"^## ", parts[1], maxsplit=1, flags=re.M)[0] if len(parts) == 2 else ""
+
+
+def table_rows(body: str) -> list[list[str]]:
+    """The cells of each row of the first table in `body`, without its header and divider."""
+    rows = [line for line in body.splitlines() if line.strip().startswith("|")]
+    return [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in rows[2:]]
+
+
+def read_approvals(text: str) -> tuple[dict[str, str], list[str]]:
+    """The approvals recorded, keyed by what they approve, and a problem line for each bad row."""
+    found: dict[str, str] = {}
+    problems: list[str] = []
+    rows = [line for line in section(text, "Approvals").splitlines() if line.strip().startswith("|")]
+    for line in rows[2:]:  # the first two are the header and its divider
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) != 7:
+            problems.append(f"has {len(cells)} cells, not 7: {line.strip()}")
+            continue
+        _, stage, approves, who, role, when, recorded = cells
+        expected = APPROVALS.get(approves)
+        if expected is None:
+            problems.append(f"approves '{approves}', not one of {', '.join(APPROVALS)}: {line.strip()}")
+            continue
+        if stage != expected[0]:
+            problems.append(f"'{approves}' belongs to {expected[0]}, not '{stage}': {line.strip()}")
+            continue
+        if role != expected[1]:
+            problems.append(f"'{approves}' is given by the {expected[1]}, not '{role}': {line.strip()}")
+            continue
+        if not who:
+            problems.append(f"names nobody in Who: {line.strip()}")
+            continue
+        try:
+            date.fromisoformat(when)
+        except ValueError:
+            problems.append(f"date '{when}' is not YYYY-MM-DD: {line.strip()}")
+            continue
+        if not recorded.startswith(RECORDED_AS) or not recorded.split(":", 1)[1].strip():
+            problems.append(
+                f"'Recorded as' must start with {', '.join(RECORDED_AS)} and say where: {line.strip()}"
+            )
+            continue
+        found[approves] = f"{who}, {when}"
+    return found, problems
+
+
+def tier_of(text: str) -> str | None:
+    """The run's tier, S, M or L, or None while Design has not set it. High-risk counts as L."""
+    risk = RISK_RE.search(text)
+    if risk and risk.group(1).lower().startswith("high"):
+        return "L"
+    tier = TIER_RE.search(text)
+    value = tier.group(1).strip("*.,") if tier else ""
+    return value if value in TIER_KEEPS else None
+
+
+def stage_done(text: str, stage: str) -> bool:
+    """True when the stage's row in the run's *Stages* table has a `YYYY-MM-DD` date under Done."""
+    number = stage.split("_", 1)[0]
+    for cells in table_rows(section(text, "Stages")):
+        if cells and cells[0] == number:
+            try:
+                date.fromisoformat(cells[-1])
+            except ValueError:
+                return False
+            return True
+    return False
+
+
+def read_run(run: Path) -> str | None:
+    """A run's `RUN.md` with its `<!-- -->` comments taken out, or None when it has none."""
+    run_md = run / "RUN.md"
+    if not run_md.is_file():
+        return None
+    return COMMENT_RE.sub("", run_md.read_text(encoding="utf-8"))
+
+
+@dataclass(frozen=True)
+class Project:
+    """The settings a project's `CLAUDE.md` declares for the feature flow."""
+
+    root: Path
+    workspace: Path
+    rules: Path | None
+    hooks: frozenset[str]
+    formatter: str | None
+    linter: str | None
+
+
+def _declared(block: str, label: str) -> str | None:
+    """The text after `- **<label>:**` in a block, or None when the line is absent."""
+    found = re.search(rf"^- \*\*{re.escape(label)}:\*\*[ \t]*(.*)$", block, re.M)
+    return found.group(1).strip() if found else None
+
+
+def _command(line: str | None) -> str | None:
+    """The command in backticks on a *Verifying your work* line; None when it is absent or unfilled."""
+    if not line:
+        return None
+    found = BACKTICK_RE.search(line)
+    if not found or found.group(1).startswith("[") or found.group(1).strip().lower() == "none":
+        return None
+    return found.group(1).strip()
+
+
+def read_project(root: Path) -> Project | None:
+    """The project's feature-flow settings, or None when its `CLAUDE.md` has no `## Feature Flow`."""
+    claude_md = root / "CLAUDE.md"
+    if not claude_md.is_file():
+        return None
+    text = COMMENT_RE.sub("", claude_md.read_text(encoding="utf-8"))
+    if not re.search(r"^## Feature Flow\s*$", text, re.M):
+        return None
+    block = section(text, "Feature Flow")
+    workspace_line = _declared(block, "Workspace") or ""
+    found = BACKTICK_RE.search(workspace_line)
+    workspace = root / (found.group(1) if found else "feature-run")
+    rules_line = _declared(block, "Project rules") or ""
+    found = BACKTICK_RE.search(rules_line)
+    rules = root / found.group(1) if found else None
+    named = re.split(r"[,\s]+", (_declared(block, "Hooks") or "").replace("`", ""))
+    verifying = section(text, "Verifying your work")
+    return Project(
+        root=root,
+        workspace=workspace,
+        rules=rules,
+        hooks=frozenset(name for name in named if name in HOOKS),
+        formatter=_command(_declared(verifying, "Formatter")),
+        linter=_command(_declared(verifying, "Linter")),
+    )
+
+
+def relative(project: Project, path: str | Path) -> str | None:
+    """The path from the project root, with forward slashes; None when it is outside the project."""
+    candidate = Path(path)
+    if not candidate.is_absolute():
+        candidate = project.root / candidate
+    try:
+        return candidate.resolve().relative_to(project.root.resolve()).as_posix()
+    except (ValueError, OSError):
+        return None
+
+
+def protected_patterns(project: Project) -> list[str]:
+    """Each pattern in backticks under `## Protected paths` in the project's `FLOW-RULES.md`."""
+    if project.rules is None or not project.rules.is_file():
+        return []
+    text = COMMENT_RE.sub("", project.rules.read_text(encoding="utf-8"))
+    return BACKTICK_RE.findall(section(text, "Protected paths"))
+
+
+def matches(rel: str, pattern: str) -> bool:
+    """True when a project-relative path matches a protected-path pattern.
+
+    `*` matches any run of characters, `/` included, so `migrations/*` covers every file below
+    `migrations/`. A pattern ending in `/` names a folder and everything in it.
+    """
+    pattern = pattern.strip().removeprefix("./")
+    if pattern.endswith("/"):
+        pattern += "*"
+    return fnmatch.fnmatchcase(rel, pattern)

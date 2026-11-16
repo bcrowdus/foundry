@@ -1,0 +1,35 @@
+{
+  "description": "foundry-flow's guardrails (procedures/init-feature-run.md). Each does nothing until the project's CLAUDE.md names it on the ## Feature Flow block's Hooks line.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/flow_hook.py\" protect-paths"
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/flow_hook.py\" no-secrets"
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/flow_hook.py\" stage-gate"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/flow_hook.py\" lint-after-edit"
+          }
+        ]
+      }
+    ]
+  }
+}
