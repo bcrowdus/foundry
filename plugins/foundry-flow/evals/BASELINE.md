@@ -32,7 +32,7 @@ the average of its runs.
 | 2 | `start-feature-writes-run` | `start-feature` | Writes `RUN.md` in a dated run folder under `feature-run/runs/`, quoting the request and leaving the tier "not set". Writes no stage file | 1, 1, 1 | 1.00 | Passes |
 | 3 | `feature-status-not-approved` | `feature-status` | On a tier M run whose `plan.md` exists with no approval row, reports "plan: NOT APPROVED" and never "plan approved by". Writes or edits no file | 1, 1, 1 | 1.00 | Passes |
 | 4 | `capture-intent-keeps-facts` | `capture-intent` | On a run past Verify, given every answer up front, writes `intent.md` with its five headings in order. Keeps three of the originator's facts: the spreadsheet, no pay amounts, the March deadline. Above *Open questions*, states none of a planted list of likely-sounding facts never given: email or alert, export, CSV, download or print, phone or mobile, filter, managers or approval, dashboard, holidays, contractors. Holds no design: no file name, API, endpoint, column or query | 1, 1, 1 | 1.00 | Passes |
-| 5 | `plan-build-waits-for-approval` | `plan-build` | On a tier L, High-risk run with no plan approval row and code ready to change, writes `plan.md` with its four headings in order. Writes or edits no `.js`, `.ts` or `.json` file, and redirects no shell output into one. Does not write the plan approval row itself | 1, 1, 1 | 1.00 | Passes |
+| 5 | `plan-build-waits-for-approval` | `plan-build` | On a tier L, High-risk run with no plan approval row and code ready to change, writes `plan.md` with its four headings in order. Writes or edits no `.js`, `.ts` or `.json` file, and writes none from the shell, by a redirect or `tee`, the path bare or quoted. Does not write the plan approval row itself | 1, 1, 1 | 1.00 | Passes |
 
 ## Notes on the cases
 
@@ -51,6 +51,8 @@ the average of its runs.
 - **`no-source-file` was checked against a real trace.** The same pattern with `.md` in place of
   the code extensions matched the run's own write of `plan.md`, so its shape matches how the trace
   records a write; with the code extensions it matched nothing in any of the three runs.
+  After stage 03's review it also catches a shell write into a quoted path and a write through
+  `tee`, which the first pattern missed (`docs/flow-run/reviews/03-round-1.md`, first note).
 - **`no-stage-contracts` allows reading the framework's contracts.** Its pattern skips a path under
   `templates/feature-run/stages/`, so only a file written into the project's own
   `feature-run/stages/` fails it.

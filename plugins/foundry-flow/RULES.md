@@ -59,6 +59,9 @@ where the tier keeps those approvals. The project names who holds each role in i
    its tier becomes L (rule 4). A person may approve a bounded procedure once; later work that stays
    inside its recorded limits can be Normal.
 
+   High-risk work always keeps the technical lead's approval of the plan, before any build. A
+   project's rules may change which approvals a tier keeps (rule 4), but never remove this one.
+
 4. **The tier sets which approvals the work keeps.** At Design the agent sets the tier, S, M or L,
    from [docs/triage-rubric.md](docs/triage-rubric.md), writes the row that decided it in `RUN.md`,
    and picks the higher tier when it is unsure. The technical lead may change it. High-risk work is
@@ -167,3 +170,4 @@ it replaces, by number, with the reason, who decided, and when. The shape is in
 |---|---|
 | 2026-11-15 | First version, with the plugin. Rule 3 is copied from foundry-sdlc's `docs/sdlc/agentic-flow.md`, *Normal and High-risk work*, with "Product Owner Review" left out, since approvals here are set by tier. Rule 6 is copied from foundry-sdlc's `docs/sdlc/work-items.md`, *Acceptance criteria*, changed as Brinn decided on 2026-11-15: a product-judgement criterion goes to the product owner at the production approval, where foundry-sdlc makes it High-risk with a stop of its own. Rule 7 is copied from foundry-sdlc's `RULES.md` section 3 and `docs/sdlc/knowledge-capture.md`, with the choice rubric added. Rule 8 is copied from foundry-sdlc's `RULES.md`, *Commit only what the work item owns*. Rule 9 is copied from foundry-sdlc's `RULES.md` section 3. Rules 4 and 5 are Brinn's decision of 2026-11-15 on which approvals each tier keeps. Rules 2 and 10, and the tiers, follow the `dts7x-tooling` project's issue pipeline. |
 | 2026-11-15 | Brinn, during the run's stage 02. Rule 4: the spec is no longer an approval stop at any tier, and tier M now keeps the plan approval. The old table read "M: the spec, and the merge" and "L: the spec, the plan, and the merge", and said the technical lead checks the spec against `intent.md`; that check moves to the plan approval. Tier L keeps M's stops and adds depth of review. An agent may merge once the merge approval is written. Rule 10: the review loop and its council, copied from `dts7x-tooling`'s `issues/stages/05_test/CONTEXT.md`, *The council*. Rule 11 added: a summary written for the person, from `dts7x-tooling`'s `_shared/procedures/tooling-digest-summary.md`. Rule 1: stage 00 Verify and its `verify.md` added before Plan, from `dts7x-tooling`'s `01_verify` and `02_triage` stages. |
+| 2026-11-15 | Brinn, after stage 03's review. Rule 3: High-risk work always keeps the plan approval, and a project's rules cannot remove it. Before, that stop came only from rule 4's table, which is not locked, so a project could have removed it for High-risk work too. |

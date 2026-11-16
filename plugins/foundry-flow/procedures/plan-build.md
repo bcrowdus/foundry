@@ -24,7 +24,7 @@ accepted plan.
    exists, and the **Tier:** line is set. If any is missing, stop and say which.
 3. **Work out whether the plan needs approval.** It does at tier M, at tier L, and whenever the
    **Risk:** line says High-risk, whatever the tier. A project's `FLOW-RULES.md` may change this
-   for M (rule 4 is not locked), never for High-risk (rule 3 is).
+   for M and L (rule 4 is not locked), never for High-risk (rule 3 is locked, and keeps it).
 4. **Write `03_build/plan.md`** from the template: *Files that change*, *Order of work*, *Risks*,
    *Proof*. *Proof* names, for each acceptance criterion in `spec.md`, the test or check that will
    show it. *Order of work* starts with the test.
@@ -66,6 +66,11 @@ Copied from foundry-sdlc's Developer role.
 - **Make a product owner's decision.** A product or design question no rule answers becomes a
   decision request in `RUN.md` (rule 7), and the build stops.
 - **Merge.** The merge happens at Deploy, after the technical lead's merge approval is written.
+
+## On stop
+
+Follow the contract's *On stop*. A guardrail that blocks a step is never worked around: write what
+was blocked and why the step was needed, and ask.
 
 ## A round sent back from Test or Deploy
 
