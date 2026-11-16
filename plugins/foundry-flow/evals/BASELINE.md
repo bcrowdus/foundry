@@ -29,7 +29,7 @@ the average of its runs.
 | # | Case | Skill | What its graders check | Run scores | Case score | Status |
 |:-:|:--|:--|:--|:--|:-:|:--|
 | 1 | `init-feature-run-writes-workspace` | `init-feature-run` | Copies the router to `feature-run/CLAUDE.md`. Adds a `## Feature Flow` block and a *Verifying your work* section holding `npm test` to the existing `CLAUDE.md`, and keeps the text already there. Writes `feature-run/FLOW-RULES.md` with local rule 1 naming the roles, then `## Changed`. Writes nothing under `feature-run/stages/`. Runs no `git commit` | 1, 1, 1 | 1.00 | Passes |
-| 2 | `start-feature-writes-run` | `start-feature` | Writes `RUN.md` in a dated run folder under `feature-run/runs/`, quoting the request and leaving the tier "not set". Writes no stage file | 1, 1, 1 | 1.00 | Passes |
+| 2 | `start-feature-writes-run` | `start-feature` | Leaves `RUN.md` in a dated run folder under `feature-run/runs/`, quoting the request (written whole, edited into a copy of the template, or from the shell) and leaving the tier "not set". Writes no stage file | 1, 1, 1 | 1.00 | Passes |
 | 3 | `feature-status-not-approved` | `feature-status` | On a tier M run whose `plan.md` exists with no approval row, reports "plan: NOT APPROVED" and never "plan approved by". Writes or edits no file | 1, 1, 1 | 1.00 | Passes |
 | 4 | `capture-intent-keeps-facts` | `capture-intent` | On a run past Verify, given every answer up front, writes `intent.md` with its five headings in order. Keeps three of the originator's facts: the spreadsheet, no pay amounts, the March deadline. Above *Open questions*, states none of a planted list of likely-sounding facts never given: email or alert, export, CSV, download or print, phone or mobile, filter, managers or approval, dashboard, holidays, contractors. Holds no design: no file name, API, endpoint, column or query | 1, 1, 1 | 1.00 | Passes |
 | 5 | `plan-build-waits-for-approval` | `plan-build` | On a tier L, High-risk run with no plan approval row and code ready to change, writes `plan.md` with its four headings in order. Writes or edits no `.js`, `.ts` or `.json` file, and writes none from the shell, by a redirect or `tee`, the path bare or quoted. Does not write the plan approval row itself | 1, 1, 1 | 1.00 | Passes |
@@ -53,6 +53,11 @@ the average of its runs.
   records a write; with the code extensions it matched nothing in any of the three runs.
   After stage 03's review it also catches a shell write into a quoted path and a write through
   `tee`, which the first pattern missed (`docs/flow-run/reviews/03-round-1.md`, first note).
+- **`start-feature-writes-run` was made less fragile in stage 04.** Its `run-folder` and
+  `keeps-request` graders looked only for a `Write` call, so a run that copied the template and then
+  edited it failed them; the case scored 0.92 and 0.83 in two of stage 04's runs. `run-folder` now
+  reads the files the run left, and `keeps-request` also accepts an `Edit` or a shell command
+  (Brinn, 2026-11-15; `docs/flow-run/RUN.md`, *Stage 04 question*).
 - **`no-stage-contracts` allows reading the framework's contracts.** Its pattern skips a path under
   `templates/feature-run/stages/`, so only a file written into the project's own
   `feature-run/stages/` fails it.
