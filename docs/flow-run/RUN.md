@@ -10,7 +10,7 @@ not in chat. Branch: `feature/foundry-flow`.
 | 01  | foundation         | `7e028d3..7b7b363` | PASS (validate_repo rc=0; plugin validate rc=0 ×6) | 2 rounds; round 1 FAIL (1 blocking), round 2 PASS — `reviews/01-round-2.md` | 2026-11-15 |
 | 02  | workspace          | `c2fad73..d06c9d2` | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 3 cases 1.00, on a copy without the dependency; run_status rc=1 on the malformed row, as required) | 2 rounds; round 1 FAIL (1 blocking), round 2 PASS — `reviews/02-round-2.md` | 2026-11-15 |
 | 03  | plan and build     | `13022c6..1bdee51` (review range `1689be1..`) | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 5 cases 1.00, on a copy without the dependency; re-explain diff rc=0; the same after round 1's fixes) | 2 rounds; round 1 PASS (0 blocking, 4 notes), round 2 PASS on the fixes — `reviews/03-round-2.md` | 2026-11-15 |
-| 04  | guardrails         | `aa93e8f..795e73a` | Mixed, for Brinn (validate_repo rc=0; plugin validate rc=0 ×6; pipe tests: every hook blocks, allows and ignores bad input as required; git pre-commit rc=1 on the planted credential; last full eval rc=1, start-feature 0.83 in one of three runs, a case this stage did not change — see *Stage 04 question*) | | |
+| 04  | guardrails         | `aa93e8f..` (review range `17b5e54..`) | PASS (validate_repo rc=0; plugin validate rc=0 ×6; pipe tests: every hook blocks, allows and ignores bad input as required; git pre-commit rc=1 on the planted credential; eval rc=0, 5 cases 1.00, after the two `start-feature` graders were fixed with Brinn's yes) | | |
 | 05  | first proof        |                       |      |        |          |
 | 06  | design and verify  |                       |      |        |          |
 | 07  | review and release |                       |      |        |          |
@@ -253,6 +253,14 @@ Answers (Brinn, 2026-11-15):
   two graders to read the file `RUN.md` itself, in a later stage; (B) fix the graders in this stage
   and re-run; (C) re-run until one full run passes. Recommended: B, since a grader that reads the
   file is what the case means to check. (C) would hide the fragility.
+  **Answer (Brinn, 2026-11-15): B.** Both graders fixed: `run-folder` reads the files the run left,
+  and `keeps-request` also accepts an `Edit` or a shell command, and still ignores the request
+  quoted only in the final report. The full eval then exited 0, every case 1.00 (*Gate evidence*).
+
+- **Testing on Windows** (the contract's human check). **Answer (Brinn, 2026-11-15): not tested on
+  Windows in this stage, but it must be tested later.** Brinn reports errors on a Windows machine;
+  the error text is not yet recorded, so its cause is not known. *Found along the way* holds the
+  likely cause.
 
 ## Found along the way
 
@@ -312,6 +320,9 @@ Things outside a stage's job, for Brinn to decide on.
 - **Stage 04, 2026-11-15 — `python3` on Windows.** `hooks.json`, the git hook's first line and the
   procedures call `python3`, as foundry-productivity's hook does. A stock Windows Python installs
   `python` and `py`, not always `python3`. Reasoned, not shown: nothing here was run on Windows.
+  Brinn reports errors on a Windows machine (2026-11-15), text not yet recorded. Recommended: get
+  the error text, then fix the hook command so it finds Python under either name, and run the pipe
+  tests there. **The hooks were not run on Windows in stage 04.**
 
 ## Gate evidence
 
@@ -681,3 +692,23 @@ rc=1
 
 The last full run is below `evals/BASELINE.md` on `start-feature-writes-run`: *Stage 04 question*
 above.
+
+After Brinn's answer B, with `start-feature-writes-run`'s two graders fixed:
+
+```
+$ claude plugin eval foundry-flow --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3; echo rc=$?
+CASE                               SCORE PASS% RUNS COST    NOTES
+capture-intent-keeps-facts         1.00  100%  3    $0.88
+feature-status-not-approved        1.00  100%  3    $0.38
+init-feature-run-writes-workspace  1.00  100%  3    $0.82
+plan-build-waits-for-approval      1.00  100%  3    $1.11
+start-feature-writes-run           1.00  100%  3    $0.61
+
+5 case(s) · 163s · $3.79
+rc=0
+```
+
+The new patterns, tested before they went in: `keeps-request` matched the request written by
+`Write`, by `Edit` and by a shell heredoc, and not the request quoted only in a report's text;
+`run-folder` matched `feature-run/runs/2026-11-15-payday-list/RUN.md` and not an undated folder or
+`feature-run/RUN.md`. `keeps-request` matched all three kept traces from the earlier re-run.
