@@ -10,14 +10,17 @@ folder and its declaration is installed without the person's yes.
 - What the person said when asking: which pieces they want, who holds each approving role, and the
   project's build, test and lint commands, if they gave them.
 - From the framework: [templates/feature-run/CLAUDE.md](../templates/feature-run/CLAUDE.md) (the
-  router), [templates/FLOW-RULES.md](../templates/FLOW-RULES.md), and
-  [templates/verifying-your-work.md](../templates/verifying-your-work.md).
+  router), [templates/FLOW-RULES.md](../templates/FLOW-RULES.md),
+  [templates/verifying-your-work.md](../templates/verifying-your-work.md), and
+  [tools/install_guardrails.py](../tools/install_guardrails.py), which copies the git and CI
+  guardrails into the project.
 - The framework's [RULES.md](../RULES.md), then the project's `FLOW-RULES.md`, if it has one.
 
 ## Steps
 
-1. **Read the project's `CLAUDE.md`.** If it already has a `## Feature Flow` block, report what it
-   declares and change only what the person asks for. If it says the project uses foundry-sdlc,
+1. **Read the project's `CLAUDE.md`.** If it already has a `## Feature Flow` block, the project is
+   set up: report what it declares, bring the copied guardrails up to date (step 5), and change
+   only what the person asks for. If it says the project uses foundry-sdlc,
    stop: a project uses one of the two, never both. If there is no `CLAUDE.md`, this procedure
    creates one.
 2. **Make the folder.** Create `feature-run/` with:
@@ -34,10 +37,14 @@ folder and its declaration is installed without the person's yes.
 
    - **Workspace:** `feature-run/`, its router is `feature-run/CLAUDE.md`
    - **Project rules:** `feature-run/FLOW-RULES.md`
+   - **Hooks:** none
    ```
 
    Where the person wants no `FLOW-RULES.md`, the second line reads
-   `- **Project rules:** none; foundry-flow's RULES.md applies as shipped`.
+   `- **Project rules:** none; foundry-flow's RULES.md applies as shipped`. The **Hooks:** line lists
+   each guardrail the project turns on, by name, separated by commas; step 4 fills it. foundry-flow's
+   hooks are installed with the plugin, and each does nothing in a project whose **Hooks:** line
+   does not name it.
 4. **Offer each other piece, in this order, asking one at a time.** Take each answer the person
    already gave; ask only for the rest.
    1. **`FLOW-RULES.md`**, the project's own rules: copy the template into `feature-run/` and fill
@@ -47,9 +54,50 @@ folder and its declaration is installed without the person's yes.
    2. **The *Verifying your work* section** in the project's `CLAUDE.md`: copy the template's
       section to the end of the file, and fill in the build, test and lint commands. Take each from
       what the person said, or from the project's own files (a `package.json` script, a
-      `pyproject.toml` or `Makefile` target); ask for any you cannot find, and write "none" where
-      the project has no such check.
-5. **Report** each file written or changed, the block as written, and each piece the person
-   declined.
+      `pyproject.toml` or `Makefile` target), and write "none" where the project has no such
+      check. Fill the **Formatter:** line the same way. Where the person wants a check kept to the
+      edited file, write `{file}` where the file's path goes. Write the section with the commands
+      you have, even when one is still missing: leave a missing one as the template's `[...]`,
+      which no hook runs, and ask for it in the report.
+   3. **The guardrails**, one at a time, each by adding its name to the **Hooks:** line. Say what
+      each does before asking:
+      - `protect-paths` refuses an agent's edit to a path listed under `## Protected paths` in
+        `FLOW-RULES.md`. Ask which paths to list: generated files, a frozen package, migrations.
+        Write the list only with the person's answer; with no answer, turn the hook on with the
+        list empty.
+      - `lint-after-edit` runs the **Formatter:** and **Linter:** commands after each edit and shows
+        the agent what they print when they fail. It never installs either one.
+      - `no-secrets` refuses an edit that adds a credential: a key, a token, a private key, a
+        password written as a value or in a URL.
+      - `stage-gate` refuses a write into a run's stage folder before the stage before it is done
+        and, where the tier keeps one, approved (rule 2).
+   4. **The git `pre-commit` hook and the CI step**, once `no-secrets` or `stage-gate` is on. These
+      run the two outside Claude Code: at each commit, and on each change CI builds. Git and CI
+      cannot reach the framework's install folder, so the scripts are copied into the project. On
+      the person's yes, from the project root:
+
+      ```bash
+      python3 <the framework>/tools/install_guardrails.py . copy
+      python3 <the framework>/tools/install_guardrails.py . git-hook
+      ```
+
+      The first copies the scripts and a `VERSION` file into `feature-run/tools/`; the second writes
+      the hook into git's hooks folder. Where another `pre-commit` hook is already there, it writes
+      nothing and prints the one line to add to that hook: report it, and do not edit that hook.
+      For CI, give the person the command their CI runs on each change, with the branch it merges
+      into: `python3 feature-run/tools/guardrails.py ci origin/main`. Do not write the CI file:
+      the project's CI is its own.
+5. **Bring the copied guardrails up to date**, when `feature-run/tools/` already exists. Run
+   `install_guardrails.py . status` and report what it prints. Where a copy is missing, or differs
+   from the framework's, ask, then run `copy`. A copy that differs may have been changed by hand on
+   purpose: say so when asking. A framework update never changes the copies; this step does.
+6. **Report** each file written or changed, the block as written, the hooks turned on, and each
+   piece the person declined.
+
+**Where Python cannot run**, copy `flow_run.py`, `no_secrets.py`, `stage_gate.py` and
+`guardrails.py` from the framework's `tools/` into `feature-run/tools/` by hand, write the
+framework's version from its `plugin.json` into `feature-run/tools/VERSION`, and give the person
+the hook's one line, `python3 feature-run/tools/guardrails.py pre-commit`, to put in their
+`pre-commit` hook.
 
 Do not run `git init`, and do not commit. The person commits the files when they choose.

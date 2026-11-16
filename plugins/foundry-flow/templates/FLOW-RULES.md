@@ -16,6 +16,16 @@ so the framework can renumber its rules without breaking this file.
 A settled ruling is a local rule quoted word for word, with who decided and when. The choice rubric
 counts a partial match to one. -->
 
+## Protected paths
+
+<!-- Files no agent edits, one pattern in backticks per line. The protect-paths hook refuses an
+agent's edit to any of them; a person may still change one. `*` matches any characters, `/`
+included, and a pattern ending in `/` names a folder and everything in it. For example:
+
+- `db/migrations/`
+- `src/generated/*`
+-->
+
 ## Changed
 
 <!-- Each entry names the framework rule it replaces, by number, says what replaces it, and says why,

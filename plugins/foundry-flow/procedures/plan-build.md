@@ -67,10 +67,28 @@ Copied from foundry-sdlc's Developer role.
   decision request in `RUN.md` (rule 7), and the build stops.
 - **Merge.** The merge happens at Deploy, after the technical lead's merge approval is written.
 
+## The guardrails
+
+The project's `## Feature Flow` block names, on its **Hooks:** line, the guardrails it turned on.
+Under Claude Code each runs as a hook; another runtime has no hooks, so check each one named there
+by hand, at the same moment, and treat a failed check as the hook's refusal.
+
+| Guardrail | When | It refuses, or reports |
+|---|---|---|
+| `protect-paths` | Before each edit | An edit to a path matching a pattern under `## Protected paths` in the project's `FLOW-RULES.md`. `*` matches any characters, `/` included; a pattern ending in `/` covers the folder |
+| `no-secrets` | Before each edit, and at each commit | A change that adds a credential the text it replaces did not hold: a cloud or service key or token, a private key, a password written as a value, a password in a URL |
+| `stage-gate` | Before each edit, and at each commit | A write into a run's stage folder while the stage before it has no file, no Done date in `RUN.md`, or, where the tier keeps it, no approval row. Here: nothing goes into `04_test/` until stage 03 is done and, at tier M or L or High-risk, the plan is approved |
+| `lint-after-edit` | After each edit | Reports what the **Formatter:** and **Linter:** commands in *Verifying your work* print when they fail, with `{file}` replaced by the edited file. Fix what it reports before going on |
+
+The same checks can be run from the command line, from the project root:
+`python3 <the framework>/tools/<protect_paths | no_secrets | stage_gate>.py . <file>...` exits 1
+and prints the reason when it refuses; `lint_after_edit.py . <file>` prints what failed.
+
 ## On stop
 
 Follow the contract's *On stop*. A guardrail that blocks a step is never worked around: write what
-was blocked and why the step was needed, and ask.
+was blocked and why the step was needed, and ask. Writing the file another way, such as from the
+shell, to get past a refusal is working around it.
 
 ## A round sent back from Test or Deploy
 
