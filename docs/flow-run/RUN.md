@@ -298,6 +298,10 @@ Answers (Brinn, 2026-11-15):
   technical lead, as reo's `FLOW-RULES.md` says. (Brinn, at `init-feature-run`, because the proof is
   a test on a reo branch that will be removed) This replaces the roles in the entry above, which
   named Vicki as product owner and release manager. The production stop is still not reached.
+- 2026-11-17 — **The pin work is merged in reo; only the proof's set-up is throwaway.** (Brinn, on
+  the builder's recommendation) The gate asks for the reo pull request merged; Brinn had said the
+  reo branch would be removed. The pin to `requirements.txt` is real work, so it is merged, and the
+  gate stands unchanged.
 - 2026-11-17 — **The proof carries one feature: the reo CLI set-up sub-item, with its tests.**
   (Brinn, on the builder's recommendation) Brinn gave `start-feature` a monday.com epic with 16
   sub-items, and the agent asked whether the run covered all of them. A run covers one feature, so
