@@ -122,6 +122,7 @@ and make Brinn's Mac match" of the epic "Single Python CLI for the tooling". Hoo
    its own files, by path, as it should, so the set-up would be missing from the pull request.
    Brinn's call (2026-11-17): the Verify agent commits the set-up with its own files when the set-up
    is still uncommitted. Fix at step 4.
+   Committed by hand afterwards, by path, as reo `91ae805`, on top of Verify's `d45c885`.
 
 **Start (`start-feature`), 2026-11-17.**
 1. Asked: given a monday.com epic of 16 sub-items, whether the run covered all of them or one.
