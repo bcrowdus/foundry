@@ -151,3 +151,21 @@ and make Brinn's Mac match" of the epic "Single Python CLI for the tooling". Hoo
      at this stage, not a stage 05 fix; stage 06's agent is given only the run folder's path.
    - The claim is three statements, where the contract asks for one testable sentence. Minor;
      left as it stands.
+
+**01 Plan (`capture-intent`), 2026-11-17.** Commit `6b0d4ed` in reo. Gate passed.
+1. Asked: what the request left open, one question at a time; answered by Brinn.
+2. Wrote: `01_plan/intent.md`, five sections, one open question marked "for Design"; the stage 01
+   row. The cold check ran: a fresh writer, then the checker, 7 must-fix items fixed in one round.
+3. Stopped: for the product owner to read it; not an approval stop, as the contract says.
+4. Hooks: none reported.
+5. Wrong:
+   - **An open question that needs a person to fetch something has no right label.** The only
+     open question, which packages and versions are on Vicki's laptop, is marked "for Design" and
+     "nothing is asked of Brinn here". Design cannot answer it either: someone must run a command
+     on her laptop. The contract allows only "answered" or "for Design"
+     (`01_plan/CONTEXT.md`, *Process* step 5). Same family as Verify's unclear *On stop*: an input
+     out of reach is passed forward without an owner.
+   - Not a fault, a question for Brinn: reo's `FLOW-RULES.md` names Brinn as product owner,
+     release manager and technical lead, where `RUN.md` *Stage 05 decisions* records Vicki as
+     product owner and release manager. So "the product owner read it" in the stage 01 row means
+     Brinn.
