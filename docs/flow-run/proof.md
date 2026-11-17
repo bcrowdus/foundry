@@ -104,4 +104,47 @@ Answered by Brinn on 2026-11-15: all three as recommended.
 
 ## Record
 
-Filled in during the proof.
+Filled in during the proof. The run: `feature-run/runs/2026-11-17-pin-package-versions/` in reo,
+for the sub-item "Step 0: pin every installed package version from Vicki's laptop's working setup,
+and make Brinn's Mac match" of the epic "Single Python CLI for the tooling". Hooks on:
+`protect-paths`, `lint-after-edit`, `no-secrets`, `stage-gate`.
+
+**Set up (`init-feature-run`), 2026-11-17.**
+1. Asked: each piece in turn, as the procedure orders.
+2. Wrote: the `## Feature Flow` block and the *Verifying your work* section (every command "none")
+   in `CLAUDE.md`; `feature-run/CLAUDE.md`, `FLOW-RULES.md`, `runs/.gitkeep`, `tools/`, and the git
+   `pre-commit` hook.
+3. Stopped: at the end, as it should.
+4. Hooks: none fired (the hooks have nothing to run with "none" commands and an edit outside a run).
+5. Wrong: **the set-up was left uncommitted, and no stage commits it.** Verify then committed only
+   its own files, by path, as it should, so the set-up would be missing from the pull request.
+   Brinn's call (2026-11-17): the Verify agent commits the set-up with its own files when the set-up
+   is still uncommitted. Fix at step 4.
+
+**Start (`start-feature`), 2026-11-17.**
+1. Asked: given a monday.com epic of 16 sub-items, whether the run covered all of them or one.
+2. Wrote: `RUN.md`, quoting the sub-item's title and keeping the epic as its parent.
+3. Stopped: at the end, as it should.
+4. Hooks: none fired.
+5. Wrong: **foundry-flow has no rule for an epic.** The question was the right one to ask, but the
+   procedure gave no guidance. For now the flow does features only (`RUN.md`, *Stage 05
+   decisions*); Brinn's `start-epic` idea is in *Found along the way*.
+
+**00 Verify, 2026-11-17.** Commit `d45c885` in reo. Verdict: proceed, observed.
+1. Asked: nothing.
+2. Wrote: `00_verify/verify.md` and the stage 00 row; a contradiction about Vicki's Python version
+   under the run's *Found along the way*, not guessed at.
+3. Stopped: no; went on with Vicki's laptop out of reach, naming her `pip freeze` as Build's input.
+4. Hooks: none refused; the git `pre-commit` hook ran on `d45c885`, passed and printed nothing.
+   Checked in the reo session's records, 2026-11-17.
+5. Wrong:
+   - **The contract does not separate "the claim cannot be checked" from "a later stage needs
+     something out of reach".** Its *On stop* says to stay at stage 00 when checking needs
+     something out of reach; the agent proceeded because the claim itself was shown. That was the
+     right reading, but another agent could stop. Fix at step 4: one sentence in *On stop*.
+   - **No `request-verifier` agent exists yet** (stage 06 builds it), so the reo session wrote its
+     own prompt for a general agent, and the prompt leaked hints: that Vicki's laptop was out of
+     reach, which commands to run, and that the parent item's updates "may hold context". Expected
+     at this stage, not a stage 05 fix; stage 06's agent is given only the run folder's path.
+   - The claim is three statements, where the contract asks for one testable sentence. Minor;
+     left as it stands.
