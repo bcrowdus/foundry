@@ -16,6 +16,14 @@ Brinn answered the three questions before the start on 2026-11-15, each as recom
 
 ## The change
 
+**Changed 2026-11-17 (Brinn).** This section first named a throwaway skill that lists every brain
+page marked `kind: procedure`; the old text is kept below. Brinn started the proof with a
+monday.com epic of 16 sub-items, and the proof now carries **one of them: setting up reo's Python
+CLI properly, with tests.** One run covers that sub-item only; the epic is kept as the run's
+tracker link. The tier is set at Design and may be L, which adds Brinn's plan approval.
+
+**The first choice, no longer carried:**
+
 - **Request, in Brinn's words:** "a skill that lists from the brain … all kinds that are of a type
   of procedure." It may use reo's brain skills, or read the brain directly.
 - **What exists today:** each wiki page starts with a frontmatter block (the settings between the

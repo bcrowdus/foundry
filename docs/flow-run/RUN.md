@@ -294,11 +294,24 @@ Answers (Brinn, 2026-11-15):
   proof ends at the merge, with Vicki's production stop recorded as not reached, since the skill
   writes nowhere and the release step is built in stage 07; `init-feature-run` looks for reo's
   check commands and writes "none" where reo has none.
+- 2026-11-17 — **The proof carries one feature: the reo CLI set-up sub-item, with its tests.**
+  (Brinn, on the builder's recommendation) Brinn gave `start-feature` a monday.com epic with 16
+  sub-items, and the agent asked whether the run covered all of them. A run covers one feature, so
+  this run covers that one sub-item and keeps the epic as its tracker link. It replaces the
+  throwaway skill in `proof.md`, which carries a dated correction.
 
 ## Found along the way
 
 Things outside a stage's job, for Brinn to decide on.
 
+- **Stage 05, 2026-11-17 — epics.** foundry-flow has no rule for a tracker item with sub-items:
+  a run covers "one feature or bug" (`plugins/foundry-flow/procedures/start-feature.md:3`), and
+  nothing names an epic. Shown in the proof: `start-feature`, given a monday.com epic of 16
+  sub-items, asked whether the run covered all of them. Brinn's idea: an epic is a run whose
+  `RUN.md` points at its feature runs, started by its own `start-epic` skill, so an epic is said
+  out loud and known to hold two or more `start-feature` runs. Not settled; a new skill is outside
+  stage 05's one job. For now the flow does features only. Recommended: decide after the proof,
+  before stage 10.
 - **Stage 01, 2026-11-15 — the plan files were committed before the stage.** On Brinn's request the
   plan and this run's files went in as `7e028d3` and were pushed before any stage work, rather than
   with stage 01's first commit as `AGENTS.md` *Branch and pull request* says. Stage 01's review range
