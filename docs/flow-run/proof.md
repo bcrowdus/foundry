@@ -165,7 +165,6 @@ and make Brinn's Mac match" of the epic "Single Python CLI for the tooling". Hoo
      on her laptop. The contract allows only "answered" or "for Design"
      (`01_plan/CONTEXT.md`, *Process* step 5). Same family as Verify's unclear *On stop*: an input
      out of reach is passed forward without an owner.
-   - Not a fault, a question for Brinn: reo's `FLOW-RULES.md` names Brinn as product owner,
-     release manager and technical lead, where `RUN.md` *Stage 05 decisions* records Vicki as
-     product owner and release manager. So "the product owner read it" in the stage 01 row means
-     Brinn.
+   - Not a fault: reo's `FLOW-RULES.md` names Brinn as all three roles, his choice at set-up for a
+     test (`RUN.md`, *Stage 05 decisions*, 2026-11-17). So "the product owner read it" in the
+     stage 01 row means Brinn.
