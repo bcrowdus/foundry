@@ -21,7 +21,9 @@
     "./agents/intent-writer.md",
     "./agents/designer.md",
     "./agents/developer.md",
-    "./agents/verifier.md"
+    "./agents/verifier.md",
+    "./agents/reviewer.md",
+    "./agents/releaser.md"
   ],
   "dependencies": [
     "foundry-productivity"

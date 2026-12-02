@@ -11,7 +11,8 @@ folder and its declaration is installed without the person's yes.
   project's build, test and lint commands, if they gave them.
 - From the framework: [templates/feature-run/CLAUDE.md](../templates/feature-run/CLAUDE.md) (the
   router), [templates/FLOW-RULES.md](../templates/FLOW-RULES.md),
-  [templates/verifying-your-work.md](../templates/verifying-your-work.md), and
+  [templates/verifying-your-work.md](../templates/verifying-your-work.md),
+  [templates/REVIEW.md](../templates/REVIEW.md), and
   [tools/install_guardrails.py](../tools/install_guardrails.py), which copies the git and CI
   guardrails into the project.
 - The framework's [RULES.md](../RULES.md), then the project's `FLOW-RULES.md`, if it has one.
@@ -59,7 +60,12 @@ folder and its declaration is installed without the person's yes.
       edited file, write `{file}` where the file's path goes. Write the section with the commands
       you have, even when one is still missing: leave a missing one as the template's `[...]`,
       which no hook runs, and ask for it in the report.
-   3. **The guardrails**, one at a time, each by adding its name to the **Hooks:** line. Say what
+   3. **`REVIEW.md`**, the pull-request reviewer's instructions: which passes it runs, what counts
+      as Important, how many Minor findings it reports, and what it leaves out. Copy the template to
+      the repository root, unless a `REVIEW.md` is already there: then report it and change
+      nothing. Fill the *Do not report* list's generated folders from the person's answer, or leave
+      the `[...]` and ask for it in the report. The technical lead owns the file and tunes it.
+   4. **The guardrails**, one at a time, each by adding its name to the **Hooks:** line. Say what
       each does before asking:
       - `protect-paths` refuses an agent's edit to a path listed under `## Protected paths` in
         `FLOW-RULES.md`. Ask which paths to list: generated files, a frozen package, migrations.
@@ -76,12 +82,20 @@ folder and its declaration is installed without the person's yes.
         names. It asks; it never refuses.
       - `plan-sync` warns the agent after it edits a file that no run being built lists in its
         `plan.md`, so the plan stays in step with the change. It warns; it never refuses.
-   4. **The git `pre-commit` hook and the CI step**, once `no-secrets` or `stage-gate` is on. The
-      other four guardrails run only under Claude Code: they guard an agent's edit as it happens,
-      and a git hook can neither ask nor warn an agent (Brinn, 2026-11-15 and 2026-12-01). These
-      run the two outside Claude Code: at each commit, and on each change CI builds. Git and CI
-      cannot reach the framework's install folder, so the scripts are copied into the project. On
-      the person's yes, from the project root:
+      - `production-gate` refuses a step that reaches production, a shell command or a tool the
+        agent calls, until every run with the technical lead's merge row also has the release
+        manager's production row (rule 5). It refuses nothing until the project names its
+        production steps, so ask for them: the command or tool that releases to production, in the
+        person's words. Write each as a pattern under `## Production steps` in `FLOW-RULES.md`, a
+        tool as `tool: <its name>`. With no answer, turn the hook on with the list empty, and say
+        in the report that it refuses nothing yet.
+   5. **The git `pre-commit` hook, the CI step and the deploy job's check**, once `no-secrets`,
+      `stage-gate` or `production-gate` is on. The other four guardrails run only under Claude
+      Code: they guard an agent's edit as it happens, and a git hook can neither ask nor warn an
+      agent (Brinn, 2026-11-15 and 2026-12-01). These run the three outside Claude Code: at each
+      commit, on each change CI builds, and as the first step of the deploy job. Git, CI and the
+      deploy job cannot reach the framework's install folder, so the scripts are copied into the
+      project. On the person's yes, from the project root:
 
       ```bash
       python3 <the framework>/tools/install_guardrails.py . copy
@@ -92,18 +106,21 @@ folder and its declaration is installed without the person's yes.
       the hook into git's hooks folder. Where another `pre-commit` hook is already there, it writes
       nothing and prints the one line to add to that hook: report it, and do not edit that hook.
       For CI, give the person the command their CI runs on each change, with the branch it merges
-      into: `python3 feature-run/tools/guardrails.py ci origin/main`. Do not write the CI file:
-      the project's CI is its own.
+      into: `python3 feature-run/tools/guardrails.py ci origin/main`. Where `production-gate` is on,
+      give them the command their production deploy job runs first, which fails the job until the
+      release is authorized: `python3 feature-run/tools/guardrails.py production`. There is no git
+      hook for it: a deploy is not a commit. Do not write the CI or deploy file: the project's
+      pipeline is its own.
 5. **Bring the copied guardrails up to date**, when `feature-run/tools/` already exists. Run
    `install_guardrails.py . status` and report what it prints. Where a copy is missing, or differs
    from the framework's, ask, then run `copy`. A copy that differs may have been changed by hand on
    purpose: say so when asking. A framework update never changes the copies; this step does.
-6. **Report** each file written or changed, the block as written, the hooks turned on, and each
-   piece the person declined. Commit nothing: say that the first run's Verify stage commits the
+6. **Report** each file written or changed, the block as written, the hooks turned on, the
+   production steps named, and each piece the person declined. Commit nothing: say that the first run's Verify stage commits the
    set-up, unless the person commits it first.
 
-**Where Python cannot run**, copy `flow_run.py`, `no_secrets.py`, `stage_gate.py` and
-`guardrails.py` from the framework's `tools/` into `feature-run/tools/` by hand, write the
+**Where Python cannot run**, copy `flow_run.py`, `no_secrets.py`, `stage_gate.py`,
+`production_gate.py` and `guardrails.py` from the framework's `tools/` into `feature-run/tools/` by hand, write the
 framework's version from its `plugin.json` into `feature-run/tools/VERSION`, and give the person
 the hook's one line, `python3 feature-run/tools/guardrails.py pre-commit`, to put in their
 `pre-commit` hook.
