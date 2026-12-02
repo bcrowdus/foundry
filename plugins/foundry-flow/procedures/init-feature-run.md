@@ -12,9 +12,10 @@ folder and its declaration is installed without the person's yes.
 - From the framework: [templates/feature-run/CLAUDE.md](../templates/feature-run/CLAUDE.md) (the
   router), [templates/FLOW-RULES.md](../templates/FLOW-RULES.md),
   [templates/verifying-your-work.md](../templates/verifying-your-work.md),
-  [templates/REVIEW.md](../templates/REVIEW.md), and
+  [templates/REVIEW.md](../templates/REVIEW.md), [templates/evals/](../templates/evals/README.md),
+  [templates/ci/evals.yml](../templates/ci/evals.yml), and
   [tools/install_guardrails.py](../tools/install_guardrails.py), which copies the git and CI
-  guardrails into the project.
+  guardrails, and the eval runner, into the project.
 - The framework's [RULES.md](../RULES.md), then the project's `FLOW-RULES.md`, if it has one.
 
 ## Steps
@@ -111,13 +112,33 @@ folder and its declaration is installed without the person's yes.
       release is authorized: `python3 feature-run/tools/guardrails.py production`. There is no git
       hook for it: a deploy is not a commit. Do not write the CI or deploy file: the project's
       pipeline is its own.
+   6. **Evals for the project's own agent set-up**, last, because they test everything above: real
+      tasks from the project's work, re-run whenever `CLAUDE.md`, `.claude/` or the flow's own files
+      change, with a pass rate CI enforces. Say before asking that each case run is a full agent
+      session and costs what one costs, and that CI needs an `ANTHROPIC_API_KEY` secret the
+      project adds itself. On the person's yes:
+      - copy the template's `README.md` and its example case folder into an `evals/` folder at the
+        project root, unless `evals/` is already there: then report it and change nothing;
+      - add `evals/results/` to the project's `.gitignore`;
+      - run `install_guardrails.py . copy` if step 5 did not, so `feature-run/tools/run_evals.py`
+        is there;
+      - copy the CI template to `.github/workflows/evals.yml` where the project uses GitHub
+        Actions and has no file of that name. It is a workflow of its own and changes none already
+        there, unlike step 5's lines, which go into the project's existing pipeline. Otherwise give
+        the person its run line,
+        `python3 feature-run/tools/run_evals.py . --pass-rate 0.9`, for their own pipeline.
+
+      Leave the example's `[...]` for the person: its task and checks come from their own work.
+      Say in the report that the example cannot run until they fill it, and that the README says
+      how to write twenty to fifty cases.
 5. **Bring the copied guardrails up to date**, when `feature-run/tools/` already exists. Run
    `install_guardrails.py . status` and report what it prints. Where a copy is missing, or differs
    from the framework's, ask, then run `copy`. A copy that differs may have been changed by hand on
    purpose: say so when asking. A framework update never changes the copies; this step does.
 6. **Report** each file written or changed, the block as written, the hooks turned on, the
-   production steps named, and each piece the person declined. Commit nothing: say that the first
-   run's Verify stage commits the set-up, unless the person commits it first.
+   production steps named, whether evals were set up, and each piece the person declined. Commit
+   nothing: say that the first run's Verify stage commits the set-up, unless the person commits it
+   first.
 
 **Where Python cannot run**, copy `flow_run.py`, `no_secrets.py`, `stage_gate.py`,
 `production_gate.py` and `guardrails.py` from the framework's `tools/` into `feature-run/tools/` by

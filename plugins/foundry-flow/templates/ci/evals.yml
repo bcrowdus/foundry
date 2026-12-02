@@ -1,0 +1,49 @@
+# Runs the project's agent evals when its agent set-up changes, and fails below the pass rate.
+# Copy to .github/workflows/evals.yml. It needs one repository secret, ANTHROPIC_API_KEY, added in
+# the repository's settings; this file holds no secret. See evals/README.md for how the cases work.
+name: Agent evals
+
+on:
+  pull_request:
+    paths:
+      - "CLAUDE.md"
+      - ".claude/**"
+      - "feature-run/CLAUDE.md"
+      - "feature-run/FLOW-RULES.md"
+      - "feature-run/tools/**"
+      - "evals/**"
+  workflow_dispatch:
+  # The playbook also runs the suite on a schedule, to catch a model change no file shows.
+  # Each run costs one agent session per case run; turn it on when the budget allows.
+  # schedule:
+  #   - cron: "0 2 * * 1"
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    env:
+      # The share of cases that must pass every run. The team that owns the set-up changes it.
+      EVAL_PASS_RATE: "0.9"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install -g @anthropic-ai/claude-code
+      # A plugin the project enables in .claude/settings.json loads only where it is installed.
+      # Add one marketplace line and one install line for each, as the project's README names them:
+      # - run: claude plugin marketplace add <owner>/<repository>
+      # - run: claude plugin install <plugin>@<marketplace>
+      - name: Run the eval suite
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python3 feature-run/tools/run_evals.py . --pass-rate "$EVAL_PASS_RATE"
+      # Keep every run's traces and scores, so results can be compared over time.
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: evals/results/
