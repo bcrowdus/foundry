@@ -5,7 +5,8 @@ every decision is written here, not left in chat.
 
 - **Request:** [what was asked for, in the words of the person who asked]
 - **Asked by:** [name]
-- **Tracker:** [link to the tracker item, or "none"]
+- **Tracker:** [link to the tracker item, or "none". For a sub-item of an epic: its link, then
+  "sub-item of" and the epic's link]
 - **Started:** [YYYY-MM-DD]
 - **Risk:** not set
 - **Tier:** not set

@@ -18,6 +18,10 @@ decision that the work is wanted now; a request nobody starts is not being done.
 2. **Get the request.** From a tracker link, read the item's title and description, if the tracker
    can be read from here; otherwise ask the person for the request in one line, and keep the link.
    Keep the person's words: the request is quoted, never rewritten.
+   - **One run is one feature or bug.** Where the item has sub-items, or reads as several pieces of
+     work, it is an epic: say so, list its sub-items, and ask which one this run covers. Write
+     nothing until the person names one. The run's request is then that sub-item's, and its
+     tracker line keeps the epic as the parent. A run never covers a whole epic.
 3. **Name the run** `<YYYY-MM-DD>-<name>`: today's date, then two to four lowercase words from the
    request joined by hyphens. If that folder already exists in `runs/`, stop and report it rather
    than writing over it.
