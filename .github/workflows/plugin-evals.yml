@@ -1,0 +1,71 @@
+name: plugin evals
+
+# Runs one plugin's eval suite with `claude plugin eval`. Started only by hand, from the Actions
+# tab, because every case run is a full agent session paid for from the ANTHROPIC_API_KEY
+# repository secret: the last full foundry-flow run cost $14.29 for 14 cases (Brinn, 2026-12-02,
+# docs/flow-run/RUN.md, *Stage 08 questions*). Pull requests stay free.
+#
+# The eval harness loads only the plugin under test, and Claude Code keeps a plugin disabled while
+# a dependency it declares is missing, so the suite runs on a copy of the plugin with its
+# `dependencies` line removed, as each plugin's evals/BASELINE.md records. Compare the scores with
+# that file: no case may score lower than its row there.
+on:
+  workflow_dispatch:
+    inputs:
+      plugin:
+        description: The plugin whose evals to run
+        required: true
+        type: choice
+        options:
+          - foundry-flow
+          - foundry-productivity
+          - foundry-brain
+          - foundry-python
+          - foundry-sdlc
+      max_cost_usd:
+        description: Stop starting runs once the suite has cost this much
+        required: true
+        default: "20"
+      threshold:
+        description: Fail when any case scores below this (BASELINE.md holds the expected scores)
+        required: true
+        default: "1.0"
+
+jobs:
+  evals:
+    name: claude plugin eval
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install -g @anthropic-ai/claude-code
+      - name: Copy the plugin without its dependencies line
+        env:
+          PLUGIN: ${{ inputs.plugin }}
+        run: |
+          cp -R "plugins/$PLUGIN" "$RUNNER_TEMP/$PLUGIN"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path(os.environ["RUNNER_TEMP"], os.environ["PLUGIN"], ".claude-plugin", "plugin.json")
+          manifest = json.loads(path.read_text(encoding="utf-8"))
+          manifest.pop("dependencies", None)
+          path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          PY
+      - name: Run the eval suite
+        working-directory: ${{ runner.temp }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PLUGIN: ${{ inputs.plugin }}
+          MAX_COST: ${{ inputs.max_cost_usd }}
+          THRESHOLD: ${{ inputs.threshold }}
+        run: >
+          claude plugin eval "$PLUGIN" --trust-plugin --scaffold --allow-tools Write Edit Bash
+          --ablation none --no-publish -j 3 --max-cost-usd "$MAX_COST" --threshold "$THRESHOLD"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results-${{ inputs.plugin }}
+          path: ${{ runner.temp }}/${{ inputs.plugin }}/evals/results/
