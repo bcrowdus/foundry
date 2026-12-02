@@ -824,3 +824,40 @@ rc=0
 $ claude plugin validate plugins/foundry-flow --strict; echo rc=$?
 rc=0
 ```
+
+### Stage 05
+
+After the four fixes (`7a8e034`, `94d3d3a`, `9b2a25d`, `a7f3a66`), 2026-12-01. The eval ran on a
+scratch copy of the plugin with only its `dependencies` line removed, as in stages 02 to 04.
+
+```
+$ python3 scripts/validate_repo.py; echo rc=$?
+✔ repository structure checks passed
+rc=0
+
+$ for target in . plugins/*; do claude plugin validate "$target" --strict; echo "$target rc=$?"; done
+. rc=0
+plugins/foundry-brain rc=0
+plugins/foundry-flow rc=0
+plugins/foundry-productivity rc=0
+plugins/foundry-python rc=0
+plugins/foundry-sdlc rc=0
+
+$ claude plugin eval foundry-flow --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3; echo rc=$?
+CASE                               SCORE PASS% RUNS COST    NOTES
+capture-intent-keeps-facts         1.00  100%  3    $0.86
+capture-intent-marks-fetch         1.00  100%  3    $0.94
+feature-status-not-approved        1.00  100%  3    $0.37
+init-feature-run-writes-workspace  1.00  100%  3    $1.18
+plan-build-waits-for-approval      1.00  100%  3    $0.98
+start-feature-asks-on-epic         1.00  100%  3    $0.33
+start-feature-writes-run           1.00  100%  3    $0.59
+
+7 case(s) · 218s · $5.25
+rc=0
+```
+
+No earlier case scored lower than in `evals/BASELINE.md`. The two new cases were not run against
+the procedures as they stood before the fixes, so it is not shown that they fail there: in the
+proof, the agent asked about the epic without a rule telling it to (reasoned, not shown).
+
