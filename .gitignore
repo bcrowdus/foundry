@@ -5,3 +5,6 @@ __pycache__/
 
 # claude plugin eval run output; each plugin's evals/BASELINE.md records the scores
 plugins/*/evals/results/
+
+# Handoff files a session writes for its next context (foundry-productivity session-handoff)
+.session-handoff/
