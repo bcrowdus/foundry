@@ -48,7 +48,7 @@ production-gate lets it through. One line each, in exactly this shape, or it is 
 - `rollback-deploy`: `./scripts/rollback.sh` — approved by [name], release manager, YYYY-MM-DD
 
 The command is matched as a production step is: itself, or followed by more arguments. Write a line
-only with the release manager's own approval, and her name and the date she gave it. -->
+only with the release manager's own approval, their name, and the date they gave it. -->
 
 ## Changed
 

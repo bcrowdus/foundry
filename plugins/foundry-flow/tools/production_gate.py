@@ -15,8 +15,8 @@ that starts `tool:` is matched against the name of a tool the agent calls, such 
 an MCP server provides.
 
 A runbook the release manager approved in advance, listed under `## Runbooks` in `FLOW-RULES.md`
-with her name and the date, is let through without a production row: her approval in advance is the
-approval before production for that command only (Brinn, 2026-12-02). A command line is let through
+with the release manager's name and the date, is let through without a production row: that approval
+in advance is the approval before production for that command only (Brinn, 2026-12-02). A command line is let through
 only when every production step in it is a listed runbook's command, matched the same way as a
 production step. Maintain's `monitor` runs one past 3σ; anyone else running the same command is let
 through too, since the approval is for the command, not for who runs it.

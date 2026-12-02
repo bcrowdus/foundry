@@ -92,7 +92,8 @@ production: fix now, schedule, or dismiss. The project names who holds each role
    without the release manager's approval line in `RUN.md`. No tier removes this approval. A
    development or test environment needs no approval. A runbook Maintain may run, such as a
    rollback, is approved by the release manager in advance instead: listed under `## Runbooks` in
-   `FLOW-RULES.md` with her name and the date, which is her approval for that command only.
+   `FLOW-RULES.md` with the release manager's name and the date, which is the release manager's
+   approval for that command only.
 
 6. **A criterion is objective or product judgement.** An acceptance criterion is **objective** when
    a test, query, screenshot comparison, browser assertion or other repeatable pass-or-fail check

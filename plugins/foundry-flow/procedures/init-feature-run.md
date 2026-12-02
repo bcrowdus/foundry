@@ -147,8 +147,8 @@ folder and its declaration is installed without the person's yes.
         post-deploy error rate, **which side of it is bad**, and **the command that prints one
         reading**;
       - **any runbook** the monitor may run past 3σ, such as a rollback. Write one under
-        `## Runbooks` in `FLOW-RULES.md` only with the release manager's own approval, her name
-        and the date she gave it; with none, the monitor only proposes a fix.
+        `## Runbooks` in `FLOW-RULES.md` only with the release manager's own approval, their name
+        and the date they gave it; with none, the monitor only proposes a fix.
 
       Then:
       - copy the template's `bands.json` and `README.md` into `feature-run/maintain/`, and fill in

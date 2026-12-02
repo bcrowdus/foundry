@@ -138,10 +138,15 @@ def read_history(path: Path) -> list[tuple[datetime, float]]:
         if not line.strip() or line.startswith("#"):
             continue
         when, _, value = line.partition(",")
+        when = when.strip()
+        # Python before 3.11, such as the Mac's own 3.9, reads no trailing `Z`, the form most metric
+        # stores write for UTC; `+00:00` means the same and every version reads it.
+        if when.endswith(("Z", "z")):
+            when = when[:-1] + "+00:00"
         try:
-            moment = datetime.fromisoformat(when.strip())
+            moment = datetime.fromisoformat(when)
         except ValueError:
-            raise BandsError(f"{path}:{number}: `{when.strip()}` is not an ISO 8601 time") from None
+            raise BandsError(f"{path}:{number}: `{when}` is not an ISO 8601 time") from None
         if moment.tzinfo is None:
             moment = moment.replace(tzinfo=timezone.utc)
         readings.append((moment, _number(value.strip(), f"{path}:{number}: the value")))

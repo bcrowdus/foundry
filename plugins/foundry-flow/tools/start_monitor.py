@@ -56,7 +56,10 @@ from flow_run import read_project, read_runbooks, relative  # noqa: E402
 AGENT = "foundry-flow:monitor"
 STARTS = ("diagnose", "propose")
 WRITE_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit", "Bash")
-OPEN_PATTERNS = ("", "*", "**", "/**", "./**")
+# What is left of a rule's pattern, once the prefixes below are taken off, when it reaches every file
+# or command: `Edit(**)`, `Edit(//**)` (any absolute path), `Edit(~/**)`, `Bash(*)`, `Bash(:*)`.
+OPEN_PREFIXES = ("//", "~/", "/", "./", ":")
+OPEN_PATTERNS = ("", "*", "**", "**/*", "*/**")
 READ_TOOLS = ("Read", "Grep", "Glob")
 
 
@@ -79,6 +82,18 @@ def tool_name(rule: str) -> str:
     return rule.split("(", 1)[0].strip()
 
 
+def open_pattern(pattern: str) -> bool:
+    """True when a rule's pattern reaches every file or command, whatever prefix it is written with."""
+    pattern = pattern.strip()
+    stripped = True
+    while stripped:
+        stripped = False
+        for prefix in OPEN_PREFIXES:
+            if pattern.startswith(prefix):
+                pattern, stripped = pattern[len(prefix):], True
+    return pattern in OPEN_PATTERNS
+
+
 def open_rules(path: Path) -> list[str]:
     """Each allow rule in a settings file that lets a writing tool reach any file or command."""
     try:
@@ -91,7 +106,7 @@ def open_rules(path: Path) -> list[str]:
         if not isinstance(rule, str):
             continue
         match = re.fullmatch(r"\s*([A-Za-z]+)\s*(?:\((.*)\))?\s*", rule)
-        if match and match.group(1) in WRITE_TOOLS and (match.group(2) or "").strip() in OPEN_PATTERNS:
+        if match and match.group(1) in WRITE_TOOLS and open_pattern(match.group(2) or ""):
             found.append(rule)
     return found
 
