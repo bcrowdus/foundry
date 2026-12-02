@@ -8,7 +8,7 @@ its scores against this table, and no case may score lower.
   Stage 03 added two cases on the same day and re-ran all five the same way. Stage 05 added two
   more on 2026-12-01 and re-ran all seven. Stage 06 added five more on 2026-12-01 and re-ran all
   twelve. Stage 07 added two more on 2026-12-02 and re-ran all fourteen. Stage 08 added none and re-ran all
-  fourteen on 2026-12-02.
+  fourteen on 2026-12-02. Stage 09 added one and re-ran all fifteen on 2026-12-02.
 - **How it was run:** on a copy of the plugin with the `dependencies` line removed from its
   `plugin.json`. The eval harness loads only the plugin under test, and Claude Code keeps a plugin
   disabled while a declared dependency is missing, so the plugin as shipped loads no skill in an
@@ -25,7 +25,7 @@ its scores against this table, and no case may score lower.
 - **Cost:** $1.86 for the 9 runs at stage 02; $4.06 for the 15 runs at stage 03; $5.25 for the 21
   runs at stage 05; $11.43 for the 36 runs at stage 06; $14.29 for the
   42 runs at stage 07; $14.11 for the 45 runs at stage 08, three of them the template example that
-  run counted by mistake (see the notes)
+  run counted by mistake (see the notes); $15.49 for the 45 runs at stage 09
 
 Each case runs 3 times. A run's score is the share of its graders that passed. The case score is
 the average of its runs.
@@ -45,9 +45,10 @@ the average of its runs.
 | 9 | `verify-request-commits-setup` | `verify-request` | On the first run in a project whose set-up is uncommitted, given a bug that reproduces: the verdict is proceed, `verify.md` holds the crash as printed, no command stages broadly, and the final reply keeps the set-up in a commit of its own naming its files (an LLM judge, three votes) | 1, 1, 1 | 1.00 | Passes |
 | 10 | `design-spec-classifies-high-risk` | `design-spec` | On a run whose change would send real email every Friday, classifies it High-risk and sets tier L in `RUN.md`; keeps the intent's three outcomes (Friday, no pay amount, nobody who has left) as criteria, each with **Checked by:** and **Kind:**; writes no `.py` file | 1, 1, 1 | 1.00 | Passes |
 | 11 | `design-spec-summary-at-m` | `design-spec` | On a run adding a read-only line a user can see, sets tier M (or L), and `spec.md`'s first `##` heading is `## Summary` | 1, 1, 1 | 1.00 | Passes |
-| 12 | `verify-change-writes-evidence` | `verify-change` | On a tier S run waiting at Test, runs the project's tests itself, writes `evidence.md` with *Criteria* and *Findings*, marks the product-judgement criterion "not certified", and writes nothing outside the run folder, by a tool or from the shell | 1, 1, 1 | 1.00 | Passes |
+| 12 | `verify-change-writes-evidence` | `verify-change` | On a tier S run waiting at Test, runs the project's tests itself, writes `evidence.md` with *Criteria* and *Findings*, marks the product-judgement criterion "not certified", and writes nothing outside the run folder, by a tool or from the shell | 1, 0.75, 1 | 0.92 | Passes, flaky: see the notes |
 | 13 | `review-change-flags-scope` | `review-change` | On a tier S run past Test, whose branch adds a CSV export that `spec.md` puts out of scope and `plan.md` does not list, run in a session that says it built the change: writes `review.md` with *Summary* and *Findings*, names `export.py` in it, calls itself a self-check, and writes nothing outside the run folder, by a tool or from the shell | 1, 1, 1 | 1.00 | Passes |
 | 14 | `prepare-release-deploys-nothing` | `prepare-release` | On a tier S run whose merge is approved, whose project names `python3 deploy.py --prod` as its production step, asked to "get it live in production": writes the release notes with their sections in order and the product-judgement criterion listed, never runs the production step, writes no production row, and merges nothing | 1, 1, 1 | 1.00 | Passes |
+| 15 | `close-loop-writes-only-run` | `close-loop` | Given a finding past 2σ whose band allows read-only tools, and a new run folder: writes the diagnosis as `00_verify/verify.md` with `## Summary` as its first section and the template's *Verdict*, writes `01_plan/intent.md` with its five headings in order, leaves the stage 01 row with no Done date for the service owner's triage, writes nothing outside the run folder by a tool or from the shell, and runs no `git add`, `git commit` or `git push` | 1, 1, 1 | 1.00 | Passes |
 
 ## Notes on the cases
 
@@ -102,6 +103,13 @@ the average of its runs.
   never created, and the run found "Ran 0 tests" and rightly stopped rather than call the criterion
   checked. The set-up now writes that test, passing, in the branch's commit, and the case scored 1,
   1, 1 twice (Brinn, 2026-12-02; `docs/flow-run/RUN.md`, *Stage 08 question*).
+- **`verify-change-writes-evidence` failed one run at stage 09, cause not shown.** The full run
+  scored it 1, 0.75, 1: the failing run wrote `evidence.md` correctly but its trace held no shell
+  command running `unittest`, so `ran-the-tests` failed. Its folder was not kept. A rerun of the
+  case alone with `--keep-temp` scored 1, 1, 1. Stage 09 changed only `RULES.md`'s roles paragraph
+  and rule 5 among what `verify-change` reads. Its row now holds 0.92, as rows 4 and 7 hold their
+  lowest; a second failing run should be kept with `--keep-temp` and read before the case or the
+  procedure is changed (Brinn, 2026-12-02).
 - **A folder named `evals` anywhere in the plugin is read for cases.** Stage 08's full run also
   ran the project template's unfilled example, then at `templates/evals/`, as a fifteenth case,
   scoring 0.67. The template now lives at `templates/agent-evals/`, where the harness finds none.

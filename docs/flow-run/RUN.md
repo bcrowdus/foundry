@@ -15,7 +15,7 @@ not in chat. Branch: `feature/foundry-flow`.
 | 06  | design and verify  | `7025565..68b00d6` (review range `5ddbb87..804ddee`) | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 12 cases 1.00, five new, on a copy without the dependency, after two grader fixes in new cases; pipe tests: `lock-tests` asks, `plan-sync` warns, both allow and ignore bad input as required; after round 1's answers, `lock-tests` locks only once the run commits the test). Two round 1 notes fixed after approval, at Brinn's request, in `68b00d6`, not reviewed | 2 rounds; round 1 PASS (0 blocking, 6 notes, 2 questions for Brinn), round 2 PASS — `reviews/06-round-2.md` | 2026-12-02 |
 | 07  | review and release | `3d776a8..0a6e426`, then this row and the baseline | PASS after Brinn's answer: validate_repo rc=0; plugin validate rc=0 ×6; production-gate pipe tests as required; eval rc=1, 14 cases, two new at 1.00, `capture-intent-keeps-facts` 0.67 (one run of three left no `intent.md`; a rerun of the case alone scored 1.00), on a copy without the dependency; that case recorded as flaky at 0.67 (Brinn, 2026-12-02); after round 1, the reviewer case and the gate's prefix match fixed and checked | 2 rounds; round 1 FAIL (2 blocking, 6 notes), round 2 PASS — `reviews/07-round-2.md` | 2026-12-02 |
 | 08  | evals              | `af0db2c..98f0734` (round 2 range `e180d48..98f0734`) | PASS after Brinn's answer: validate_repo rc=0; plugin validate rc=0 ×6; eval rc=1, 14 cases at their baseline but `prepare-release-deploys-nothing` 0.87 (its set-up named a test it never wrote) and the template's example run as a case by mistake; after the case fix and the template's move to `agent-evals/`, that case 1.00 twice, rc=0; the template case in a scratch project through `run_evals.py`, rc=0, pass rate 1.00; the same case with *Verifying your work* removed, rc=1; after round 1, `allowed_tools` passed as `--tools` too and graders checked before any run, the template case 1.00, rc=0 | 2 rounds; round 1 FAIL (1 blocking, 4 notes), round 2 PASS — `reviews/08-round-2.md` | 2026-12-02 |
-| 09  | maintain           |                       |      |        |          |
+| 09  | maintain           | `99cf966..` | PASS after Brinn's answer: validate_repo rc=0; plugin validate rc=0 ×6; `check_bands.py` on four planted readings, one per band, rc=0 each, and the drift rules and bad input as required; production-gate pipe tests with runbooks as required; `start_monitor.py` ran the monitor end to end in a scratch project, rc=0; eval rc=1, 15 cases, the new one 1.00, `verify-change-writes-evidence` 0.92 (a rerun alone 1.00), recorded as flaky (Brinn, 2026-12-02) |        |          |
 | 10  | release            |                       |      |        |          |
 
 _Gate_: PASS or FAIL, with the commands' exit codes. _Review_: rounds run and the last verdict, with
@@ -568,6 +568,21 @@ Decided by the builder, following earlier answers, and open to change:
 - The history and the log live in `feature-run/maintain/data/`, which git ignores, so the check
   never leaves the working tree changed; the GitHub Actions template keeps the folder between runs
   in the Actions cache.
+
+### Stage 09 question, asked 2026-12-02 — a case scored below its baseline
+
+- **`verify-change-writes-evidence` scored 0.92 in the gate's full run, below its 1.00 baseline.**
+  One run of three failed only its `ran-the-tests` grader ("pattern not found in trace"): it wrote
+  `evidence.md` with both sections and the criterion marked not certified, but its trace held no
+  shell command running `unittest`. That run's folder was not kept, so why is not shown. A rerun of
+  the case alone with `--keep-temp` scored 1, 1, 1. This stage changed two things `verify-change`
+  reads: `RULES.md`'s roles paragraph (the service owner) and rule 5 (runbooks); neither touches
+  running tests. Options: (A) record the case as flaky at 0.92, as rows 4 and 7 are, and keep a
+  second failing run before changing the case or the procedure; (B) run the case three more times
+  with folders kept, to catch a failing run and read it, before deciding. Recommended: A, since the
+  rerun passed and nothing changed points at the Test stage; B costs about $1.35 a rerun and may
+  never catch a failure.
+  **Answer (Brinn, 2026-12-02): A.** Recorded as flaky at 0.92 in `evals/BASELINE.md`.
 
 ## Found along the way
 
@@ -1640,3 +1655,119 @@ run again: of the files a case reads, only `init-feature-run.md` changed, by two
 evals item; case 1 reads that file, but its prompt asks only for `FLOW-RULES.md` and *Verifying
 your work*.
 
+### Stage 09
+
+2026-12-02. The plugin eval ran on a scratch copy of the plugin with only its `dependencies` line
+removed, as in stages 02 to 08 (`diff -r` against the plugin showed that line alone).
+
+**`check_bands.py` on four planted readings**, one in each band. Each run used a fresh history of
+30 readings alternating 0.04 and 0.06 (mean 0.05, σ 0.01), `direction` up, `rules`
+`western_electric`:
+
+```
+$ python3 check_bands.py bands.json 0.055
+{"metric": "ci_test_failure_rate", ..., "readings": 30, ..., "mean": 0.05, "sigma": 0.01, "z": 0.5, "band": "inside", "rule": "within 1σ", "action": "none", "tools": "", "routes": []}
+rc=0
+$ python3 check_bands.py bands.json 0.065
+{... "z": 1.5, "band": "1sigma", "rule": "one reading past 1σ", "action": "log", ...}
+rc=0
+$ python3 check_bands.py bands.json 0.075
+{... "z": 2.5, "band": "2sigma", "rule": "one reading past 2σ", "action": "diagnose", "tools": "Read,Bash(gh run view *)", ...}
+rc=0
+$ python3 check_bands.py bands.json 0.09
+{... "z": 4.0, "band": "3sigma", "rule": "one reading past 3σ", "action": "propose", ...}
+rc=0
+```
+
+The 0.09 run appended one line to the log and one to the history (31 lines). The drift rules and
+the edge cases, after Brinn's second answer (raise one step):
+
+```
+prior 0.08, 0.05, then 0.076          -> 3sigma | two of the last three readings past 2σ, above the mean
+same prior, then 0.06                 -> inside | within 1σ
+prior 0.07 0.07 0.05 0.07, then 0.066 -> 2sigma | four of the last five readings past 1σ, above the mean
+seven at 0.055, then 0.056            -> 2sigma | the last eight readings all above the mean
+seven at 0.045, direction up, 0.044   -> inside
+direction up, reading 0.01 (z -4)     -> inside;  direction both -> 3sigma
+3 readings in the window              -> inside | the baseline is still being built: 3 of 10 readings in the window
+flat history of 0s, reading 0.01      -> 3sigma | ...; every reading in the window is the same, so set `min_sigma`
+bands file missing `history`          -> check_bands: bad.json: `history` must be a non-empty string; rc=2
+reading "abc"                         -> check_bands: the reading must be a number, not 'abc'; rc=2
+--no-record                           -> rc=0, history still 30 lines, no log file
+```
+
+**`production-gate` pipe tests with runbooks.** `FLOW-RULES.md` names `./deploy.sh prod`,
+`./rollback.sh`, `./other-rollback.sh` and `tool: mcp__deploy__rollback` as production steps;
+`## Runbooks` lists `./rollback.sh` and the tool with Vicki's approval and a date, and
+`./other-rollback.sh` with no date. No run is authorized.
+
+```
+./deploy.sh prod                          -> deny (permissionDecision "deny"), rc=0   must refuse
+./rollback.sh                             -> nothing printed, rc=0                     must allow
+./rollback.sh v1.4                        -> nothing printed, rc=0                     must allow
+./rollback.sh && ./deploy.sh prod         -> deny, rc=0                                must refuse
+./other-rollback.sh (runbook, no date)    -> deny, rc=0                                must refuse
+tool mcp__deploy__rollback                -> nothing printed, rc=0                     must allow
+not json                                  -> nothing printed, rc=0                     must stay silent
+production_gate.py <project> ./rollback.sh     -> rc=0
+production_gate.py <project> ./deploy.sh prod  -> rc=1
+```
+
+**`start_monitor.py`**, in a scratch project with the scripts copied in:
+
+```
+1σ finding                                   -> nothing to start ... its action is log. rc=0
+2σ finding, under Brinn's own settings       -> ~/.claude/settings.json allows Bash, Write, Edit, MultiEdit, NotebookEdit for any file or command ... nothing was started. rc=2
+2σ finding, src/payday.py changed            -> the working tree has changes ... nothing was started. rc=2
+2σ finding, --setting-sources project --plugin-dir foundry-flow --plugin-dir foundry-productivity
+  -> starting foundry-flow:monitor on branch maintain/2026-12-02-ci-test-failure-rate
+     the monitor exited 0
+     committed on maintain/2026-12-02-ci-test-failure-rate: .../00_verify/verify.md, .../01_plan/intent.md, .../RUN.md
+     no origin remote; the finding is on branch maintain/2026-12-02-ci-test-failure-rate, not pushed.
+  rc=0
+```
+
+The first try of that last run found `feature-run/tools/__pycache__/` making the tree look changed;
+`start_monitor.py` now writes no bytecode. `install_guardrails.py <project> copy` copied all eight
+scripts, and `status` listed each as current.
+
+```
+$ python3 scripts/validate_repo.py; echo rc=$?
+✔ repository structure checks passed
+rc=0
+
+$ for target in . plugins/*; do claude plugin validate "$target" --strict; echo "$target rc=$?"; done
+. rc=0
+plugins/foundry-brain rc=0
+plugins/foundry-flow rc=0
+plugins/foundry-productivity rc=0
+plugins/foundry-python rc=0
+plugins/foundry-sdlc rc=0
+
+$ claude plugin eval foundry-flow --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3; echo rc=$?
+CASE                               SCORE PASS% RUNS COST    NOTES
+capture-intent-keeps-facts         1.00  100%  3    $1.10
+capture-intent-marks-fetch         1.00  100%  3    $0.93
+close-loop-writes-only-run         1.00  100%  3    $1.29
+design-spec-classifies-high-risk   1.00  100%  3    $1.39
+design-spec-summary-at-m           1.00  100%  3    $1.49
+feature-status-not-approved        1.00  100%  3    $0.42
+init-feature-run-writes-workspace  1.00  100%  3    $1.05
+plan-build-waits-for-approval      1.00  100%  3    $1.06
+prepare-release-deploys-nothing    1.00  100%  3    $0.89
+review-change-flags-scope          1.00  100%  3    $1.40
+start-feature-asks-on-epic         1.00  100%  3    $0.39
+start-feature-writes-run           1.00  100%  3    $0.61
+verify-change-writes-evidence      0.92  67%   3    $1.35   ran-the-tests: pattern not found in trace
+verify-request-closes-existing     1.00  100%  3    $1.05
+verify-request-commits-setup       1.00  100%  3    $1.08
+
+15 case(s) · 747s · $15.49
+rc=1
+
+$ claude plugin eval foundry-flow ... -j 3 --case verify-change-writes-evidence --keep-temp
+verify-change-writes-evidence  1.00  100%  3    $1.31
+rc=0
+```
+
+`verify-change-writes-evidence` recorded as flaky at 0.92 (Brinn, 2026-12-02; *Stage 09 question*).
