@@ -588,6 +588,12 @@ Decided by the builder, following earlier answers, and open to change:
 
 Things outside a stage's job, for Brinn to decide on.
 
+- **Stage 09 review, 2026-12-02 — `production-gate` does not see a step inside command
+  substitution.** From `reviews/09-round-1.md`, last note: piped in, `./rollback.sh $(./deploy.sh
+  prod)` and `echo $(./deploy.sh prod)` were both let through, rc=0. It was so before stage 09;
+  `commands()` splits a line at `;`, `&&`, `||`, `|` and `&`, not at `$(` or backticks. The gate's
+  docstring already says it guards against a mistaken step, not a determined one.
+
 - **Stage 06 review, 2026-12-02 — two notes left for later.** From `reviews/06-round-1.md`:
   (1) `design-spec.md` does not read the brain, though the plan says `intent-writer` and `designer`
   read it with `query-brain` where `<brain-root>` is declared (`docs/ai-native-sdlc.md`,
@@ -1771,3 +1777,37 @@ rc=0
 ```
 
 `verify-change-writes-evidence` recorded as flaky at 0.92 (Brinn, 2026-12-02; *Stage 09 question*).
+
+**After round 1's review** (`reviews/09-round-1.md`: FAIL, 2 blocking, 6 notes), 2026-12-02:
+
+- Blocking 1, a history time ending in `Z` on the Mac's Python 3.9: `check_bands.py` now reads a
+  trailing `Z` as `+00:00` before parsing.
+- Blocking 2, settings rules that reach every file but passed the check: `start_monitor.py` now
+  takes the prefixes `//`, `~/`, `/`, `./` and `:` off a rule's pattern before asking whether what
+  is left reaches everything.
+- Notes fixed: the Actions template checks out the whole history (`fetch-depth: 0`); the stage
+  document says the diagnosis is the new run's `verify.md`, with a dated correction; `monitor.md`
+  says to only report where no run folder was named; "her" for the release manager replaced in
+  `RULES.md`, `FLOW-RULES.md`, `init-feature-run.md` and the gate's docstring. Note sent to *Found
+  along the way*: command substitution in `production-gate`. Note left as is: the eval case starts
+  `close-loop` in the main session, not the `monitor` agent. The agent keeps `Write`, `Edit` and
+  `Bash` because past 3σ it changes code and runs a runbook; `start_monitor.py` narrows them for
+  each band, and the end-to-end run above tested that path.
+
+```
+$ head -2 data/h.csv
+2026-11-17T18:59:01Z,0.04
+2026-11-18T06:59:01Z,0.06
+$ /usr/bin/python3 (3.9.6) check_bands.py bands.json 0.075 --no-record
+{... "z": 2.5, "band": "2sigma", "rule": "one reading past 2σ", ...}
+rc=0
+$ python3 (3.13.3) check_bands.py bands.json 0.075 --no-record
+{... "z": 2.5, "band": "2sigma", ...}
+rc=0
+
+open_rules on a settings file, under 3.9.6 and 3.13.3 alike:
+  refused: Edit(**), Edit(//**), Edit(~/**), Write(/**), Bash(:*), Bash(*), Bash, Edit(./**)
+  allowed: Edit(feature-run/runs/**), Bash(gh run view *), Read, Edit(//tmp/x/**)
+```
+
+`Edit(//tmp/x/**)` reaches one folder outside the project, not every file, so it is allowed.
