@@ -434,6 +434,39 @@ patterns under `## Production steps` (A); both approvals are written before the 
 reads every run with a merge row (A); `production-gate` runs as a Claude Code hook and as
 `guardrails.py production`, with no git hook; the `reviewer` posts one comment (A).
 
+### Stage 08 questions, asked 2026-12-02
+
+Three choices the plan and the stage contract do not make, asked before anything was written.
+
+- **How a project runs its own evals.** The contract's step 1 asks for a case "in the format
+  `claude plugin eval` reads". Tried in a scratch project (Claude Code 2.1.331) holding a
+  `CLAUDE.md` with a codeword and a `.claude/skills/greet` skill: `claude plugin eval .` says
+  "Plugin under test: none resolved — cases run against baseline Claude Code", and its run starts
+  in a sandbox folder without the project's files. A scaffold that copied `CLAUDE.md` and `.claude/`
+  into that folder still loaded neither: the run's `Skill` call answered "Unknown skill: greet",
+  and the run passed only by reading both as plain files. Pointing it at `.claude` resolved no
+  plugin either. Plain `claude -p` in a copy of the project loaded both: the skill was listed and
+  ran, and the codeword was answered without reading the file. Options: (A) a standard-library
+  `tools/run_evals.py` that copies the project into a scratch folder, runs `claude -p` once per
+  case run, and grades the case with graders written in this repository's own case shape, with a
+  `scaffold.py` set-up so it runs on Windows; (B) the playbook's own example (p.35): JSON cases, a
+  shell loop and a `check.sh`, which uses bash and `jq`; (C) `claude plugin eval` with a scaffold
+  that copies the set-up in, which tests an agent reading the set-up as files rather than one
+  configured by it. Recommended: A.
+- **What "the pass rate the project sets" means.** `claude plugin eval --threshold` is a floor each
+  case must reach, not a pass rate for the suite. Options: (A) the suite's pass rate, the share of
+  cases scoring 1.0, as the playbook measures it (p.35), set by the project on one line of its
+  workflow file, starting at 0.9; (B) every case must pass; (C) a floor per case. Recommended: A.
+- **Whether Foundry's own CI runs `claude plugin eval`** (the contract's step 4). The last full
+  foundry-flow run cost $14.29 for 14 cases, a run needs an `ANTHROPIC_API_KEY` secret in the
+  repository, and each run needs a copy of the plugin without its `dependencies` line. Options:
+  (A) a workflow started only by hand, for one plugin a person picks, with a cost ceiling; (B) on
+  every pull request that changes a plugin; (C) none. Recommended: A.
+
+Answers (Brinn, 2026-12-02): all three as recommended. A project runs its evals with
+`run_evals.py` and `claude -p` (A); the CI template fails below the suite's pass rate, set in the
+workflow file, starting at 0.9 (A); Foundry's own workflow runs only when started by hand (A).
+
 ## Found along the way
 
 Things outside a stage's job, for Brinn to decide on.
