@@ -9,7 +9,8 @@ Usage, run from the plugin:
 
 Git and a CI machine cannot reach the plugin's install folder, whose path changes with each version,
 so the scripts they run are copied into the project's workspace, `<workspace>/tools/`, with a
-`VERSION` file holding the plugin version they came from (Brinn, 2026-11-15). A plugin update does
+`VERSION` file holding the plugin version they came from (Brinn, 2026-11-15). `run_evals.py`, which
+runs the project's own evals in CI, is copied with them for the same reason. A plugin update does
 not change the copies; `init-feature-run`, run again, uses `status` to find copies that are behind
 and `copy` to replace them, on the person's yes.
 
@@ -32,7 +33,8 @@ from flow_run import Project, read_project, relative
 
 TOOLS = Path(__file__).resolve().parent
 PLUGIN_ROOT = TOOLS.parent
-COPIED = ("flow_run.py", "no_secrets.py", "stage_gate.py", "production_gate.py", "guardrails.py")
+COPIED = ("flow_run.py", "no_secrets.py", "stage_gate.py", "production_gate.py", "guardrails.py",
+          "run_evals.py")
 MARKER = "# foundry-flow guardrails: written by install_guardrails.py"
 
 PRE_COMMIT = f'''#!/usr/bin/env python3
