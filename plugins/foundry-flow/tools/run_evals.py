@@ -34,7 +34,12 @@ The graders it reads, each a Markdown file whose front matter names its `type`:
   tool_used   `tool`, and optionally `input_match` (a pattern searched in the call's input), `min`
               (default 1) and `max`: how many matching calls the run made.
 
-Any other type, such as `llm`, is refused before anything runs.
+`allowed_tools` in `prompt.md` is the run's whole set of built-in tools: a tool not listed is not
+there, so list `Skill` for a case that uses the project's skills and `Agent` for one that starts a
+subagent. `disallowed_tools` takes a tool away from that set.
+
+Any other grader type, such as `llm`, a grader missing a key its type needs, and a pattern that is
+not a regular expression are refused before anything runs.
 
 Exits 0 when the pass rate is met, 1 when it is not, and 2 when the cases cannot be run: no cases,
 a grader this script does not read, or no `claude` command. Standard library only.
@@ -55,6 +60,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 GRADER_TYPES = ("regex", "file_exists", "tool_used")
+# The keys each grader type cannot do without.
+REQUIRED = {"regex": ("pattern",), "file_exists": ("path",), "tool_used": ("tool",)}
 FLAGS = {"i": re.I, "s": re.S, "m": re.M}
 
 
@@ -125,17 +132,36 @@ def front_matter(path: Path) -> tuple[dict, str]:
     return settings, body.lstrip("\n")
 
 
+def check_grader(path: Path, grader: dict) -> None:
+    """Refuse a grader this script cannot grade, before any run is paid for."""
+    kind = grader.get("type")
+    if kind not in GRADER_TYPES:
+        raise CaseError(f"{path}: grader type {kind!r} is not one run_evals.py reads "
+                        f"({', '.join(GRADER_TYPES)})")
+    missing = [key for key in REQUIRED[kind] if key not in grader]
+    if missing:
+        raise CaseError(f"{path}: a {kind} grader needs {', '.join(missing)}")
+    for key in ("pattern", "input_match"):
+        if key in grader:
+            try:
+                re.compile(str(grader[key]))
+            except re.error as error:
+                raise CaseError(f"{path}: its {key} is not a regular expression: {error}") from None
+    target = grader.get("target", "trace")
+    if kind == "regex" and target not in ("trace", "files") and not (
+            isinstance(target, dict) and target.get("source") == "file" and "path" in target):
+        raise CaseError(f"{path}: unknown target {target!r}")
+
+
 def load_case(folder: Path) -> Case:
-    """Read one case folder, refusing a grader type this script does not read."""
+    """Read one case folder, refusing a grader this script cannot grade."""
     settings, prompt = front_matter(folder / "prompt.md")
     if not prompt.strip():
         raise CaseError(f"{folder / 'prompt.md'}: no prompt after the front matter")
     graders = []
     for path in sorted((folder / "graders").glob("*.md")):
         grader, _ = front_matter(path)
-        if grader.get("type") not in GRADER_TYPES:
-            raise CaseError(f"{path}: grader type {grader.get('type')!r} is not one run_evals.py "
-                            f"reads ({', '.join(GRADER_TYPES)})")
+        check_grader(path, grader)
         graders.append((path.stem, grader))
     if not graders:
         raise CaseError(f"{folder}: no graders in graders/")
@@ -239,7 +265,12 @@ def run_once(case: Case, number: int, root: Path, eval_dir: str, claude: str, mo
                    "--setting-sources", "project,local",
                    "--max-turns", str(case.settings.get("max_turns", 20))]
         if case.settings.get("allowed_tools"):
-            command += ["--allowedTools", ",".join(case.settings["allowed_tools"])]
+            allowed = [str(tool) for tool in case.settings["allowed_tools"]]
+            # --allowedTools only approves the tools in advance; --tools makes them the run's
+            # whole set of built-in tools, so a tool left off the list is not there at all.
+            built_in = sorted({tool.split("(")[0] for tool in allowed
+                               if not tool.startswith("mcp__")})
+            command += ["--tools", ",".join(built_in), "--allowedTools", ",".join(allowed)]
         if case.settings.get("disallowed_tools"):
             command += ["--disallowedTools", ",".join(case.settings["disallowed_tools"])]
         if model:

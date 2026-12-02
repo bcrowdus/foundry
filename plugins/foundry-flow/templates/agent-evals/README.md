@@ -25,8 +25,9 @@ p.34–35).
    the same mistake shows up again in CI and not in production.
 2. **One folder per task**, named for what it checks, such as `keeps-the-api-stable`. It holds:
    - `prompt.md`: the request, in the words the person used, after a front matter block giving
-     `max_turns`, `timeout_seconds` and `allowed_tools`. A tool not in `allowed_tools` is refused.
-     To be sure a tool is withheld, list it under `disallowed_tools` as well.
+     `max_turns`, `timeout_seconds` and `allowed_tools`. `allowed_tools` is the run's whole set of
+     tools: one not listed is not there. List `Skill` if the task uses the project's skills, and
+     `Agent` if it starts a subagent.
    - `graders/`: one file per check. Write a check for each thing that made the result acceptable:
      the outcome (the file holds the change), the behaviour kept (a test that passed is still
      there), the policy followed (the tests were run). Each check is a separate file, so a failure
