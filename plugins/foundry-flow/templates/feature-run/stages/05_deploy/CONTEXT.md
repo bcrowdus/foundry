@@ -1,8 +1,9 @@
 # 05_deploy — review, merge, and release
 
-One job: review the pull request in a fresh context, merge it once the technical lead approves, and
-release it once the release manager approves. The `reviewer` agent reviews; the `releaser` agent
-merges and prepares the release.
+One job: review the pull request in a fresh context, prepare the release once the technical lead
+approves the merge, and merge it once the release manager approves production. The `reviewer` agent
+reviews; the `releaser` agent prepares the release and merges. Neither deploys: the production step
+is run after the merge by the person or the deploy job the project names.
 
 ## Inputs
 
@@ -10,7 +11,8 @@ merges and prepares the release.
 - The pull request and its diff
 - The project's `REVIEW.md`: which review passes to run, what counts as Important, and how many
   minor findings to report
-- foundry-flow's `RULES.md`, and the project's `FLOW-RULES.md`
+- foundry-flow's `RULES.md`, and the project's `FLOW-RULES.md`, whose `## Production steps` names
+  what reaches production
 
 **Do not load** the building session's conversation. The reviewer must not have built the change
 (rule 9).
@@ -29,24 +31,34 @@ merges and prepares the release.
    change does, what the review found and how each finding was settled, and what they are
    approving. Commit it and `RUN.md` by explicit path (rule 8).
 5. **Ask the technical lead to approve the merge**, and stop until the approval row is written in
-   `RUN.md`. Then the `releaser` merges the pull request.
-6. **Prepare the release** (`releaser`): write the release notes, with a `## Summary` for the release
-   manager and the product owner, and list each product-judgement criterion for the product owner
-   to decide (rule 6).
-7. **Ask the release manager to approve production**, and stop until the approval row is written in
-   `RUN.md`. Only then release to production (rule 5).
+   `RUN.md`.
+6. **Prepare the release** (`releaser`): write `05_deploy/release-notes.md`, with a `## Summary` for
+   the release manager and the product owner, and list each product-judgement criterion for the
+   product owner to decide (rule 6).
+7. **Ask the release manager to approve production**, and the product owner to answer each
+   product-judgement criterion, and stop until the approval row and the answers are written in
+   `RUN.md`. Write the stage 05 row's Done date, and push the branch.
+8. **Merge** (`releaser`): the merge carries the whole record, and nothing is written after it.
+   Then the person or the deploy job runs the production step, which the production gate refuses
+   until every merged run has its production row (rule 5).
+
+(Corrected 2026-12-02, Brinn, in the flow run's Review and Release stage: the order read "approve the
+merge, then the `releaser` merges; prepare the release; approve production, and only then release".
+That left the production row and the Done date to be written after the merge, on the default
+branch. Both approvals now come before the merge, so the merged change carries its own
+authorization.)
 
 ## Outputs
 
-- `runs/<run>/05_deploy/review.md`, and the release notes
-- The merged pull request, and the release
+- `runs/<run>/05_deploy/review.md` and `runs/<run>/05_deploy/release-notes.md`
+- The merged pull request. The production step is run afterwards, by the person or the deploy job
+  the project names
 - `runs/<run>/RUN.md`: the merge and production approval rows, and the stage 05 row
 
 ## Gate
 
 - No blocking finding is open, or the council accepted each one.
-- The merge approval row is in `RUN.md` before the merge, and the production approval row before the
-  release.
+- The merge approval row and the production approval row are both in `RUN.md` before the merge.
 - Each product-judgement criterion has the product owner's answer in `RUN.md`.
 - `review.md`, the release notes and `RUN.md` are committed.
 
@@ -58,6 +70,10 @@ no project rule removes the production approval (rule 5).
 
 ## On stop
 
-- **The production approval is missing.** Release to development or test only. Never to production.
-- **The product owner rejects a product-judgement criterion.** The release does not go to
-  production. What they want changed starts a new run.
+- **The production approval is missing.** Do not merge. Release to development or test only, never
+  to production.
+- **The project names no production step.** The production gate refuses nothing until
+  `FLOW-RULES.md` names one; say so in the release notes, and the approval still stands before the
+  merge.
+- **The product owner rejects a product-judgement criterion.** Do not merge. The release does not
+  go to production. What they want changed starts a new run.

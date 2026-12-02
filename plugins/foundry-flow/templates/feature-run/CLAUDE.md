@@ -71,8 +71,9 @@ where the flow stops for a person. Every other step runs on without asking, incl
 | L, or any High-risk | production | the plan, and the merge |
 
 At the plan approval the technical lead reads the spec with the plan. Tier L keeps tier M's stops
-and gets a deeper review at Test and Deploy. Once the merge approval is written, an agent merges the
-pull request.
+and gets a deeper review at Test and Deploy. Once the merge and production approvals are both
+written, an agent merges the pull request; the production step is run after that, by a person or the
+project's deploy job.
 
 `FLOW-RULES.md` names who holds each role. One person may hold several.
 

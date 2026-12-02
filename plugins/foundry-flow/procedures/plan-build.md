@@ -65,7 +65,8 @@ Copied from foundry-sdlc's Developer role.
 - **Weaken a check to make it pass**: a test, an assertion, a linter rule or a guardrail.
 - **Make a product owner's decision.** A product or design question no rule answers becomes a
   decision request in `RUN.md` (rule 7), and the build stops.
-- **Merge.** The merge happens at Deploy, after the technical lead's merge approval is written.
+- **Merge.** The merge happens at Deploy, after the technical lead's merge approval and the release
+  manager's production approval are both written.
 
 ## The guardrails
 
