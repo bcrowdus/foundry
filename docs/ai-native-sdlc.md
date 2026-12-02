@@ -290,7 +290,10 @@ It starts after [foundry-reorganization.md](foundry-reorganization.md) has merge
    `init-feature-run`, `start-feature`, `feature-status`; `capture-intent` and `intent-writer`;
    `plan-build` and `developer` in plan mode; the "Verifying your work" section; the
    `protect-paths`, `lint-after-edit` and `no-secrets` hooks. **Proven by:** one reo CLI command
-   carried from `intent.md` to a merged pull request by hand-run stages.
+   carried from `intent.md` to a merged pull request by hand-run stages. **Changed 2026-12-01
+   (Brinn):** the reo proof stopped after Design, with no pull request; its faults were fixed, and
+   the full proof moved to the last build stage, in a test project (`flow-run/RUN.md`, *Stage 05
+   closed early*).
 2. **Design and checking.** `design-spec` and `designer` with the foundry-sdlc packet and the
    foundry-python composition; `verify-change` and `verifier`; `lock-tests` and `plan-sync`.
 3. **Review and release.** `REVIEW.md`, `review-change` and `reviewer`; `prepare-release`,
