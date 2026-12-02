@@ -490,6 +490,85 @@ workflow file, starting at 0.9 (A); Foundry's own workflow runs only when starte
   `evals/` folder.
   **Answer (Brinn, 2026-12-02): approved, `templates/agent-evals/`.**
 
+### Stage 09 questions, asked 2026-12-02
+
+Four choices the plan and the stage contract do not make, asked before anything was written.
+
+- **The bands file's format** (the contract's step 1). The playbook's example is YAML (p.50), and a
+  standard-library script cannot read YAML. Options: (A) `bands.json`, with the playbook example's
+  keys (`metric`, `baseline`, `tiers`, each tier's `action`, `tools`, `routes`), read with Python's
+  `json`; (B) `bands.toml`, read with `tomllib`, which allows comments but needs Python 3.11 or
+  later, and the Mac's own `/usr/bin/python3` is 3.9.6; (C) a small fixed subset of YAML the script
+  parses itself, which looks like YAML, so a person writes YAML the script cannot read, the
+  playbook's own `{ action: log }` among it. Recommended: A. The template carries a `README` line
+  per key in place of comments.
+- **Where the mean and the standard deviation come from.** The script must know them to name a
+  band. Options: (A) the project's metric job appends each reading to a history file (one line, a
+  time and a value), and the script works out the mean and the standard deviation over the bands
+  file's window, such as the last 30 days, leaving the new reading out; (B) the bands file holds a
+  fixed mean and standard deviation the service owner sets and updates by hand; (C) both: fixed
+  values where the file gives them, the history file otherwise. Recommended: A, which is the
+  playbook's rolling baseline (p.49, step 2; `baseline: rolling_30d`, p.50); fixed values go stale
+  without anyone noticing. Fetching the reading from Prometheus or a CI system stays the project's
+  job: the script takes the reading and the history file, nothing else.
+- **The slow-drift rules.** The playbook names "Western Electric or similar" rules, so the bands
+  catch slow drift as well as one bad reading (p.49, step 2): two of three readings past 2σ on one
+  side, four of five past 1σ, eight in a row on one side of the mean. The contract asks only which
+  band one reading is in. Options: (A) one reading only in this run; `rules` is read, and any value
+  but `none` is refused with a message saying drift rules are not built yet, recorded under *Found
+  along the way*; (B) build the three drift rules now on the same history file, each raising the
+  band it implies (two of three past 2σ acts as 2σ, the other two as 1σ). Recommended: B if the
+  history file is chosen above, since the history is already read and the rules are a few lines
+  each; otherwise A.
+- **The pre-approved runbook past 3σ, and the locked production rule.** The contract lets `monitor`
+  run "a runbook the project has pre-approved", such as a rollback. A rollback reaches production,
+  and the release manager's approval before production is a locked rule (rule 5) that
+  `production-gate` enforces. Options: (A) a `## Runbooks` section in `FLOW-RULES.md`, each entry a
+  name, the command, and the release manager's name and date: her approval in advance is the
+  approval before production for that command only, and `production-gate` lets a listed runbook's
+  command through; (B) no runbooks in this run: past 3σ `monitor` only proposes a fix, which goes
+  through every stage and her production approval like any other work; runbooks are recorded for
+  later. Recommended: A, since the runbook is in the contract and her approval is still given before
+  production, only earlier; `production-gate` changes by one check.
+
+Answers (Brinn, 2026-12-02): all four as recommended. The bands file is `bands.json` (A); the mean
+and standard deviation come from a history file over the bands file's window (A); the three drift
+rules are built now (B); a runbook is approved in advance by the release manager in a `## Runbooks`
+section of `FLOW-RULES.md`, and `production-gate` lets a listed runbook's command through (A).
+
+**Drift rules, asked again 2026-12-02.** Testing showed the mapping above does almost nothing: each
+rule counts only when the newest reading is among those counted, so "two of three past 2σ" fires
+only on a reading already past 2σ, and "four of five past 1σ" only on one already past 1σ. Only
+"eight in a row" added anything, and it only logged. **Answer (Brinn, 2026-12-02): raise one step.**
+Two of three past 2σ acts as 3σ; four of five past 1σ and eight in a row act as 2σ, as Western
+Electric treats each rule as a sign the metric has moved.
+
+Decided by the builder, following earlier answers, and open to change:
+
+- The service owner, who triages each finding (p.50, step 6), is a role `FLOW-RULES.md` local rule
+  1 names alongside the other three; `init-feature-run` asks who holds it when it offers Maintain,
+  and where none is named the technical lead triages.
+- The job that starts `monitor`, `tools/start_monitor.py`, commits what it wrote on a branch of
+  its own, pushes it and opens a draft pull request where the project has an `origin` remote and
+  `gh`, and says which branch holds it where it cannot. The draft pull request is the service
+  owner's triage queue, and past 3σ it carries the proposed fix too. `monitor` itself commits,
+  pushes and opens nothing, so its tools stay read-only outside the run folder. (Changed
+  2026-12-02, during the stage, before review: this line first said `monitor` opens the pull
+  request itself, as the `reviewer` posts its comment. A CI runner keeps nothing between runs, so
+  something must commit and push the run in every band, and the job can do it without giving the
+  agent git.)
+- Past 2σ, `monitor` writes only inside the new run's folder. `start_monitor.py` runs it in
+  Claude Code's `dontAsk` permission mode, which refuses any tool call not allowed on the command
+  line, and allows writing only under that folder. Tried in a scratch folder: a write outside the
+  allowed folder was refused, a write inside it and a read went through. The same try under
+  Brinn's own settings, whose allow list holds `Write`, let the outside write through, so the
+  script refuses to start while any settings file it will read allows a writing tool for every file
+  or command. The diagnosis is the new run's `00_verify/verify.md`, as the stage contract already
+  says, so `stage-gate` lets `01_plan/intent.md` follow it.
+- The history and the log live in `feature-run/maintain/data/`, which git ignores, so the check
+  never leaves the working tree changed; the GitHub Actions template keeps the folder between runs
+  in the Actions cache.
+
 ## Found along the way
 
 Things outside a stage's job, for Brinn to decide on.
