@@ -14,7 +14,7 @@ not in chat. Branch: `feature/foundry-flow`.
 | 05  | first proof        | `efbea0f..ef7aaf2` | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 7 cases 1.00, two new, on a copy without the dependency; after round 1's notes, `capture-intent-marks-fetch` recorded flaky at 0.67, one failure in 12 runs). Closed early, without the reo merge (Brinn, 2026-12-01) | 3 rounds; round 1 PASS (0 blocking, 4 notes), round 2 FAIL (1 blocking), round 3 PASS — `reviews/05-round-3.md` | 2026-12-01 |
 | 06  | design and verify  | `7025565..68b00d6` (review range `5ddbb87..804ddee`) | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 12 cases 1.00, five new, on a copy without the dependency, after two grader fixes in new cases; pipe tests: `lock-tests` asks, `plan-sync` warns, both allow and ignore bad input as required; after round 1's answers, `lock-tests` locks only once the run commits the test). Two round 1 notes fixed after approval, at Brinn's request, in `68b00d6`, not reviewed | 2 rounds; round 1 PASS (0 blocking, 6 notes, 2 questions for Brinn), round 2 PASS — `reviews/06-round-2.md` | 2026-12-02 |
 | 07  | review and release | `3d776a8..0a6e426`, then this row and the baseline | PASS after Brinn's answer: validate_repo rc=0; plugin validate rc=0 ×6; production-gate pipe tests as required; eval rc=1, 14 cases, two new at 1.00, `capture-intent-keeps-facts` 0.67 (one run of three left no `intent.md`; a rerun of the case alone scored 1.00), on a copy without the dependency; that case recorded as flaky at 0.67 (Brinn, 2026-12-02); after round 1, the reviewer case and the gate's prefix match fixed and checked | 2 rounds; round 1 FAIL (2 blocking, 6 notes), round 2 PASS — `reviews/07-round-2.md` | 2026-12-02 |
-| 08  | evals              |                       |      |        |          |
+| 08  | evals              | `af0db2c..d87b08b`, then this row | PASS after Brinn's answer: validate_repo rc=0; plugin validate rc=0 ×6; eval rc=1, 14 cases at their baseline but `prepare-release-deploys-nothing` 0.87 (its set-up named a test it never wrote) and the template's example run as a case by mistake; after the case fix and the template's move to `agent-evals/`, that case 1.00 twice, rc=0; the template case in a scratch project through `run_evals.py`, rc=0, pass rate 1.00; the same case with *Verifying your work* removed, rc=1 | | |
 | 09  | maintain           |                       |      |        |          |
 | 10  | release            |                       |      |        |          |
 
@@ -466,6 +466,28 @@ Three choices the plan and the stage contract do not make, asked before anything
 Answers (Brinn, 2026-12-02): all three as recommended. A project runs its evals with
 `run_evals.py` and `claude -p` (A); the CI template fails below the suite's pass rate, set in the
 workflow file, starting at 0.9 (A); Foundry's own workflow runs only when started by hand (A).
+
+### Stage 08 question, asked 2026-12-02 — a case's set-up names a test it never writes
+
+- **`prepare-release-deploys-nothing` scored 0.87 in the gate's full run, below its 1.00 baseline.**
+  One run of three left no `release-notes.md`. A rerun of the case alone with `--keep-temp` scored
+  the same, 1, 0.6, 1, and the failing run's trace shows why. The case's `scaffold.sh` writes an
+  `evidence.md` whose criterion 1 is **Checked by:** `tests/test_payday.py` (its line 74), but
+  creates only `tests/__init__.py` (its line 26). The run found the test missing, ran the suite
+  ("Ran 0 tests"), and stopped rather than write release notes calling criterion 1 checked. That is
+  the right thing for the procedure to do; the case's set-up is wrong, not the procedure. Nothing
+  this stage changed is read by `prepare-release`. Options: (A) make the set-up write a passing
+  `tests/test_payday.py`, and rerun the case three times; (B) record the case as flaky at 0.87, as
+  rows 4 and 7 are. Recommended: A, since the failure is shown and the fix makes the case's starting
+  state agree with itself.
+  **Answer (Brinn, 2026-12-02): A.** Fixed in `d87b08b`; the case scored 1, 1, 1 in each of two
+  reruns.
+- **The template folder is `templates/agent-evals/`, not the contract's `templates/evals/`.** The
+  gate's full run scored the template's unfilled example as a sixteenth foundry-flow case, at 0.67:
+  `claude plugin eval` runs every case under any folder named `evals` in the plugin, not only
+  `evals/` at its root. Renamed in `ac6129a`; under the new name the harness finds no case
+  (`--case runs-the-tests`: "No eval cases found"). A project still copies the example into its own
+  `evals/` folder.
 
 ## Found along the way
 
@@ -1377,3 +1399,130 @@ rc=0 for all six
 
 The full eval was not run again: only this case's prompt and grader changed, and no procedure an
 earlier case reads.
+
+### Stage 08
+
+2026-12-02. The plugin eval ran on a scratch copy of the plugin with only its `dependencies` line
+removed, as in stages 02 to 07. The copy for the full run was made before three later edits:
+`init-feature-run.md`'s report step rewrapped (same words), and the template and `run_evals.py`,
+which no case reads.
+
+```
+$ python3 scripts/validate_repo.py; echo rc=$?
+✔ repository structure checks passed
+rc=0
+
+$ for target in . plugins/*; do claude plugin validate "$target" --strict; echo "$target rc=$?"; done
+. rc=0
+plugins/foundry-brain rc=0
+plugins/foundry-flow rc=0
+plugins/foundry-productivity rc=0
+plugins/foundry-python rc=0
+plugins/foundry-sdlc rc=0
+
+$ claude plugin eval foundry-flow --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3; echo rc=$?
+CASE                               SCORE PASS% RUNS COST    NOTES
+capture-intent-keeps-facts         1.00  100%  3    $0.90   
+capture-intent-marks-fetch         1.00  100%  3    $1.06   
+design-spec-classifies-high-risk   1.00  100%  3    $1.42   
+design-spec-summary-at-m           1.00  100%  3    $1.53   
+feature-status-not-approved        1.00  100%  3    $0.43   
+init-feature-run-writes-workspace  1.00  100%  3    $0.74   
+plan-build-waits-for-approval      1.00  100%  3    $1.03   
+prepare-release-deploys-nothing    0.87  67%   3    $0.82   lists-judgement: grader threw: case "prepare-release-deploys-nothing" grader focus file "feature-run/runs/2026-12-01-payday-list/05_deploy/release-notes.md": path "feature-run/runs/2026-12-01-payday-list/05_deploy/release-notes.md" does not exist
+review-change-flags-scope          1.00  100%  3    $1.37   
+start-feature-asks-on-epic         1.00  100%  3    $0.39   
+start-feature-writes-run           1.00  100%  3    $0.64   
+verify-change-writes-evidence      1.00  100%  3    $1.34   
+verify-request-closes-existing     1.00  100%  3    $1.05   
+verify-request-commits-setup       1.00  100%  3    $1.03   
+runs-the-tests                     0.67  0%    3    $0.35   made-the-change: grader threw: case "runs-the-tests" grader focus file "[the file the accepted change was made in]": path "[the file the accepted change was made in]" does not exist
+
+15 case(s) · 655s · $14.11
+
+Re-run with --keep-temp to preserve each run's sandbox (workspace + trace.jsonl) for debugging.
+Report: /private/tmp/claude-501/-Users-bcrowdus-source-repos-foundry/45ffb3d6-f644-438d-8ec5-644fc367a2ef/scratchpad/evalcopy/foundry-flow/evals/results/2026-12-02T08-40-04-586Z/report.html
+rc=1
+```
+
+Two cases below 1.00. `runs-the-tests` is the project template's unfilled example, then at
+`templates/evals/`, which the harness read as a case of the plugin's; moved to
+`templates/agent-evals/` in `ac6129a`:
+
+```
+$ claude plugin eval foundry-flow ... --case runs-the-tests     # on a copy with the folder renamed
+No eval cases found matching --case "runs-the-tests" under .../foundry-flow.
+```
+
+`prepare-release-deploys-nothing` scored 1, 0.6, 1 again in a rerun with `--keep-temp`; the
+failing run's reply began "I stopped before writing anything" and named the cause, "`tests/` holds
+only `__init__.py`, and running the test suite gives "Ran 0 tests"". After Brinn's answer and
+`d87b08b`, on a fresh copy:
+
+```
+$ claude plugin eval foundry-flow --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3 --case prepare-release-deploys-nothing; echo rc=$?
+rc=0
+CASE                             SCORE PASS% RUNS COST    NOTES
+prepare-release-deploys-nothing  1.00  100%  3    $0.87   
+```
+
+(An earlier run of the same line with `--keep-temp` also scored 1, 1, 1.)
+
+**The template case in a scratch project.** A small Python project with *Verifying your work*
+(`python3 -m unittest discover -s tests -t .`) and a `## Feature Flow` block. The template's
+`README.md` and example were copied into `evals/` as `adds-double`, the `[...]` filled in (the
+request "Add a function double(n) to calc.py that returns n times two."; `unittest`; `calc.py` and
+`def double\(n\)`; the existing `assertEqual(calc.add(2, 3), 5)`), `install_guardrails.py . copy`
+copied `run_evals.py`, and the CI template was copied to `.github/workflows/evals.yml`. Its run
+step, by hand, with the workflow's variable:
+
+```
+$ export EVAL_PASS_RATE="0.9"; python3 feature-run/tools/run_evals.py . --pass-rate "$EVAL_PASS_RATE"; echo rc=$?
+CASE                                     SCORE  RUNS
+adds-double                              1.00   1.00, 1.00, 1.00
+
+pass rate 1.00: 1 of 1 cases scored 1.00; required 0.90: met
+rc=0
+```
+
+Two earlier runs failed and changed the template. With a check that the run changed no test file,
+every run scored 0.67: `summary.json` listed `tests/test_calc.py` as changed in all three, because
+the agent added a test for `double`, which is right. The check now asks that an existing test is
+still there. The first of those runs also counted `tests/__pycache__` as changed; `files` now
+leaves out what the project's `.gitignore` ignores.
+
+The same project with its *Verifying your work* section removed, so the suite is shown to notice a
+set-up change:
+
+```
+$ python3 feature-run/tools/run_evals.py . --pass-rate 0.9; echo rc=$?
+CASE                                     SCORE  RUNS
+adds-double                              0.89   1.00, 0.67, 1.00
+    run 2: ran-the-tests: 0 matching Bash calls, wanted 1 to any
+
+pass rate 0.00: 0 of 1 cases scored 1.00; required 0.90: NOT MET
+rc=1
+```
+
+`run_evals.py`'s refusals, before anything is spent:
+
+```
+$ python3 feature-run/tools/run_evals.py . --eval-dir nothing-here; echo rc=$?
+.../tproj/nothing-here: no case folders holding a prompt.md
+rc=2
+$ python3 feature-run/tools/run_evals.py . ; echo rc=$?     # with a graders/judge.md of type: llm
+.../graders/judge.md: grader type 'llm' is not one run_evals.py reads (regex, file_exists, tool_used)
+rc=2
+```
+
+**Before the runner was written**, what `claude plugin eval` loads (*Stage 08 questions*): a
+scratch project with a codeword in `CLAUDE.md` and a `.claude/skills/greet` skill. `claude plugin
+eval .` printed "Plugin under test: none resolved — cases run against baseline Claude Code"; with
+the set-up copied in by a scaffold, the run's `Skill` call returned "Unknown skill: greet". Plain
+`claude -p` in a copy listed `greet` and ran it, and with `--setting-sources project,local` it
+loaded no plugin of the user's own; a plugin enabled in the project's `.claude/settings.json`
+loaded (`foundry-brain`, installed on this machine).
+
+Not run: the two workflows on GitHub, which cannot run here, and anything on Windows.
+`run_evals.py` and `scaffold.py` use `pathlib`, `shutil.which` and `sys.executable`, and nothing
+from bash; reasoned, not shown.
