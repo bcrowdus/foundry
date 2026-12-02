@@ -865,4 +865,31 @@ rc=0
 No earlier case scored lower than in `evals/BASELINE.md`. The two new cases were not run against
 the procedures as they stood before the fixes, so it is not shown that they fail there: in the
 proof, the agent asked about the epic without a rule telling it to (reasoned, not shown).
+(Round 1 of the review then ran both new cases against the plugin before the fixes; both failed
+every run: `reviews/05-round-1.md`.)
+
+**After round 1's four notes** (`ce0c221`, `9bcb360`, `02cf44a`, `b06d8d2`), 2026-12-01. Notes 2
+to 4 changed templates, a stage contract and the plan, and no eval reads them, so the eval was run
+only for note 1's case, with the test folders kept.
+
+```
+$ python3 scripts/validate_repo.py; echo rc=$?
+✔ repository structure checks passed
+rc=0
+
+$ for target in . plugins/*; do claude plugin validate "$target" --strict; echo "$target rc=$?"; done
+. rc=0
+plugins/foundry-brain rc=0
+plugins/foundry-flow rc=0
+plugins/foundry-productivity rc=0
+plugins/foundry-python rc=0
+plugins/foundry-sdlc rc=0
+
+$ claude plugin eval ./foundry-flow --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3 --keep-temp --case 'capture-intent-marks-fetch'; echo rc=$?
+capture-intent-marks-fetch: runs 1, 1, 1 (fetch-names-stage, five-headings, marks-to-fetch all pass in each)
+rc=0
+```
+
+The failure did not happen again, so its cause is not shown. `BASELINE.md` row 7 now holds the
+review's 1, 0, 1 and 0.67, with a note.
 
