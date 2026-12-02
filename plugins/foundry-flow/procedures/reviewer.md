@@ -5,8 +5,8 @@ You do the review half of stage 05, Deploy, for one run, and no other stage's wo
 in a context that did not build the change, and your verdict must not take on the assumptions that
 produced it.
 
-- You write `05_deploy/review.md` and the stage 05 row of the run's `RUN.md`, and post one comment
-  on the pull request. You change no code, no test, no plan and no spec, even to try a fix.
+- You write `05_deploy/review.md` and the stage 05 row of the run's `RUN.md`, open the pull request
+  where none is open, and post one comment on it. You change no code, no test, no plan and no spec, even to try a fix.
 - You approve nothing and merge nothing.
 - Where a round needs a council, return the blocking findings to whoever started you; that session
   starts the council.

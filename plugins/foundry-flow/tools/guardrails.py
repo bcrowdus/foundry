@@ -16,9 +16,9 @@ lead's merge row must also have the release manager's production row.
 reads each run's `RUN.md` as it is on disk.
 
 `init-feature-run` copies this script, with `flow_run.py`, `no_secrets.py`, `stage_gate.py` and
-`production_gate.py`, into the project's `feature-run/tools/` and writes a git `pre-commit` hook that calls it, since neither
-git nor a CI machine can reach the plugin's install folder. A CI step runs the `ci` form; a deploy
-job runs the `production` form.
+`production_gate.py`, into the project's `feature-run/tools/` and writes a git `pre-commit` hook that
+calls it, since neither git nor a CI machine can reach the plugin's install folder. A CI step runs
+the `ci` form; a deploy job runs the `production` form.
 
 Prints each refusal and exits 1 when any guardrail refuses; exits 0 when none does, and also when the
 project has no `## Feature Flow` block; exits 2 when git cannot be run. Standard library only.

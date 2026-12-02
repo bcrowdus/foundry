@@ -65,7 +65,9 @@ Code Reviewer role is merged in here.
     How it is known is observed, reproduced or reasoned (rule 10). Only an Important finding that
     was observed or reproduced blocks; a reasoned finding is a note and says what would show it. List
     every Important finding, and at most as many Minor ones as `REVIEW.md` allows, giving the rest
-    as a count.
+    as a count. A different but valid way of doing what the spec asks is a suggestion, never a
+    blocking finding. A design question the spec does not answer is a decision request for the
+    technical lead (rule 7), not a finding.
 11. **Write `05_deploy/review.md`** from the template, with the round number. At tiers S and M,
     delete the *Tier L checks* section. Write nothing else in the project except the run's
     `RUN.md`: the reviewer fixes nothing.
@@ -105,7 +107,8 @@ Code Reviewer role is merged in here.
 - **Approve or merge.** The merge is approved by the technical lead, and merged only after the
   release manager's production row is written too.
 - **Certify a product-judgement criterion.** It stays listed for the product owner (rule 6).
-- **Write outside the run folder**, except the one comment on the pull request.
+- **Write outside the run folder**, except opening the pull request where none is open (step 5)
+  and the one comment on it (step 15).
 
 ## On stop
 

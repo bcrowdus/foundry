@@ -30,8 +30,8 @@ included, and a pattern ending in `/` names a folder and everything in it. For e
 
 <!-- The steps that reach production, one pattern in backticks per line. The production-gate hook
 refuses each until every run with the technical lead's merge row also has the release manager's
-production row (rule 5). A pattern is matched against each command in a shell line, from its
-start; `*` matches any characters, spaces included. A pattern starting `tool:` is matched against
+production row (rule 5). A command matches when it is the pattern, or the pattern followed by more
+arguments; `*` matches any characters, spaces included. A pattern starting `tool:` is matched against
 the name of a tool the agent calls. With none listed, the gate refuses nothing. For example:
 
 - `npm run deploy:prod*`

@@ -34,9 +34,12 @@ One job: phase 3 of the build order — `REVIEW.md`, `review-change` with `revie
 
 ## Outputs
 
-- `plugins/foundry-flow/`: `templates/REVIEW.md`, three skills, two agents, their procedures, the
+- `plugins/foundry-flow/`: `templates/REVIEW.md`, two skills, two agents, their procedures, the
   `production-gate` script and entry points, the changed `init-feature-run`, `PROCEDURES.md`,
   `evals/`
+
+  (Corrected 2026-12-02, after round 1's review: this said "three skills"; the plan's phase 3 and
+  the contract's own process name two, `review-change` and `prepare-release`.)
 - `RUN.md`, stage 07's row
 
 ## Gate

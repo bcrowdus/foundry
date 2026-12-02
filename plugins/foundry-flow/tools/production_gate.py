@@ -8,8 +8,9 @@ Usage, from the project root or with it named:
 
 The project names what reaches production in its `FLOW-RULES.md`, under `## Production steps`, one
 pattern in backticks per line. The framework ships with none, so the gate refuses nothing until the
-project names a step. A pattern is matched against each command in a shell line, from its start,
-after any `NAME=value` settings before it; `*` matches any characters, spaces included. A pattern
+project names a step. A pattern is matched against each command in a shell line, after any
+`NAME=value` settings before it: the command matches when it is the pattern, or the pattern followed
+by a space and more arguments; `*` matches any characters, spaces included. A pattern
 that starts `tool:` is matched against the name of a tool the agent calls, such as a deploy tool
 an MCP server provides.
 
@@ -27,7 +28,8 @@ git hook: a deploy is not a commit.
 
 It guards against a mistaken step, not a determined one: a command wrapped in another shell, or a
 script that deploys from inside, is not seen here. The deploy job's own check is the one that
-always runs.
+always runs. It reads the record, not the branch: a step run from a branch not yet merged passes
+when every merged run is authorized.
 
 The first form prints why a release is not authorized and exits 1, or exits 0 when it is. The second
 prints the refusal and exits 1 when the command is a production step and no release is authorized,
@@ -64,7 +66,9 @@ def production_step(project: Project, command: str | None = None,
         if pattern.startswith(TOOL_PREFIX):
             if tool and fnmatch.fnmatchcase(tool, pattern[len(TOOL_PREFIX):].strip()):
                 return pattern
-        elif command and any(fnmatch.fnmatchcase(part, pattern) for part in commands(command)):
+        elif command and any(fnmatch.fnmatchcase(part, pattern)
+                             or fnmatch.fnmatchcase(part, pattern + " *")
+                             for part in commands(command)):
             return pattern
     return None
 
