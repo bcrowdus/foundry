@@ -1556,6 +1556,7 @@ rc=2
 
 The second and fourth notes are wording; the fifth waits on Brinn. `validate_repo.py` rc=0;
 `claude plugin validate --strict` rc=0 on `.` and `plugins/foundry-flow`. The plugin eval was not
-run again: no file a case reads changed, only `init-feature-run.md`'s wording in its evals item,
-which case 1 does not reach.
+run again: of the files a case reads, only `init-feature-run.md` changed, by two wordings in its
+evals item; case 1 reads that file, but its prompt asks only for `FLOW-RULES.md` and *Verifying
+your work*.
 
