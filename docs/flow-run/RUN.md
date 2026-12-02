@@ -335,6 +335,44 @@ Answers (Brinn, 2026-11-15):
   tier M spec that must start with `## Summary`.
   **Answer (Brinn, 2026-12-01): agreed.** Stage 06's contract, step 6, now lists both cases.
 
+### Stage 06 questions, asked 2026-12-01
+
+Three choices the plan and the stage contract do not make, asked before anything was written.
+
+- **How `lock-tests` knows a bug fix, and which file is the test.** The plan says test files are
+  locked "during a bug fix" (playbook p.32), but no file in a run records whether it is a bug or a
+  feature, and `plan.md` has no line naming the test. dts7x's hook, which the contract says to
+  follow, locks the plan's committed test for every card being built, bug or not. Options: (A)
+  lock in every run, as dts7x does: once a test that `plan.md`'s *Proof* table names in backticks
+  is committed, an edit to it asks first, until the run's Deploy is done (which covers a round sent
+  back from Test); (B) add a `- **Kind:** bug | feature` line to the run's `RUN.md`, written by
+  `start-feature` or Verify, and lock only on a bug. Recommended: A. Building test first is the
+  rule for every run (`plan-build` step 6), and a feature's test changed to pass is the same fault
+  as a bug's; A also needs no new field. `docs/stages/04-test.md` and the Test contract then say
+  "during a build", with a dated note.
+- **The `verifier`'s tools.** The plan gives it "`Bash` and `Read` only", but it writes
+  `evidence.md` and its `RUN.md` row and commits them. With `Bash` it can write any file whatever
+  its tools list says, so no list makes editing the source impossible; the guarantee is the
+  procedure and the eval. Options: (A) `Read, Grep, Glob, Bash, Write, Edit`, as dts7x's verifier
+  has; the procedure lets it write only `04_test/evidence.md` and the run's `RUN.md`, and an eval
+  grader fails any write or edit outside the run folder; (B) the plan's letter, `Read` and `Bash`
+  (with `Grep` and `Glob`), writing `evidence.md` and the `RUN.md` row from the shell, which a
+  grader can see less well; (C) the verifier writes nothing and returns `evidence.md`'s text, and
+  the session that started it writes and commits it. Recommended: A. The writes stay visible to a
+  grader and to the hooks, and the contract's *On stop* ("its tools list is wrong") then means: a
+  write outside the run folder is a fault in the agent's settings or procedure, fixed there.
+- **Where `lock-tests` and `plan-sync` run.** The contract says each has "three entry points", as
+  stage 04's did; Brinn's answer at stage 04 ran `protect-paths` and `lint-after-edit` only as
+  Claude Code hooks, because they guard an agent's edit as it happens and a person may change such
+  a file on purpose. Both new hooks are the same kind: one asks, the other warns, and a git hook
+  can do neither. Recommended: Claude Code hooks only, plus the same command-line form the other
+  guardrails have, so another runtime can run the check by hand. `guardrails.py` and
+  `install_guardrails.py` are not changed.
+
+Answers (Brinn, 2026-12-01): all three as recommended. `lock-tests` locks in every run (A); the
+`verifier` has `Read, Grep, Glob, Bash, Write, Edit` (A); both new hooks run only under Claude Code,
+with a command-line form.
+
 ## Found along the way
 
 Things outside a stage's job, for Brinn to decide on.
