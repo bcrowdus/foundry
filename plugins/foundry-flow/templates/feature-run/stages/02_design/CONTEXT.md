@@ -27,10 +27,14 @@ it.
 4. **Settle each open choice.** An open question `intent.md` left "for Design", or a choice between
    options no recorded rule answers, is scored with the choice rubric. Below its bar, it becomes a
    decision request (rule 7), and the stage stops.
-5. **Write the `## Summary`** at the top of `spec.md` where the tier is M or L, since the technical
+5. **Carry each "to fetch" item.** Each input `verify.md` or `intent.md` marked "to fetch" goes in
+   `spec.md`'s `## To fetch` table: what it is, who fetches it, where it goes, and the first stage
+   that needs it. Design does not answer it or guess at it. Where the design rests on it, say so in
+   `## Design`.
+6. **Write the `## Summary`** at the top of `spec.md` where the tier is M or L, since the technical
    lead reads the spec at the plan approval (rule 11). Check it the way a cold reader would, with
    foundry-productivity's writer, humanizer and checker, as Plan checks `intent.md`.
-6. **Record and commit.** Write the stage 02 row in `RUN.md`, then commit `spec.md` and `RUN.md` by
+7. **Record and commit.** Write the stage 02 row in `RUN.md`, then commit `spec.md` and `RUN.md` by
    explicit path (rule 8).
 
 ## Outputs
@@ -44,6 +48,7 @@ it.
   judgement.
 - The risk classification has its reason, and `RUN.md` has the tier with its rubric row.
 - At tiers M and L, `spec.md` starts with a cold-checked `## Summary`.
+- Every "to fetch" item in `verify.md` and `intent.md` is in `## To fetch`, or it says "None."
 - No decision request is open.
 - `spec.md` and `RUN.md` are committed.
 

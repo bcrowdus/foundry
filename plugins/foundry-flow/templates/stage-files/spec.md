@@ -38,3 +38,12 @@ rubric score where one was scored.]
 ## Areas of concern
 
 [Where a reviewer should look hardest, and why.]
+
+## To fetch
+
+<!-- Each item `verify.md` or `intent.md` marked "to fetch", carried here so Build sees it. Write
+"None." where there is none. -->
+
+| # | What | Who fetches it | Where it goes | First stage that needs it |
+| :-: | :-- | :-- | :-- | :-- |
+| 1 | [the input] | [the person] | [the path or place] | [Build, Test or Deploy] |

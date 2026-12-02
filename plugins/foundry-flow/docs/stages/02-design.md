@@ -17,8 +17,9 @@ foundry-sdlc's Architect packet.
 
 **The file it writes.** `spec.md`: the Story in two to four plain sentences; one to four acceptance
 criteria, each saying how it will be verified and whether it is objective or product judgement
-(rule 6); what is out of scope; the design; the risk classification with its reason; and the areas
-of concern a reviewer should look at.
+(rule 6); what is out of scope; the design; the risk classification with its reason; the areas
+of concern a reviewer should look at; and each input marked "to fetch" at Verify or Plan, with who
+fetches it and the first stage that needs it.
 
 **Its gate.** `spec.md` is committed, and the tier and its reason are written in `RUN.md`. The flow
 runs on to Build at every tier.
