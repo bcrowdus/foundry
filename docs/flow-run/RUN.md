@@ -394,6 +394,14 @@ changed; the stage 06 contract carries the dated correction.
 
 Things outside a stage's job, for Brinn to decide on.
 
+- **Stage 06 review, 2026-12-02 — two notes left for later.** From `reviews/06-round-1.md`:
+  (1) `design-spec.md` does not read the brain, though the plan says `intent-writer` and `designer`
+  read it with `query-brain` where `<brain-root>` is declared (`docs/ai-native-sdlc.md`,
+  *Composition with the other plugins*); `capture-intent.md` does. (2) The
+  `verify-change-writes-evidence` eval commits the set-up, the test and the change in one commit on
+  the default branch, so no case shows the verifier finding the change on a feature branch or
+  reporting a test changed after its first commit. **Answer (Brinn, 2026-12-02): both later**; the
+  other two notes were fixed in stage 06.
 - **2026-12-01 — `session-handoff` has a 2.0 version at Brinn's work.** Brinn reports he rewrote
   foundry-productivity's `session-handoff` procedure into a better 2.0 version at work; the one here
   (`plugins/foundry-productivity/procedures/session-handoff.md`) is the older one. Not part of this

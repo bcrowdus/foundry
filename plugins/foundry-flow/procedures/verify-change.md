@@ -63,6 +63,12 @@ The checker reports and fixes nothing. foundry-sdlc's QA role is merged in here.
     | 2 or 3 | A council of three fresh agents, each given the finding and the change, votes fix or accept on each finding, weighing whether a real input ever reaches it; two of three decides. Write each vote in `RUN.md` *Decisions*. All accepted: the round passes. Any fix: back to Build |
     | 4 | No council. Write a `## Summary` at the top of `evidence.md` (rule 11) and a decision request for the technical lead in `RUN.md`, and stop |
 
+    At round 4, write the summary with foundry-productivity's write-for-reader procedure, by name:
+    the source is `evidence.md`; the reader is the technical lead. Where write-for-reader cannot
+    run, because foundry-productivity is not loaded or no fresh context can be started from here,
+    keep the summary you wrote as a draft, **do not imitate the check**, and write "summary not
+    cold-checked" in the stage 04 row, so it is checked before the technical lead is asked.
+
     Where this check runs as the `verifier` agent and cannot start the council itself, return the
     blocking findings to whoever started it, which starts the council and writes the votes.
 12. **Record and commit.** Write the stage 04 row in `RUN.md`: the round, its result, and, when no
