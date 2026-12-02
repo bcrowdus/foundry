@@ -1526,3 +1526,36 @@ loaded (`foundry-brain`, installed on this machine).
 Not run: the two workflows on GitHub, which cannot run here, and anything on Windows.
 `run_evals.py` and `scaffold.py` use `pathlib`, `shutil.which` and `sys.executable`, and nothing
 from bash; reasoned, not shown.
+
+**After round 1** (`reviews/08-round-1.md`). The blocking finding: `--allowedTools` only approves
+tools, so a run could still call `EnterWorktree`. `run_evals.py` now also passes the list as
+`--tools`. The three runs below, each trace's `init` event and the tools each run called:
+
+```
+$ export EVAL_PASS_RATE="0.9"; python3 feature-run/tools/run_evals.py . --pass-rate "$EVAL_PASS_RATE"; echo rc=$?
+CASE                                     SCORE  RUNS
+adds-double                              1.00   1.00, 1.00, 1.00
+
+pass rate 1.00: 1 of 1 cases scored 1.00; required 0.90: met
+rc=0
+adds-double-run1.jsonl available ['Bash', 'Edit', 'Glob', 'Grep', 'Read', 'Write'] called ['Read', 'Bash', 'Bash', 'Edit', 'Edit', 'Bash', 'Bash']
+adds-double-run2.jsonl available ['Bash', 'Edit', 'Glob', 'Grep', 'Read', 'Write'] called ['Read', 'Bash', 'Read', 'Edit', 'Edit', 'Bash', 'Bash']
+adds-double-run3.jsonl available ['Bash', 'Edit', 'Glob', 'Grep', 'Read', 'Write'] called ['Read', 'Bash', 'Bash', 'Edit', 'Edit', 'Bash', 'Bash']
+```
+
+The third note: a grader is now checked when its case is read, before anything is spent:
+
+```
+$ python3 feature-run/tools/run_evals.py .; echo rc=$?     # graders/bad.md: type: regex, pattern: '('
+.../graders/bad.md: its pattern is not a regular expression: missing ), unterminated subpattern at position 0
+rc=2
+$ python3 feature-run/tools/run_evals.py .; echo rc=$?     # graders/bad.md: type: tool_used, no tool
+.../graders/bad.md: a tool_used grader needs tool
+rc=2
+```
+
+The second and fourth notes are wording; the fifth waits on Brinn. `validate_repo.py` rc=0;
+`claude plugin validate --strict` rc=0 on `.` and `plugins/foundry-flow`. The plugin eval was not
+run again: no file a case reads changed, only `init-feature-run.md`'s wording in its evals item,
+which case 1 does not reach.
+
