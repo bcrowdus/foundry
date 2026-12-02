@@ -24,7 +24,10 @@ One job: phase 2 of the build order — `design-spec` with `designer`, `verify-c
    two tiers it picks the higher. It does not stop: the spec is no approval stop at any tier
    (corrected 2026-11-15, at stage 02: this said "On M, L and High-risk it stops for Brinn's spec
    approval line"; `RUN.md` *Stage 02 decisions*).
-   The Story goes through the writer and checker, as in stage 03. Where the project declares `## Python Standards`, the procedure runs
+   At tiers M and L the `## Summary` goes through the writer and checker; nothing else in `spec.md`
+   does (corrected 2026-12-02, Brinn, at the stage 06 review: this said "The Story goes through the
+   writer and checker, as in stage 03"; the product owner reads no spec, and rule 11 puts the cold
+   check on the Summary). Where the project declares `## Python Standards`, the procedure runs
    foundry-python's `architect-feature`, so `spec.md` gains the blueprint and a Layer 3 rubric;
    where it does not, it says so and goes on.
 2. **`verify-change` and `verifier`.** A fresh context with reading and running tools only; it

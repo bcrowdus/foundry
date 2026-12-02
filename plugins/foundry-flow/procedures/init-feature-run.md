@@ -71,7 +71,7 @@ folder and its declaration is installed without the person's yes.
         password written as a value or in a URL.
       - `stage-gate` refuses a write into a run's stage folder before the stage before it is done
         and, where the tier keeps one, approved (rule 2).
-      - `lock-tests` asks the person before an agent edits a run's test once it is committed, so a
+      - `lock-tests` asks the person before an agent edits a run's test once the run has committed it, so a
         build cannot change its own test to pass. The test is the one `plan.md`'s *Proof* table
         names. It asks; it never refuses.
       - `plan-sync` warns the agent after it edits a file that no run being built lists in its

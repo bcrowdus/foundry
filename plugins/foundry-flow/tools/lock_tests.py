@@ -12,9 +12,12 @@ It asks when all of these hold:
 
 - the file is named in backticks in the *Proof* table of a run's `03_build/plan.md`;
 - that run's Deploy row has no Done date, so the change is still being made or fixed;
-- git has a commit touching the file, so the test is committed.
+- git has a commit touching the file made after the commit that added the plan, so this run has
+  committed its test.
 
-It locks in every run, bug or feature (Brinn, 2026-12-01). A write made through the shell is not
+A test file committed before the run is not locked until the run commits to it: the build adds its
+failing test to an existing test file without being asked (Brinn, 2026-12-02, stage 06 review). It
+locks in every run, bug or feature (Brinn, 2026-12-01). A write made through the shell is not
 seen here; the Test stage reads each test's history and reports one changed after its first commit.
 
 Prints one question per locked file and exits 1 when any file is locked; prints nothing and exits 0
@@ -34,15 +37,21 @@ from flow_run import Project, building_runs, read_project, relative
 NAME = "lock-tests"
 
 
-def committed(project: Project, rel: str) -> bool:
-    """True when git has a commit touching `rel`."""
+def _git_log(project: Project, *args: str) -> str:
+    """The output of `git log` with `args`, or "" when git cannot run or fails."""
     try:
-        out = subprocess.run(["git", "--literal-pathspecs", "-C", str(project.root), "log", "-1",
-                              "--format=%h", "--", rel],
-                             capture_output=True, text=True, check=True).stdout
+        return subprocess.run(["git", "--literal-pathspecs", "-C", str(project.root), "log", *args],
+                              capture_output=True, text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
+        return ""
+
+
+def committed(project: Project, rel: str, plan: str) -> bool:
+    """True when a commit touching `rel` came after the commit that added `plan`."""
+    added = _git_log(project, "--diff-filter=A", "--format=%H", "-1", "--", plan)
+    if not added:
         return False
-    return bool(out.strip())
+    return bool(_git_log(project, "-1", "--format=%h", f"{added}..HEAD", "--", rel))
 
 
 def question(project: Project, path: str | Path) -> str | None:
@@ -53,8 +62,8 @@ def question(project: Project, path: str | Path) -> str | None:
     if rel is None:
         return None
     for build in building_runs(project):
-        if rel in build.tests and committed(project, rel):
-            plan = relative(project, build.plan)
+        plan = relative(project, build.plan)
+        if rel in build.tests and plan and committed(project, rel, plan):
             return (f"{NAME}: `{rel}` is the committed test for run `{build.name}` ({plan}, Proof). "
                     "A build does not change its own test to make the change pass: a test that "
                     "must change goes back to the plan, and is said in RUN.md. Edit it anyway?")

@@ -373,6 +373,23 @@ Answers (Brinn, 2026-12-01): all three as recommended. `lock-tests` locks in eve
 `verifier` has `Read, Grep, Glob, Bash, Write, Edit` (A); both new hooks run only under Claude Code,
 with a command-line form.
 
+### Stage 06 review questions, asked 2026-12-02
+
+The round 1 review (`reviews/06-round-1.md`) passed with two questions for Brinn.
+
+- **Which commit locks a test.** `lock-tests` asked before an edit to any *Proof* test git had
+  ever committed, so a test file that existed before the run asked on the build's first, rightful
+  edit (adding its failing test there). Options: (A) lock only once the run has committed to the
+  file, that is, a commit touching it after the commit that added `plan.md`; (B) keep it, and warn
+  in `plan-build` step 6. Recommended: A.
+- **What the writer and checker read at Design.** The stage contract said "The Story goes through
+  the writer and checker, as in stage 03"; `design-spec.md` sends only `## Summary`, at tiers M and
+  L. Options: (A) the procedure is right, correct the contract with a dated note; (B) check the
+  whole Story at every tier. Recommended: A.
+
+Answers (Brinn, 2026-12-02): both A. `lock_tests.py`, `plan-build.md` and `init-feature-run.md`
+changed; the stage 06 contract carries the dated correction.
+
 ## Found along the way
 
 Things outside a stage's job, for Brinn to decide on.
@@ -1076,3 +1093,55 @@ foundry-productivity:write-for-reader
 ```
 
 A preloaded skill that cannot be found is left out without an error, so the agent still starts.
+
+**After the round 1 review (2026-12-02).** `lock-tests` now locks a test only once the run has
+committed to it. Pipe tests on a new scratch project: a set-up commit holding
+`test/legacy.test.js`, then the plan (whose *Proof* names it and `test/payday.test.js`), then the
+run's own commits.
+
+```
+=== plan not yet committed
+--- legacy test, committed before the run (expect silent)
+rc=0
+=== plan committed, the run has committed no test
+--- legacy test, committed before the plan (expect silent)
+rc=0
+--- payday test, not committed (expect silent)
+rc=0
+=== the run committed test/payday.test.js
+--- payday test (expect ask)
+{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask", "permissionDecisionReason": "lock-tests: `test/payday.test.js` is the committed test for run `2026-12-01-payday-list` (feature-run/runs/2026-12-01-payday-list/03_build/plan.md, Proof). A build does not change its own test to make the change pass: a test that must change goes back to the plan, and is said in RUN.md. Edit it anyway?"}}
+rc=0
+--- legacy test, still untouched by the run (expect silent)
+rc=0
+--- src/payday.js (expect silent)
+rc=0
+=== the run committed to test/legacy.test.js
+--- legacy test (expect ask)
+{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask", "permissionDecisionReason": "lock-tests: `test/legacy.test.js` is the committed test for run `2026-12-01-payday-list` (feature-run/runs/2026-12-01-payday-list/03_build/plan.md, Proof). A build does not change its own test to make the change pass: a test that must change goes back to the plan, and is said in RUN.md. Edit it anyway?"}}
+rc=0
+=== bad input
+rc=0
+=== command-line form
+lock-tests: `test/payday.test.js` is the committed test for run `2026-12-01-payday-list` (feature-run/runs/2026-12-01-payday-list/03_build/plan.md, Proof). A build does not change its own test to make the change pass: a test that must change goes back to the plan, and is said in RUN.md. Edit it anyway?
+rc=1
+rc=0
+=== outside a git repository
+rc=0
+```
+
+```
+$ python3 scripts/validate_repo.py; echo rc=$?
+✔ repository structure checks passed
+rc=0
+$ for target in . plugins/*; do claude plugin validate "$target" --strict; echo "$target rc=$?"; done
+. rc=0
+plugins/foundry-brain rc=0
+plugins/foundry-flow rc=0
+plugins/foundry-productivity rc=0
+plugins/foundry-python rc=0
+plugins/foundry-sdlc rc=0
+```
+
+The eval was not run again: no case drives `lock-tests`, and the two procedure changes are one
+sentence each.
