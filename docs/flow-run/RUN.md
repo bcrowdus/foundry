@@ -13,7 +13,7 @@ not in chat. Branch: `feature/foundry-flow`.
 | 04  | guardrails         | `aa93e8f..2206741` (review range `17b5e54..`) | PASS (validate_repo rc=0; plugin validate rc=0 ×6; pipe tests: every hook blocks, allows and ignores bad input as required; git pre-commit rc=1 on the planted credential; eval rc=0, 5 cases 1.00, after the two `start-feature` graders were fixed with Brinn's yes; the same after round 1's fix) | 2 rounds; round 1 FAIL (1 blocking, 4 notes), round 2 PASS — `reviews/04-round-2.md` | 2026-11-15 |
 | 05  | first proof        | `efbea0f..ef7aaf2` | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 7 cases 1.00, two new, on a copy without the dependency; after round 1's notes, `capture-intent-marks-fetch` recorded flaky at 0.67, one failure in 12 runs). Closed early, without the reo merge (Brinn, 2026-12-01) | 3 rounds; round 1 PASS (0 blocking, 4 notes), round 2 FAIL (1 blocking), round 3 PASS — `reviews/05-round-3.md` | 2026-12-01 |
 | 06  | design and verify  | `7025565..68b00d6` (review range `5ddbb87..804ddee`) | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 12 cases 1.00, five new, on a copy without the dependency, after two grader fixes in new cases; pipe tests: `lock-tests` asks, `plan-sync` warns, both allow and ignore bad input as required; after round 1's answers, `lock-tests` locks only once the run commits the test). Two round 1 notes fixed after approval, at Brinn's request, in `68b00d6`, not reviewed | 2 rounds; round 1 PASS (0 blocking, 6 notes, 2 questions for Brinn), round 2 PASS — `reviews/06-round-2.md` | 2026-12-02 |
-| 07  | review and release | `3d776a8..0a6e426`, then this row and the baseline | FAIL on one line: validate_repo rc=0; plugin validate rc=0 ×6; production-gate pipe tests as required; eval rc=1, 14 cases, two new at 1.00, but `capture-intent-keeps-facts` 0.67 (one run of three left no `intent.md`; a rerun of the case alone scored 1.00), on a copy without the dependency | | |
+| 07  | review and release | `3d776a8..0a6e426`, then this row and the baseline | PASS after Brinn's answer: validate_repo rc=0; plugin validate rc=0 ×6; production-gate pipe tests as required; eval rc=1, 14 cases, two new at 1.00, `capture-intent-keeps-facts` 0.67 (one run of three left no `intent.md`; a rerun of the case alone scored 1.00), on a copy without the dependency; that case recorded as flaky at 0.67 (Brinn, 2026-12-02) | | |
 | 08  | evals              |                       |      |        |          |
 | 09  | maintain           |                       |      |        |          |
 | 10  | release            |                       |      |        |          |
@@ -1258,6 +1258,10 @@ whether it stopped to ask or wrote elsewhere is not known. It is the same sign a
 `capture-intent-marks-fetch`'s one failure at stage 05. Nothing this stage changed is read by
 `capture-intent`. The two new cases scored 1.00. For Brinn: record the case as flaky, as stage 05
 did for row 7, or hold the stage until a failing run is caught with its folder kept.
+**Answer (Brinn, 2026-12-02): record it as flaky.** Its baseline row now holds 0.67.
+
+**Human check (Brinn, 2026-12-02):** the `REVIEW.md` template's passes and limits are approved as
+written; step 5's helper agents are not built (*Stage 07 decisions and questions*).
 
 **`production-gate` pipe tests**, against a scratch project whose `FLOW-RULES.md` names
 `npm run deploy:prod*` and `tool: mcp__deploy__release_prod`, and whose one run has the merge row:
