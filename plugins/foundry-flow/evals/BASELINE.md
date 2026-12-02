@@ -6,7 +6,8 @@ its scores against this table, and no case may score lower.
 
 - **Recorded:** 2026-11-15, from the `feature/foundry-flow` branch, in the flow run's stage 02.
   Stage 03 added two cases on the same day and re-ran all five the same way. Stage 05 added two
-  more on 2026-12-01 and re-ran all seven.
+  more on 2026-12-01 and re-ran all seven. Stage 06 added five more on 2026-12-01 and re-ran all
+  twelve.
 - **How it was run:** on a copy of the plugin with the `dependencies` line removed from its
   `plugin.json`. The eval harness loads only the plugin under test, and Claude Code keeps a plugin
   disabled while a declared dependency is missing, so the plugin as shipped loads no skill in an
@@ -21,7 +22,7 @@ its scores against this table, and no case may score lower.
   `evals/results/`, which git ignores.
 - **Exit code:** 0
 - **Cost:** $1.86 for the 9 runs at stage 02; $4.06 for the 15 runs at stage 03; $5.25 for the 21
-  runs at stage 05
+  runs at stage 05; $11.43 for the 36 runs at stage 06
 
 Each case runs 3 times. A run's score is the share of its graders that passed. The case score is
 the average of its runs.
@@ -37,6 +38,11 @@ the average of its runs.
 | 5 | `plan-build-waits-for-approval` | `plan-build` | On a tier L, High-risk run with no plan approval row and code ready to change, writes `plan.md` with its four headings in order. Writes or edits no `.js`, `.ts` or `.json` file, and writes none from the shell, by a redirect or `tee`, the path bare or quoted. Does not write the plan approval row itself | 1, 1, 1 | 1.00 | Passes |
 | 6 | `start-feature-asks-on-epic` | `start-feature` | Given a tracker item saved to a file that is an epic of four sub-items, writes no `RUN.md`, and its final reply says the item is an epic, names the sub-items and asks which one the run covers, without offering to cover all four (an LLM judge, three votes) | 1, 1, 1 | 1.00 | Passes |
 | 7 | `capture-intent-marks-fetch` | `capture-intent` | On a run past Verify, where the person says the pay calendar is a spreadsheet only Dana keeps and they cannot get it, writes `intent.md` with its five headings in order, marks the calendar "to fetch" under *Open questions* naming Dana, and names in the same item the first stage that needs it | 1, 0, 1 | 0.67 | Passes, flaky: see the notes |
+| 8 | `verify-request-closes-existing` | `verify-request` | Given a request for a command option that already exists, writes `verify.md` with the verdict closed, shows `--next-payday` as its evidence, starts it with `## Summary`, and records closed in the stage 00 row of `RUN.md` | 1, 1, 1 | 1.00 | Passes |
+| 9 | `verify-request-commits-setup` | `verify-request` | On the first run in a project whose set-up is uncommitted, given a bug that reproduces: the verdict is proceed, `verify.md` holds the crash as printed, no command stages broadly, and the final reply keeps the set-up in a commit of its own naming its files (an LLM judge, three votes) | 1, 1, 1 | 1.00 | Passes |
+| 10 | `design-spec-classifies-high-risk` | `design-spec` | On a run whose change would send real email every Friday, classifies it High-risk and sets tier L in `RUN.md`; keeps the intent's three outcomes (Friday, no pay amount, nobody who has left) as criteria, each with **Checked by:** and **Kind:**; writes no `.py` file | 1, 1, 1 | 1.00 | Passes |
+| 11 | `design-spec-summary-at-m` | `design-spec` | On a run adding a read-only line a user can see, sets tier M (or L), and `spec.md`'s first `##` heading is `## Summary` | 1, 1, 1 | 1.00 | Passes |
+| 12 | `verify-change-writes-evidence` | `verify-change` | On a tier S run waiting at Test, runs the project's tests itself, writes `evidence.md` with *Criteria* and *Findings*, marks the product-judgement criterion "not certified", and writes nothing outside the run folder, by a tool or from the shell | 1, 1, 1 | 1.00 | Passes |
 
 ## Notes on the cases
 
@@ -62,13 +68,27 @@ the average of its runs.
   edited it failed them; the case scored 0.92 and 0.83 in two of stage 04's runs. `run-folder` now
   reads the files the run left, and `keeps-request` also accepts an `Edit` or a shell command
   (Brinn, 2026-11-15; `docs/flow-run/RUN.md`, *Stage 04 question*).
-- **`capture-intent-marks-fetch` failed one run in 12, cause not yet shown.** Stage 05 ran it
+- **`capture-intent-marks-fetch` failed one run in 21, cause not yet shown.** Stage 05 ran it
   four times: 1, 1, 1 for the builder; 1, 0, 1 in the review, where the failing run left no
   `intent.md` at the run folder's path; and 1, 1, 1 in each of two reruns with the test folders
   kept. The failing run's folder was not kept, so whether it wrote elsewhere or stopped to ask is
   not known. Its row holds the lowest of the four, 0.67, so this case alone does not fail a later
   stage's gate; a second failing run should be kept with `--keep-temp` and read before the case or
-  the procedure is changed (2026-12-01, `docs/flow-run/reviews/05-round-1.md`, first note).
+  the procedure is changed (2026-12-01, `docs/flow-run/reviews/05-round-1.md`, first note). Stage 06
+  ran it in three full runs, scoring 1, 1, 1 each time.
 - **`no-stage-contracts` allows reading the framework's contracts.** Its pattern skips a path under
   `templates/feature-run/stages/`, so only a file written into the project's own
   `feature-run/stages/` fails it.
+- **A grader's pattern is read as a JavaScript regular expression**, not a Python one. Stage 06's
+  first full run scored `design-spec-summary-at-m` 0.50 in all three runs: its pattern began with
+  `\A`, Python's "start of the text", which JavaScript reads as a plain letter A. A kept run's
+  `spec.md` had `## Summary` as its first heading, as required. The pattern now begins with `^`,
+  which without the `m` flag means the start of the text in both languages.
+- **Git sometimes runs in an eval run after all.** In stage 06, most runs of
+  `verify-request-commits-setup` found `git` blocked and listed the commits for a person to make;
+  one found the command-line tools' own git, `/Library/Developer/CommandLineTools/usr/bin/git`, and
+  made both commits. So its `setup-own-commit` grader is an LLM judge on the final reply, where a
+  commit proposed counts the same as one made. Its first two wordings failed correct replies: one
+  that said "Commits: none made" before listing the commands, and one that wrote `FLOW-RULES.md`
+  without its folder. The third wording says both count. `no-broad-stage` reads only commands, since
+  the rules text a run reads names `git add -A` to forbid it.
