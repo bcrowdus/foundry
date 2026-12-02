@@ -339,6 +339,11 @@ Answers (Brinn, 2026-11-15):
 
 Things outside a stage's job, for Brinn to decide on.
 
+- **2026-12-01 — `session-handoff` has a 2.0 version at Brinn's work.** Brinn reports he rewrote
+  foundry-productivity's `session-handoff` procedure into a better 2.0 version at work; the one here
+  (`plugins/foundry-productivity/procedures/session-handoff.md`) is the older one. Not part of this
+  run, which does not change foundry-productivity. Recommended: bring 2.0 in as its own change after
+  this run, with its eval cases.
 - **Stage 05, 2026-11-17 — epics.** foundry-flow has no rule for a tracker item with sub-items:
   a run covers "one feature or bug" (`plugins/foundry-flow/procedures/start-feature.md:3`), and
   nothing names an epic. Shown in the proof: `start-feature`, given a monday.com epic of 16
