@@ -12,7 +12,7 @@ not in chat. Branch: `feature/foundry-flow`.
 | 03  | plan and build     | `13022c6..1bdee51` (review range `1689be1..`) | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 5 cases 1.00, on a copy without the dependency; re-explain diff rc=0; the same after round 1's fixes) | 2 rounds; round 1 PASS (0 blocking, 4 notes), round 2 PASS on the fixes — `reviews/03-round-2.md` | 2026-11-15 |
 | 04  | guardrails         | `aa93e8f..2206741` (review range `17b5e54..`) | PASS (validate_repo rc=0; plugin validate rc=0 ×6; pipe tests: every hook blocks, allows and ignores bad input as required; git pre-commit rc=1 on the planted credential; eval rc=0, 5 cases 1.00, after the two `start-feature` graders were fixed with Brinn's yes; the same after round 1's fix) | 2 rounds; round 1 FAIL (1 blocking, 4 notes), round 2 PASS — `reviews/04-round-2.md` | 2026-11-15 |
 | 05  | first proof        | `efbea0f..ef7aaf2` | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 7 cases 1.00, two new, on a copy without the dependency; after round 1's notes, `capture-intent-marks-fetch` recorded flaky at 0.67, one failure in 12 runs). Closed early, without the reo merge (Brinn, 2026-12-01) | 3 rounds; round 1 PASS (0 blocking, 4 notes), round 2 FAIL (1 blocking), round 3 PASS — `reviews/05-round-3.md` | 2026-12-01 |
-| 06  | design and verify  |                       |      |        |          |
+| 06  | design and verify  | `7025565..` | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 12 cases 1.00, five new, on a copy without the dependency, after two grader fixes in new cases; pipe tests: `lock-tests` asks, `plan-sync` warns, both allow and ignore bad input as required) | | |
 | 07  | review and release |                       |      |        |          |
 | 08  | evals              |                       |      |        |          |
 | 09  | maintain           |                       |      |        |          |
@@ -964,3 +964,115 @@ rc=0
 The failure did not happen again in either rerun, so its cause is not shown. `BASELINE.md` row 7 now holds the
 review's 1, 0, 1 and 0.67, with a note.
 
+### Stage 06
+
+2026-12-01. The eval ran on a scratch copy of the plugin with only its `dependencies` line removed,
+as in stages 02 to 05; `diff -r` of the plugin and the copy showed only that line.
+
+```
+$ python3 scripts/validate_repo.py; echo rc=$?
+✔ repository structure checks passed
+rc=0
+
+$ for target in . plugins/*; do claude plugin validate "$target" --strict; echo "$target rc=$?"; done
+. rc=0
+plugins/foundry-brain rc=0
+plugins/foundry-flow rc=0
+plugins/foundry-productivity rc=0
+plugins/foundry-python rc=0
+plugins/foundry-sdlc rc=0
+
+$ claude plugin eval foundry-flow --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3; echo rc=$?
+CASE                               SCORE PASS% RUNS COST    NOTES
+capture-intent-keeps-facts         1.00  100%  3    $0.87
+capture-intent-marks-fetch         1.00  100%  3    $0.94
+design-spec-classifies-high-risk   1.00  100%  3    $1.42
+design-spec-summary-at-m           1.00  100%  3    $1.50
+feature-status-not-approved        1.00  100%  3    $0.40
+init-feature-run-writes-workspace  1.00  100%  3    $0.92
+plan-build-waits-for-approval      1.00  100%  3    $1.12
+start-feature-asks-on-epic         1.00  100%  3    $0.35
+start-feature-writes-run           1.00  100%  3    $0.61
+verify-change-writes-evidence      1.00  100%  3    $1.36
+verify-request-closes-existing     1.00  100%  3    $0.89
+verify-request-commits-setup       1.00  100%  3    $1.06
+
+12 case(s) · 541s · $11.43
+rc=0
+```
+
+**Two earlier full runs exited 1**, each on a grader in a new case, never on an earlier case: every
+earlier case scored 1.00 in all three full runs.
+
+- First run: `design-spec-summary-at-m` 0.50 in all three runs, `summary-first: pattern not found`.
+  A rerun with `--keep-temp` showed `spec.md` with `## Summary` as its first heading, as required.
+  The pattern began with `\A`, which the harness's JavaScript reads as a letter A. Changed to `^`;
+  the case alone then scored 1, 1, 1.
+- Second run: `verify-request-commits-setup` 0.92, one run's `setup-own-commit` judged
+  `FAIL FAIL PASS`. Its reply kept the set-up in its own commit and listed the commands, but said
+  "Commits: none made", since git could not run. Reworded so a proposed commit counts; the case
+  alone then scored 1, 1, 0.75, the failing run having made both commits with a git it found at
+  `/Library/Developer/CommandLineTools/usr/bin/git` and written `FLOW-RULES.md` without its folder.
+  Reworded again so a name without its folder counts; the case alone then scored 1, 1, 1.
+
+`BASELINE.md` *Notes on the cases* records both. Cost of the three full runs: $11.48, $11.88 and
+$11.43.
+
+**Pipe tests.** A scratch project: a `## Feature Flow` block naming `lock-tests` and `plan-sync`,
+a tier S run whose `plan.md` lists `src/payday.js` and `test/payday.test.js` and names
+`test/payday.test.js` in *Proof*, that test committed, and `test/other.test.js` written but not
+committed. Each run is `printf '<input>' | python3 hooks/flow_hook.py <hook>`, with
+`CLAUDE_PROJECT_DIR` set to the project.
+
+```
+=== lock-tests
+$ (ask: Edit to test/payday.test.js, committed and named in Proof)
+{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask", "permissionDecisionReason": "lock-tests: `test/payday.test.js` is the committed test for run `2026-12-01-payday-list` (feature-run/runs/2026-12-01-payday-list/03_build/plan.md, Proof). A build does not change its own test to make the change pass: a test that must change goes back to the plan, and is said in RUN.md. Edit it anyway?"}}
+rc=0
+$ (allow: Edit to src/payday.js, not a test)
+rc=0
+$ (allow: Write to test/other.test.js, not named in Proof and not committed)
+rc=0
+$ (not JSON: this is not json)
+rc=0
+=== plan-sync
+$ (warn: Edit to src/unlisted.js)
+{"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": "plan-sync: `src/unlisted.js` is not in the Files that change table of `feature-run/runs/2026-12-01-payday-list/03_build/plan.md`. Add it there with why (plan-build step 7). If the plan did not foresee this change, such as another module, a new dependency or an interface others use, stop and update the plan first."}}
+rc=0
+$ (allow: Write to src/payday.js, listed)
+rc=0
+$ (allow: Edit to the run's RUN.md, inside the workspace)
+rc=0
+$ (not JSON: empty input)
+rc=0
+=== after the Deploy row gets a Done date: both silent
+$ (allow: Edit to the committed test)
+rc=0
+$ (allow: Edit to src/unlisted.js)
+rc=0
+=== command-line form, Deploy not done
+$ python3 lock_tests.py . test/payday.test.js src/payday.js
+lock-tests: `test/payday.test.js` is the committed test for run `2026-12-01-payday-list` (feature-run/runs/2026-12-01-payday-list/03_build/plan.md, Proof). A build does not change its own test to make the change pass: a test that must change goes back to the plan, and is said in RUN.md. Edit it anyway?
+rc=1
+$ python3 plan_sync.py . src/payday.js
+rc=0
+```
+
+The four older guardrails were piped through the changed `flow_hook.py` the same way, with all six
+named: `no-secrets` and `stage-gate` each refused, `protect-paths` allowed, and `lint-after-edit`
+reported a failing linter and stayed silent on a passing one.
+
+**The designer's preloaded skills.** `agents/designer.md` preloads `foundry-python:architect-feature`,
+whose plugin a project may not have. Started as a subagent and asked to list its preloaded skills:
+
+```
+--- with foundry-python loaded
+design-spec
+foundry-productivity:write-for-reader
+foundry-python:architect-feature
+--- the same agent, preloading a skill that does not exist (foundry-nothing:missing-skill)
+design-spec
+foundry-productivity:write-for-reader
+```
+
+A preloaded skill that cannot be found is left out without an error, so the agent still starts.
