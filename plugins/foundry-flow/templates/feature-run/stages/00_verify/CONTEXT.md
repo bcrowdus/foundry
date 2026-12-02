@@ -42,6 +42,13 @@ Check the claim, not the argument for it.
 
 6. **Record and commit.** Write the verdict in the stage 00 row of `RUN.md`, then commit
    `verify.md` and `RUN.md` by explicit path (rule 8).
+7. **Commit the workspace's set-up, if it is not committed yet.** `init-feature-run` commits
+   nothing, so the first run's Verify does it. Where `git status` lists any of
+   `feature-run/CLAUDE.md`, `feature-run/FLOW-RULES.md`, `feature-run/runs/.gitkeep` or
+   `feature-run/tools/`, or a change to the project's `CLAUDE.md`, commit those paths by name in a
+   commit of their own. Read the diff of `CLAUDE.md` first: where it changes more than the
+   `## Feature Flow` block and the *Verifying your work* section, leave it out of the commit and
+   say so in the report.
 
 ## Outputs
 
@@ -52,7 +59,8 @@ Check the claim, not the argument for it.
 
 - `verify.md` holds the claim, what was run or read and what it showed, and one verdict.
 - A closed or parked run has its `## Summary`.
-- `verify.md` and `RUN.md` are committed.
+- `verify.md` and `RUN.md` are committed, and so is the workspace's set-up, apart from a
+  `CLAUDE.md` holding other changes, which the report names.
 
 ## Human check
 

@@ -92,7 +92,8 @@ folder and its declaration is installed without the person's yes.
    from the framework's, ask, then run `copy`. A copy that differs may have been changed by hand on
    purpose: say so when asking. A framework update never changes the copies; this step does.
 6. **Report** each file written or changed, the block as written, the hooks turned on, and each
-   piece the person declined.
+   piece the person declined. Commit nothing: say that the first run's Verify stage commits the
+   set-up, unless the person commits it first.
 
 **Where Python cannot run**, copy `flow_run.py`, `no_secrets.py`, `stage_gate.py` and
 `guardrails.py` from the framework's `tools/` into `feature-run/tools/` by hand, write the

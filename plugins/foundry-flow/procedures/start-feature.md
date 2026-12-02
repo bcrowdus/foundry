@@ -27,4 +27,4 @@ decision that the work is wanted now; a request nobody starts is not being done.
 5. **Report** the run folder's path, and that the next stage is Verify (stage 00).
 
 Make no stage file and no subfolder: each stage makes its own. Do not commit; the Verify stage
-commits `RUN.md` with its own file.
+commits `RUN.md` with its own file, and the workspace's set-up if it is not committed yet.

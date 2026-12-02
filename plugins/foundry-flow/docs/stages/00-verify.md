@@ -28,5 +28,6 @@ sentence, what was run or read and what it showed, and one verdict.
 | **Needs a decision**: it conflicts with other work, or a question no rule answers decides it | A decision request (rule 7) | Yes |
 
 **Its gate.** `verify.md` is committed with a verdict and the evidence behind it, and the run's
-`RUN.md` records the verdict. A closed or parked run carries a `## Summary` for the person who asked
+`RUN.md` records the verdict. The first run's Verify also commits the workspace's set-up, which
+`init-feature-run` leaves uncommitted. A closed or parked run carries a `## Summary` for the person who asked
 (rule 11).
