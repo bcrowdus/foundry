@@ -14,6 +14,13 @@ by a space and more arguments; `*` matches any characters, spaces included. A pa
 that starts `tool:` is matched against the name of a tool the agent calls, such as a deploy tool
 an MCP server provides.
 
+A runbook the release manager approved in advance, listed under `## Runbooks` in `FLOW-RULES.md`
+with her name and the date, is let through without a production row: her approval in advance is the
+approval before production for that command only (Brinn, 2026-12-02). A command line is let through
+only when every production step in it is a listed runbook's command, matched the same way as a
+production step. Maintain's `monitor` runs one past 3σ; anyone else running the same command is let
+through too, since the approval is for the command, not for who runs it.
+
 A release is authorized when at least one run has the technical lead's merge row in its `RUN.md`
 *Approvals* table, and every run with a merge row also has the release manager's production row
 (RULES.md rule 5). Both rows are written on the feature branch before the merge, so what is merged
@@ -43,7 +50,8 @@ import re
 import sys
 from pathlib import Path
 
-from flow_run import Project, read_approvals, read_project, read_run, relative, rules_patterns
+from flow_run import (Project, read_approvals, read_project, read_run, read_runbooks, relative,
+                      rules_patterns)
 
 NAME = "production-gate"
 HEADING = "Production steps"
@@ -58,19 +66,49 @@ def commands(line: str) -> list[str]:
     return [SETTING_RE.sub("", part.strip()) for part in SEPARATORS_RE.split(line) if part.strip()]
 
 
+def _command_matches(part: str, pattern: str) -> bool:
+    """True when one command is the pattern, or the pattern followed by more arguments."""
+    return fnmatch.fnmatchcase(part, pattern) or fnmatch.fnmatchcase(part, pattern + " *")
+
+
+def _step_matches(pattern: str, part: str | None, tool: str | None) -> bool:
+    """True when a pattern names this one command, or this tool when it starts `tool:`."""
+    pattern = pattern.strip()
+    if pattern.startswith(TOOL_PREFIX):
+        return bool(tool) and fnmatch.fnmatchcase(tool, pattern[len(TOOL_PREFIX):].strip())
+    return bool(part) and _command_matches(part, pattern)
+
+
 def production_step(project: Project, command: str | None = None,
                     tool: str | None = None) -> str | None:
-    """The pattern that names this command or tool a production step, or None when none does."""
+    """The pattern that names this command or tool a production step, or None when none does.
+
+    A command or tool that a runbook under `## Runbooks` names is still reported here; `refusal`
+    lets it through, since the release manager approved it in advance."""
+    parts = commands(command) if command else [None]
     for pattern in rules_patterns(project, HEADING):
-        pattern = pattern.strip()
-        if pattern.startswith(TOOL_PREFIX):
-            if tool and fnmatch.fnmatchcase(tool, pattern[len(TOOL_PREFIX):].strip()):
-                return pattern
-        elif command and any(fnmatch.fnmatchcase(part, pattern)
-                             or fnmatch.fnmatchcase(part, pattern + " *")
-                             for part in commands(command)):
-            return pattern
+        if any(_step_matches(pattern, part, tool) for part in parts):
+            return pattern.strip()
     return None
+
+
+def approved_runbooks(project: Project, command: str | None = None,
+                      tool: str | None = None) -> list[str]:
+    """The names of the runbooks that cover every production step in this command or tool call.
+
+    Empty when any production step in it is not a listed runbook's command, so a runbook cannot
+    carry an unapproved step through with it."""
+    runbooks, _ = read_runbooks(project)
+    steps = rules_patterns(project, HEADING)
+    used: list[str] = []
+    for part in (commands(command) if command else [None]):
+        if not any(_step_matches(pattern, part, tool) for pattern in steps):
+            continue
+        covering = [book.name for book in runbooks if _step_matches(book.command, part, tool)]
+        if not covering:
+            return []
+        used += [name for name in covering if name not in used]
+    return used
 
 
 def unauthorized(project: Project) -> list[str]:
@@ -103,7 +141,7 @@ def refusal(project: Project, command: str | None = None, tool: str | None = Non
     if NAME not in project.hooks:
         return None
     pattern = production_step(project, command, tool)
-    if pattern is None:
+    if pattern is None or approved_runbooks(project, command, tool):
         return None
     reasons = unauthorized(project)
     if not reasons:

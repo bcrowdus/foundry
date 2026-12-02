@@ -11,7 +11,8 @@ through `building_runs`.
 The project's settings come from its `CLAUDE.md`: the `## Feature Flow` block names the workspace,
 the project's rules file and the hooks turned on; the `## Verifying your work` section names the
 formatter and the linter. The protected paths and the production steps are listed in the project's
-`FLOW-RULES.md`, under `## Protected paths` and `## Production steps`. Standard library only.
+`FLOW-RULES.md`, under `## Protected paths` and `## Production steps`, and the runbooks the release
+manager approved in advance under `## Runbooks`, read by `read_runbooks`. Standard library only.
 """
 from __future__ import annotations
 
@@ -208,6 +209,48 @@ def rules_patterns(project: Project, heading: str) -> list[str]:
         return []
     text = COMMENT_RE.sub("", project.rules.read_text(encoding="utf-8"))
     return BACKTICK_RE.findall(section(text, heading))
+
+
+@dataclass(frozen=True)
+class Runbook:
+    """A runbook the release manager approved in advance, from `FLOW-RULES.md` `## Runbooks`."""
+
+    name: str
+    command: str
+    approved_by: str
+    approved_on: str
+
+
+RUNBOOK_RE = re.compile(r"^- `(?P<name>[^`]+)`:\s*`(?P<command>[^`]+)`\s*[—-]+\s*approved by\s+"
+                        r"(?P<who>[^,]+?),\s*release manager,\s*(?P<when>\d{4}-\d{2}-\d{2})\s*$")
+
+
+def read_runbooks(project: Project) -> tuple[list[Runbook], list[str]]:
+    """The runbooks under `## Runbooks` in the project's `FLOW-RULES.md`, and a problem line for each
+    entry that is not in the shape `- `name`: `command` — approved by <who>, release manager,
+    YYYY-MM-DD`. An entry with a problem is not a runbook: nothing is approved by a line that does
+    not say who approved it and when."""
+    if project.rules is None or not project.rules.is_file():
+        return [], []
+    text = COMMENT_RE.sub("", project.rules.read_text(encoding="utf-8"))
+    found: list[Runbook] = []
+    problems: list[str] = []
+    for line in section(text, "Runbooks").splitlines():
+        if not line.strip().startswith("- "):
+            continue
+        match = RUNBOOK_RE.match(line.strip())
+        if match is None:
+            problems.append(f"not in the shape `name`: `command` — approved by <who>, release "
+                            f"manager, YYYY-MM-DD: {line.strip()}")
+            continue
+        try:
+            date.fromisoformat(match["when"])
+        except ValueError:
+            problems.append(f"date '{match['when']}' is not a real date: {line.strip()}")
+            continue
+        found.append(Runbook(match["name"].strip(), match["command"].strip(), match["who"].strip(),
+                             match["when"]))
+    return found, problems
 
 
 def protected_patterns(project: Project) -> list[str]:
