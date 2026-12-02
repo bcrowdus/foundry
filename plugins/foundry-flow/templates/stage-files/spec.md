@@ -1,8 +1,12 @@
 # Spec — [feature name]
 
-<!-- Written by Design (stage 02). Read by the technical lead with the plan, at tiers M and L, so at
-those tiers it starts with a "## Summary" for them (rule 11): what will be built, the tier and risk
-with why, each choice made, and anything they must fetch or decide. -->
+<!-- Written by Design (stage 02). Read by the technical lead with the plan, at tiers M and L. -->
+
+## Summary
+
+<!-- Tiers M and L only; at tier S, delete this section. Written for the technical lead (rule 11):
+what will be built, the tier and risk with why, each choice made, and anything they must fetch or
+decide. -->
 
 ## Story
 
