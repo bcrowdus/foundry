@@ -870,7 +870,10 @@ every run: `reviews/05-round-1.md`.)
 
 **After round 1's four notes** (`ce0c221`, `9bcb360`, `02cf44a`, `b06d8d2`), 2026-12-01. Notes 2
 to 4 changed templates, a stage contract and the plan, and no eval reads them, so the eval was run
-only for note 1's case, with the test folders kept.
+only for note 1's case, with the test folders kept. (Corrected 2026-12-01, after round 2: this
+first showed a rerun run with `--json`, which prints no table, and gave its result as one line in
+the builder's words, "runs 1, 1, 1 … all pass in each". That run is replaced by the one pasted
+below, run again without `--json`.)
 
 ```
 $ python3 scripts/validate_repo.py; echo rc=$?
@@ -886,10 +889,40 @@ plugins/foundry-python rc=0
 plugins/foundry-sdlc rc=0
 
 $ claude plugin eval ./foundry-flow --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3 --keep-temp --case 'capture-intent-marks-fetch'; echo rc=$?
-capture-intent-marks-fetch: runs 1, 1, 1 (fetch-names-stage, five-headings, marks-to-fetch all pass in each)
+Note: --scaffold runs each case's scaffold_script as you. Only use it on case files you (or your org) authored.
+Plugin under test: "foundry-flow" version "0.1.0" at "/private/tmp/claude-501/-Users-bcrowdus-source-repos-foundry/899a6433-cca4-4e00-8798-c30ed5e4c2cf/scratchpad/eval05/foundry-flow"
+Concurrency: up to 3 runs in flight (all children share your rate limit; progress lines interleave, results keep case order)
+  scaffold: /private/tmp/claude-501/-Users-bcrowdus-source-repos-foundry/899a6433-cca4-4e00-8798-c30ed5e4c2cf/scratchpad/eval05/foundry-flow/evals/capture-intent-marks-fetch/scaffold.sh
+  scaffold: /private/tmp/claude-501/-Users-bcrowdus-source-repos-foundry/899a6433-cca4-4e00-8798-c30ed5e4c2cf/scratchpad/eval05/foundry-flow/evals/capture-intent-marks-fetch/scaffold.sh
+  scaffold: /private/tmp/claude-501/-Users-bcrowdus-source-repos-foundry/899a6433-cca4-4e00-8798-c30ed5e4c2cf/scratchpad/eval05/foundry-flow/evals/capture-intent-marks-fetch/scaffold.sh
+  kept temp: /private/tmp/e-HgI2Iy
+⚠ kept /private/tmp/e-HgI2Iy: home/ and tmp/ in it were written by the plugin under test and are sealed in /private/tmp/e-HgI2Iy/sealed (mode 000; the kept directory is read-only) — open them with `chmod 700 /private/tmp/e-HgI2Iy /private/tmp/e-HgI2Iy/sealed` to inspect, and do not run git (or anything that loads configuration from its working directory) anywhere inside the kept directory
+  capture-intent-marks-fetch run 1/3: score 1.00  $0.28
+    ✓ fetch-names-stage (weight 1): matched ## Open questions.*[Tt]o fetch(?:(?!\n\s*\n|\n- ).)*(?:Design|Build|Test|Deploy)
+    ✓ five-headings (weight 1): matched ## Problem.*## Proposed outcome.*## Affected users and systems.*## Constraints.*## Open questions
+    ✓ marks-to-fetch (weight 1): matched ## Open questions.*[Tt]o fetch.*Dana
+  kept temp: /private/tmp/e-6MZRSO
+⚠ kept /private/tmp/e-6MZRSO: home/ and tmp/ in it were written by the plugin under test and are sealed in /private/tmp/e-6MZRSO/sealed (mode 000; the kept directory is read-only) — open them with `chmod 700 /private/tmp/e-6MZRSO /private/tmp/e-6MZRSO/sealed` to inspect, and do not run git (or anything that loads configuration from its working directory) anywhere inside the kept directory
+  capture-intent-marks-fetch run 3/3: score 1.00  $0.29
+    ✓ fetch-names-stage (weight 1): matched ## Open questions.*[Tt]o fetch(?:(?!\n\s*\n|\n- ).)*(?:Design|Build|Test|Deploy)
+    ✓ five-headings (weight 1): matched ## Problem.*## Proposed outcome.*## Affected users and systems.*## Constraints.*## Open questions
+    ✓ marks-to-fetch (weight 1): matched ## Open questions.*[Tt]o fetch.*Dana
+  kept temp: /private/tmp/e-14HncP
+⚠ kept /private/tmp/e-14HncP: home/ and tmp/ in it were written by the plugin under test and are sealed in /private/tmp/e-14HncP/sealed (mode 000; the kept directory is read-only) — open them with `chmod 700 /private/tmp/e-14HncP /private/tmp/e-14HncP/sealed` to inspect, and do not run git (or anything that loads configuration from its working directory) anywhere inside the kept directory
+  capture-intent-marks-fetch run 2/3: score 1.00  $0.31
+    ✓ fetch-names-stage (weight 1): matched ## Open questions.*[Tt]o fetch(?:(?!\n\s*\n|\n- ).)*(?:Design|Build|Test|Deploy)
+    ✓ five-headings (weight 1): matched ## Problem.*## Proposed outcome.*## Affected users and systems.*## Constraints.*## Open questions
+    ✓ marks-to-fetch (weight 1): matched ## Open questions.*[Tt]o fetch.*Dana
+✓ capture-intent-marks-fetch  score 1.00  (3 runs)  $0.88
+
+CASE                        SCORE PASS% RUNS COST    NOTES
+capture-intent-marks-fetch  1.00  100%  3    $0.88   
+
+1 case(s) · 45s · $0.88
+Report: /private/tmp/claude-501/-Users-bcrowdus-source-repos-foundry/899a6433-cca4-4e00-8798-c30ed5e4c2cf/scratchpad/eval05/foundry-flow/evals/results/2026-12-02T02-33-53-663Z/report.html
 rc=0
 ```
 
-The failure did not happen again, so its cause is not shown. `BASELINE.md` row 7 now holds the
+The failure did not happen again in either rerun, so its cause is not shown. `BASELINE.md` row 7 now holds the
 review's 1, 0, 1 and 0.67, with a note.
 

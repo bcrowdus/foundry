@@ -62,10 +62,10 @@ the average of its runs.
   edited it failed them; the case scored 0.92 and 0.83 in two of stage 04's runs. `run-folder` now
   reads the files the run left, and `keeps-request` also accepts an `Edit` or a shell command
   (Brinn, 2026-11-15; `docs/flow-run/RUN.md`, *Stage 04 question*).
-- **`capture-intent-marks-fetch` fails about one run in nine, cause not yet shown.** Stage 05
+- **`capture-intent-marks-fetch` failed one run in 12, cause not yet shown.** Stage 05
   ran it three times: 1, 1, 1 for the builder; 1, 0, 1 in the review, where the failing run left no
-  `intent.md` at the run folder's path; 1, 1, 1 in a rerun with the test folders kept. The failing
-  run's folder was not kept, so whether it wrote elsewhere or stopped to ask is not known. Its row
+  `intent.md` at the run folder's path; 1, 1, 1 in each of two reruns with the test folders kept (one
+  in 12 runs failed). The failing run's folder was not kept, so whether it wrote elsewhere or stopped to ask is not known. Its row
   holds the lowest of the three, 0.67, so this case alone does not fail a later stage's gate; a
   second failing run should be kept with `--keep-temp` and read before the case or the procedure is
   changed (2026-12-01, `docs/flow-run/reviews/05-round-1.md`, first note).
