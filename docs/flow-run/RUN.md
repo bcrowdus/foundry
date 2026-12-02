@@ -390,6 +390,50 @@ The round 1 review (`reviews/06-round-1.md`) passed with two questions for Brinn
 Answers (Brinn, 2026-12-02): both A. `lock_tests.py`, `plan-build.md` and `init-feature-run.md`
 changed; the stage 06 contract carries the dated correction.
 
+### Stage 07 decisions and questions, 2026-12-02
+
+- **The `simplifier` and `researcher` helper agents are not built** (the stage contract's step 5,
+  Brinn's call). Claude Code already ships both jobs (its `/simplify` skill and its `Explore`
+  agent), neither belongs to Review and Release, and the stage is already large. Revisit after the
+  run. (Brinn, 2026-12-02, on the builder's recommendation.)
+
+Four choices the plan and the stage contract do not make, asked before anything was written.
+
+- **How a project names a production step.** The contract says the project names it in
+  `FLOW-RULES.md` and the hook ships with no default. The playbook's gate matches a shell command
+  (p.41), and its CI/CD play exposes deployment as tools an agent calls (p.45, step 4), which a
+  hook on shell commands never sees. Options: (A) a `## Production steps` section in
+  `FLOW-RULES.md`, one pattern in backticks per line, laid out like `## Protected paths`: a pattern
+  is matched against a shell command the agent runs, and a pattern starting `tool:` against the
+  name of a tool it calls; (B) shell command patterns only. Recommended: A.
+- **When the release manager approves, and what the gate reads.** A production step names no run,
+  and the contract's order (merge, then release notes, then the production approval) leaves the
+  production row and Deploy's Done date to be written after the merge, on the default branch.
+  Options: (A) both approvals are written on the feature branch before the merge: the technical
+  lead approves the merge, the `releaser` writes the release notes, the release manager approves
+  production and the product owner answers each product-judgement criterion, then the `releaser`
+  merges; the merge carries the whole record, nothing is written afterwards, and the gate allows a
+  production step only when at least one run has a merge row and every run with a merge row also
+  has a production row, so nothing merged without authorization can go out; (B) keep the
+  contract's order: after the merge the `releaser` commits `RUN.md` alone straight to the default
+  branch, and the gate checks each run merged and not yet Done, which needs a default branch that
+  takes a direct commit. Recommended: A. The Deploy contract and `docs/stages/05-deploy.md` then
+  carry a dated correction of the order.
+- **Where `production-gate` runs.** A deploy is not a commit, so a git hook has nothing to check.
+  Recommended: as a Claude Code hook before a shell command or a tool call, and as
+  `guardrails.py production`, which the project's own deploy job runs as its first step, so a
+  person or a pipeline releasing outside Claude Code meets the same gate. `install_guardrails.py`
+  copies it with the others. No git hook.
+- **Whether the `reviewer` posts its findings on the pull request.** The plan says it writes
+  "`review.md` and the pull-request findings". Posting is outward-facing. Options: (A) it posts one
+  comment holding `review.md`'s findings where the project can reach its code host, and says so
+  where it cannot; (B) `review.md` only, and the person posts. Recommended: A.
+
+Answers (Brinn, 2026-12-02): all four as recommended. Production steps are command and `tool:`
+patterns under `## Production steps` (A); both approvals are written before the merge, and the gate
+reads every run with a merge row (A); `production-gate` runs as a Claude Code hook and as
+`guardrails.py production`, with no git hook; the `reviewer` posts one comment (A).
+
 ## Found along the way
 
 Things outside a stage's job, for Brinn to decide on.
