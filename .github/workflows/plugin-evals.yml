@@ -27,7 +27,9 @@ on:
         required: true
         default: "20"
       threshold:
-        description: Fail when any case scores below this (BASELINE.md holds the expected scores)
+        description: >-
+          Fail when any case scores below this. At 1.0 the job fails whenever a case BASELINE.md
+          records as flaky scores its baseline row, so read a red job against BASELINE.md
         required: true
         default: "1.0"
 

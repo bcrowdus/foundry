@@ -121,12 +121,12 @@ folder and its declaration is installed without the person's yes.
       - copy the template's `README.md` and its example case folder into an `evals/` folder at the
         project root, unless `evals/` is already there: then report it and change nothing;
       - add `evals/results/` to the project's `.gitignore`;
-      - run `install_guardrails.py . copy` if step 5 did not, so `feature-run/tools/run_evals.py`
-        is there;
+      - run `install_guardrails.py . copy` if the guardrails item above did not, so
+        `feature-run/tools/run_evals.py` is there;
       - copy the CI template to `.github/workflows/evals.yml` where the project uses GitHub
         Actions and has no file of that name. It is a workflow of its own and changes none already
-        there, unlike step 5's lines, which go into the project's existing pipeline. Otherwise give
-        the person its run line,
+        there, unlike the guardrails item's lines, which go into the project's existing pipeline.
+        Otherwise give the person its run line,
         `python3 feature-run/tools/run_evals.py . --pass-rate 0.9`, for their own pipeline.
 
       Leave the example's `[...]` for the person: its task and checks come from their own work.
