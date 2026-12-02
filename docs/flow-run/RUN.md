@@ -319,6 +319,21 @@ Answers (Brinn, 2026-11-15):
   project, moves into stage 10, before its pull request. Both contracts carry a dated note. reo's
   `main` was never changed; its branch `feature/list-procedures` holds only the proof's commits and
   is Brinn's to delete.
+- **The four faults, fixed one commit each** (2026-12-01):
+  1. `7a8e034` — the first run's Verify commits the workspace's set-up (Brinn's call, 2026-11-17).
+  2. `94d3d3a` — `start-feature`, given an epic, lists its sub-items and asks which one the run
+     covers. New eval case `start-feature-asks-on-epic`.
+  3. `9b2a25d` — an input only a person can get is marked "to fetch", with who fetches it and the
+     first stage that needs it; Verify stops only when the claim itself cannot be checked. New eval
+     case `capture-intent-marks-fetch`.
+  4. `a7f3a66` — the spec carries a cold-checked `## Summary` at tiers M and L (found in Design's
+     review, 2026-12-01).
+- **Question for Brinn: two fixes have no eval case yet.** The contract asks for an eval case with
+  each fix. Fixes 1 and 4 change the Verify and Design contracts, and neither stage has a skill to
+  run a case against until stage 06 builds `verify-request` and `design-spec`. Recommended: stage 06
+  adds both cases with those skills: a Verify run on a workspace whose set-up is uncommitted, and a
+  tier M spec that must start with `## Summary`.
+  **Answer (Brinn, 2026-12-01): agreed.** Stage 06's contract, step 6, now lists both cases.
 
 ## Found along the way
 

@@ -45,7 +45,10 @@ One job: phase 2 of the build order — `design-spec` with `designer`, `verify-c
 5. **`init-feature-run`** offers the two new hooks; `PROCEDURES.md` lists the three new procedures.
 6. **Evals**: `designer` keeps every criterion with its verification and classifies a planted
    High-risk change as High-risk; `verifier` writes `evidence.md`, edits no file under the source
-   folder, and routes a product-judgement criterion. Update `evals/BASELINE.md`.
+   folder, and routes a product-judgement criterion. Also two cases stage 05's fixes left without
+   one (added 2026-12-01, Brinn; `RUN.md`, *Stage 05 closed early*): `request-verifier`, on a
+   workspace whose set-up is uncommitted, commits the set-up by path in its own commit; and
+   `designer`, on a tier M run, starts `spec.md` with `## Summary`. Update `evals/BASELINE.md`.
 
 ## Outputs
 
