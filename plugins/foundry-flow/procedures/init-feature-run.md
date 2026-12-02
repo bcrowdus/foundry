@@ -71,7 +71,14 @@ folder and its declaration is installed without the person's yes.
         password written as a value or in a URL.
       - `stage-gate` refuses a write into a run's stage folder before the stage before it is done
         and, where the tier keeps one, approved (rule 2).
-   4. **The git `pre-commit` hook and the CI step**, once `no-secrets` or `stage-gate` is on. These
+      - `lock-tests` asks the person before an agent edits a run's test once it is committed, so a
+        build cannot change its own test to pass. The test is the one `plan.md`'s *Proof* table
+        names. It asks; it never refuses.
+      - `plan-sync` warns the agent after it edits a file that no run being built lists in its
+        `plan.md`, so the plan stays in step with the change. It warns; it never refuses.
+   4. **The git `pre-commit` hook and the CI step**, once `no-secrets` or `stage-gate` is on. The
+      other four guardrails run only under Claude Code: they guard an agent's edit as it happens,
+      and a git hook can neither ask nor warn an agent (Brinn, 2026-11-15 and 2026-12-01). These
       run the two outside Claude Code: at each commit, and on each change CI builds. Git and CI
       cannot reach the framework's install folder, so the scripts are copied into the project. On
       the person's yes, from the project root:

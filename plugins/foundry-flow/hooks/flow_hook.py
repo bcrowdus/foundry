@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Claude Code's entry point for foundry-flow's four guardrails, in `tools/`.
+"""Claude Code's entry point for foundry-flow's six guardrails, in `tools/`.
 
-Usage, from `hooks.json`: python3 flow_hook.py <protect-paths | no-secrets | stage-gate | lint-after-edit>
+Usage, from `hooks.json`: python3 flow_hook.py <protect-paths | no-secrets | stage-gate |
+lock-tests | lint-after-edit | plan-sync>
 
 Reads the hook input from stdin and finds the project from `CLAUDE_PROJECT_DIR` or the input's
 `cwd`. Before an Edit, Write, MultiEdit or NotebookEdit, the first three refuse the edit with the
-guardrail's reason, which the agent sees. After one, `lint-after-edit` hands the agent what the
-formatter or linter printed when either failed. Each does nothing in a project whose `CLAUDE.md`
-does not name it on the `## Feature Flow` block's `- **Hooks:**` line.
+guardrail's reason, which the agent sees, and `lock-tests` asks the person first. After one,
+`lint-after-edit` hands the agent what the formatter or linter printed when either failed, and
+`plan-sync` warns it of a file the plan does not list. Each does nothing in a project whose
+`CLAUDE.md` does not name it on the `## Feature Flow` block's `- **Hooks:**` line.
 
 A write made through Bash, such as a redirect, is not seen here; the git `pre-commit` hook and the
 CI step catch a credential or an early stage file at the commit.
@@ -59,12 +61,22 @@ def decide(guardrail: str, event: dict) -> dict | None:
     if project is None or guardrail not in project.hooks:
         return None
     path = Path(target) if Path(target).is_absolute() else root / target
-    if guardrail == "lint-after-edit":
-        from lint_after_edit import report
+    if guardrail in ("lint-after-edit", "plan-sync"):
+        if guardrail == "lint-after-edit":
+            from lint_after_edit import report as found_by
+        else:
+            from plan_sync import warning as found_by
 
-        found = report(project, path)
+        found = found_by(project, path)
         return found and {"hookSpecificOutput": {"hookEventName": "PostToolUse",
                                                  "additionalContext": found}}
+    if guardrail == "lock-tests":
+        from lock_tests import question
+
+        asked = question(project, path)
+        return asked and {"hookSpecificOutput": {"hookEventName": "PreToolUse",
+                                                 "permissionDecision": "ask",
+                                                 "permissionDecisionReason": asked}}
     if guardrail == "protect-paths":
         from protect_paths import refusal
 

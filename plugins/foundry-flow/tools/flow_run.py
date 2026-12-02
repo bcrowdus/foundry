@@ -5,6 +5,9 @@ Not run on its own. `run_status.py` and the guardrails import it, so the status 
 `stage-gate` hook read approvals through the one function, `read_approvals`, and cannot disagree
 about whether a stage is approved.
 
+`lock_tests.py` and `plan_sync.py` find the runs still being built, and what their `plan.md` lists,
+through `building_runs`.
+
 The project's settings come from its `CLAUDE.md`: the `## Feature Flow` block names the workspace,
 the project's rules file and the hooks turned on; the `## Verifying your work` section names the
 formatter and the linter. The protected paths are listed in the project's `FLOW-RULES.md`, under
@@ -42,7 +45,7 @@ TIER_KEEPS: dict[str, tuple[str, ...]] = {
 }
 
 # The names a project's `- **Hooks:**` line may hold.
-HOOKS = ("protect-paths", "lint-after-edit", "no-secrets", "stage-gate")
+HOOKS = ("protect-paths", "lint-after-edit", "no-secrets", "stage-gate", "lock-tests", "plan-sync")
 
 RECORDED_AS = ("merge:", "review closed:", "message:")
 COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
@@ -204,6 +207,53 @@ def protected_patterns(project: Project) -> list[str]:
         return []
     text = COMMENT_RE.sub("", project.rules.read_text(encoding="utf-8"))
     return BACKTICK_RE.findall(section(text, "Protected paths"))
+
+
+@dataclass(frozen=True)
+class Build:
+    """A run whose `plan.md` exists and whose Deploy is not done: its change is still being made."""
+
+    name: str
+    plan: Path
+    files: tuple[str, ...]
+    tests: tuple[str, ...]
+
+
+def _paths(cells: list[str]) -> list[str]:
+    """Each path in backticks in the cells, or a cell's whole text when it has none.
+
+    A test named as `test/x.py::test_name` is the file `test/x.py`.
+    """
+    found: list[str] = []
+    for cell in cells:
+        names = BACKTICK_RE.findall(cell) or [cell]
+        found += [name.split("::", 1)[0].strip().removeprefix("./") for name in names]
+    return [name for name in found if name and not name.startswith("[")]
+
+
+def building_runs(project: Project) -> list[Build]:
+    """Each run being built, with the files its plan lists and the tests its *Proof* table names.
+
+    *Files that change* lists files in its second column, *Proof* names each test in its third,
+    as `templates/stage-files/plan.md` lays them out. A run stays here until its Deploy row has a
+    Done date, so a round sent back from Test is still covered.
+    """
+    runs = project.workspace / "runs"
+    if not runs.is_dir():
+        return []
+    found: list[Build] = []
+    for run in sorted(path for path in runs.iterdir() if path.is_dir()):
+        plan = run / "03_build" / "plan.md"
+        text = read_run(run)
+        if text is None or not plan.is_file() or stage_done(text, "05_deploy"):
+            continue
+        plan_text = COMMENT_RE.sub("", plan.read_text(encoding="utf-8"))
+        files = _paths([cells[1] for cells in table_rows(section(plan_text, "Files that change"))
+                        if len(cells) > 1])
+        tests = _paths([cells[2] for cells in table_rows(section(plan_text, "Proof"))
+                        if len(cells) > 2])
+        found.append(Build(run.name, plan, tuple(files), tuple(tests)))
+    return found
 
 
 def matches(rel: str, pattern: str) -> bool:

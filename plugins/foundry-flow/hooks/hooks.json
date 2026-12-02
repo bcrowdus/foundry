@@ -16,6 +16,10 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/flow_hook.py\" stage-gate"
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/flow_hook.py\" lock-tests"
           }
         ]
       }
@@ -27,6 +31,10 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/flow_hook.py\" lint-after-edit"
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/flow_hook.py\" plan-sync"
           }
         ]
       }
