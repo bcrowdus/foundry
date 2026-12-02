@@ -32,7 +32,7 @@ from flow_run import Project, read_project, relative
 
 TOOLS = Path(__file__).resolve().parent
 PLUGIN_ROOT = TOOLS.parent
-COPIED = ("flow_run.py", "no_secrets.py", "stage_gate.py", "guardrails.py")
+COPIED = ("flow_run.py", "no_secrets.py", "stage_gate.py", "production_gate.py", "guardrails.py")
 MARKER = "# foundry-flow guardrails: written by install_guardrails.py"
 
 PRE_COMMIT = f'''#!/usr/bin/env python3
@@ -79,7 +79,7 @@ def status(project: Project) -> int:
             state = "current"
         else:
             state = "behind or changed by hand: differs from the plugin's copy"
-        print(f"  {name:<16} {state}")
+        print(f"  {name:<18} {state}")
     folder = hooks_folder(project.root)
     hook = folder / "pre-commit" if folder else None
     if hook is None:

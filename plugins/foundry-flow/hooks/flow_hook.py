@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Claude Code's entry point for foundry-flow's six guardrails, in `tools/`.
+"""Claude Code's entry point for foundry-flow's seven guardrails, in `tools/`.
 
 Usage, from `hooks.json`: python3 flow_hook.py <protect-paths | no-secrets | stage-gate |
-lock-tests | lint-after-edit | plan-sync>
+lock-tests | lint-after-edit | plan-sync | production-gate>
 
 Reads the hook input from stdin and finds the project from `CLAUDE_PROJECT_DIR` or the input's
 `cwd`. Before an Edit, Write, MultiEdit or NotebookEdit, the first three refuse the edit with the
 guardrail's reason, which the agent sees, and `lock-tests` asks the person first. After one,
 `lint-after-edit` hands the agent what the formatter or linter printed when either failed, and
-`plan-sync` warns it of a file the plan does not list. Each does nothing in a project whose
-`CLAUDE.md` does not name it on the `## Feature Flow` block's `- **Hooks:**` line.
+`plan-sync` warns it of a file the plan does not list. Before a Bash command or an MCP tool call,
+`production-gate` refuses a step the project names as reaching production until the release is
+authorized. Each does nothing in a project whose `CLAUDE.md` does not name it on the
+`## Feature Flow` block's `- **Hooks:**` line.
 
 A write made through Bash, such as a redirect, is not seen here; the git `pre-commit` hook and the
 CI step catch a credential or an early stage file at the commit.
@@ -51,12 +53,25 @@ def decide(guardrail: str, event: dict) -> dict | None:
 
     tool = event.get("tool_name")
     tool_input = event.get("tool_input") or {}
-    if tool not in EDIT_TOOLS or not isinstance(tool_input, dict):
+    if not isinstance(tool, str) or not isinstance(tool_input, dict):
+        return None
+    root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or event.get("cwd") or Path.cwd())
+    if guardrail == "production-gate":
+        from production_gate import refusal as gate
+
+        project = read_project(root)
+        if project is None:
+            return None
+        command = tool_input.get("command") if tool == "Bash" else None
+        reason = gate(project, command=command if isinstance(command, str) else None, tool=tool)
+        return reason and {"hookSpecificOutput": {"hookEventName": "PreToolUse",
+                                                  "permissionDecision": "deny",
+                                                  "permissionDecisionReason": reason}}
+    if tool not in EDIT_TOOLS:
         return None
     target = tool_input.get("file_path") or tool_input.get("notebook_path")
     if not target:
         return None
-    root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or event.get("cwd") or Path.cwd())
     project = read_project(root)
     if project is None or guardrail not in project.hooks:
         return None

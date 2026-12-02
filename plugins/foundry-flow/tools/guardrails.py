@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
-"""The git and CI entry point for the `no-secrets` and `stage-gate` guardrails.
+"""The git and CI entry point for the `no-secrets`, `stage-gate` and `production-gate` guardrails.
 
 Usage, from the project root:
 
   python3 guardrails.py pre-commit    the change staged for the next commit
   python3 guardrails.py ci <base>     every change from <base> to HEAD, such as origin/main
+  python3 guardrails.py production    is a release to production authorized now?
 
-Runs `no-secrets` on the lines the change adds, and `stage-gate` on each file it adds or changes,
-for the hooks the project names on its `## Feature Flow` block's `- **Hooks:**` line.
+The first two run `no-secrets` on the lines the change adds, and `stage-gate` on each file it adds
+or changes, for the hooks the project names on its `## Feature Flow` block's `- **Hooks:**` line.
+`production` runs `production-gate`'s check of the record, as the first step of the project's own
+deploy job, whatever the `- **Hooks:**` line says (Brinn, 2026-12-02): every run with the technical
+lead's merge row must also have the release manager's production row.
 `protect-paths` and `lint-after-edit` run only as Claude Code hooks (Brinn, 2026-11-15). `stage-gate`
 reads each run's `RUN.md` as it is on disk.
 
-`init-feature-run` copies this script, with `flow_run.py`, `no_secrets.py` and `stage_gate.py`, into
-the project's `feature-run/tools/` and writes a git `pre-commit` hook that calls it, since neither
-git nor a CI machine can reach the plugin's install folder. A CI step runs the `ci` form.
+`init-feature-run` copies this script, with `flow_run.py`, `no_secrets.py`, `stage_gate.py` and
+`production_gate.py`, into the project's `feature-run/tools/` and writes a git `pre-commit` hook that calls it, since neither
+git nor a CI machine can reach the plugin's install folder. A CI step runs the `ci` form; a deploy
+job runs the `production` form.
 
 Prints each refusal and exits 1 when any guardrail refuses; exits 0 when none does, and also when the
 project has no `## Feature Flow` block; exits 2 when git cannot be run. Standard library only.
@@ -26,6 +31,7 @@ from pathlib import Path
 
 from flow_run import read_project
 import no_secrets
+import production_gate
 import stage_gate
 
 
@@ -66,16 +72,32 @@ def changes(root: Path, diff_args: list[str]) -> dict[str, tuple[str, str]]:
     return found
 
 
+def production(root: Path) -> int:
+    """Print why a release is not authorized and return 1, or return 0 when it is."""
+    project = read_project(root)
+    if project is None:
+        return 0
+    reasons = production_gate.unauthorized(project)
+    for reason in reasons:
+        print(f"{production_gate.NAME}: {reason}.")
+    return 1 if reasons else 0
+
+
 def main(argv: list[str]) -> int:
     if len(argv) == 2 and argv[1] == "pre-commit":
         diff_args = ["--cached"]
     elif len(argv) == 3 and argv[1] == "ci":
         diff_args = [f"{argv[2]}...HEAD"]
+    elif len(argv) == 2 and argv[1] == "production":
+        diff_args = []
     else:
-        print("usage: guardrails.py pre-commit | guardrails.py ci <base>", file=sys.stderr)
+        print("usage: guardrails.py pre-commit | guardrails.py ci <base> | guardrails.py production",
+              file=sys.stderr)
         return 2
     try:
         root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").strip())
+        if not diff_args:
+            return production(root)
         changed = changes(root, diff_args)
     except (OSError, subprocess.CalledProcessError) as error:
         print(f"guardrails: git could not be run: {error}", file=sys.stderr)

@@ -10,8 +10,8 @@ through `building_runs`.
 
 The project's settings come from its `CLAUDE.md`: the `## Feature Flow` block names the workspace,
 the project's rules file and the hooks turned on; the `## Verifying your work` section names the
-formatter and the linter. The protected paths are listed in the project's `FLOW-RULES.md`, under
-`## Protected paths`. Standard library only.
+formatter and the linter. The protected paths and the production steps are listed in the project's
+`FLOW-RULES.md`, under `## Protected paths` and `## Production steps`. Standard library only.
 """
 from __future__ import annotations
 
@@ -45,7 +45,8 @@ TIER_KEEPS: dict[str, tuple[str, ...]] = {
 }
 
 # The names a project's `- **Hooks:**` line may hold.
-HOOKS = ("protect-paths", "lint-after-edit", "no-secrets", "stage-gate", "lock-tests", "plan-sync")
+HOOKS = ("protect-paths", "lint-after-edit", "no-secrets", "stage-gate", "lock-tests", "plan-sync",
+         "production-gate")
 
 RECORDED_AS = ("merge:", "review closed:", "message:")
 COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
@@ -201,12 +202,17 @@ def relative(project: Project, path: str | Path) -> str | None:
         return None
 
 
-def protected_patterns(project: Project) -> list[str]:
-    """Each pattern in backticks under `## Protected paths` in the project's `FLOW-RULES.md`."""
+def rules_patterns(project: Project, heading: str) -> list[str]:
+    """Each pattern in backticks under one `## ` heading of the project's `FLOW-RULES.md`."""
     if project.rules is None or not project.rules.is_file():
         return []
     text = COMMENT_RE.sub("", project.rules.read_text(encoding="utf-8"))
-    return BACKTICK_RE.findall(section(text, "Protected paths"))
+    return BACKTICK_RE.findall(section(text, heading))
+
+
+def protected_patterns(project: Project) -> list[str]:
+    """Each pattern in backticks under `## Protected paths` in the project's `FLOW-RULES.md`."""
+    return rules_patterns(project, "Protected paths")
 
 
 @dataclass(frozen=True)
