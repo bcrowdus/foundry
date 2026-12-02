@@ -1,6 +1,8 @@
 # proof — stage 05's plan for carrying one reo change through foundry-flow
 
 **Status:** written 2026-11-15; approved by Brinn on 2026-11-15, with the three answers below.
+**Closed 2026-12-01, after Design** (`RUN.md`, *Stage 05 closed early*). The full proof moved to
+stage 10, in a test project.
 
 ## Summary
 
@@ -168,3 +170,25 @@ and make Brinn's Mac match" of the epic "Single Python CLI for the tooling". Hoo
    - Not a fault: reo's `FLOW-RULES.md` names Brinn as all three roles, his choice at set-up for a
      test (`RUN.md`, *Stage 05 decisions*, 2026-11-17). So "the product owner read it" in the
      stage 01 row means Brinn.
+
+**02 Design, by hand, 2026-11-17.** Commit `395d0c9` in reo. Gate passed. Reviewed 2026-12-01.
+1. Asked: nothing; both choices were decided by the choice rubric over its bar.
+2. Wrote: `02_design/spec.md` with four objective criteria, Risk Normal, tier L (rubric row 3:
+   `requirements.txt` counted as deploy configuration; row 5 also seemed to fit, and the higher
+   tier won, as the rubric says); a section *Input Brinn fetches before Build* naming the two files
+   from Vicki's laptop, who fetches them and where they go.
+3. Stopped: no.
+4. Hooks: none reported.
+5. Wrong:
+   - **The spec template has no `## Summary`, though rule 11 needs one.** At tiers M and L the
+     technical lead reads the spec at the plan approval, so rule 11 wants a summary written for him
+     and cold-checked. The agent added one from rule 11 and marked it not yet checked. Neither the
+     Design contract nor `templates/stage-files/spec.md` mentions it; `design-spec`, built in stage
+     06, would follow the template. Fixed in this stage, in the template.
+   - The section naming the input to fetch is the shape the Verify and Plan fault needed: the
+     input, who fetches it, where it goes, and the stage that needs it.
+
+**Why the proof stopped.** Brinn, 2026-12-01: Vicki's `pip freeze` was a bad source for the pins.
+The intent, the spec, its criteria and its tier all rest on it, so Build could not start as
+designed. Rather than send the run back to Plan, Brinn closed stage 05 on what was found and moved
+the full proof to stage 10, in a test project.

@@ -308,6 +308,18 @@ Answers (Brinn, 2026-11-15):
   this run covers that one sub-item and keeps the epic as its tracker link. It replaces the
   throwaway skill in `proof.md`, which carries a dated correction.
 
+### Stage 05 closed early, 2026-12-01
+
+- **Stage 05 closes with what the proof found, without the reo merge.** (Brinn, on the builder's
+  recommendation) The pin run stopped after Design: Vicki's `pip freeze`, which its intent, spec
+  and tier all rest on, turned out to be a bad source. Brinn wants foundry-flow built in full and
+  then proven in a test project, so no real project is affected. Stage 05's gate said "The reo pull
+  request is merged"; that line is dropped, and the rest of the gate stands. The four faults the
+  proof found are fixed in this stage. A full proof, every stage run with its own skill in a test
+  project, moves into stage 10, before its pull request. Both contracts carry a dated note. reo's
+  `main` was never changed; its branch `feature/list-procedures` holds only the proof's commits and
+  is Brinn's to delete.
+
 ## Found along the way
 
 Things outside a stage's job, for Brinn to decide on.

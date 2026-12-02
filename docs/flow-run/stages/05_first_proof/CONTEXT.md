@@ -41,8 +41,11 @@ for target in . plugins/*; do claude plugin validate "$target" --strict; echo "$
 claude plugin eval plugins/foundry-flow --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3; echo rc=$?
 ```
 
-Validation exits 0; every eval case, old and new, passes in at least two runs of three. The reo
-pull request is merged.
+Validation exits 0; every eval case, old and new, passes in at least two runs of three.
+
+(Changed 2026-12-01, Brinn: the gate also said "The reo pull request is merged." The proof stopped
+after Design and the stage closed on what it found; the full proof moved to stage 10. See `RUN.md`,
+*Stage 05 closed early*.)
 
 ## Human check
 

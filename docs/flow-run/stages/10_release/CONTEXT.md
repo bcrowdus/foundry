@@ -11,7 +11,8 @@ pull request.
 - Each plugin's `README.md` and `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and
   `manifest.json`
 
-**Do not change** any procedure, rule or skill. A fault found here goes to *Found along the way*.
+**Do not change** any procedure, rule or skill, except to fix a fault step 4's proof finds. Any
+other fault found here goes to *Found along the way*.
 
 ## Process
 
@@ -26,9 +27,15 @@ pull request.
 3. **After-run evals.** Run every plugin's suite once more; add an *After foundry-flow* section to
    each `BASELINE.md`. Only `shared/PRECEDENCE.md` changed in the other four, so their scores should
    not move.
-4. **Pull request.** The run's only one (`RUN.md` *Decisions*). After Brinn's yes, push and open it
+4. **The full proof** (added 2026-12-01, Brinn; `RUN.md`, *Stage 05 closed early*). In a test
+   project, not a real one, carry one small change through every stage of the flow, each with its
+   own skill, from `start-feature` to a merged pull request in that project, and record it in
+   `docs/flow-run/proof.md` the way stage 05 did. Also run the hooks on Windows (`RUN.md`, *Stage
+   04 review*). A fault either finds is fixed under *On stop* below, which allows the procedure
+   change *Do not change* otherwise forbids.
+5. **Pull request.** The run's only one (`RUN.md` *Decisions*). After Brinn's yes, push and open it
    against `main`. Its body lists each stage, its commits, its review verdicts and Brinn's approval dates, from `RUN.md`.
-5. **After the merge**, `docs/releasing.md` steps 3 and 4: tag each released plugin, update the
+6. **After the merge**, `docs/releasing.md` steps 3 and 4: tag each released plugin, update the
    installed copies, and compare each against the working tree.
 
 ## Outputs
@@ -53,5 +60,5 @@ Brinn runs the full review on the pull request. The run ends when he merges it.
 
 ## On stop
 
-The pull request review finds a defect. Fix it on the branch in a new commit, record it in
-`RUN.md`, and ask `foundry-reviewer` to review that commit as round N of stage 10.
+The pull request review, or step 4's proof, finds a defect. Fix it on the branch in a new commit,
+record it in `RUN.md`, and ask `foundry-reviewer` to review that commit as round N of stage 10.
