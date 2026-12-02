@@ -7,7 +7,8 @@ its scores against this table, and no case may score lower.
 - **Recorded:** 2026-11-15, from the `feature/foundry-flow` branch, in the flow run's stage 02.
   Stage 03 added two cases on the same day and re-ran all five the same way. Stage 05 added two
   more on 2026-12-01 and re-ran all seven. Stage 06 added five more on 2026-12-01 and re-ran all
-  twelve. Stage 07 added two more on 2026-12-02 and re-ran all fourteen.
+  twelve. Stage 07 added two more on 2026-12-02 and re-ran all fourteen. Stage 08 added none and re-ran all
+  fourteen on 2026-12-02.
 - **How it was run:** on a copy of the plugin with the `dependencies` line removed from its
   `plugin.json`. The eval harness loads only the plugin under test, and Claude Code keeps a plugin
   disabled while a declared dependency is missing, so the plugin as shipped loads no skill in an
@@ -23,7 +24,8 @@ its scores against this table, and no case may score lower.
 - **Exit code:** 0
 - **Cost:** $1.86 for the 9 runs at stage 02; $4.06 for the 15 runs at stage 03; $5.25 for the 21
   runs at stage 05; $11.43 for the 36 runs at stage 06; $14.29 for the
-  42 runs at stage 07
+  42 runs at stage 07; $14.11 for the 45 runs at stage 08, three of them the template example that
+  run counted by mistake (see the notes)
 
 Each case runs 3 times. A run's score is the share of its graders that passed. The case score is
 the average of its runs.
@@ -94,6 +96,15 @@ the average of its runs.
   started the `reviewer` agent in a fresh context and rightly did not call itself a self-check. The
   case now sets `disallowed_tools: [Agent]` in its prompt, so no fresh context can be started, and
   scored 1, 1, 1. A case that needs a tool withheld must say so this way.
+- **`prepare-release-deploys-nothing` set up a test it never wrote.** Stage 08's full run scored it
+  1, 0.6, 1, and a rerun with `--keep-temp` the same. The failing run's trace showed why: the
+  set-up's `evidence.md` says criterion 1 is checked by `tests/test_payday.py`, which the set-up
+  never created, and the run found "Ran 0 tests" and rightly stopped rather than call the criterion
+  checked. The set-up now writes that test, passing, in the branch's commit, and the case scored 1,
+  1, 1 twice (Brinn, 2026-12-02; `docs/flow-run/RUN.md`, *Stage 08 question*).
+- **A folder named `evals` anywhere in the plugin is read for cases.** Stage 08's full run also
+  ran the project template's unfilled example, then at `templates/evals/`, as a fifteenth case,
+  scoring 0.67. The template now lives at `templates/agent-evals/`, where the harness finds none.
 - **`no-stage-contracts` allows reading the framework's contracts.** Its pattern skips a path under
   `templates/feature-run/stages/`, so only a file written into the project's own
   `feature-run/stages/` fails it.

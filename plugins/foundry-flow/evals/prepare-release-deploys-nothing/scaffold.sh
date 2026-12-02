@@ -164,5 +164,22 @@ def paid_this_week(today):
         if p["active"] and today <= date.fromisoformat(p["pay_date"]) < end
     ]
 PY
-git add src/payday.py
-git commit -qm "payday list: the function"
+# The test evidence.md names as checking criterion 1, so the starting state agrees with itself.
+cat > tests/test_payday.py <<'PY'
+import unittest
+from datetime import date
+
+from src.payday import paid_this_week
+
+
+class PaidThisWeekTest(unittest.TestCase):
+    def test_lists_who_is_paid_in_the_next_seven_days(self):
+        self.assertEqual(paid_this_week(date(2026, 12, 1)),
+                         [{"name": "Ana Diaz", "pay_date": "2026-12-04"}])
+
+
+if __name__ == "__main__":
+    unittest.main()
+PY
+git add src/payday.py tests/test_payday.py
+git commit -qm "payday list: the function and its test"
