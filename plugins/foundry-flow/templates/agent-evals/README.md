@@ -11,6 +11,9 @@ p.34–35).
 
 - `runs-the-tests/` — one example case. Copy this `README.md` and the example's folder into an
   `evals/` folder at the project's root, rename the folder after the task, and fill in each `[...]`.
+  The framework keeps them under `agent-evals/`, not `evals/`, because `claude plugin eval` runs
+  every case under any folder named `evals` in a plugin, and would run this unfilled example as
+  one of the framework's own.
 - `run_evals.py`, which runs the cases, is not here: `init-feature-run` copies it into
   `feature-run/tools/`, with the guardrails.
 
@@ -72,9 +75,9 @@ CI installs it first (see the workflow).
 `templates/ci/evals.yml` in the framework is a GitHub Actions workflow that runs the suite when
 `CLAUDE.md`, `.claude/`, `evals/`, or the flow's router, rules or copied tools in `feature-run/`
 changes (not a run's own files, which change with every feature), and fails below the pass rate
-set on its `EVAL_PASS_RATE` line. It needs one secret, `ANTHROPIC_API_KEY`, which the project adds in its
-repository's settings; the file itself holds no secret. The team that owns the set-up reviews any
-change that lowers the pass rate before it merges.
+set on its `EVAL_PASS_RATE` line. It needs one secret, `ANTHROPIC_API_KEY`, which the project adds
+in its repository's settings; the file itself holds no secret. The team that owns the set-up
+reviews any change that lowers the pass rate before it merges.
 
 Keep the suite alive: as models improve, a case that every set-up passes stops telling you
 anything. Replace it with a newer task that does.

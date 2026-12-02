@@ -12,7 +12,8 @@ folder and its declaration is installed without the person's yes.
 - From the framework: [templates/feature-run/CLAUDE.md](../templates/feature-run/CLAUDE.md) (the
   router), [templates/FLOW-RULES.md](../templates/FLOW-RULES.md),
   [templates/verifying-your-work.md](../templates/verifying-your-work.md),
-  [templates/REVIEW.md](../templates/REVIEW.md), [templates/evals/](../templates/evals/README.md),
+  [templates/REVIEW.md](../templates/REVIEW.md),
+  [templates/agent-evals/](../templates/agent-evals/README.md),
   [templates/ci/evals.yml](../templates/ci/evals.yml), and
   [tools/install_guardrails.py](../tools/install_guardrails.py), which copies the git and CI
   guardrails, and the eval runner, into the project.
