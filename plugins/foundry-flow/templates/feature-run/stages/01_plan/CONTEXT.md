@@ -28,8 +28,11 @@ wanted, before anyone designs anything. The `intent-writer` agent does it.
    reader would stop at, and one round fixes what it lists. `intent.md` is written for the product
    owner throughout, so it needs no separate `## Summary`.
 4. **Offer it to the product owner**, and correct it until it says what they meant.
-5. **Settle the open questions.** Each one is answered in the file, or marked "for Design" where
-   designing is what will answer it.
+5. **Settle the open questions.** Each one is answered in the file, marked "for Design" where
+   designing is what will answer it, or marked "to fetch" where only a person can get the answer
+   (a file, a reading, a command run on a machine the agent cannot reach): say what is needed, who
+   fetches it, and the first stage that needs it. Designing does not answer a "to fetch" question,
+   so it is never marked "for Design".
 6. **Record and commit.** Write the stage 01 row in `RUN.md`, then commit `intent.md` and `RUN.md`
    by explicit path (rule 8).
 
@@ -41,7 +44,8 @@ wanted, before anyone designs anything. The `intent-writer` agent does it.
 ## Gate
 
 - `intent.md` has all five section headings, each with something under it.
-- Every open question is answered, or marked "for Design".
+- Every open question is answered, marked "for Design", or marked "to fetch" with who fetches it
+  and the stage that needs it.
 - `intent.md` and `RUN.md` are committed: the commit is named in the stage 01 row.
 
 ## Human check

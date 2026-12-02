@@ -29,7 +29,10 @@ role of its own.
      already say: what is in scope and what is not, who and what it affects, the limits it must
      work within, and how they will know it worked. Wait for each answer before the next question.
    - **Where nobody can answer now**, because the person is not there or does not know, write the
-     question under *Open questions*. Do not answer it yourself.
+     question under *Open questions*. Do not answer it yourself. Where the answer is something
+     only a person can get, such as a file or a reading from a machine the agent cannot reach,
+     mark it "to fetch", with who fetches it and the first stage that needs it, never "for
+     Design".
    - **Add no fact the person did not give.** Every sentence in `intent.md` comes from the request,
      the tracker item, an answer, or the brain where the project declares one. A likely-sounding
      detail nobody said — a deadline, a screen, a report, a group of users, an alert — is left

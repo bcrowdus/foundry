@@ -21,3 +21,5 @@ For a feature: what was searched or run to show it is absent.]
 
 - **Evidence:** observed | reproduced | reasoned — [what shows it]
 - **Verdict:** proceed | closed | parked | needs a decision — [one line on why]
+- **To fetch:** [only where a later stage needs something out of reach: what, by whom, before which
+  stage. Leave the line out otherwise]

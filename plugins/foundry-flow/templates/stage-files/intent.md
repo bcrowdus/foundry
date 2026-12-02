@@ -23,4 +23,5 @@ be touched. Say here if it already looks High-risk.]
 
 ## Open questions
 
-[Each question still open, answered here or marked "for Design". "None" if there are none.]
+[Each question still open, answered here, marked "for Design", or marked "to fetch: [what], by
+[who], before [stage]" where only a person can get the answer. "None" if there are none.]

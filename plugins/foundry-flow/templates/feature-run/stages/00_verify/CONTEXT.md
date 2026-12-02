@@ -71,7 +71,10 @@ needs a decision, the person who owns the question answers it, and the answer is
 
 ## On stop
 
-- **Checking needs something out of reach** (a server that is down, access the agent does not
-  have). Write that as the verdict's reason, leave the run at stage 00, and do not guess.
+- **Checking the claim needs something out of reach** (a server that is down, access the agent
+  does not have). Write that as the verdict's reason, leave the run at stage 00, and do not guess.
+  This is only for the claim itself. Where the claim is shown and only a later stage needs
+  something out of reach, the verdict is proceed: name it under the verdict as "to fetch", with who
+  fetches it and the first stage that needs it.
 - **New evidence disputes a closed verdict.** The run reopens at stage 00, and a fresh
   `request-verifier` checks again.
