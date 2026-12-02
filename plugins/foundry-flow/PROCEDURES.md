@@ -23,6 +23,8 @@ an agent that points at it.
 | 15 | [verifier](procedures/verifier.md) | The agent for the Test stage: follows `verify-change`, writes only `evidence.md` and its `RUN.md` row, and fixes nothing |
 | 16 | [reviewer](procedures/reviewer.md) | The agent for the Deploy stage's review: follows `review-change`, writes only `review.md`, its `RUN.md` row and one pull-request comment, and fixes and approves nothing |
 | 17 | [releaser](procedures/releaser.md) | The agent for the Deploy stage's release: follows `prepare-release`, merges only once both approvals are written, and deploys nothing |
-| 18 | [re-explain](procedures/re-explain.md) | The person asks, by name, for the last answer again in plainer words. Copied from foundry-sdlc unchanged |
+| 18 | [close-loop](procedures/close-loop.md) | A scheduled band check judged a metric past 2σ and handed over its finding: diagnose the cause by reading only, write a new run's `verify.md` and `intent.md`, and past 3σ propose a fix or run a runbook the release manager approved in advance. Never started by a person |
+| 19 | [monitor](procedures/monitor.md) | The agent for the Maintain stage: started by the scheduled check through `start_monitor.py`, follows `close-loop`, writes only inside the new run's folder, and commits nothing |
+| 20 | [re-explain](procedures/re-explain.md) | The person asks, by name, for the last answer again in plainer words. Copied from foundry-sdlc unchanged |
 
 The rules every procedure follows are in [RULES.md](RULES.md).

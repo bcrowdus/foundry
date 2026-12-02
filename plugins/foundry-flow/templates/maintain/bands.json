@@ -1,0 +1,22 @@
+{
+  "metric": "ci_test_failure_rate",
+  "history": "feature-run/maintain/data/ci_test_failure_rate.csv",
+  "log": "feature-run/maintain/data/breaches.jsonl",
+  "baseline": "rolling_30d",
+  "min_readings": 10,
+  "min_sigma": 0,
+  "direction": "up",
+  "rules": "western_electric",
+  "tiers": {
+    "1sigma": { "action": "log" },
+    "2sigma": {
+      "action": "diagnose",
+      "tools": "Read,Grep,Glob,Bash(gh run view *),Bash(gh run list *),Bash(git log *)"
+    },
+    "3sigma": {
+      "action": "propose",
+      "tools": "Read,Grep,Glob,Bash(gh run view *),Bash(gh run list *),Bash(git log *),Edit(tests/**),Bash(python3 -m pytest *)",
+      "routes": ["pull_request", "runbook:rollback-deploy"]
+    }
+  }
+}

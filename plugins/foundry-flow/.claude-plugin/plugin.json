@@ -23,7 +23,8 @@
     "./agents/developer.md",
     "./agents/verifier.md",
     "./agents/reviewer.md",
-    "./agents/releaser.md"
+    "./agents/releaser.md",
+    "./agents/monitor.md"
   ],
   "dependencies": [
     "foundry-productivity"

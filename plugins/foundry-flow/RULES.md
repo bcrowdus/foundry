@@ -12,8 +12,9 @@ procedure reads this file, then that one.
 The roles below are the playbook's. A small team gives several roles to one person: the **product
 owner** says what is wanted and accepts the intent; the **release manager** authorizes production;
 the **technical lead** is also the engineer and code owner, and approves the plan and the merge
-where the tier keeps those approvals. The project names who holds each role in its
-`FLOW-RULES.md`.
+where the tier keeps those approvals; the **service owner** triages what Maintain finds in
+production: fix now, schedule, or dismiss. The project names who holds each role in its
+`FLOW-RULES.md`; where it names no service owner, the technical lead triages.
 
 ## Rules
 
@@ -89,7 +90,9 @@ where the tier keeps those approvals. The project names who holds each role in i
 
 5. **The release manager approves before production, at every tier.** Nothing reaches production
    without the release manager's approval line in `RUN.md`. No tier removes this approval. A
-   development or test environment needs no approval.
+   development or test environment needs no approval. A runbook Maintain may run, such as a
+   rollback, is approved by the release manager in advance instead: listed under `## Runbooks` in
+   `FLOW-RULES.md` with her name and the date, which is her approval for that command only.
 
 6. **A criterion is objective or product judgement.** An acceptance criterion is **objective** when
    a test, query, screenshot comparison, browser assertion or other repeatable pass-or-fail check
@@ -174,3 +177,4 @@ it replaces, by number, with the reason, who decided, and when. The shape is in
 | 2026-11-15 | Brinn, during the run's stage 02. Rule 4: the spec is no longer an approval stop at any tier, and tier M now keeps the plan approval. The old table read "M: the spec, and the merge" and "L: the spec, the plan, and the merge", and said the technical lead checks the spec against `intent.md`; that check moves to the plan approval. Tier L keeps M's stops and adds depth of review. An agent may merge once the merge approval is written. Rule 10: the review loop and its council, copied from `dts7x-tooling`'s `issues/stages/05_test/CONTEXT.md`, *The council*. Rule 11 added: a summary written for the person, from `dts7x-tooling`'s `_shared/procedures/tooling-digest-summary.md`. Rule 1: stage 00 Verify and its `verify.md` added before Plan, from `dts7x-tooling`'s `01_verify` and `02_triage` stages. |
 | 2026-11-15 | Brinn, after stage 03's review. Rule 3: High-risk work always keeps the plan approval, and a project's rules cannot remove it. Before, that stop came only from rule 4's table, which is not locked, so a project could have removed it for High-risk work too. |
 | 2026-12-02 | Brinn, in the flow run's Review and Release stage. Rule 4: an agent merges only once the production row is written too. It read "once that approval row is written in `RUN.md`", meaning the merge row alone, which left the production row to be written after the merge, on the default branch. |
+| 2026-12-02 | Brinn, in the flow run's Maintain stage. Rule 5: a runbook Maintain may run is approved by the release manager in advance, under `## Runbooks` in `FLOW-RULES.md`. It read only "Nothing reaches production without the release manager's approval line in `RUN.md`", which left a pre-approved rollback with no approval it could point to. The roles paragraph adds the service owner, who triages Maintain's findings. |

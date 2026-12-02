@@ -34,7 +34,7 @@ no other.
 | 03 | Build | `developer` | `03_build/plan.md`, then the change and its tests | `03_build` |
 | 04 | Test | `verifier`, in a fresh context | `04_test/evidence.md` — what was run for each criterion, and what was seen | `04_test` |
 | 05 | Deploy | `reviewer`, in a fresh context; then `releaser` | `05_deploy/review.md` — the review's findings; then the merge and the release | `05_deploy` |
-| 06 | Maintain | `monitor` | A new run's `01_plan/intent.md`, when production shows a problem | `06_maintain` |
+| 06 | Maintain | `monitor`, started by a scheduled check | A new run's `00_verify/verify.md`, the diagnosis, and `01_plan/intent.md`, when production shows a problem | `06_maintain` |
 
 Stages 00 to 05 belong to one feature's run. Stage 06 is not part of a run: a scheduled check starts
 it, and what it finds starts a new run.

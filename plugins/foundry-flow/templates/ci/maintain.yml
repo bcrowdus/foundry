@@ -1,0 +1,63 @@
+# Maintain's scheduled check: judges one metric reading against its bands, and past 2σ starts the
+# monitor agent, which writes a new run for the service owner to triage as a draft pull request.
+# Copy to .github/workflows/maintain.yml and replace each [...]. It needs one repository secret,
+# ANTHROPIC_API_KEY, added in the repository's settings; this file holds no secret. See
+# feature-run/maintain/README.md, copied from foundry-flow's templates/maintain/, for the bands file.
+name: Maintain
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The history and the log are kept between runs in the Actions cache, never in git.
+      - uses: actions/cache/restore@v4
+        with:
+          path: feature-run/maintain/data
+          key: maintain-data-${{ github.run_id }}
+          restore-keys: maintain-data-
+      - name: Check the bands
+        id: check
+        run: |
+          reading="$([the command that prints the reading])"
+          python3 feature-run/tools/check_bands.py feature-run/maintain/bands.json "$reading" > "$RUNNER_TEMP/finding.json"
+          cat "$RUNNER_TEMP/finding.json"
+          action=$(python3 -c "import json, sys; print(json.load(open(sys.argv[1]))['action'])" "$RUNNER_TEMP/finding.json")
+          echo "action=$action" >> "$GITHUB_OUTPUT"
+      - if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: feature-run/maintain/data
+          key: maintain-data-${{ github.run_id }}
+      # Everything below runs only past 2σ.
+      - if: steps.check.outputs.action == 'diagnose' || steps.check.outputs.action == 'propose'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - if: steps.check.outputs.action == 'diagnose' || steps.check.outputs.action == 'propose'
+        name: Install Claude Code and foundry-flow
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          claude plugin marketplace add [the marketplace foundry-flow is installed from]
+          claude plugin install foundry-flow@[the marketplace's name]
+      - if: steps.check.outputs.action == 'diagnose' || steps.check.outputs.action == 'propose'
+        name: Start the monitor
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "foundry-flow monitor"
+          git config user.email "monitor@users.noreply.github.com"
+          python3 feature-run/tools/start_monitor.py . "$RUNNER_TEMP/finding.json"

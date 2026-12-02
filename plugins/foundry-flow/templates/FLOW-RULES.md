@@ -7,8 +7,9 @@ Delete it if the project has no rules of its own.
 
 ## Added
 
-- Local rule 1: [Any project-specific rule: who holds each approving role, what counts as
-  production, a check every change must pass, a ruling the project has settled.]
+- Local rule 1: [Any project-specific rule: who holds each approving role, and the service owner
+  who triages what Maintain finds; what counts as production, a check every change must pass, a
+  ruling the project has settled.]
 
 <!-- Add a local rule as the next number: "Local rule 2: …". Local rules are numbered on their own,
 so the framework can renumber its rules without breaking this file.
@@ -37,6 +38,17 @@ the name of a tool the agent calls. With none listed, the gate refuses nothing. 
 - `npm run deploy:prod*`
 - `tool: mcp__deploy__release_production`
 -->
+
+## Runbooks
+
+<!-- The commands Maintain's monitor may run past 3σ, each approved in advance by the release
+manager. Her approval here is the approval before production (rule 5) for that command only, so the
+production-gate lets it through. One line each, in exactly this shape, or it is not a runbook:
+
+- `rollback-deploy`: `./scripts/rollback.sh` — approved by [name], release manager, YYYY-MM-DD
+
+The command is matched as a production step is: itself, or followed by more arguments. Write a line
+only with the release manager's own approval, and her name and the date she gave it. -->
 
 ## Changed
 

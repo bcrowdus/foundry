@@ -14,9 +14,11 @@ folder and its declaration is installed without the person's yes.
   [templates/verifying-your-work.md](../templates/verifying-your-work.md),
   [templates/REVIEW.md](../templates/REVIEW.md),
   [templates/agent-evals/](../templates/agent-evals/README.md),
-  [templates/ci/evals.yml](../templates/ci/evals.yml), and
+  [templates/ci/evals.yml](../templates/ci/evals.yml),
+  [templates/maintain/](../templates/maintain/README.md),
+  [templates/ci/maintain.yml](../templates/ci/maintain.yml), and
   [tools/install_guardrails.py](../tools/install_guardrails.py), which copies the git and CI
-  guardrails, and the eval runner, into the project.
+  guardrails, the eval runner and Maintain's two scripts into the project.
 - The framework's [RULES.md](../RULES.md), then the project's `FLOW-RULES.md`, if it has one.
 
 ## Steps
@@ -132,12 +134,44 @@ folder and its declaration is installed without the person's yes.
       Leave the example's `[...]` for the person: its task and checks come from their own work.
       Say in the report that the example cannot run until they fill it, and that the README says
       how to write twenty to fifty cases.
+   7. **Maintain**, last of all, and only to a project that has deployed: at least one run under
+      `feature-run/runs/` has the release manager's `production` row in its *Approvals* table and
+      a date under Done in its stage 05 row. Where none has, do not offer it; say in the report
+      that Maintain is offered once the first release has gone out, since it watches production
+      and there is nothing yet to watch. Say before asking that a scheduled check watches one
+      metric, starts the `monitor` agent past 2σ, and that each monitor run is a full agent session
+      and costs what one costs. On the person's yes, ask one at a time for what they did not give:
+      - **the service owner**, who triages each finding: add them to local rule 1 of
+        `FLOW-RULES.md`, in the person's words. With no answer, say the technical lead triages;
+      - **the metric**, one with a stable history, such as the CI test failure rate or the
+        post-deploy error rate, **which side of it is bad**, and **the command that prints one
+        reading**;
+      - **any runbook** the monitor may run past 3σ, such as a rollback. Write one under
+        `## Runbooks` in `FLOW-RULES.md` only with the release manager's own approval, her name
+        and the date she gave it; with none, the monitor only proposes a fix.
+
+      Then:
+      - copy the template's `bands.json` and `README.md` into `feature-run/maintain/`, and fill in
+        the metric's name, its history file's name and its `direction`;
+      - add `feature-run/maintain/data/` to the project's `.gitignore`: the history and the log
+        live there, never in git;
+      - run `install_guardrails.py . copy` if no item above did, so `check_bands.py` and
+        `start_monitor.py` are in `feature-run/tools/`;
+      - for the schedule, ask which of the two the project uses. Where it uses GitHub Actions and
+        has no `.github/workflows/maintain.yml`, copy the CI template there and fill in the
+        reading's command. Otherwise give the person the cron line from the template's
+        `crontab.txt`, filled in, and say it runs in a clone kept for the job alone. Do not edit a
+        crontab or a scheduler.
+
+      Say in the report that the first readings build the baseline, so no band is judged until
+      the history holds `min_readings` readings.
 5. **Bring the copied guardrails up to date**, when `feature-run/tools/` already exists. Run
    `install_guardrails.py . status` and report what it prints. Where a copy is missing, or differs
    from the framework's, ask, then run `copy`. A copy that differs may have been changed by hand on
    purpose: say so when asking. A framework update never changes the copies; this step does.
 6. **Report** each file written or changed, the block as written, the hooks turned on, the
-   production steps named, whether evals were set up, and each piece the person declined. Commit
+   production steps named, whether evals and Maintain were set up, and each piece the person
+   declined. Commit
    nothing: say that the first run's Verify stage commits the set-up, unless the person commits it
    first.
 

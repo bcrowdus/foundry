@@ -1,0 +1,4 @@
+# Maintain's scheduled check, once an hour. Copy the line below into the crontab of an account kept
+# for this job (crontab -e), in a clone of the project kept for it alone. Replace each [...]. Cron
+# reads a bare % as a new line, so write any % in the reading's command as \%.
+0 * * * * cd [the clone's folder] && git pull -q && python3 feature-run/tools/check_bands.py feature-run/maintain/bands.json "$([the command that prints the reading])" > feature-run/maintain/data/finding.json && python3 feature-run/tools/start_monitor.py . feature-run/maintain/data/finding.json >> feature-run/maintain/data/job.log 2>&1
