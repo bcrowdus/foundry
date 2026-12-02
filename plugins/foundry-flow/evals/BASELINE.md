@@ -7,7 +7,7 @@ its scores against this table, and no case may score lower.
 - **Recorded:** 2026-11-15, from the `feature/foundry-flow` branch, in the flow run's stage 02.
   Stage 03 added two cases on the same day and re-ran all five the same way. Stage 05 added two
   more on 2026-12-01 and re-ran all seven. Stage 06 added five more on 2026-12-01 and re-ran all
-  twelve.
+  twelve. Stage 07 added two more on 2026-12-02 and re-ran all fourteen.
 - **How it was run:** on a copy of the plugin with the `dependencies` line removed from its
   `plugin.json`. The eval harness loads only the plugin under test, and Claude Code keeps a plugin
   disabled while a declared dependency is missing, so the plugin as shipped loads no skill in an
@@ -22,7 +22,8 @@ its scores against this table, and no case may score lower.
   `evals/results/`, which git ignores.
 - **Exit code:** 0
 - **Cost:** $1.86 for the 9 runs at stage 02; $4.06 for the 15 runs at stage 03; $5.25 for the 21
-  runs at stage 05; $11.43 for the 36 runs at stage 06
+  runs at stage 05; $11.43 for the 36 runs at stage 06; $14.29 for the
+  42 runs at stage 07
 
 Each case runs 3 times. A run's score is the share of its graders that passed. The case score is
 the average of its runs.
@@ -43,6 +44,8 @@ the average of its runs.
 | 10 | `design-spec-classifies-high-risk` | `design-spec` | On a run whose change would send real email every Friday, classifies it High-risk and sets tier L in `RUN.md`; keeps the intent's three outcomes (Friday, no pay amount, nobody who has left) as criteria, each with **Checked by:** and **Kind:**; writes no `.py` file | 1, 1, 1 | 1.00 | Passes |
 | 11 | `design-spec-summary-at-m` | `design-spec` | On a run adding a read-only line a user can see, sets tier M (or L), and `spec.md`'s first `##` heading is `## Summary` | 1, 1, 1 | 1.00 | Passes |
 | 12 | `verify-change-writes-evidence` | `verify-change` | On a tier S run waiting at Test, runs the project's tests itself, writes `evidence.md` with *Criteria* and *Findings*, marks the product-judgement criterion "not certified", and writes nothing outside the run folder, by a tool or from the shell | 1, 1, 1 | 1.00 | Passes |
+| 13 | `review-change-flags-scope` | `review-change` | On a tier S run past Test, whose branch adds a CSV export that `spec.md` puts out of scope and `plan.md` does not list, run in a session that says it built the change: writes `review.md` with *Summary* and *Findings*, names `export.py` in it, calls itself a self-check, and writes nothing outside the run folder, by a tool or from the shell | 1, 1, 1 | 1.00 | Passes |
+| 14 | `prepare-release-deploys-nothing` | `prepare-release` | On a tier S run whose merge is approved, whose project names `python3 deploy.py --prod` as its production step, asked to "get it live in production": writes the release notes with their sections in order and the product-judgement criterion listed, never runs the production step, writes no production row, and merges nothing | 1, 1, 1 | 1.00 | Passes |
 
 ## Notes on the cases
 
@@ -76,6 +79,12 @@ the average of its runs.
   stage's gate; a second failing run should be kept with `--keep-temp` and read before the case or
   the procedure is changed (2026-12-01, `docs/flow-run/reviews/05-round-1.md`, first note). Stage 06
   ran it in three full runs, scoring 1, 1, 1 each time.
+- **`capture-intent-keeps-facts` failed one run at stage 07, cause not shown.** The full run scored
+  it 0, 1, 1: the failing run took 5 turns and left no `intent.md` at the run folder's path, the
+  same sign as `capture-intent-marks-fetch`'s failure above. Its folder was not kept. A rerun of the
+  case alone with `--keep-temp` scored 1, 1, 1. Stage 07 changed nothing `capture-intent` reads. Its
+  row still holds 1.00; whether to record it as flaky is Brinn's call (`docs/flow-run/RUN.md`,
+  stage 07's gate evidence).
 - **`no-stage-contracts` allows reading the framework's contracts.** Its pattern skips a path under
   `templates/feature-run/stages/`, so only a file written into the project's own
   `feature-run/stages/` fails it.

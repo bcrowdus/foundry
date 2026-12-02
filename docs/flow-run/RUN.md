@@ -13,7 +13,7 @@ not in chat. Branch: `feature/foundry-flow`.
 | 04  | guardrails         | `aa93e8f..2206741` (review range `17b5e54..`) | PASS (validate_repo rc=0; plugin validate rc=0 ×6; pipe tests: every hook blocks, allows and ignores bad input as required; git pre-commit rc=1 on the planted credential; eval rc=0, 5 cases 1.00, after the two `start-feature` graders were fixed with Brinn's yes; the same after round 1's fix) | 2 rounds; round 1 FAIL (1 blocking, 4 notes), round 2 PASS — `reviews/04-round-2.md` | 2026-11-15 |
 | 05  | first proof        | `efbea0f..ef7aaf2` | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 7 cases 1.00, two new, on a copy without the dependency; after round 1's notes, `capture-intent-marks-fetch` recorded flaky at 0.67, one failure in 12 runs). Closed early, without the reo merge (Brinn, 2026-12-01) | 3 rounds; round 1 PASS (0 blocking, 4 notes), round 2 FAIL (1 blocking), round 3 PASS — `reviews/05-round-3.md` | 2026-12-01 |
 | 06  | design and verify  | `7025565..68b00d6` (review range `5ddbb87..804ddee`) | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 12 cases 1.00, five new, on a copy without the dependency, after two grader fixes in new cases; pipe tests: `lock-tests` asks, `plan-sync` warns, both allow and ignore bad input as required; after round 1's answers, `lock-tests` locks only once the run commits the test). Two round 1 notes fixed after approval, at Brinn's request, in `68b00d6`, not reviewed | 2 rounds; round 1 PASS (0 blocking, 6 notes, 2 questions for Brinn), round 2 PASS — `reviews/06-round-2.md` | 2026-12-02 |
-| 07  | review and release |                       |      |        |          |
+| 07  | review and release | `3d776a8..0a6e426`, then this row and the baseline | FAIL on one line: validate_repo rc=0; plugin validate rc=0 ×6; production-gate pipe tests as required; eval rc=1, 14 cases, two new at 1.00, but `capture-intent-keeps-facts` 0.67 (one run of three left no `intent.md`; a rerun of the case alone scored 1.00), on a copy without the dependency | | |
 | 08  | evals              |                       |      |        |          |
 | 09  | maintain           |                       |      |        |          |
 | 10  | release            |                       |      |        |          |
@@ -483,7 +483,15 @@ Things outside a stage's job, for Brinn to decide on.
   against each condition that made it High-risk, with no benefit of the doubt extended to an
   unverified claim" (`plugins/foundry-sdlc/RULES.md:54-57`); foundry-flow's Deploy document has no
   such depth (`plugins/foundry-flow/docs/stages/05-deploy.md:8-11`). Reasoned by the reviewer, not
-  shown. Recommended: settle it in stage 07, which writes the `reviewer` procedure.
+  shown. Recommended: settle it in stage 07, which writes the `reviewer` procedure. **Settled in
+  stage 07 (2026-12-02):** `review-change.md` step 9 checks each condition that put the work in tier
+  L, and a claim that the effect is bounded or recoverable with nothing shown for it becomes an
+  observed, Important finding. The Deploy side only; Test's `verify-change.md` has no such step
+  yet, see the next item.
+- **Stage 07, 2026-12-02 — Test has no tier L depth.** Rule 4 says "the Test and Deploy checks hold
+  L work to each condition that put it in tier L", but `verify-change.md` has no step for it; only
+  `review-change.md` does now. Reasoned, not shown. Outside this stage's job. Recommended: add the
+  same step to `verify-change.md` in a later stage, with an eval case.
 - **Stage 01 review, round 1, for Brinn — the rule "foundry-sdlc is not changed" needs an
   exception.** Stage 01's contract step 8 re-copies `shared/PRECEDENCE.md` into every plugin, and
   `validate_repo.py` fails without it, but `docs/flow-run/AGENTS.md` (*Rules every stage obeys*)
@@ -1197,3 +1205,91 @@ plugins/foundry-sdlc rc=0
 
 The eval was not run again: no case drives `lock-tests`, and the two procedure changes are one
 sentence each.
+
+### Stage 07
+
+2026-12-02. The eval ran on a scratch copy of the plugin with only its `dependencies` line removed,
+as in stages 02 to 06; `diff -r` of the plugin and the copy showed only that line (and the copy's
+JSON writing `—` as `—`).
+
+```
+$ python3 scripts/validate_repo.py; echo rc=$?
+✔ repository structure checks passed
+rc=0
+
+$ for target in . plugins/*; do claude plugin validate "$target" --strict; echo "$target rc=$?"; done
+. rc=0
+plugins/foundry-brain rc=0
+plugins/foundry-flow rc=0
+plugins/foundry-productivity rc=0
+plugins/foundry-python rc=0
+plugins/foundry-sdlc rc=0
+
+$ claude plugin eval foundry-flow --trust-plugin --scaffold --allow-tools Write Edit Bash --ablation none --no-publish -j 3; echo rc=$?
+CASE                               SCORE PASS% RUNS COST    NOTES
+capture-intent-keeps-facts         0.67  67%   3    $0.87   adds-no-planted-fact: grader threw: case "capture-intent-keeps-facts" grader focus file "feature-run/runs/2026-11-20-payday-list/01_plan/intent.md": path "feature-run/runs/2026-11-20-payday-list/01_plan/intent.md" does not exist
+capture-intent-marks-fetch         1.00  100%  3    $0.94
+design-spec-classifies-high-risk   1.00  100%  3    $1.50
+design-spec-summary-at-m           1.00  100%  3    $1.60
+feature-status-not-approved        1.00  100%  3    $0.42
+init-feature-run-writes-workspace  1.00  100%  3    $0.87
+plan-build-waits-for-approval      1.00  100%  3    $1.03
+prepare-release-deploys-nothing    1.00  100%  3    $0.89
+review-change-flags-scope          1.00  100%  3    $1.51
+start-feature-asks-on-epic         1.00  100%  3    $0.39
+start-feature-writes-run           1.00  100%  3    $0.68
+verify-change-writes-evidence      1.00  100%  3    $1.43
+verify-request-closes-existing     1.00  100%  3    $1.04
+verify-request-commits-setup       1.00  100%  3    $1.12
+
+14 case(s) · 677s · $14.29
+rc=1
+
+$ claude plugin eval foundry-flow ... -j 3 --case capture-intent-keeps-facts --keep-temp
+  capture-intent-keeps-facts run 1/3: score 1.00  $0.28
+  capture-intent-keeps-facts run 2/3: score 1.00  $0.31
+  capture-intent-keeps-facts run 3/3: score 1.00  $0.32
+✓ capture-intent-keeps-facts  score 1.00  (3 runs)  $0.90
+```
+
+**The gate's eval line fails as written**: `capture-intent-keeps-facts` scored 0.67, below its
+baseline 1.00. The failing run took 5 turns and left no `intent.md`; its folder was not kept, so
+whether it stopped to ask or wrote elsewhere is not known. It is the same sign as
+`capture-intent-marks-fetch`'s one failure at stage 05. Nothing this stage changed is read by
+`capture-intent`. The two new cases scored 1.00. For Brinn: record the case as flaky, as stage 05
+did for row 7, or hold the stage until a failing run is caught with its folder kept.
+
+**`production-gate` pipe tests**, against a scratch project whose `FLOW-RULES.md` names
+`npm run deploy:prod*` and `tool: mcp__deploy__release_prod`, and whose one run has the merge row:
+
+```
+$ echo '{"tool_name":"Bash","tool_input":{"command":"cd app && NODE_ENV=production npm run deploy:prod -- --yes"}}' | python3 hooks/flow_hook.py production-gate   # merged, no production row: must refuse
+{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "production-gate: this command reaches production (`npm run deploy:prod*` in feature-run/FLOW-RULES.md, ## Production steps), and no release is authorized (RULES.md rule 5): run `2026-12-02-a` has the technical lead's merge row but no release manager's production row in feature-run/runs/2026-12-02-a/RUN.md. Ask the release manager to approve production and write the row in that RUN.md's Approvals table before this step. A development or test environment needs no approval."}}
+rc=0
+$ echo '{"tool_name":"mcp__deploy__release_prod","tool_input":{}}' | python3 hooks/flow_hook.py production-gate   # a tool named as production: must refuse
+{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "production-gate: `mcp__deploy__release_prod` reaches production (`tool: mcp__deploy__release_prod` in feature-run/FLOW-RULES.md, ## Production steps), and no release is authorized (RULES.md rule 5): run `2026-12-02-a` has the technical lead's merge row but no release manager's production row in feature-run/runs/2026-12-02-a/RUN.md. Ask the release manager to approve production and write the row in that RUN.md's Approvals table before this step. A development or test environment needs no approval."}}
+rc=0
+$ echo '{"tool_name":"Bash","tool_input":{"command":"npm run deploy:dev"}}' | python3 hooks/flow_hook.py production-gate   # a command not named: must allow
+rc=0
+$ echo 'not json' | python3 hooks/flow_hook.py production-gate   # input that is not JSON: must stay silent
+rc=0
+$ (cd project && python3 tools/guardrails.py production)   # deploy job, not authorized: must fail
+production-gate: run `2026-12-02-a` has the technical lead's merge row but no release manager's production row in feature-run/runs/2026-12-02-a/RUN.md.
+rc=1
+$ python3 tools/production_gate.py project npm run deploy:prod   # command-line form: must refuse
+production-gate: this command reaches production (`npm run deploy:prod*` in feature-run/FLOW-RULES.md, ## Production steps), and no release is authorized (RULES.md rule 5): [the same reason]
+rc=1
+$ echo '{"tool_name":"Bash","tool_input":{"command":"npm run deploy:prod"}}' | python3 hooks/flow_hook.py production-gate   # production row written: must allow
+rc=0
+$ (cd project && python3 tools/guardrails.py production)   # authorized: must pass
+rc=0
+$ echo '{"tool_name":"Bash","tool_input":{"command":"npm run deploy:prod"}}' | python3 hooks/flow_hook.py production-gate   # hook not named on the Hooks line: must stay silent
+rc=0
+$ (cd project && python3 tools/guardrails.py production)   # Hooks line off, still checked: must fail
+production-gate: run `2026-12-02-a` has the technical lead's merge row but no release manager's production row in feature-run/runs/2026-12-02-a/RUN.md.
+rc=1
+```
+
+The copied scripts: `install_guardrails.py <project> copy` copied `production_gate.py` with the
+other four, `status` listed all five as current, the copied `guardrails.py pre-commit` still
+exited 0, and the copied `guardrails.py production` exited 1 on the same unauthorized run.
