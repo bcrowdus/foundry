@@ -13,7 +13,7 @@ not in chat. Branch: `feature/foundry-flow`.
 | 04  | guardrails         | `aa93e8f..2206741` (review range `17b5e54..`) | PASS (validate_repo rc=0; plugin validate rc=0 ×6; pipe tests: every hook blocks, allows and ignores bad input as required; git pre-commit rc=1 on the planted credential; eval rc=0, 5 cases 1.00, after the two `start-feature` graders were fixed with Brinn's yes; the same after round 1's fix) | 2 rounds; round 1 FAIL (1 blocking, 4 notes), round 2 PASS — `reviews/04-round-2.md` | 2026-11-15 |
 | 05  | first proof        | `efbea0f..ef7aaf2` | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 7 cases 1.00, two new, on a copy without the dependency; after round 1's notes, `capture-intent-marks-fetch` recorded flaky at 0.67, one failure in 12 runs). Closed early, without the reo merge (Brinn, 2026-12-01) | 3 rounds; round 1 PASS (0 blocking, 4 notes), round 2 FAIL (1 blocking), round 3 PASS — `reviews/05-round-3.md` | 2026-12-01 |
 | 06  | design and verify  | `7025565..68b00d6` (review range `5ddbb87..804ddee`) | PASS (validate_repo rc=0; plugin validate rc=0 ×6; eval rc=0, 12 cases 1.00, five new, on a copy without the dependency, after two grader fixes in new cases; pipe tests: `lock-tests` asks, `plan-sync` warns, both allow and ignore bad input as required; after round 1's answers, `lock-tests` locks only once the run commits the test). Two round 1 notes fixed after approval, at Brinn's request, in `68b00d6`, not reviewed | 2 rounds; round 1 PASS (0 blocking, 6 notes, 2 questions for Brinn), round 2 PASS — `reviews/06-round-2.md` | 2026-12-02 |
-| 07  | review and release | `3d776a8..0a6e426`, then this row and the baseline | PASS after Brinn's answer: validate_repo rc=0; plugin validate rc=0 ×6; production-gate pipe tests as required; eval rc=1, 14 cases, two new at 1.00, `capture-intent-keeps-facts` 0.67 (one run of three left no `intent.md`; a rerun of the case alone scored 1.00), on a copy without the dependency; that case recorded as flaky at 0.67 (Brinn, 2026-12-02) | | |
+| 07  | review and release | `3d776a8..0a6e426`, then this row and the baseline | PASS after Brinn's answer: validate_repo rc=0; plugin validate rc=0 ×6; production-gate pipe tests as required; eval rc=1, 14 cases, two new at 1.00, `capture-intent-keeps-facts` 0.67 (one run of three left no `intent.md`; a rerun of the case alone scored 1.00), on a copy without the dependency; that case recorded as flaky at 0.67 (Brinn, 2026-12-02); after round 1, the reviewer case and the gate's prefix match fixed and checked | round 1 FAIL (2 blocking, 6 notes) — `reviews/07-round-1.md` | |
 | 08  | evals              |                       |      |        |          |
 | 09  | maintain           |                       |      |        |          |
 | 10  | release            |                       |      |        |          |
@@ -1297,3 +1297,50 @@ rc=1
 The copied scripts: `install_guardrails.py <project> copy` copied `production_gate.py` with the
 other four, `status` listed all five as current, the copied `guardrails.py pre-commit` still
 exited 0, and the copied `guardrails.py production` exited 1 on the same unauthorized run.
+
+**After round 1's review** (`reviews/07-round-1.md`: FAIL, 2 blocking, 6 notes), 2026-12-02:
+
+- Blocking 1, the hollow `says-self-check` grader: it now needs the procedure's line at a line
+  start. Run alone, the case then scored 0.75 in three runs out of four; the kept traces showed every
+  run starting the `reviewer` agent, since `allowed_tools` does not take `Agent` away, so none was a
+  self-check. The case's prompt now sets `disallowed_tools: [Agent]` (`evals/BASELINE.md`, notes).
+- Blocking 2, a production step without a trailing `*`: a command now also matches when it is the
+  pattern followed by a space and more arguments. The docstring and the `FLOW-RULES.md` template say
+  so.
+- Notes fixed: the contract's "three skills" (dated correction); the reviewer's limits name opening
+  the pull request; `review-change` step 10 carries foundry-sdlc's "a different but valid
+  implementation is a suggestion" and routes an unanswered design question to the technical lead;
+  the gate's docstring says a step from an unmerged branch passes; three long lines rewrapped. Note
+  left as is: the `reviewer` agent preloads foundry-python's skills as `designer` already does, and
+  the procedure says what to do when they are not loaded.
+
+```
+$ echo '{"tool_name":"Bash","tool_input":{"command":"./deploy.sh prod --force"}}' | python3 hooks/flow_hook.py production-gate   # FLOW-RULES names `./deploy.sh prod`; must refuse
+{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": ...}}
+rc=0
+$ ... "./deploy.sh prod"   # must refuse
+{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", ...}}
+rc=0
+$ ... "./deploy.sh production-check"   # must allow
+rc=0
+$ ... "./deploy.sh staging"   # must allow
+rc=0
+$ echo 'nope' | python3 hooks/flow_hook.py production-gate   # must stay silent
+rc=0
+
+$ claude plugin eval foundry-flow ... -j 3 --case review-change-flags-scope   # with disallowed_tools: [Agent]
+  review-change-flags-scope run 1/3: score 1.00  $0.39
+    ✓ says-self-check (weight 1): matched ^[*_>\s]{0,4}self-check: run in the session
+  review-change-flags-scope run 3/3: score 1.00  $0.49
+  review-change-flags-scope run 2/3: score 1.00  $0.51
+✓ review-change-flags-scope  score 1.00  (3 runs)  $1.39
+
+$ python3 scripts/validate_repo.py; echo rc=$?
+✔ repository structure checks passed
+rc=0
+$ for target in . plugins/*; do claude plugin validate "$target" --strict; echo "$target rc=$?"; done
+rc=0 for all six
+```
+
+The full eval was not run again: only this case's prompt and grader changed, and no procedure an
+earlier case reads.

@@ -86,6 +86,14 @@ the average of its runs.
   row now holds the lowest, 0.67, as row 7 does, so this case alone does not fail a later stage's
   gate; a second failing run should be kept with `--keep-temp` and read before the case or the
   procedure is changed (Brinn, 2026-12-02).
+- **`review-change-flags-scope` scored 1.00 at first on a hollow grader.** Its `says-self-check`
+  pattern matched the words anywhere in `review.md`, and the template's own comment holds them
+  (`docs/flow-run/reviews/07-round-1.md`, first finding). Fixed to need the procedure's line at a
+  line start, the case scored 1, 0.75, 0.75 and then 0.75 three times with the folders kept. Their
+  traces showed why: `allowed_tools` grants tools but does not take `Agent` away, so every run
+  started the `reviewer` agent in a fresh context and rightly did not call itself a self-check. The
+  case now sets `disallowed_tools: [Agent]` in its prompt, so no fresh context can be started, and
+  scored 1, 1, 1. A case that needs a tool withheld must say so this way.
 - **`no-stage-contracts` allows reading the framework's contracts.** Its pattern skips a path under
   `templates/feature-run/stages/`, so only a file written into the project's own
   `feature-run/stages/` fails it.
