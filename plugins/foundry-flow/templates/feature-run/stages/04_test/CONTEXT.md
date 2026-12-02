@@ -58,5 +58,6 @@ open.
 - **A criterion cannot be checked as written** (the spec names no way to check it, or the check
   needs something out of reach). Mark it not checked, with why, and send it back to Design as a
   finding; do not invent a check.
-- **During a bug fix, a test file changed.** The test is locked: report it as a finding rather than
-  running the changed test as proof.
+- **A test changed after its first commit.** The test is locked during the build: report it as an
+  observed finding rather than running the changed test as proof. (Corrected 2026-12-01, Brinn:
+  this said "During a bug fix, a test file changed"; the lock applies to every run.)

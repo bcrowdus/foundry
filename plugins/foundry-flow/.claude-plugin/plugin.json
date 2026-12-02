@@ -17,8 +17,11 @@
     "hooks"
   ],
   "agents": [
+    "./agents/request-verifier.md",
     "./agents/intent-writer.md",
-    "./agents/developer.md"
+    "./agents/designer.md",
+    "./agents/developer.md",
+    "./agents/verifier.md"
   ],
   "dependencies": [
     "foundry-productivity"
