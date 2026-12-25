@@ -30,8 +30,8 @@ Work through every item, or say why it does not apply.
 - **Changed instructions:** walk through each changed procedure, skill or template as the agent or
   person following it would. Each step must be possible with what they have at that point.
 - **Publication:** this repository is public. The diff, commit messages and pull request text must
-  carry no secrets, client details, internal names or personal paths, including in content brought
-  over from elsewhere. Report one by its location, without repeating it.
+  carry no secrets, client details, internal names, personal paths, or names of the owner's other
+  projects and repositories, including in content brought over from elsewhere. Report one by its location, without repeating it.
 - **Deleted and renamed things:** search the whole repository, `docs/` included, for anything that
   still names them or relies on what they did.
 - **Invocation and settings:** for each changed frontmatter, hook or config value, follow how a
