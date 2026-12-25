@@ -546,7 +546,7 @@ retention policies, and stronger observability.
 **Brain: 7/10.** It produces durable knowledge about signature formats, deduplication identity,
 retryable status codes, and what “exactly once” can honestly mean. Replay forces a meaningful
 revision to the original deduplication model. It generates fewer product-domain decisions than
-The spending tracker or the experiment journal.
+the spending tracker or the experiment journal.
 
 **Python: 10/10.** This is the most demanding Python test: HMAC boundaries, secret handling,
 idempotency, concurrency, shared HTTP clients, explicit timeouts, bounded retries, backoff, partial
@@ -924,7 +924,7 @@ planner.
 
 **Brain: 7/10.** The brain can record terminology, household preferences, barcode-provider limits,
 and changes to date interpretation. The knowledge is useful but usually less consequential than
-The spending tracker's financial semantics or the maintenance planner's long-lived procedures.
+the spending tracker's financial semantics or the maintenance planner's long-lived procedures.
 
 **Python: 8/10.** It exercises CRUD, PostgreSQL history, date handling, an external HTTP client,
 caching, exact quantities, and Streamlit boundaries. It offers less concurrency and retry depth

@@ -227,7 +227,7 @@ Claude Code **2.1.224 has no `Grep` and no `Glob` tool in any session**. All fiv
 
 **story-editor was the blocking case.** With `Read` and `Edit` only it could not run `gh`, so the
 `/story-editor <issue>` step in [test-project-ideas.md](test-project-ideas.md) would have failed at
-The spending tracker item 1. It now has `Bash`.
+item 1 of the spending tracker. It now has `Bash`.
 
 Also fixed: [query-brain](../plugins/foundry-brain/skills/query-brain/SKILL.md)'s step 1 said *"Grep the wiki"* —
 naming a tool no agent has. It now says to search with `Bash` (`rg`, falling back to `grep -ri`).

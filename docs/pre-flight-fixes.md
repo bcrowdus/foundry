@@ -336,7 +336,7 @@ the `${CLAUDE_PLUGIN_ROOT}` paths removed in the first pass.
 **The blocking case was `story-editor`**, whose declared `Read, Grep, Glob, Edit` left it with
 `Read, Edit` — no `Bash`, so it could not run `gh` and could not search. The
 `/story-editor <issue>` step in [test-project-ideas.md](test-project-ideas.md) would have failed at
-The spending tracker item 1.
+item 1 of the spending tracker.
 
 **Fixed:** `Grep`/`Glob` dropped from all six `tools:` lists; `Bash` added to `story-editor`;
 [query-brain](../plugins/foundry-brain/skills/query-brain/SKILL.md) step 1 no longer tells agents to "Grep the

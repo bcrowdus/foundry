@@ -78,6 +78,8 @@ Each decision: the date, what was decided, who decided, and why.
 - 2026-11-15 — From here on, wording specific to the source project (its layout, its internal
   terms, Brinn as the named reader) is reworded or removed when a stage brings its parts into
   Foundry. (Brinn)
+  (A later rule replaced the part of this decision that kept credit lines naming the source
+  project: nothing outside this repository is named.)
 
 - 2026-11-15 — foundry-brain locks rules 1, 7, 8, 14 and 29. (Brinn) The builder proposed eight:
   these five and 18, 25 and 37; Brinn chose the smaller set. Each locked rule guards against loss,
