@@ -72,9 +72,21 @@ The same cases, run once more in stage 07 after every plugin's steps had moved i
 | 2 | `init-writing-declares` | 1, 1, 1 | 1.00 | 1.00 | Same |
 | 3 | `session-handoff-writes-file` | 1, 1, 1 | 1.00 | 1.00 | Same |
 
-## 2.0.0, not yet recorded
+## 2.0.0
 
-2.0.0 replaced the `humanize` case with `in-laymans-terms-keeps-facts`, added
-`session-handoff-resume-loads`, removed `write-for-reader` and its checker, and replaced the humanizer and the handoff the tables above
-measured. Those scores describe 1.0.0. The 2.0.0 cases have not been run: record them with the
-command above before comparing anything against them.
+The baseline for 2.0.0, and the one to compare a later change against. 2.0.0 replaced the
+`humanize` case with `in-laymans-terms-keeps-facts`, added `session-handoff-resume-loads`, removed
+`write-for-reader` and its checker, and replaced the humanizer and the handoff the tables above
+measured. Those scores describe 1.0.0.
+
+- **Recorded:** 2026-12-25, plugin version 2.0.0, run by Brinn on macOS. The Claude Code version was
+  not captured.
+- **Command:** the one above, run from the repository root, with 3 runs in flight
+- **Cost:** $1.70 for the 12 runs
+
+| # | Case | Skill | What its graders check | Run scores | Case score | Status |
+|:-:|:--|:--|:--|:--|:-:|:--|
+| 1 | `in-laymans-terms-keeps-facts` | `in-laymans-terms` | Writes `status-plain.md` from `status.md`: keeps "47 services", "new cluster" and "March 3", the inline code `` `make verify` `` and the heading `# Platform status` | 1, 1, 1 | 1.00 | Passes |
+| 2 | `init-writing-declares` | `init-writing` | The same checks as in the table above | 1, 1, 1 | 1.00 | Passes |
+| 3 | `session-handoff-resume-loads` | `session-handoff-resume` | Runs `session_handoff_resume.py` and leaves the handoff renamed `.consumed` | 1, 1, 1 | 1.00 | Passes |
+| 4 | `session-handoff-writes-file` | `session-handoff` | The same checks as in the table above | 1, 1, 1 | 1.00 | Passes |

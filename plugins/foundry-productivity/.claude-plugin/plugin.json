@@ -1,7 +1,7 @@
 {
   "name": "foundry-productivity",
   "displayName": "Foundry Productivity: Writing and Session Handoff",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Tools that serve every project: put text in plain words, and hand a long session to a fresh context. Installs and versions independently of the other Foundry plugins.",
   "author": {
     "name": "Brinn Crowdus",
