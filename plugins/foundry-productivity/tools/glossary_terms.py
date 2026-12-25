@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Print only the glossary entries whose term a text uses .
+"""Print only the glossary entries whose term a text uses.
 
 `procedures/in-laymans-terms.md` runs this so it never reads a glossary whole. It reads the text from a
 path argument, or from stdin when there is none, and prints each matching entry once, as
 `file:line: entry`, in glossary order.
 
 Two layouts are read. A table row's term is its first cell, or the bold text in that cell
-(`| **ePRO** — Patient Reported |`); a header row (the row above a `|---` line) is no entry. A
+(`| **SLA** — Service Level |`); a header row (the row above a `|---` line) is no entry. A
 paragraph entry starts `**Term** —` and runs to the next blank line. Its head, before the ` — `,
-may hold more than one bold span with plain text between them (`**Questionnaire** (or
-**diary**) —`, `**Question** and **Answer** —`): every bold span in the head is its own term, and
+may hold more than one bold span with plain text between them (`**Invoice** (or
+**bill**) —`, `**Question** and **Answer** —`): every bold span in the head is its own term, and
 bold text after the dash is none.
 
 A term is cut like this: `*`, backticks and italic `_` are stripped; it is split on `,`, ` / `,
-` vs ` and `→`, each side its own term; a parenthetical gives a second term (`DTS (Data Transfer
-Specification)` gives `DTS` and `Data Transfer Specification`). Matching is on whole words and
+` vs ` and `→`, each side its own term; a parenthetical gives a second term (`SLA (Service Level
+Agreement)` gives `SLA` and `Service Level Agreement`). Matching is on whole words and
 ignores case, except that an all-capitals term (`API`) or a backticked code term (`main`)
 matches only exactly.
 

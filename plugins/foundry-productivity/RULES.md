@@ -56,5 +56,5 @@ glossary the block names; `foundry-sdlc`'s story editor reads `WRITING-RULES.md`
 
 | Date | Change |
 |---|---|
-| 2026-11-15 | First version, with the plugin. Adapted from the writing tools and session handoff of the `dts7x-tooling` project. |
+| 2026-11-15 | First version, with the plugin. |
 | 2026-12-25 | 2.0.0. Replaced the humanizer (`humanize`, `humanizer.md`) with `in-laymans-terms`, and removed `write-for-reader`, the `plain-checker` agent, the lint script and the plugin's copies of the writing rules and plain-language standard. The rules for the checker and the script (previously 4 to 6) are gone, as is the rule to read `WRITING-RULES.md` first (previously 1), so previous rules 2, 3, 7, 8, 9 and 10 are now 1 to 6. Replaced the handoff: it is now resumed by session name with `session-handoff-resume`, and the session-start hook is gone. Previous rule 9 said "A hook never blocks"; the plugin now ships no hook. |
