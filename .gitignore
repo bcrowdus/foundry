@@ -5,3 +5,5 @@ __pycache__/
 
 # claude plugin eval run output; each plugin's evals/BASELINE.md records the scores
 plugins/*/evals/results/
+.claude/session-handoff
+.session-handoff
