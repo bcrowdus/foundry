@@ -37,7 +37,8 @@ row's `/rename` on purpose. The write half is [session-handoff.md](session-hando
 4. **On no file,** the script prints `no handoff named <name>` and a table
    (`# | Session Handoff File | Session Rename`), or `no unused handoffs`. Tell the person no
    handoff carries this session's name, show the table as printed, read no file, and stop. To take
-   one, they run that row's `/rename` command and then ask to resume again.
+   one, they run that row's `/rename` command and then type
+   `/foundry-productivity:session-handoff-resume` again.
 
 ## Output
 

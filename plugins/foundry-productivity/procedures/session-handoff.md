@@ -1,8 +1,8 @@
 # session-handoff — hand a long session to a fresh context
 
 A long-running named session writes what it has in flight to a handoff file named for the session.
-The person then clears the session and asks it to resume, which loads that file into the new
-context ([session-handoff-resume.md](session-handoff-resume.md)). Nothing is copied or pasted. Only
+The person then clears the session and types `/foundry-productivity:session-handoff-resume`, which
+loads that file into the new context ([session-handoff-resume.md](session-handoff-resume.md)). Nothing is copied or pasted. Only
 the person can clear or rename a session; a procedure cannot.
 
 **When.** Hand off when the session's context is filling up (more than about 60% used is a good
