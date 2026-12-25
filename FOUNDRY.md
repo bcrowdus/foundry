@@ -58,8 +58,7 @@ foundry-sdlc          ${CLAUDE_PLUGIN_ROOT}/  RULES.md, PRECEDENCE.md, PROCEDURE
                                               plain-language.md, writing-rules.md, humanizer.md,
                                               procedures/, docs/sdlc/, templates/, skills/, tools/
 foundry-productivity  ${CLAUDE_PLUGIN_ROOT}/  RULES.md, PRECEDENCE.md, PROCEDURES.md,
-                                              plain-language.md, writing-rules.md,
-                                              procedures/, templates/, agents/, skills/, tools/
+                                              procedures/, templates/, skills/, tools/
 ```
 
 A plugin installs as an **isolated copy of its own directory**. Verified against the install cache:
@@ -124,8 +123,8 @@ document two plugins need is copied into each:
 | Source in `shared/` | Copied into |
 |---|---|
 | `PRECEDENCE.md` | every plugin |
-| `plain-language.md` | `foundry-productivity`, `foundry-sdlc` |
-| `writing-rules.md` | `foundry-productivity`, `foundry-sdlc` |
+| `plain-language.md` | `foundry-sdlc` |
+| `writing-rules.md` | `foundry-sdlc` |
 | `humanizer.md` | `foundry-sdlc` |
 
 The source in `shared/` is the only one edited; `validate_repo.py` holds this table and fails when a
@@ -274,8 +273,7 @@ It rules out words that name parts of a document from an editor's point of view 
 `boilerplate`, `scaffolding`, `cadence`. They read as ordinary English, so nothing flags them, and
 they only mean something to someone who edits text for a living. Say the concrete thing instead.
 
-Its source is in `shared/`, and each plugin that writes for a reader (`foundry-productivity`, its
-home, and `foundry-sdlc`) carries a byte-identical copy, so no skill reaches a sibling plugin. Until
+Its source is in `shared/`, and `foundry-sdlc` carries a byte-identical copy. Until
 2026-11-15 it lived inside `foundry-sdlc`, because that plugin owns the Story it was originally
 written for. Citing it here makes it a repository-wide standard, which is a claim about who writes
 Foundry: the standard binds the person or agent **editing** any file here, whichever plugin it is

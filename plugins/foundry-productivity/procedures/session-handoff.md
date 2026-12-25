@@ -34,7 +34,7 @@ suggest a handoff. Write one only when the person asks or says yes.
 ## Steps
 
 1. **Land the durable facts first.** A decision, a result or a changed state belongs in the
-   project's own files or in the runtime's memory, not in the handoff (rule 8 of
+   project's own files or in the runtime's memory, not in the handoff (rule 4 of
    [RULES.md](../RULES.md)). The handoff points at them. Ask before any commit.
 2. **Make sure the handoff folder is ignored.** If the project's `.gitignore` does not ignore
    `.session-handoff/`, add that line to it and tell the person you did.
@@ -74,7 +74,7 @@ suggest a handoff. Write one only when the person asks or says yes.
    `written:` is UTC with a `Z` (`date -u '+%F %H:%MZ'`); one with no zone resumes as `ask`. Each
    `## Read first` entry starts with its path. Leave an empty section out. Pointers, not a
    transcript. Every item names a commit, a path or a task id that the new context can open. No
-   credential, token or key, and nothing read from a secrets file (rule 7 of
+   credential, token or key, and nothing read from a secrets file (rule 3 of
    [RULES.md](../RULES.md), which is locked).
 4. **Read back, then tell the person how to resume, and stop.** Read back the kind, the start and
    `## Next`, so the person can correct any of them before the reset; a correction rewrites the

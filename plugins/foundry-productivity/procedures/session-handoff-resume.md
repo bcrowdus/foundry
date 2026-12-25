@@ -2,7 +2,7 @@
 
 A fresh context loads only the handoff file named for its own session, through
 `tools/session_handoff_resume.py`, which prints it and renames it `.consumed`. It never takes a
-file by any other route (rule 9 of [RULES.md](../RULES.md)). A session with no file of its own gets
+file by any other route (rule 5 of [RULES.md](../RULES.md)). A session with no file of its own gets
 the table of unused handoffs and reads none of them; it takes one only when the person runs that
 row's `/rename` on purpose. The write half is [session-handoff.md](session-handoff.md).
 

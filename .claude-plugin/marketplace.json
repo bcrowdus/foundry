@@ -1,6 +1,6 @@
 {
   "name": "foundry-marketplace",
-  "description": "Foundry: four independently-installable plugins for agentic delivery — SDLC role agents, Python standards and rubrics, a project second brain, and writing tools with session handoff. Install any of them, or all four.",
+  "description": "Foundry: four independently-installable plugins for agentic delivery — SDLC role agents, Python standards and rubrics, a project second brain, and plain words with session handoff. Install any of them, or all four.",
   "version": "3.0.0",
   "owner": {
     "name": "Brinn Crowdus",
@@ -32,7 +32,7 @@
       "name": "foundry-productivity",
       "source": "./plugins/foundry-productivity",
       "displayName": "Foundry Productivity: Writing and Session Handoff",
-      "description": "Writing tools and session handoff for any project: a plain-words rewrite, a writer-and-checker pair for text a person reads without the conversation, and a handoff file a fresh context resumes after /clear. Useful on its own, with no dependency on the other three."
+      "description": "Plain words and session handoff for any project: put text in plain words for a reader without its context, and hand a long session to a fresh context that resumes after /clear. Useful on its own, with no dependency on the other three."
     }
   ]
 }
