@@ -51,8 +51,8 @@ running skill. Anything a skill must read lives inside its own plugin.
   frontmatter settings and one line pointing at the procedure, and nothing else: no steps, no
   rules, no examples. `validate_repo.py` checks this for each plugin listed as converted, and checks
   that the procedure it points at exists.
-  Repository-only skills under `.claude/skills/` are exempt and hold their own steps: no plugin ships
-  them and only Claude Code loads them.
+  A repository-only skill, under `.claude/skills/`, keeps its procedure in the root `procedures/` folder:
+  [procedures/audit-pr.md](procedures/audit-pr.md) is how to audit a pull request here.
 - **A procedure names the action, never the tool.** Write "start a reviewer in a fresh context",
   not the name of a Claude Code tool or slash command. The adapter file's frontmatter settings,
   such as its `tools` list, are where the tool is chosen. A procedure that names a tool runs only
