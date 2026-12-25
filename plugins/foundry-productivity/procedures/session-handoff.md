@@ -36,15 +36,18 @@ suggest a handoff. Write one only when the person asks or says yes.
 1. **Land the durable facts first.** A decision, a result or a changed state belongs in the
    project's own files or in the runtime's memory, not in the handoff (rule 4 of
    [RULES.md](../RULES.md)). The handoff points at them. Ask before any commit.
-2. **Make sure the handoff folder is ignored.** If the project's `.gitignore` does not ignore
-   `.session-handoff/`, add that line to it and tell the person you did.
-3. **Write `.session-handoff/<name>.md`** at the project root, in this shape, at most about 40
-   lines:
+2. **Find the handoff folder and make sure it is ignored.** The folder is `.session-handoff/` in
+   the project's main checkout, so every worktree shares it. The main checkout is the parent of the
+   folder that `git rev-parse --path-format=absolute --git-common-dir` prints; outside git it is the
+   project root. If the main checkout's `.gitignore` does not ignore `.session-handoff/`, add that
+   line to it and tell the person you did.
+3. **Write `<main checkout>/.session-handoff/<name>.md`** in this shape, at most about 40 lines:
 
    ```text
    session: <name>
    written: <YYYY-MM-DD HH:MMZ>
    repo-head: <short commit hash>
+   worktree: <the checkout this session works in>
    kind: <role|chain|mid-stage|adhoc>
    start: <auto|ask>
    record: <path of the file that records this run, when there is one>
@@ -72,7 +75,9 @@ suggest a handoff. Write one only when the person asks or says yes.
    ```
 
    `written:` is UTC with a `Z` (`date -u '+%F %H:%MZ'`); one with no zone resumes as `ask`. Each
-   `## Read first` entry starts with its path. Leave an empty section out. Pointers, not a
+   `## Read first` entry starts with its path, relative to `worktree:`. `worktree:` is what
+   `git rev-parse --show-toplevel` prints, and `repo-head:` is that checkout's commit; leave
+   `worktree:` out outside git. Leave an empty section out. Pointers, not a
    transcript. Every item names a commit, a path or a task id that the new context can open. No
    credential, token or key, and nothing read from a secrets file (rule 3 of
    [RULES.md](../RULES.md), which is locked).
@@ -89,6 +94,6 @@ with that name loads its file. Nothing loads on a clear by itself.
 
 ## Output
 
-`.session-handoff/<name>.md`, ignored by git and never committed. Only top-level `*.md` files are
+`.session-handoff/<name>.md` in the main checkout, ignored by git and never committed. Only top-level `*.md` files are
 read, so a `.md` in a subfolder is never taken for a handoff. Step 1 may commit durable facts, each
 on a yes; the handoff file is never one of them.

@@ -4,7 +4,8 @@
 The resume half of the session handoff (`procedures/session-handoff-resume.md`). The folder is
 `.session-handoff/` in the project's main checkout (the parent of the git common dir), so a run from
 a worktree reads the same folder as one from the main checkout. Outside a git repository it is the
-folder in PROJECT_ROOT itself. It never reads stdin. Standard library only.
+folder in PROJECT_ROOT itself. The staleness checks read the checkout the handoff names in its
+`worktree:` line, or the current one when it names none. It never reads stdin. Standard library only.
 
   python3 tools/session_handoff_resume.py NAME [PROJECT_ROOT]
 
@@ -54,6 +55,26 @@ def handoff_folder(root: Path) -> Path:
     return (root / res.stdout.strip()).resolve().parent / ".session-handoff"
 
 
+def checkout(root: Path) -> Path:
+    """The top folder of the checkout or worktree that holds `root`; `root` itself outside git."""
+    res = _git(root, "rev-parse", "--show-toplevel")
+    top = res.stdout.strip()
+    return Path(top).resolve() if res.returncode == 0 and top else root.resolve()
+
+
+def _worktree(recorded: str, current: Path) -> tuple[Path, list[str]]:
+    """The checkout to run the staleness checks in, and a reason when it is not the current one."""
+    recorded = recorded.strip().strip("`")
+    if not recorded:
+        return current, []
+    path = Path(recorded)
+    if not path.is_dir():
+        return current, [f"worktree {recorded} no longer exists"]
+    if path.resolve() != current.resolve():
+        return path, [f"written in {recorded}, resumed in {current}"]
+    return path, []
+
+
 def refused(name: str) -> bool:
     """True for a session name that is empty or could leave the folder (`/`, `\\`, `..`)."""
     return not name.strip() or "/" in name or "\\" in name or ".." in name
@@ -68,7 +89,7 @@ def unused(folder: Path) -> list[Path]:
 
 
 KINDS = ("role", "chain", "mid-stage", "adhoc")
-HEADER_KEYS = ("session", "written", "repo-head", "kind", "start", "record")
+HEADER_KEYS = ("session", "written", "repo-head", "worktree", "kind", "start", "record")
 MAX_AGE_HOURS = 24
 
 
@@ -206,6 +227,8 @@ def verdict(text: str, root: Path, now: datetime) -> tuple[str, list[str]]:
     """
     header, sections = parse(text)
     reasons = _header_reasons(header, bool(sections.get("Next")), now)
+    root, worktree_reasons = _worktree(header.get("worktree", ""), root)
+    reasons += worktree_reasons
     record = header.get("record", "").strip().strip("`").rstrip("/") or None
     watched, path_reasons = _watched(record, sections.get("Read first", []))
     reasons += path_reasons
@@ -222,11 +245,11 @@ def verdict(text: str, root: Path, now: datetime) -> tuple[str, list[str]]:
     return line, commits
 
 
-def _load(path: Path, folder: Path) -> None:
+def _load(path: Path, root: Path) -> None:
     """Print the verdict, the commits and the file, and rename the file `.consumed`."""
     body = path.read_text(encoding="utf-8")
     try:
-        line, commits = verdict(body, folder.parent, datetime.now(timezone.utc))
+        line, commits = verdict(body, root, datetime.now(timezone.utc))
     except (ValueError, OSError) as exc:  # a header that won't parse falls back to ask
         line, commits = f"verdict: ask — verdict failed: {type(exc).__name__}: {exc}", []
     print(line)
@@ -267,10 +290,11 @@ def main(argv: list[str] | None = None) -> int:
     if refused(name):
         print(f"refused name {name!r}: empty, or holds /, \\ or ..", file=sys.stderr)
         return 1
-    folder = handoff_folder(Path(args[1]) if len(args) == 2 else Path.cwd())
+    root = Path(args[1]) if len(args) == 2 else Path.cwd()
+    folder = handoff_folder(root)
     path = folder / f"{name}.md"
     if path.is_file():
-        _load(path, folder)
+        _load(path, checkout(root))
     else:
         _list_unused(name, folder)
     return 0

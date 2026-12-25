@@ -43,7 +43,7 @@ doing, for different reasons — do not treat the tag as the cache-busting step.
 
    **If the change touches a document in `shared/`, it is a release of every plugin that carries
    it.** `PRECEDENCE.md` is in all four; `plain-language.md`, `writing-rules.md` and `humanizer.md`
-   are in `foundry-productivity` and `foundry-sdlc`. Edit the source in `shared/`, re-copy it into
+   are in `foundry-sdlc`. Edit the source in `shared/`, re-copy it into
    each plugin that carries it, and bump each of them — the copies must stay byte-identical, and
    `validate_repo.py` fails the build if they drift.
 

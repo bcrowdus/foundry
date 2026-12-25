@@ -26,7 +26,7 @@ row's `/rename` on purpose. The write half is [session-handoff.md](session-hando
    `<name>.md.consumed`. Never rename a handoff file by hand. Where the script cannot run, read only
    `.session-handoff/<name>.md`, treat the verdict as `ask`, then rename it `.consumed`.
 3. **On a load, obey the verdict** the script prints before the file. Read the files under
-   `## Read first` either way.
+   `## Read first` either way, from the checkout the `worktree:` line names.
    - `verdict: auto`: ask the `## Open questions` first, if any, then run `## Next` with no further
      go.
    - `verdict: ask — {reasons}`: report in a few lines what you picked up, the reasons and what is
