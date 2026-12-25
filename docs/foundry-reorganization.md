@@ -31,7 +31,7 @@ layout.
 
 ## Change 1 — procedures live outside the skills
 
-The idea comes from `dts7x-tooling`, where every skill and agent file holds only its settings and
+The idea comes from an earlier staged pipeline, where every skill and agent file holds only its settings and
 one line pointing at `_shared/procedures/<name>.md`, and a test checks that the pointer holds no
 steps. Brinn's reason: the procedures stay usable if the agent tool changes.
 
@@ -41,9 +41,7 @@ steps. Brinn's reason: the procedures stay usable if the agent tool changes.
   model), then one line, "Follow `procedures/<name>.md` exactly." The frontmatter is the only part
   that belongs to Claude Code.
 - **A procedure names the action, never the tool.** "Start a reviewer in a fresh context", not the
-  name of a Claude Code tool or slash command. The adapter says which tool does it. dts7x leaks in
-  a few places (its `05_test` stage names `/code-review medium`); Foundry avoids that from the
-  start.
+  name of a Claude Code tool or slash command. The adapter says which tool does it. Foundry avoids naming a tool there from the start.
 - **Each plugin gets a `PROCEDURES.md` index**: every procedure, one line on when to use it. Claude
   Code finds a skill from its `description`; another tool has no such thing, so without an index
   the procedures are portable but cannot be found.
@@ -106,7 +104,7 @@ table — each shared file and the plugins that carry it:
 |---|---|
 | `PRECEDENCE.md` | every plugin |
 | `plain-language.md` (moved from `foundry-sdlc/docs/sdlc/`) | productivity, sdlc, flow |
-| `writing-rules.md` (new; from dts7x's rules 5–29, made general) | productivity, sdlc, flow |
+| `writing-rules.md` (new; a set of writing rules, made general) | productivity, sdlc, flow |
 | `humanizer.md` (new; Humanizer v3.1.0, MIT licence, notice kept) | productivity, sdlc, flow |
 
 This is the fallback: a plugin always has its own copy, so nothing depends on a sibling being
@@ -119,13 +117,13 @@ A new plugin for the tools that serve every project, whatever else it uses.
 
 | Kind | Name | Job |
 |---|---|---|
-| Skill | `humanize` | Rewrite text so it does not read as machine-written, keeping what it says. From dts7x's `tooling-humanizer` |
-| Skill | `write-for-reader` | The writer-and-checker pair from dts7x's `tooling-digest-summary`: a fresh writer drafts, a lint script catches what a script can see, a cold checker that reads only the text lists Must fix and Could fix, one fix round |
+| Skill | `humanize` | Rewrite text so it does not read as machine-written, keeping what it says |
+| Skill | `write-for-reader` | A writer-and-checker pair: a fresh writer drafts, a lint script catches what a script can see, a cold checker that reads only the text lists Must fix and Could fix, one fix round |
 | Agent | `plain-checker` | The cold checker. Read only; edits nothing |
-| Skill | `session-handoff` | Write what is in flight to a handoff file before `/clear`. From dts7x's procedure |
+| Skill | `session-handoff` | Write what is in flight to a handoff file before `/clear` |
 | Hook | `session_handoff_hook.py` | On the first prompt after `/clear`, hand the new context its file. Standard-library Python |
 | Skill | `init-writing` | Write the project's `CLAUDE.md` declaration and, if wanted, `WRITING-RULES.md` and a `GLOSSARY.md` |
-| Tool | `tools/lint_text.py` | The script half of the checker: long sentences, unexplained codes, words from the plain-word table. Rewritten from dts7x's `lint_summary.py`, which imports the `dts7x` package, to the standard library |
+| Tool | `tools/lint_text.py` | The script half of the checker: long sentences, unexplained codes, words from the plain-word table. Standard library only |
 | Template | `GLOSSARY.md` | One plain meaning per term |
 
 The plain-language standard moves here as its home (decided 2026-11-15); `AGENTS.md` keeps saying it
@@ -141,7 +139,7 @@ Each was raised on 2026-11-15 and agreed to be part of this plan.
 |---|---|
 | Rules a project must not override | Change 2, locked rules |
 | Another tool cannot find the procedures | Change 1, `PROCEDURES.md` |
-| Hooks run only in Claude Code | Each hook is a standard-library script with a thin entry point for each place it runs: a Claude Code hook, a git hook, a CI step. dts7x's tracked `.githooks/` is the model. Applies to the productivity hook here and every `foundry-flow` hook later |
+| Hooks run only in Claude Code | Each hook is a standard-library script with a thin entry point for each place it runs: a Claude Code hook, a git hook, a CI step. A tracked `.githooks/` folder is the model. Applies to the productivity hook here and every `foundry-flow` hook later |
 | Nothing proves the move kept each skill's behaviour | Stage 02 writes a few eval cases per plugin (`claude plugin eval`, which reads each plugin's `evals/` folder) and records results before anything moves; each plugin's stage runs them again after |
 | `shared/PRECEDENCE.md` names three plugins and has no extension files | Stage 01 adds extension files and locked rules; stage 07 lists the plugins as they are at release |
 | No declaration or setup step for a new plugin | `init-writing` in Change 4; `foundry-flow` gets its own |

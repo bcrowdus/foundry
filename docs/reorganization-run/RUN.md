@@ -68,16 +68,16 @@ Each decision: the date, what was decided, who decided, and why.
   cannot tell the two meanings apart, so it would flag nearly every use.
 - 2026-11-15 — `shared/humanizer.md` stays as copied, with its "§" codes, "prose" and its first note
   naming Brinn, as the contract's "unchanged" asks. (Brinn)
-- 2026-11-15 — Writing rule 22's plain-word table drops `idempotent`, which the dts7x table
+- 2026-11-15 — Writing rule 22's plain-word table drops `idempotent`, which the source table
   had. (Brinn) Why: it is a technical word a developer knows, and Brinn's own rules list it as
   needing no definition, so the lint would flag a correct use.
-- 2026-11-15 — `writing-rules.md` keeps dts7x's record rules 1 to 3 (a line stays only if someone
+- 2026-11-15 — `writing-rules.md` keeps the source's record rules 1 to 3 (a line stays only if someone
   acts on it; a fact is about 40 words and a decision one line; evidence is the literal command and
   output), as rules 26 to 28 so no other rule is renumbered. Only rule 4, the card section caps, is
   left out. Rule 23's "the system's owner" becomes "the reader". (Brinn)
-- 2026-11-15 — From here on, wording specific to dts7x (its cards, ICM, icm-session, Brinn as the
-  named reader) is reworded or removed when a stage brings its parts into Foundry; credit lines that
-  name the source project stay. (Brinn)
+- 2026-11-15 — From here on, wording specific to the source project (its layout, its internal
+  terms, Brinn as the named reader) is reworded or removed when a stage brings its parts into
+  Foundry. (Brinn)
 
 - 2026-11-15 — foundry-brain locks rules 1, 7, 8, 14 and 29. (Brinn) The builder proposed eight:
   these five and 18, 25 and 37; Brinn chose the smaller set. Each locked rule guards against loss,
@@ -188,16 +188,10 @@ Things outside a stage's job, for Brinn to decide on.
   in *Decisions*. Most of it went on three full re-runs after grader fixes. One run of all three
   suites now costs about $8.
 
-- 2026-11-15 (stage 03) — Left out of `shared/writing-rules.md` as specific to dts7x cards; each
-  could go in a project's `WRITING-RULES.md` instead. From dts7x's rule 28: a Summary's "In one
-  line" is at most 25 words and never states the card's own state; an ask's *What is wrong*, and a
-  result's *What was wrong* and *What changed*, are at most 100 words each; `check_summaries.py`
-  holds those caps. From rule 18: the list of words Brinn already knows (ICM, sponsor, study, record,
-  card, DTS, the mapping, the mart, VLM, UAT and PROD, 1.0 and 2.0, Dagster, Key Vault); the
-  general rule now points at the project's own list. From rule 15: the named `## Summary` section.
-  From `tooling-digest-summary.md`: the card's ask and result heading sets, the three release
-  fields, the wave mode, and the `Review:` and `Decided by the rubric` lines. Rules 1 to 4 (*What
-  stays*) were outside the contract's range of 5 to 29 and are not carried.
+- 2026-11-15 (stage 03) — Some source rules were left out of `shared/writing-rules.md` because
+  they only fit that project's own documents: section length limits, a list of words its reader
+  already knows, named headings and its release fields. Each could go in a project's
+  `WRITING-RULES.md` instead. The general rule now points at the project's own word list.
 - 2026-11-15 (stage 03) — `check_commit_scope` in `scripts/validate_repo.py` reads skills, prompts
   and agents, but not `procedures/`. Once a plugin is converted its commit instructions live in a
   procedure, so the check no longer sees them: a converted skill that tells the agent to commit
@@ -286,7 +280,7 @@ Things outside a stage's job, for Brinn to decide on.
   `create-agent`'s *Adding a role* still points at the repository's `manifest.json` (stage 06 note).
 - 2026-11-15 (stage 07) — Not changed, outside the layout: `FOUNDRY.md` says a role agent holds
   `Bash` "except for `story-editor`", while the corrected note under it says `story-editor` gained
-  `Bash`. foundry-brain's `README.md` is still titled "brain-kernel".
+  `Bash`. foundry-brain's `README.md` still has its old title.
 - 2026-11-15 (stage 07) — Review round 1's other two notes were left as they are, on the builder's
   recommendation: `FOUNDRY.md:252`'s `foundry:python-auditor` is inside the measured record of
   2026-08-17, taken against the single plugin, so it was true when written; and

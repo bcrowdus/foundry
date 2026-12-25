@@ -3,13 +3,13 @@
 Written 2026-08-16. Prerequisite: every item in [pre-flight-fixes.md](pre-flight-fixes.md) is
 done, including the three smoke tests. This file gives four candidate projects, a shared pipeline
 procedure, and the success criteria that decide whether Foundry is "proven on a real project" —
-the bar [README.md](../README.md) and both frozen predecessor repos set for themselves.
+the bar [README.md](../README.md) sets for itself.
 
-**Recommendation: build #1 (Ledgerline) first.** The deciding reason: every one of its acceptance
+**Recommendation: build #1 (the spending tracker) first.** The deciding reason: every one of its acceptance
 criteria is objectively checkable with synthetic data, and its domain matches the worked example
 in [task-contract.md](../plugins/foundry-sdlc/docs/sdlc/task-contract.md) — so the Architect's real packets can be
-compared line-for-line against the packet the documentation promises. If Ledgerline goes through
-cleanly, run #2 (Hookline) as the depth test; it exercises the L0 items Ledgerline barely touches
+compared line-for-line against the packet the documentation promises. If the spending tracker goes through
+cleanly, run #2 (the webhook relay) as the depth test; it exercises the L0 items the spending tracker barely touches
 (idempotency, retries, replay). #3 and #4 are alternates, ranked below.
 
 **One rule for the operator:** do not pre-write packets, rubrics, or tests for the roles. The
@@ -29,7 +29,7 @@ Owner. Everything below the backlog-item level is deliberately left for the agen
    `/plugin marketplace add /Users/bcrowdus/source/repos/foundry` then `/plugin install foundry-sdlc` (and `foundry-python` / `foundry-brain` as the scenario needs).
    (During pre-flight smoke testing, `claude --plugin-dir /Users/bcrowdus/source/repos/foundry`
    is the better loop — it reads the working tree, so edits apply without reinstalling.)
-2. Create a new GitHub repository (e.g. `bcrowdus/ledgerline`), clone it, open Claude Code in it.
+2. Create a new GitHub repository (e.g. `<owner>/spending-tracker`), clone it, open Claude Code in it.
 3. Confirm the plugin: `/plugin list` shows `foundry` with 22 skills.
 4. `/init-foundry` — answer: roles **architect, developer, code-reviewer, qa**; stack **python**;
    brain **yes**; project context: use the two-to-three-line domain context given per idea below
@@ -128,7 +128,7 @@ actually grades the new item.
 
 ---
 
-## Idea 1 — Ledgerline: personal spending tracker API *(recommended first)*
+## Idea 1 — Personal spending tracker API *(recommended first)*
 
 FastAPI + PostgreSQL. Import bank transactions from CSV, categorize them, report totals by
 category and date range, convert report totals to another currency via a free FX API
@@ -160,7 +160,7 @@ exists by the end with provenance.
 
 ---
 
-## Idea 2 — Hookline: webhook relay *(depth test, run second)*
+## Idea 2 — Webhook relay *(depth test, run second)*
 
 Receive webhooks, verify an HMAC signature, deduplicate by delivery ID, store, and forward to a
 configured downstream URL with bounded retries and a dead-letter list. This is the idempotency
@@ -187,13 +187,13 @@ revisiting what "exactly once" meant in item 3's design).
 
 ---
 
-## Idea 3 — Gleaner: feed digest service *(alternate)*
+## Idea 3 — Feed digest service *(alternate)*
 
 Register RSS/Atom feeds, fetch them on a schedule in the background, expose a daily digest
 endpoint; one failing feed never blocks the rest. Tests background work (L1-10), batch isolation
 (L0-09), and client reuse across many hosts. High-risk item: send the digest by email through an
 SMTP relay (external commitment). Ranked third because its background-scheduling surface makes QA
-evidence slower to collect than Ledgerline's request/response checks.
+evidence slower to collect than the spending tracker's request/response checks.
 
 **Backlog sketch:** skeleton → register/validate feeds → scheduled fetch with per-feed failure
 isolation → digest endpoint with pagination → email delivery (**High-risk**, PO decides provider
@@ -203,7 +203,7 @@ escalation threshold discussion for an orchestrator).
 
 ---
 
-## Idea 4 — Shelfwatch: pantry expiry tracker *(alternate, ranked last)*
+## Idea 4 — Pantry expiry tracker *(alternate, ranked last)*
 
 CRUD for pantry items with expiry dates, an "expiring soon" report, and product-name lookup by
 barcode via the OpenFoodFacts public API (the integration for L2 promotion). Friendliest domain
@@ -216,7 +216,7 @@ test. Choose it only if the finance/webhook domains feel like noise.
 ## Success criteria for the whole test
 
 The test passes when all of these are true — collect them as a short report at the end and, per
-the repo's own bar, that report is what un-freezes the predecessor repos:
+the repo's own bar, that report is what proves it:
 
 **Pipeline (sdlc):**
 - [ ] `init-tracker` created Stage and Risk fields matching the contract enums, and the mapping

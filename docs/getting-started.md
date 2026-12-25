@@ -22,8 +22,8 @@ You should see the four plugins, with 30 skills between them — 10 brain, 6 Pyt
 productivity. If skills are missing, a plugin did not load — check `/doctor` rather than
 continuing.
 
-If you previously installed `brain-kernel` or `python-pattern-practices` separately, **uninstall
-them first.** Both provide skills with the same names, and running them alongside Foundry gives you
+If you previously installed an earlier standalone brain or Python standards plugin, **uninstall
+it first.** It provides skills with the same names, and running them alongside Foundry gives you
 two of everything under different namespaces.
 
 ## 2. Bootstrap a project
@@ -179,8 +179,8 @@ locked and cannot be replaced; they are listed under `## Locked rules` in that p
 **Skills do not appear.** The plugin did not load. Run `/plugin list`, then `/doctor`. A partially
 loading plugin usually means a malformed `SKILL.md` frontmatter block.
 
-**Two of every skill.** You still have `brain-kernel` or `python-pattern-practices` installed
-alongside Foundry. Uninstall them.
+**Two of every skill.** You still have an earlier standalone brain or Python
+standards plugin installed alongside Foundry. Uninstall it.
 
 **An agent says it cannot use a skill.** Working as designed — role agents have `Skill` denied.
 If that role genuinely needs the skill, add it to the agent's `skills:` list so it is preloaded.

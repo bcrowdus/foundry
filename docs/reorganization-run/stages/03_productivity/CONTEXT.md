@@ -7,20 +7,16 @@ describes, with every procedure outside its skill.
 
 - `docs/foundry-reorganization.md`, Changes 1 to 4
 - `AGENTS.md` (repository root) and `shared/PRECEDENCE.md`, as stage 01 left them
-- The sources it adapts, read only, in `/Users/bcrowdus/source/repos/dts7x-tooling`:
-  `_shared/procedures/tooling-humanizer.md`, `issues/references/writing-rules.md`,
-  `_shared/procedures/tooling-digest-summary.md`, `.claude/agents/tooling-summary-checker.md`,
-  `_shared/procedures/session-handoff.md`, `scripts/session_handoff_hook.py`,
-  `scripts/lint_summary.py`
+- The earlier writing tools and session handoff it adapts, read only, supplied by Brinn
 - `plugins/foundry-sdlc/docs/sdlc/plain-language.md`
 
-**Do not copy** anything specific to dts7x: card sections, Kanbn, ICM, Brinn's name as the reader.
-The reader is "the person who approves" or "the reader", set by the project's `WRITING-RULES.md`.
+**Do not copy** anything specific to the source: its card layout, its tools, its internal terms,
+Brinn's name as the reader. The reader is "the person who approves" or "the reader", set by the
+project's `WRITING-RULES.md`.
 
 ## Process
 
-1. **Shared sources.** Move `plain-language.md` to `shared/`. Write `shared/writing-rules.md` from
-   dts7x's rules 5 to 29, made general. Copy the humanizer to `shared/humanizer.md` unchanged except
+1. **Shared sources.** Move `plain-language.md` to `shared/`. Write `shared/writing-rules.md` from the source writing rules, made general. Copy the humanizer to `shared/humanizer.md` unchanged except
    its "Use in this repo" section, keeping the MIT notice. Add the three rows to
    `validate_repo.py`'s shared-copy table, and copy each into the plugins the table names. Leave a
    copy of `plain-language.md` in foundry-sdlc, since the table names it.
@@ -62,5 +58,5 @@ general was lost or anything of his own leaked in.
 
 ## On stop
 
-A dts7x rule only makes sense for dts7x cards. Leave it out and list it in `RUN.md` *Found along the
+A source rule only makes sense for the source project. Leave it out and list it in `RUN.md` *Found along the
 way*, so Brinn can decide whether it belongs in a project's `WRITING-RULES.md` instead.

@@ -47,7 +47,7 @@ naming a locked rule is not applied, and the report says so (*Locked rules* in
    **Where the session is being transcribed from speech, ask them to say the trigger and the actor
    aloud.** Those two are what reconstruction loses (rule 36) — a recording rambles, and the digest
    ends up inferring an order and an owner it was never told. One sentence at the start —
-   *"this is how I pull a tax card, I do it, right after the order comes in"* — supplies three of the
+   *"this is how I file an expense report, I do it, right after the trip ends"* — supplies three of the
    five and costs nothing.
 
    **An interview is the one intake that can legitimately produce a stated step order**, because the

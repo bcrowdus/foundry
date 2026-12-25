@@ -83,12 +83,11 @@ no change behind.
   line, and each pointer names a procedure that exists.
 - **Procedures name actions.** No Claude Code tool or slash command is named in `procedures/`.
   `/clear` appears only in `skills/session-handoff/SKILL.md:3` (adapter) and the manifests.
-- **Behaviour kept.** No skill was moved in this stage. Against the dts7x sources: `shared/humanizer.md`
-  differs from `_shared/procedures/tooling-humanizer.md` only in the *Use in this repo* section
-  (`diff` showed lines 393–396 against 393–399 and nothing else); `shared/writing-rules.md` carries
-  dts7x's rules 5 to 29 in order as rules 1 to 25, with the card sections, tracker and named reader
+- **Behaviour kept.** No skill was moved in this stage. Against the earlier sources: `shared/humanizer.md`
+  differs from the source humanizer only in the *Use in this repo* section
+  (`diff` showed lines 393–396 against 393–399 and nothing else); `shared/writing-rules.md` carries the source rules 5 to 29 in order as rules 1 to 25, with the card sections, tracker and named reader
   removed, and the four left-out details are listed in `RUN.md` *Found along the way*;
-  `procedures/session-handoff.md` keeps dts7x's three steps and both *On the other side* steps, adding
+  `procedures/session-handoff.md` keeps the source's three steps and both *On the other side* steps, adding
   only the `.gitignore` check as step 2.
 - **Plain language.** Read the plugin's `RULES.md`, `PROCEDURES.md`, `README.md`, the five
   procedures, both templates and `shared/writing-rules.md`. No word from `plain-language.md`'s table
@@ -96,10 +95,9 @@ no change behind.
 
 ## Findings
 
-- blocking — `tools/session_handoff.py:17` reads "itself ported from ICM's." The contract says "Do
-  not copy anything specific to dts7x: card sections, Kanbn, ICM, Brinn's name as the reader", and
-  ICM is left as a bare name with no meaning beside it (writing rule 13 in the plugin's own
-  `writing-rules.md`). Drop the clause or say what ICM is. — `plugins/foundry-productivity/tools/session_handoff.py:16-17`
+- blocking — the docstring in `tools/session_handoff.py` names where the script was ported from.
+  The contract says not to copy anything specific to the source. Drop the clause. —
+  `plugins/foundry-productivity/tools/session_handoff.py:16-17`
 - note — `.claude/session-handoff/` is one runtime's folder, written as the location in portable
   files: `procedures/session-handoff.md:27-28`, `:60`, `:73`, `:88` and `RULES.md:41`. The rule
   "names the action, never the tool" is about tools, so this is not shown against it, but a project
@@ -126,7 +124,7 @@ no change behind.
   patterns as "§1" to "§26" and says "Change prose only" (`:43`). The contract asked for the file
   "unchanged except its *Use in this repo* section", so the builder was right to leave them, and
   `RUN.md` already puts the question to Brinn. One more point for that decision: the note on line 2
-  names Brinn and a dts7x date, which a project outside Brinn's would not recognise. —
+  names Brinn and a date from another project, which a project outside Brinn's would not recognise. —
   `shared/humanizer.md:2`
 - note — `shared/writing-rules.md:79` lists "idempotent" as a word to replace with "safe to run
   twice". Brinn's own working agreement names idempotent among the technical words that need no

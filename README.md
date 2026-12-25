@@ -1,7 +1,7 @@
 # Foundry
 
 Four plugins in one repository: knowledge capture, Python standards, an SDLC delivery flow, and
-writing tools with session handoff. The first three came from three repositories; the fourth was
+writing tools with session handoff. The first three were built separately; the fourth was
 added on 2026-11-15. Each installs on its own, versions on its own, and works without the others.
 
 ```bash

@@ -6,7 +6,7 @@ built.
 Playbook* (2026-08-21) and copies what `foundry-sdlc` does well. `foundry-sdlc` stays: a project
 chooses one of the two.
 **Corrected 2026-11-15:** the 2026-11-14 draft said `foundry-sdlc` "is frozen once this plugin is
-proven on a real project, then retired — the same path `brain-kernel` took", and named the plugin
+proven on a real project, then retired", and named the plugin
 `foundry-ai-native-sdlc`. Brinn decided to keep `foundry-sdlc` as a second choice and to name the
 new plugin `foundry-flow`.
 **Built after:** [foundry-reorganization.md](foundry-reorganization.md), which sets the layout this
@@ -41,9 +41,6 @@ Rewriting `foundry-sdlc` to the playbook would change every stage name, every ha
 task-contract schema at once. A new plugin keeps both shapes available: `foundry-sdlc` for a team
 that hands work between roles, `foundry-flow` for one that moves work by committed stage files. A
 project uses one, never both; `shared/PRECEDENCE.md` says so.
-
-The REO Automations Tracker board in monday.com already uses the playbook's six stages (plus a
-`0 - Triage`), so the consuming project that will prove this plugin already works this way.
 
 ---
 
@@ -91,14 +88,13 @@ The playbook leaves several things to "the organization". `foundry-sdlc` has alr
 | Per-project agents | `create-agent` and its renderer: role templates filled with the project's stack, standards and context | `skills/create-agent/` |
 | Lessons file (p.52) | Knowledge capture belongs to `foundry-brain` — capture, curate, query back | `RULES.md` section 4 |
 
-### From reo's ICM workspaces — how a feature moves through the stages
+### From ICM workspaces — how a feature moves through the stages
 
-`reo-claude-automations/BPO Reports/bpo-run/` runs one BPO through nine numbered stages. A router
-`CLAUDE.md` names the run order and the rules that bind every stage; each
-`stages/NN_name/CONTEXT.md` has **Inputs** (exactly what to read, and what not to load),
-**Process**, **Outputs** (into `<run>/NN_name/output/`) and **Human check**; a run stops after each
-stage and waits for its person; decisions go into the run's `RUN.md`, not chat; and a status
-script finds where a run stands by which outputs exist. `manual-run/` does the same for manuals.
+An ICM workspace runs one piece of work through numbered stages. A router `CLAUDE.md` names the run
+order and the rules that bind every stage; each `stages/NN_name/CONTEXT.md` has **Inputs** (exactly
+what to read, and what not to load), **Process**, **Outputs** (into `<run>/NN_name/output/`) and
+**Human check**; a run stops after each stage and waits for its person; decisions go into the run's
+`RUN.md`, not chat; and a status script finds where a run stands by which outputs exist.
 
 The playbook has the same shape: a stage reads one file, does one job, writes one file, and a
 person approves before the next stage starts. So the plugin installs the playbook into a project
@@ -130,24 +126,20 @@ as an ICM workspace:
                 05_deploy/review.md
 ```
 
-### From dts7x-tooling — what a staged pipeline learned in use
+### From a staged pipeline in use — what it learned
 
-`dts7x-tooling` runs its issues through six numbered stages with gates, and has done so on real work
-since 2026-10-23. Read on 2026-11-14; adopted 2026-11-15. Paths are in that repository.
+Adopted 2026-11-15.
 
-| What it does | What foundry-flow takes | dts7x source |
-|---|---|---|
-| A fresh writer drafts anything the person reads; a lint script catches what a script can see; a cold checker that reads only the text lists Must fix and Could fix; one fix round | Every file a product owner approves goes through `foundry-productivity`'s writer and checker, or the plugin's own shared copy when that plugin is absent. This replaces the Story Editor pass | `_shared/procedures/tooling-digest-summary.md` |
-| The person approves a few named things; every other step runs on without asking | The stage table below lists every point where a person could approve; open question 7 decides which of them each tier keeps, so a small change does not stop between every pair of stages | `issues/CONTEXT.md`, *Tiers* |
-| Each gate is a recorded fact a script checks, never an opinion | Approval is a recorded line in `RUN.md`; a script reads it. This settles open question 4 | `issues/CONTEXT.md`; `scripts/check_evidence.py` |
-| Tiers S, M, L set how much process a piece of work gets, from an ordered rubric | Tiers beside Normal / High-risk: plan review and code review scale with the tier | `issues/references/triage-rubric.md` |
-| Each finding says how it is known: observed, reproduced, or reasoned. Only a shown finding blocks | `verifier` and `reviewer` mark findings this way | `issues/stages/05_test/CONTEXT.md` |
-| The test is committed alone, then the fix; the gate runs the test on both commits | `developer` builds test first; `lock-tests` follows dts7x's working hook, which asks rather than blocks | `issues/stages/04_build/CONTEXT.md`; `scripts/issue_test_guard_hook.py` |
-| A table of the person's settled rulings, quoted word for word; a scored rubric decides a choice when its lead is clear, else asks | A project's `FLOW-RULES.md` holds its settled rulings; the choice rubric sits beside the decision request | `issues/references/standing-rulings.md`, `choice-rubric.md` |
-| Stage contracts with *Gate* and *On stop* headings, checked by a test | Each stage `CONTEXT.md` has Inputs, Process, Outputs, Gate, Human check, On stop | `issues/stages/*/CONTEXT.md` |
-
-Left out as specific to that project: its Kanbn board, the messages to ICM, parallel build waves,
-worktrees, and its release-notes pin.
+| What it does | What foundry-flow takes |
+|---|---|
+| A fresh writer drafts anything the person reads; a lint script catches what a script can see; a cold checker that reads only the text lists Must fix and Could fix; one fix round | Every file a product owner approves goes through `foundry-productivity`'s writer and checker, or the plugin's own shared copy when that plugin is absent. This replaces the Story Editor pass |
+| The person approves a few named things; every other step runs on without asking | The stage table below lists every point where a person could approve; open question 7 decides which of them each tier keeps, so a small change does not stop between every pair of stages |
+| Each gate is a recorded fact a script checks, never an opinion | Approval is a recorded line in `RUN.md`; a script reads it. This settles open question 4 |
+| Tiers S, M, L set how much process a piece of work gets, from an ordered rubric | Tiers beside Normal / High-risk: plan review and code review scale with the tier |
+| Each finding says how it is known: observed, reproduced, or reasoned. Only a shown finding blocks | `verifier` and `reviewer` mark findings this way |
+| The test is committed alone, then the fix; the gate runs the test on both commits | `developer` builds test first; `lock-tests` uses a hook that asks rather than blocks |
+| A table of the person's settled rulings, quoted word for word; a scored rubric decides a choice when its lead is clear, else asks | A project's `FLOW-RULES.md` holds its settled rulings; the choice rubric sits beside the decision request |
+| Stage contracts with *Gate* and *On stop* headings, checked by a test | Each stage `CONTEXT.md` has Inputs, Process, Outputs, Gate, Human check, On stop |
 
 This answers the playbook's open question of where `intent.md` lives ("an intent/ folder in the
 product repo" for a single product, p.12): one folder per feature, holding every stage's file, so
@@ -160,7 +152,7 @@ project.
 ## The stages, as the plugin runs them
 
 Each row is one stage. "Who approves" uses the playbook's roles; a small team maps several roles
-to one person (in reo: Vicki is product owner and release manager; Brinn is engineer and code
+to one person (for example, one person is product owner and release manager, and another is engineer and code
 owner).
 
 | Stage | Agent | Reads | Writes | Who approves, and how it is recorded | Hooks active |
@@ -175,7 +167,7 @@ owner).
 Two foundry-sdlc roles change place:
 
 - **Story Editor** stops being a role and becomes a pass inside `intent-writer` and `designer`:
-  every file a product owner reads goes through the writer and checker (dts7x section above)
+  every file a product owner reads goes through the writer and checker (the staged-pipeline section above)
   before it is offered for approval.
 - **QA** merges into `verifier`. foundry-sdlc's QA checks acceptance criteria and collects
   evidence; the playbook's verifier runs the app and reports what it saw. One agent does both,
@@ -211,7 +203,7 @@ and the Claude Code adapter layer that may use it.
 |---|---|---|
 | Skill | `init-feature-run` | Set up a project: the `feature-run/` workspace, `REVIEW.md`, the "Verifying your work" section, the team hooks — in the playbook's adoption order, offering each play rather than installing all of them |
 | Skill | `start-feature` | Make a run folder from a one-line request or a tracker item, and write `RUN.md` |
-| Skill | `feature-status` | Report where each run stands by which stage files exist and which are approved — never treating a file that exists as approved (the bpo-run lesson) |
+| Skill | `feature-status` | Report where each run stands by which stage files exist and which are approved — never treating a file that exists as approved (a lesson from earlier staged runs) |
 | Skill | One per stage: `capture-intent`, `design-spec`, `plan-build`, `verify-change`, `review-change`, `prepare-release`, `close-loop` | The procedure for that stage. Each agent preloads its own skill |
 | Skill | `create-agent` | Copied from foundry-sdlc: write a project copy of a role agent with the project's stack, standards and context |
 | Skill | `re-explain` | Copied from foundry-sdlc unchanged |
@@ -243,7 +235,7 @@ The rule that no plugin reads another stays: each composes through the consuming
 
 ### Mac and Windows
 
-A consuming team may mix machines (reo does). The playbook's hook example is bash with `jq`
+A consuming team may mix machines. The playbook's hook example is bash with `jq`
 (p.41), which does not run on a stock Windows machine. Hooks ship as standard-library Python
 scripts invoked through the interpreter, which the repository's rules already require for any
 shipped script, and every path a hook or skill names is built with `pathlib`. Each hook script has
@@ -271,13 +263,11 @@ It starts after [foundry-reorganization.md](foundry-reorganization.md) has merge
 1. **The entry points.** `RULES.md`, the stage documents, the `feature-run/` templates,
    `init-feature-run`, `start-feature`, `feature-status`; `capture-intent` and `intent-writer`;
    `plan-build` and `developer` in plan mode; the "Verifying your work" section; the
-   `protect-paths`, `lint-after-edit` and `no-secrets` hooks. **Proven by:** one reo CLI command
-   carried from `intent.md` to a merged pull request by hand-run stages.
+   `protect-paths`, `lint-after-edit` and `no-secrets` hooks. **Proven by:** one real CLI command carried from `intent.md` to a merged pull request by hand-run stages.
 2. **Design and checking.** `design-spec` and `designer` with the foundry-sdlc packet and the
    foundry-python composition; `verify-change` and `verifier`; `lock-tests` and `plan-sync`.
 3. **Review and release.** `REVIEW.md`, `review-change` and `reviewer`; `prepare-release`,
-   `releaser`, `production-gate`. In reo the production gate is "writes to the PROD boards",
-   matching the existing safety rule that every command writes to DEV until Vicki approves it.
+   `releaser`, `production-gate`. A project names what counts as production.
 4. **Evals.** An `evals/` folder and a CI workflow that runs whenever `CLAUDE.md`, a skill or a
    hook changes. Foundry itself is the first user: its plugins are exactly the configuration the
    playbook says to evaluate.
@@ -297,13 +287,13 @@ dropped, since `foundry-sdlc` stays.)
    them only, as `foundry-sdlc` does. Recommended: both, the `python-auditor` pattern.
 3. **Where a run folder lives.** `feature-run/runs/` keeps everything for a feature in one place
    (ICM). The playbook's alternative is a flat `intent/` folder. Recommended: run folders.
-4. **How strict the stage gate is.** Settled 2026-11-15 by adopting dts7x's practice: approval is a
+4. **How strict the stage gate is.** Settled 2026-11-15 by adopting the staged pipeline's practice: approval is a
    recorded line in `RUN.md` that a script reads, so a hook can enforce it from phase 1.
 5. **Machine-readable state.** `task-contract.schema.json` stays with `foundry-sdlc`, which keeps
    its stage names. Either `foundry-flow` gets its own schema for the six stages, or it has no
    machine-readable state until an orchestrator needs one.
-6. **The monday.com stage column.** Whether the reo project's own skill moves "SDLC Stage" as a
+6. **The monday.com stage column.** Whether a project's own skill moves "SDLC Stage" as a
    run advances, or it stays a manual update.
-7. **Which approvals each tier keeps.** dts7x stops for its owner at four named points and runs
-   every other step on without asking. The stage table lists six approval points. Settle which
+7. **Which approvals each tier keeps.** The staged pipeline stops for its owner at a few named points and runs every other step on
+   without asking. The stage table lists six approval points. Settle which
    ones a tier S, M and L change keeps before phase 1 is built.

@@ -396,22 +396,22 @@ Building only the first CRUD screen would earn substantially lower scores.
 
 | Pilot rank | Project | Brain | Python | SDLC | Total / 30 | Product usefulness after pilot |
 |---:|---|---:|---:|---:|---:|---|
-| 1 | Ledgerline | 8 | 9 | 10 | 27 | Useful spending-analysis tool; not yet a complete budgeting system |
-| 2 | Hookline | 7 | 10 | 10 | Useful local webhook relay/lab; needs hardening for public production traffic |
-| 3 | Pulseboard | 7 | 10 | 9 | Usable personal/small-project availability monitor |
-| 4 | DataLens | 8 | 9 | 8 | Usable local CSV data-quality workbench |
-| 5 | Gleaner | 8 | 9 | 9 | Usable personal feed collector and digest, with a deliberately narrow reader experience |
-| 6 | Experiment Journal | 10 | 7 | 8 | Usable personal experiment and decision tracker; strongest brain test |
-| 7 | HomeOps | 9 | 8 | 8 | Usable personal maintenance record and planner after reminder work |
-| 8 | Shelfwatch | 7 | 8 | 7 | Usable pantry inventory prototype; long-term accuracy depends on easy data entry |
+| 1 | Spending tracker | 8 | 9 | 10 | 27 | Useful spending-analysis tool; not yet a complete budgeting system |
+| 2 | Webhook relay | 7 | 10 | 10 | Useful local webhook relay/lab; needs hardening for public production traffic |
+| 3 | Availability monitor | 7 | 10 | 9 | Usable personal/small-project availability monitor |
+| 4 | Data-quality workbench | 8 | 9 | 8 | Usable local CSV data-quality workbench |
+| 5 | Feed digest | 8 | 9 | 9 | Usable personal feed collector and digest, with a deliberately narrow reader experience |
+| 6 | Experiment journal | 10 | 7 | 8 | Usable personal experiment and decision tracker; strongest brain test |
+| 7 | Maintenance planner | 9 | 8 | 8 | Usable personal maintenance record and planner after reminder work |
+| 8 | Pantry tracker | 7 | 8 | 7 | Usable pantry inventory prototype; long-term accuracy depends on easy data entry |
 
 ---
 
-## Project 1: Ledgerline
+## Project 1: Spending tracker
 
 ### What it is
 
-Ledgerline is a personal transaction ledger and spending-analysis application. The pilot is not a
+The spending tracker is a personal transaction ledger and spending-analysis application. The pilot is not a
 full-fledged budgeting platform. Its purpose is to import transactions, make them trustworthy,
 categorize them, and answer questions about where money went.
 
@@ -498,11 +498,11 @@ then QA should prove the bounded procedure with synthetic data.
 
 ---
 
-## Project 2: Hookline
+## Project 2: Webhook relay
 
 ### What it is
 
-Hookline is a webhook receiver and relay. Another system sends it an event; Hookline verifies the
+The webhook relay is a webhook receiver and relay. Another system sends it an event; the webhook relay verifies the
 sender, stores the event, acknowledges receipt, and forwards it to a configured downstream URL.
 Delivery systems retry, arrive out of order, time out, and occasionally send the same event more
 than once, so correctness depends on handling failure rather than merely handling the happy path.
@@ -546,7 +546,7 @@ retention policies, and stronger observability.
 **Brain: 7/10.** It produces durable knowledge about signature formats, deduplication identity,
 retryable status codes, and what “exactly once” can honestly mean. Replay forces a meaningful
 revision to the original deduplication model. It generates fewer product-domain decisions than
-Ledgerline or Experiment Journal.
+The spending tracker or the experiment journal.
 
 **Python: 10/10.** This is the most demanding Python test: HMAC boundaries, secret handling,
 idempotency, concurrency, shared HTTP clients, explicit timeouts, bounded retries, backoff, partial
@@ -574,11 +574,11 @@ required, and how the action is recorded.
 
 ---
 
-## Project 3: Pulseboard
+## Project 3: Availability monitor
 
 ### What it is
 
-Pulseboard is a small availability monitor. A user registers HTTP endpoints, chooses a check
+The availability monitor is a small availability monitor. A user registers HTTP endpoints, chooses a check
 interval and expected response conditions, and sees current status, response time, and incident
 history in Streamlit. FastAPI manages monitors and results; a bounded background loop performs
 checks; PostgreSQL stores monitor definitions, samples, and incidents.
@@ -621,7 +621,7 @@ state transitions, and deterministic tests around time.
 
 **SDLC: 9/10.** It supports several objectively verifiable packets and a meaningful dependency and
 external-notification gate. Its deletion path can also test recovery. It is slightly less direct
-than Hookline for replay and duplicate external effects.
+than the webhook relay for replay and duplicate external effects.
 
 ### Brain moments to script
 
@@ -636,11 +636,11 @@ recipients, rate limits, quiet hours, and how a notification storm is stopped an
 
 ---
 
-## Project 4: DataLens
+## Project 4: Data-quality workbench
 
 ### What it is
 
-DataLens is a local CSV data-quality workbench. A user uploads a dataset in Streamlit, selects or
+The data-quality workbench is a local CSV data-quality workbench. A user uploads a dataset in Streamlit, selects or
 creates a validation profile, and receives accepted rows, rejected rows, rule-by-rule counts, and a
 downloadable error report. PostgreSQL stores dataset metadata, profile versions, run summaries,
 and optionally accepted normalized records; original files can remain on local disk or object
@@ -684,7 +684,7 @@ storage or schema-registry integration is added.
 
 **SDLC: 8/10.** Acceptance criteria are exceptionally objective, which is excellent for QA. It
 offers High-risk retention/deletion decisions and strong L3 rubrics, but fewer independent external
-effects than Hookline or Pulseboard.
+effects than the webhook relay or the availability monitor.
 
 ### Brain moments to script
 
@@ -699,11 +699,11 @@ whether raw files are retained, where they live, how long they remain, and how a
 
 ---
 
-## Project 5: Gleaner
+## Project 5: Feed digest
 
 ### What it is
 
-Gleaner is a personal RSS/Atom collector and daily digest service. A user registers feeds, the
+The feed digest is a personal RSS/Atom collector and daily digest service. A user registers feeds, the
 system fetches them on a schedule, validates and normalizes entries, deduplicates repeated items,
 and presents a daily digest in Streamlit. PostgreSQL stores feed configuration, fetch attempts,
 entries, and read/saved state.
@@ -744,7 +744,7 @@ batch isolation, timeouts, retries, deduplication, pagination, and PostgreSQL. I
 strong L2 feed-integration rubric.
 
 **SDLC: 9/10.** The work splits into clean packets and objective checks. Email delivery supplies a
-real external-effect decision. It offers slightly weaker High-risk behavior than Hookline replay.
+real external-effect decision. It offers slightly weaker High-risk behavior than replay in the webhook relay.
 
 ### Brain moments to script
 
@@ -760,11 +760,11 @@ an agent silently turn a feed reader into a scraper.
 
 ---
 
-## Project 6: Experiment Journal
+## Project 6: Experiment journal
 
 ### What it is
 
-Experiment Journal helps one person make and review small decisions deliberately. A user records a
+The experiment journal helps one person make and review small decisions deliberately. A user records a
 hypothesis, alternatives, expected outcome, confidence, measures, and a review date. Later they
 record observations and an outcome. The application compares expectations with results and offers
 simple evidence-backed prompts such as “this assumption has failed in three related experiments.”
@@ -825,11 +825,11 @@ model-generated suggestion from reading as fact.
 
 ---
 
-## Project 7: HomeOps
+## Project 7: Maintenance planner
 
 ### What it is
 
-HomeOps is a household maintenance record and planner. A user records assets such as an HVAC unit,
+The maintenance planner is a household maintenance record and planner. A user records assets such as an HVAC unit,
 water heater, vehicle, appliance, or smoke detector; stores model information and maintenance
 history; defines recurring tasks; and sees what is due soon in Streamlit. PostgreSQL stores assets,
 tasks, service events, costs, and supporting notes.
@@ -865,7 +865,7 @@ can capture unwritten household procedures particularly well.
 
 **Python: 8/10.** It exercises dates, recurrence, exact money, PostgreSQL relations, attachments,
 notifications, external weather data, and testing around time. Its async and failure depth is lower
-than Pulseboard or Hookline.
+than the availability monitor or the webhook relay.
 
 **SDLC: 8/10.** The product supports clear feature packets and meaningful reminder/data-retention
 decisions. Many criteria are objective, but its riskiest domain statements must remain carefully
@@ -886,11 +886,11 @@ inference generated by the application or brain.
 
 ---
 
-## Project 8: Shelfwatch
+## Project 8: Pantry tracker
 
 ### What it is
 
-Shelfwatch is a pantry inventory and expiry tracker. A user records products, quantities, storage
+The pantry tracker is a pantry inventory and expiry tracker. A user records products, quantities, storage
 locations, opened dates, and expiry or best-before dates. Streamlit shows items expiring soon and
 supports quick consumption, disposal, or quantity adjustment. FastAPI owns all operations and
 PostgreSQL stores the inventory and history.
@@ -924,15 +924,15 @@ planner.
 
 **Brain: 7/10.** The brain can record terminology, household preferences, barcode-provider limits,
 and changes to date interpretation. The knowledge is useful but usually less consequential than
-Ledgerline's financial semantics or HomeOps' long-lived procedures.
+The spending tracker's financial semantics or the maintenance planner's long-lived procedures.
 
 **Python: 8/10.** It exercises CRUD, PostgreSQL history, date handling, an external HTTP client,
 caching, exact quantities, and Streamlit boundaries. It offers less concurrency and retry depth
-than Hookline, Pulseboard, or Gleaner.
+than the webhook relay, the availability monitor, or the feed digest.
 
 **SDLC: 7/10.** The features produce clean packets and objective QA, but the normal workflow is
 mostly straightforward. Food-safety wording and destructive history purge provide Product Owner
-gates, although they are less central to the product than replay is to Hookline.
+gates, although they are less central to the product than replay is to the webhook relay.
 
 ### Brain moments to script
 
@@ -949,32 +949,32 @@ The system must never silently present a generated inference as proof that an it
 
 ## Recommended project pairs
 
-### Best proof of Foundry overall: Ledgerline + Hookline
+### Best proof of Foundry overall: Spending tracker + Webhook relay
 
-Ledgerline is the best first project because its behavior is understandable, its results are
+The spending tracker is the best first project because its behavior is understandable, its results are
 objective, and its reporting feature mirrors Foundry's task-contract example. It tests money,
 batch imports, PostgreSQL, reporting, an external API, a genuine decision reversal, and a bounded
 destructive action.
 
-Hookline is the best second project because it tests the failure modes Ledgerline only touches:
+The webhook relay is the best second project because it tests the failure modes the spending tracker only touches:
 idempotency, retries, replay, deduplication, background delivery, and external side effects. If
 Foundry works across both, it has been tested on both ordinary business data and adversarial
 integration behavior.
 
-### Best pair for learning Streamlit: Ledgerline + DataLens
+### Best pair for learning Streamlit: Spending tracker + Data-quality workbench
 
-Both products make the UI valuable rather than decorative. Ledgerline provides forms, corrections,
-filters, and reports. DataLens adds file upload, error exploration, version comparison, and
-downloads. This pair gives less retry/replay depth than Hookline but is the strongest test of the
+Both products make the UI valuable rather than decorative. The spending tracker provides forms, corrections,
+filters, and reports. The data-quality workbench adds file upload, error exploration, version comparison, and
+downloads. This pair gives less retry/replay depth than the webhook relay but is the strongest test of the
 FastAPI/Streamlit boundary.
 
-### Best pair for the brain pillar: Experiment Journal + HomeOps
+### Best pair for the brain pillar: Experiment journal + Maintenance planner
 
 These create the richest long-lived knowledge, interviews, changed positions, review signals, and
 grounded proposals. They are weaker as an adversarial distributed-systems test, so they are better
 when the brain is the main question rather than the Python audit flywheel.
 
-### Best pair for Python engineering depth: Hookline + Pulseboard
+### Best pair for Python engineering depth: Webhook relay + Availability monitor
 
 This pair heavily exercises async I/O, HTTP clients, concurrency limits, lifecycle management,
 retries, idempotency, notifications, time, PostgreSQL state transitions, and failure isolation. It

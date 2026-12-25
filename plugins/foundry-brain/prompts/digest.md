@@ -55,7 +55,7 @@ the working summary):
 - **Fill the system back-pointers** (rule 35) — `lives-in:` on an `entity` or `thing`,
   `reads-from:` and `submits-into:` on a `procedure`. Each value is the filename stem of a
   `kind: system` page, optionally followed by `/` and a free-text location inside that system
-  (`monday-com/REO Reimbursements`). **Never create a page for what follows the slash**: a page per
+  (`monday-com/Expense reports`). **Never create a page for what follows the slash**: a page per
   board or per table is the brain mirroring what rule 35 says the system owns. Where nothing
   applies, say so with a reason; left blank these emit ordinary gap markers like any other required
   slot.
@@ -120,7 +120,7 @@ the working summary):
   judgement and never infer it from the folder, and never drop it from a page that already has it.
 - **Link sub-procedures, never inline them; put variants on one page** (rule 34). A step that is
   itself a procedure gets a relative link, because it is performed separately and often by someone
-  else. A procedure that differs by county, client, or context is one page with a variants section
+  else. A procedure that differs by region, client, or context is one page with a variants section
   recording only the divergence and why — never near-duplicate pages, which rule 2 would then fight
   on every subsequent digest.
 - **Read every `system` page before curating in its domain, and never curate a field it declares

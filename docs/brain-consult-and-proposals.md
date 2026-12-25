@@ -153,7 +153,7 @@ unimplemented convention, which this component has shipped once already and shou
 ## Feature C — an idea is hard to kill and easy to hibernate
 
 Ideas are cheap to generate, so the folder fills up and becomes a graveyard nobody opens — the fate
-of the `story-prompts.md` sheet recorded in the
+of the hand-assembled prompt sheet recorded in the
 [interview-and-gaps spec](brain-interview-and-gaps.md).
 
 **States:** `open`, `accepted`, `hibernated`, `declined`. Nothing is ever deleted (rule 1). A decline

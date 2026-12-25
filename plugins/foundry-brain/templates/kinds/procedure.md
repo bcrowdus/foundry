@@ -16,7 +16,7 @@ submits-into: [system-page-stem/location inside it]
 
      `reads-from` and `submits-into` name the systems this work consults and feeds (rule 35). Each
      value is the filename stem of a `kind: system` page, optionally followed by `/` and a
-     free-text location inside it (`monday-com/REO Reimbursements`). What follows the slash is not
+     free-text location inside it (`monday-com/Expense reports`). What follows the slash is not
      a link and never gets its own page — that would mirror what rule 35 says the system owns. Both
      are lists: a procedure routinely touches several. These two verbs are the complete set; do not
      invent `creates`, `updates`, or `archives-to`. Where the work touches no system, write
@@ -75,7 +75,7 @@ and the material was unordered, and which **only a human who performs the work c
 
 ## Variants
 
-- **[Context — a county, a client, a lender]:** only what differs from the steps above, and why.
+- **[Context — a region, a client, a vendor]:** only what differs from the steps above, and why.
   Divergences live here, never as a near-duplicate page (rule 34).
 
 ## Sub-procedures

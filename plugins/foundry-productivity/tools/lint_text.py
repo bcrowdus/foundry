@@ -24,8 +24,7 @@ It prints one line per fault, `FILE:LINE: fault`, and exits 1 when there is any;
 line and exits 0 when the text is clean; it exits 2 when a file cannot be read.
 
 Front matter, fenced code, headings, table rows and HTML comments are not checked: they are not
-sentences. Rewritten on 2026-11-15 from the `dts7x-tooling` project's `scripts/lint_summary.py`,
-which imports that project's own package, to the standard library.
+sentences. Standard library only.
 """
 
 from __future__ import annotations

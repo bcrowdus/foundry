@@ -1,4 +1,4 @@
-# RULES.md — python-pattern-practices
+# RULES.md — foundry-python
 
 The ruleset for any project using this framework. A consuming project's own `PYTHON-RULES.md`, or
 its `CLAUDE.md`, may add rules on top of these and may override any of them that is not locked — it

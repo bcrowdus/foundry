@@ -73,6 +73,9 @@ running skill. Anything a skill must read lives inside its own plugin.
   as it grows.
 - **Do not add tracker, stack, product, or project-specific examples to core SDLC documents.**
 - **Prefer clarifying an existing rule over adding a new one.**
+- **Name nothing outside this repository.** No other project, repository, internal tool or internal
+  term appears in a file, branch name, commit message or pull request. Say it in general words.
+  Public third-party tools and required licence credits are fine. (Brinn)
 - **One vocabulary standard covers every document here.**
   [shared/plain-language.md](shared/plain-language.md)
   rules out words that name parts of a document from an editor's point of view — `prose`, `copy`,

@@ -153,10 +153,10 @@ This section defines the purpose and practical use of every file under `python/`
 
 | Document | Definition and use |
 |---|---|
-| [`python/README.md`](../plugins/foundry-python/README.md) | Orientation and content index. Explains guides versus rubrics, plugin versus frozen submodule delivery, installation/update behavior, assumptions, and contribution conventions. Read this when evaluating adoption. |
+| [`python/README.md`](../plugins/foundry-python/README.md) | Orientation and content index. Explains guides versus rubrics, plugin delivery, installation/update behavior, assumptions, and contribution conventions. Read this when evaluating adoption. |
 | [`python/FRAMEWORK.md`](../plugins/foundry-python/FRAMEWORK.md) | The framework/consumer contract. Defines what is provided, what a project must declare and vendor, optional extension points, never-do guarantees, the two review modes, and the recommended adoption sequence. Read before integrating the pillar into a project or creating project-specific agents. |
 | [`python/RULES.md`](../plugins/foundry-python/RULES.md) | Authoritative Python component rules. Defines precedence, the 12 non-negotiables, guide routing, simple defaults and escalation thresholds, generation rules, and advisory review behavior. Read before generating or evaluating Python. |
-| [`python/CLAUDE.md`](../plugins/foundry-python/DELIVERY.md) | Compatibility pointer for the frozen standalone submodule. It imports `RULES.md` for legacy consumers and explains why new projects should use Foundry. It is not the declaration template for a consuming project. |
+| [`python/DELIVERY.md`](../plugins/foundry-python/DELIVERY.md) | How the standards reach a project. |
 
 ### 5.2 Guides
 
@@ -728,7 +728,7 @@ store.
 All pillars share one Foundry plugin version. Updating Foundry updates Python guidance for every
 project that uses the installed plugin. Gate config already vendored into a project does not update
 itself; compare/merge changes deliberately. Teams requiring per-project standards pinning can keep
-using the frozen standalone submodule, accepting that it receives no new Foundry changes.
+using an earlier standalone copy, accepting that it receives no new Foundry changes.
 
 ## 9. Applied example: invoice reconciliation service
 

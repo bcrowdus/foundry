@@ -1,4 +1,4 @@
-# brain-kernel
+# foundry-brain
 
 The generic mechanism behind a personal-knowledge-hub pattern: dump anything into `raw/`, run a
 digest that folds it into a curated `wiki/`, ask questions against the wiki later — including
@@ -107,7 +107,7 @@ else has to resolve them.
 | `reads-from:` / `submits-into:` | `procedure` | Which systems this work consults, and which it feeds. Two verbs, deliberately — more would be more judgement calls at digest time. |
 
 The last three take a `system` page's **filename stem**, optionally followed by `/` and a free-text
-location inside that system: `monday-com/REO Reimbursements`. **What follows the slash is not a link
+location inside that system: `monday-com/Expense reports`. **What follows the slash is not a link
 and never gets a page** — a page per board or per table is the brain mirroring exactly what a `system`
 page says the system owns. Together they make *"if this system is replaced, what breaks?"* a single
 search across frontmatter, and filling one forces the admission that the data is owned elsewhere,
@@ -197,7 +197,7 @@ The brain is its own plugin, `foundry-brain`. It installs, versions, and works o
 Foundry plugin is required, and nothing here reads them.
 
 > **Changed 2026-09-12.** This section previously said "The brain ships inside the `foundry` plugin.
-> There is no separate brain-kernel install." Both sentences were true until 2.0.0, when Foundry
+> There is no separate brain install." Both sentences were true until 2.0.0, when Foundry
 > split into three plugins. The commands moved with it: `/foundry:query-brain` is now
 > `/foundry-brain:query-brain`. Skill names did not change.
 
@@ -214,9 +214,6 @@ Foundry plugin is required, and nothing here reads them.
 Installing at user scope makes it available in every project on the machine. Run `/reload-plugins`
 if a session was already open.
 
-The standalone `brain-kernel` repository still exists and is still usable as a submodule, but it is
-**frozen** — no further changes, and it will be retired once Foundry is proven on a real project.
-
 ### Then, in each consuming project
 
 Run `/foundry-brain:init-brain`. It resolves `<brain-root>`, creates `raw/`, `wiki/`, and
@@ -226,7 +223,7 @@ and prints the row to paste into a global brain's project registry. That is the 
 setup — it refuses to run over a brain that already exists, so doing it by hand from the template
 stays a valid alternative.
 
-## Developing on the kernel
+## Developing on the brain
 
 The brain is a component of Foundry, so develop against the Foundry tree:
 

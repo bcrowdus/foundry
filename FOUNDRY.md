@@ -28,8 +28,8 @@ each plugin install and version alone.
 > **Corrected 2026-09-12.** This section previously argued for one plugin and stated "there is no
 > per-component version pinning any more. All three move together," calling that a feature for a solo
 > developer and a loss for a project returned to in a year. The second half was right: each plugin
-> versions independently from 2.0.0, and that loss is recovered. The standalone repositories stay
-> frozen regardless — they are frozen because their content lives here now, not because of pinning.
+> versions independently from 2.0.0, and that loss is recovered. The earlier standalone versions stay
+> frozen regardless, because their content lives here now.
 
 The cost of splitting, stated plainly: **the command prefix is the plugin name, so it changed.**
 `/foundry:query-brain` became `/foundry-brain:query-brain`. There is no arrangement where three

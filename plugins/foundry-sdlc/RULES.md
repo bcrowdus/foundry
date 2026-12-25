@@ -107,7 +107,7 @@ and `foundry-doctor` reports an entry that names a missing or a locked rule.
 
 ## 6. What Foundry changed
 
-Recorded so the difference from the standalone SDLC repository is visible:
+Recorded so the difference from the earlier standalone SDLC version is visible:
 
 | Date | Change |
 |------|--------|

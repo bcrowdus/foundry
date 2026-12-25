@@ -119,6 +119,5 @@ copyright its authors), itself drawn from Wikipedia's *Signs of AI writing*
 Simplified Technical English (https://www.asd-ste100.org/), the plain English written for aircraft
 maintenance manuals.
 
-The rules were adapted on 2026-11-15 from the card-writing rules of the `dts7x-tooling` project
-(its rules 1 to 3 and 5 to 29), with that project's card sections, tracker and named reader taken
-out.
+The rules were adapted on 2026-11-15 from an earlier set of writing rules, with everything
+specific to one project taken out.

@@ -82,4 +82,4 @@ another. It has two sections:
 
 | Date | Change |
 |---|---|
-| 2026-11-15 | First version, with the plugin. Adapted from the writing tools and session handoff of the `dts7x-tooling` project. |
+| 2026-11-15 | First version, with the plugin. |

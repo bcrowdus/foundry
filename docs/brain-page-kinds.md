@@ -148,7 +148,7 @@ Rules 2 and 11 merge every capture into the closest existing page by subject. Ap
 this is destructive in a way no other content suffers: Tuesday's chapter reflection merged into
 `book-x.md` is no longer a journal entry, it is a sentence — and the sequence of a person's thinking
 across eight weeks, which was the entire content, is gone. The same applies to an incident note and
-to a per-property exception.
+to a per-client exception.
 
 So: **a `log` page is never merged into and never merged from.** It is written once, dated, and
 thereafter only appended to. Rules 2 and 11 do not reach it.
@@ -189,7 +189,7 @@ carries a flag that stops it travelling.
 ### How a `log` becomes knowledge
 
 Logs are testimony; they are not the end state. A `topic` page may be **derived from** a run of logs
-— *what I actually came to think about this book*, *how the tax-card process keeps failing* — and
+— *what I actually came to think about this book*, *how the expense-report process keeps failing* — and
 that derivation is ordinary curation subject to every existing rule.
 
 Two clauses make it safe:
@@ -199,7 +199,7 @@ Two clauses make it safe:
   dated where they are.
 
 The derived page is where a run of logs becomes usable: eight weeks of chapter reflections become a
-`topic` page on what the reader actually came to think, and a year of per-property exceptions becomes
+`topic` page on what the reader actually came to think, and a year of per-client exceptions becomes
 the `procedure` revision the exceptions were arguing for. The logs stay as the evidence.
 
 ---
@@ -208,13 +208,12 @@ the `procedure` revision the exceptions were arguing for. The logs stay as the e
 
 Two properties an SOP library needs on day one and a decision log never needs at all.
 
-**Composition.** A workflow whose steps are themselves procedures — an REO intake that contains
-"order the BPO," "pull the tax card," "set up utilities" — links to its children and **never inlines
+**Composition.** A workflow whose steps are themselves procedures — a new-hire onboarding that contains "order the laptop," "create the accounts," "set up payroll" — links to its children and **never inlines
 or merges them**. Each child stands alone because each is performed alone, often by a different
 actor, often out of order. Without an explicit clause, rules 2 and 11 will keep trying to fold a
 child into its parent as a near-duplicate, and each digest will fight the last one.
 
-**Variants.** The same procedure differing by county, client, or lender is **one page with a
+**Variants.** The same procedure differing by region, client, or vendor is **one page with a
 variants section**, not N near-identical pages. Twelve pages that differ in two steps are twelve
 pages the merge rule is permanently suspicious of, twelve `last verified` dates, and twelve places to
 fix one change. The shared spine lives once; each variant records only its divergence and why.
@@ -235,7 +234,7 @@ A `system` page declares the boundary explicitly:
 
 - **What it owns** — authoritative there, never curated here.
 - **What it cannot express** — the reason the brain exists beside it.
-- **What the brain owns instead** — usually the *why*: why the process deviates for this property,
+- **What the brain owns instead** — usually the *why*: why the process deviates for this client,
   what the status field cannot say, which exception recurs.
 - **Last verified** — systems change what they hold.
 
@@ -244,9 +243,8 @@ write a page that duplicates a declared-owned field. That is the obligation whic
 kind rather than a `topic` with a naming convention: a topic page carries no obligation, and this one
 must.
 
-Note the asymmetry that makes the pairing work. Monday holds the property record; the brain holds
-*"on this property the county would not release the tax card without a death certificate, so we did
-X."* The first is a row and belongs in a database. The second has never had a home anywhere.
+Note the asymmetry that makes the pairing work. Monday holds the client record; the brain holds
+*"for this client the bank would not accept the form without a second signature, so we did X."* The first is a row and belongs in a database. The second has never had a home anywhere.
 
 ---
 

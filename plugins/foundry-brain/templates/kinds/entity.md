@@ -7,8 +7,7 @@ lives-in: [system-page-stem/location inside it]
 <!-- Required: Role; Owns; `lives-in` (rule 32). A person, vendor, organization, or role.
      Rule 8 binds: a contact route is fine, a credential or account number never is.
 
-     `also-called` carries every other name they go by — a nickname, a role title, "the county
-     clerk". Who calls them what stays in the page body (rule 21); the frontmatter is what makes
+     `also-called` carries every other name they go by — a nickname, a role title, "the office clerk". Who calls them what stays in the page body (rule 21); the frontmatter is what makes
      the name findable by rule 2's pre-write search. Delete the key where there are none.
 
      `lives-in` names the system page holding the authoritative record of this entity: the
@@ -20,7 +19,7 @@ lives-in: [system-page-stem/location inside it]
 
 # Name
 
-**Role:** What they are to this work — vendor, colleague, the county clerk, the lender's asset
+**Role:** What they are to this work — vendor, colleague, the office clerk, the vendor's account
 manager.
 
 **Owns:** What they decide, hold, or are the only source of. This is what makes the page worth

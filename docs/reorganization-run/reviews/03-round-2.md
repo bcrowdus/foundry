@@ -8,11 +8,11 @@ round 1 were not acted on and stand as written there, for Brinn.
 ## The fix
 
 One commit, 4a42419, changing three lines of the module docstring in
-`plugins/foundry-productivity/tools/session_handoff.py` (lines 16 to 18). The clause "itself ported
-from ICM's" is gone; the sentence now ends at the dts7x script's name. No code changed.
+`plugins/foundry-productivity/tools/session_handoff.py` (lines 16 to 18). The clause about where the
+script was ported from is gone. No code changed.
 
 ```text
-$ grep -rn 'ICM' plugins/foundry-productivity shared; echo rc=$?
+$ grep -rn '<source terms>' plugins/foundry-productivity shared; echo rc=$?
 rc=1
 ```
 

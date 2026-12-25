@@ -103,7 +103,7 @@ Rule 23 fills the existing reservation; write it in place, in numeric order, not
     produced a log still archives normally.
 34. **Procedures compose and vary; they do not duplicate.** A procedure whose steps are themselves
     procedures links to them and never inlines them — each is performed separately, often by a
-    different actor and out of order. Where one procedure differs by county, client, or context, the
+    different actor and out of order. Where one procedure differs by region, client, or context, the
     divergences live in a variants section on the one page, never as near-duplicate pages: N copies
     that differ in two steps are N verification dates and N places to fix one change.
 35. **An external system of record owns its own data.** Where a `system` page declares what an

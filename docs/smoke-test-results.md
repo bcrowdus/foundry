@@ -173,7 +173,7 @@ their paths expanded."* Tested directly against `architect-feature` step 1:
 > Worth noting the contrast: `CLAUDE_PLUGIN_ROOT` *does* appear unexpanded in my agent-definition
 > system prompt. So the **skill loader expands the variable; the agent-definition loader does not.**
 
-The `Read` on the expanded path then succeeded, returning `# RULES.md — python-pattern-practices`.
+The `Read` on the expanded path then succeeded, returning the ruleset's heading.
 
 ## 1b. Post-install re-run, 2026-08-17
 
@@ -185,7 +185,7 @@ from `~/.claude/plugins/cache/`.
 |---|---|
 | Install | `foundry@foundry-marketplace` 1.0.0, user scope, enabled, **22 skills** |
 | M2 preloading, installed copy | **PASS** — both skills present in full |
-| M5 path expansion, installed copy | **PASS** — resolved to `/Users/bcrowdus/.claude/plugins/cache/foundry-marketplace/foundry/1.0.0/python/RULES.md`, and `Read` on it returned `# RULES.md — python-pattern-practices` |
+| M5 path expansion, installed copy | **PASS** — resolved to `/Users/bcrowdus/.claude/plugins/cache/foundry-marketplace/foundry/1.0.0/python/RULES.md`, and `Read` on it returned the ruleset's heading |
 | Plugin agent loads | **Yes**, as `foundry:python-auditor` |
 | `claude plugin details` agent count | **Reports `Agents (0)`** — a CLI reporting gap, not a load failure |
 
@@ -227,7 +227,7 @@ Claude Code **2.1.224 has no `Grep` and no `Glob` tool in any session**. All fiv
 
 **story-editor was the blocking case.** With `Read` and `Edit` only it could not run `gh`, so the
 `/story-editor <issue>` step in [test-project-ideas.md](test-project-ideas.md) would have failed at
-Ledgerline item 1. It now has `Bash`.
+The spending tracker item 1. It now has `Bash`.
 
 Also fixed: [query-brain](../plugins/foundry-brain/skills/query-brain/SKILL.md)'s step 1 said *"Grep the wiki"* —
 naming a tool no agent has. It now says to search with `Bash` (`rg`, falling back to `grep -ri`).

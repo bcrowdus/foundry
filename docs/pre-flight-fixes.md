@@ -289,7 +289,7 @@ Each carries a dated correction in the file it changed, per this work order's gr
   its `continue-on-error` once a run confirms the CLI works unauthenticated on a fresh runner.
 - Root [RULES.md](../shared/PRECEDENCE.md) claims to add no rules but its Version Management section adds one.
   Soften the claim; keep the rule.
-- **`init-standards` should say the gate cannot run yet.** *Observed 2026-08-17 in the Ledgerline
+- **`init-standards` should say the gate cannot run yet.** *Observed 2026-08-17 in the spending tracker
   setup.* The skill correctly scopes itself to "only creates things" and leaves the `[project]`
   table and dependency install to the project — it cannot know the dependency manager. But step 2
   tells it to detect the dependency manager and step 7 to report what comes next, and in a
@@ -336,7 +336,7 @@ the `${CLAUDE_PLUGIN_ROOT}` paths removed in the first pass.
 **The blocking case was `story-editor`**, whose declared `Read, Grep, Glob, Edit` left it with
 `Read, Edit` — no `Bash`, so it could not run `gh` and could not search. The
 `/story-editor <issue>` step in [test-project-ideas.md](test-project-ideas.md) would have failed at
-Ledgerline item 1.
+The spending tracker item 1.
 
 **Fixed:** `Grep`/`Glob` dropped from all six `tools:` lists; `Bash` added to `story-editor`;
 [query-brain](../plugins/foundry-brain/skills/query-brain/SKILL.md) step 1 no longer tells agents to "Grep the

@@ -29,9 +29,9 @@ That is the same failure this component has already diagnosed once. The
 sat referenced-but-unimplemented for a month: *"A convention only one side implements is a dead
 reference."* An upgrade path only one skill offers, in a skill nobody runs, is the same thing.
 
-**Evidence:** the Business Brain in `reo-claude-automations` has been in continuous use since
-2026-07 and is the brain that produced every feature in the 1.1.0 release. It is still at the
-pre-1.1.0 conventions and has no way to reach the ones it motivated.
+**Evidence:** the brain that produced every feature in the 1.1.0 release has been in continuous use
+since before that release. It is still at the pre-1.1.0 conventions and has no way to reach the ones
+it motivated.
 
 ---
 

@@ -3,12 +3,10 @@
 **Status:** proposed, not implemented. Written 2026-08-21.
 **Scope:** the `brain/` component only. No SDLC or Python changes.
 
-Four features to add to Foundry's brain, all of them evidenced by a real brain that has been in
-continuous use since 2026-07: the Business Brain in `reo-claude-automations`
-(`~/source/repos/reo-claude-automations/brain/`). That brain was built before this plugin existed,
-solved the same problems locally, and in doing so surfaced four gaps in the kernel. Each feature
-below names the evidence, because the point of porting is that these were learned rather than
-designed.
+Four features to add to Foundry's brain, all of them evidenced by a real brain that had been in
+continuous use for some weeks. That brain was built before this plugin existed, solved the same
+problems locally, and in doing so surfaced four gaps in the kernel. Each feature below names the
+evidence, because the point of porting is that these were learned rather than designed.
 
 Read [../brain/RULES.md](../plugins/foundry-brain/RULES.md) and [../FOUNDRY.md](../FOUNDRY.md) before implementing.
 
@@ -40,9 +38,9 @@ nobody has ever written down, held by someone who does not think of themselves a
 documentation. For that person `brain-dump` is a blank page, which is the failure mode the whole
 pattern exists to avoid.
 
-**Evidence:** the REO brain's `tell-the-story` skill produced fourteen capture sessions across
-2026-07-17 to 2026-07-29, which digested into thirteen wiki pages covering an entire business
-lifecycle. The operator wrote none of it herself and would not have.
+**Evidence:** that brain's own interview skill produced fourteen capture sessions in under two weeks, which
+digested into thirteen wiki pages covering a whole process from end to end. The person who held the
+knowledge wrote none of it and would not have.
 
 ### The design
 
@@ -115,16 +113,13 @@ absence is visible, and is consumed by a capture skill rather than by a person.
 
 ### The evidence, including how it failed
 
-The REO brain tried this twice.
+The earlier brain tried this twice.
 
-- **The convention that failed.** `tell-the-story` instructs Claude to use "the `lifecycle.md`
-  *Unknown:* markers" as its shopping list. There are **zero** `Unknown:` markers anywhere in that
+- **The convention that failed.** Its interview skill told Claude to use the wiki's *Unknown:* markers as its shopping list. There are **zero** `Unknown:` markers anywhere in that
   wiki — the digest was never told to write them. A convention only one side implements is a dead
   reference, and it was dead for a month before anyone noticed.
-- **The artifact that worked.** A `story-prompts.md` sheet, hand-assembled once after the
-  2026-07-19 digest, listing what the brain still wanted to hear. Three wiki pages cite it as their
-  source (*"Source: Vicki's Q&A recording answering the story-prompts sheet, 2026-07-19 (question
-  8)"*). One sheet, three pages of a business captured — and it has not been refreshed since,
+- **The artifact that worked.** A sheet of prompts, hand-assembled once after a digest, listing what the brain still wanted to hear. Three wiki pages cite it as their
+  source (a recording answering the sheet). One sheet, three pages of knowledge captured — and it has not been refreshed since,
   because refreshing it was nobody's job.
 
 The lesson is in the pair: **the sheet has to be derived by the digest, not maintained by a human.**
@@ -195,9 +190,8 @@ The consequence in a single-owner brain is that the wiki drifts into the assista
 the owner stops recognising it — at which point she is no longer able to review it, and the review
 step silently disappears.
 
-**Evidence:** the REO brain carries this as a local rule, because the kernel had nowhere to put it:
-*"Wiki voice: plain, factual prose in Vicki's terms. It should read true to her — she is the review
-step. Keep her vocabulary (if she says 'spill,' the wiki can say 'spill')."*
+**Evidence:** the earlier brain carried this as a local rule, because the kernel had nowhere to put
+it: write in the owner's plain terms, keep their vocabulary, because the owner is the review step.
 
 ### The design, including the team case
 
@@ -262,12 +256,10 @@ archive and starts producing something.
 `gaps.md` (Feature B) is one instance of this, built in. The general case belongs to the consuming
 project.
 
-**Evidence:** the REO brain's `automation-candidates.md` — a running, prioritized list of business
-steps worth automating, each with a stability flag (a step described identically across sessions
+**Evidence:** the earlier brain kept a running, prioritized list of business steps worth automating, each with a stability flag (a step described identically across sessions
 months apart trends **stable** and is safe to automate; one that keeps changing trends **shifting**
 and needs a process conversation first), a citation to the wiki page and raw capture behind it, and
-a link into the project's plan tracker where a candidate has graduated to real work. Its digest
-step is a hand-written extra in that project's local `digest-brain`. It is the brain's actual
+a link into the project's plan tracker where a candidate has graduated to real work. Its digest step was a hand-written extra in that project's local digest. It is the brain's actual
 output, and the kernel has no concept for it.
 
 ### The design
@@ -305,13 +297,15 @@ listing it would invite a project to redefine it.
 
 Named so nobody re-proposes them in three weeks.
 
-| From the REO brain | Why not |
+| From the earlier brain | Why not |
 |---|---|
-| Content pinned to a `plans` branch | A project's branch policy. Rule 13 already leaves commit conventions to the consuming project; a branch rule belongs in its `CLAUDE.md`. |
-| "Not a substitute for `request-change`" — insight goes to the brain, the work goes through a plan doc | The right boundary, but the name of the work-intake channel is project-specific. Cover it generically in `interview-brain` step 9: do not promise that a capture will change anything downstream. |
-| Windows-first console and path rules | Belongs to that repo's code, not to a markdown brain. |
-| `story-prompts.md` as a printable, warmly-written sheet with an encouraging closing line | The *derivation* is Feature B. The presentation is that project's register — Feature C's declaration is where a project asks for writing like that. |
+| Content pinned to one branch | A project's branch policy. Rule 13 already leaves commit conventions to the consuming project; a branch rule belongs in its `CLAUDE.md`. |
+| Insight goes to the brain, but work goes through a separate intake channel | The right boundary, but the name of the channel is project-specific. Cover it generically in `interview-brain` step 9: do not promise that a capture will change anything downstream. |
+| Operating-system console and path rules | Belongs to that project's code, not to a markdown brain. |
+| A printable, warmly-written prompt sheet | The *derivation* is Feature B. The presentation is that project's register — Feature C's declaration is where a project asks for writing like that. |
 | Folder READMEs written for a non-technical owner (`raw/` = "the inbox", etc.) | Worth doing, but as part of `init-brain` once Feature C lands: the register declaration is what tells it whether to write plain-language READMEs or skip them. Fold into the Feature C implementation rather than tracking separately. |
+
+---
 
 ## Implementation order
 
