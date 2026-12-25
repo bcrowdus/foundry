@@ -6,8 +6,8 @@ context ([session-handoff-resume.md](session-handoff-resume.md)). Nothing is cop
 the person can clear or rename a session; a procedure cannot.
 
 **When.** Hand off when the session's context is filling up (more than about 60% used is a good
-mark), at a quiet point, before the runtime summarises it on its own. Past that mark, say so and
-suggest a handoff. Write one only when the person asks or says yes.
+mark), at a quiet point, before the runtime summarises it on its own. The person decides when:
+write one only when they ask.
 
 ## Inputs
 
