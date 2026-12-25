@@ -41,9 +41,9 @@ EXPECTED_ROLES = 5
 SHARED_DIR = ROOT / "shared"
 SHARED_COPIES: dict[str, tuple[str, ...]] = {
     "PRECEDENCE.md": PLUGIN_NAMES,
-    "plain-language.md": ("foundry-productivity", "foundry-sdlc"),
-    "writing-rules.md": ("foundry-productivity", "foundry-sdlc"),
-    "humanizer.md": ("foundry-productivity", "foundry-sdlc"),
+    "plain-language.md": ("foundry-sdlc",),
+    "writing-rules.md": ("foundry-sdlc",),
+    "humanizer.md": ("foundry-sdlc",),
 }
 
 # Plugins whose skills and agents have moved their steps into `procedures/`. In one of these, an

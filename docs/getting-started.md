@@ -22,8 +22,8 @@ You should see the four plugins, with 30 skills between them — 10 brain, 6 Pyt
 productivity. If skills are missing, a plugin did not load — check `/doctor` rather than
 continuing.
 
-If you previously installed `brain-kernel` or `python-pattern-practices` separately, **uninstall
-them first.** Both provide skills with the same names, and running them alongside Foundry gives you
+If you previously installed any of the older standalone plugins that Foundry replaced, **uninstall
+them first.** They provide skills with the same names, and running them alongside Foundry gives you
 two of everything under different namespaces.
 
 ## 2. Bootstrap a project
@@ -158,12 +158,12 @@ With `foundry-productivity` installed:
 
 ```
 /init-writing                   declare who reads your text, and add WRITING-RULES.md if wanted
-/humanize <text>                rewrite text so it does not read as machine-written
-/write-for-reader <topic>       draft for a reader outside the conversation, then a cold check
+/in-laymans-terms <text>        put a text in plain words
 /session-handoff                write what is in flight to a file before /clear
+/session-handoff-resume         after /clear, load this session's handoff
 ```
 
-After `/clear`, the plugin's hook hands the new context its handoff file. `story-editor` reads the
+Nothing loads on `/clear` by itself: run `/session-handoff-resume` in the session. `story-editor` reads the
 same `WRITING-RULES.md` when the project has one.
 
 ## 8. Your own rules
@@ -179,8 +179,8 @@ locked and cannot be replaced; they are listed under `## Locked rules` in that p
 **Skills do not appear.** The plugin did not load. Run `/plugin list`, then `/doctor`. A partially
 loading plugin usually means a malformed `SKILL.md` frontmatter block.
 
-**Two of every skill.** You still have `brain-kernel` or `python-pattern-practices` installed
-alongside Foundry. Uninstall them.
+**Two of every skill.** You still have an older standalone plugin that Foundry replaced installed
+alongside it. Uninstall it.
 
 **An agent says it cannot use a skill.** Working as designed — role agents have `Skill` denied.
 If that role genuinely needs the skill, add it to the agent's `skills:` list so it is preloaded.

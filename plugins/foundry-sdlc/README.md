@@ -41,8 +41,7 @@ The default is **Normal** work. High-risk describes an agent action or decision 
 - [writing-rules.md](writing-rules.md) and [humanizer.md](humanizer.md) — the writing rules and
   patterns `story-editor` applies
 
-These three are shared documents: their home is `foundry-productivity`, and this plugin carries a
-byte-identical copy of each, so it needs no other plugin installed. Where the project has a
+These are shared documents: this plugin carries a byte-identical copy of each, so it needs no other plugin installed. Where the project has a
 `WRITING-RULES.md`, `story-editor` reads it first.
 
 **Quick lookup by concern:**

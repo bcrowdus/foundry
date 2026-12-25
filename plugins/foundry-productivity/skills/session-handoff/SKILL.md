@@ -1,6 +1,11 @@
 ---
 name: session-handoff
-description: Write what this session has in flight to a handoff file before the context is cleared, so the fresh context picks it up. Use when the user asks to hand off, write a handoff, prepare for /clear, or when the context window is filling up.
+description: >
+  Hand a long-running named session to a fresh context without copy-paste. Writes what is in flight
+  to .session-handoff/{name}.md; after the person types /clear, session-handoff-resume loads it. Runs only
+  when the person types /foundry-productivity:session-handoff.
+argument-hint: "[kind: role|chain|mid-stage|adhoc] [start: auto|ask] [next: <first step after resume>]"
+disable-model-invocation: true
 ---
 
 Follow `${CLAUDE_PLUGIN_ROOT}/procedures/session-handoff.md` exactly.

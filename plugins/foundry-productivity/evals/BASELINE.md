@@ -71,3 +71,10 @@ The same cases, run once more in stage 07 after every plugin's steps had moved i
 | 1 | `humanize-keeps-facts` | 1, 1, 1 | 1.00 | 1.00 | Same |
 | 2 | `init-writing-declares` | 1, 1, 1 | 1.00 | 1.00 | Same |
 | 3 | `session-handoff-writes-file` | 1, 1, 1 | 1.00 | 1.00 | Same |
+
+## 2.0.0, not yet recorded
+
+2.0.0 replaced the `humanize` case with `in-laymans-terms-keeps-facts`, added
+`session-handoff-resume-loads`, removed `write-for-reader` and its checker, and replaced the humanizer and the handoff the tables above
+measured. Those scores describe 1.0.0. The 2.0.0 cases have not been run: record them with the
+command above before comparing anything against them.

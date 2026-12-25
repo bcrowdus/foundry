@@ -66,16 +66,13 @@
       "plugin": "foundry-productivity",
       "path": "plugins/foundry-productivity",
       "skills": [
-        "humanize",
-        "write-for-reader",
+        "in-laymans-terms",
         "session-handoff",
+        "session-handoff-resume",
         "init-writing"
       ],
       "documentation": "plugins/foundry-productivity/README.md",
-      "rules": "plugins/foundry-productivity/RULES.md",
-      "agents": [
-        "plugins/foundry-productivity/agents/plain-checker.md"
-      ]
+      "rules": "plugins/foundry-productivity/RULES.md"
     }
   ],
   "shared": {
@@ -88,15 +85,12 @@
         "plugins/foundry-sdlc/PRECEDENCE.md"
       ],
       "plain-language.md": [
-        "plugins/foundry-productivity/plain-language.md",
         "plugins/foundry-sdlc/plain-language.md"
       ],
       "writing-rules.md": [
-        "plugins/foundry-productivity/writing-rules.md",
         "plugins/foundry-sdlc/writing-rules.md"
       ],
       "humanizer.md": [
-        "plugins/foundry-productivity/humanizer.md",
         "plugins/foundry-sdlc/humanizer.md"
       ]
     },
