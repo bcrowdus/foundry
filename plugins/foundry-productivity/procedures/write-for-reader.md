@@ -19,7 +19,7 @@ would stop at. A script catches what a script can see in between, and there is o
 | | Writer | Checker |
 |---|---|---|
 | Role | Writes the text from the source | An adversarial editor: hunts faults in the text and edits nothing |
-| Reads | This procedure, the source, the project's `WRITING-RULES.md` and `GLOSSARY.md`, [writing-rules.md](../writing-rules.md), [humanizer.md](../humanizer.md) | Only what [plain-check.md](plain-check.md) lists: the text, and the rule excerpts it is handed |
+| Reads | This procedure, the source, the project's `WRITING-RULES.md` and `GLOSSARY.md`, [writing-rules.md](../writing-rules.md), [in-laymans-terms.md](in-laymans-terms.md) | Only what [plain-check.md](plain-check.md) lists: the text, and the rule excerpts it is handed |
 | Edits | The destination file, and the project's `GLOSSARY.md` in step 6 | Nothing |
 | Returns | The text as saved | Each fault under *Must fix* or *Could fix*: the quoted place, and which kind of fault |
 
@@ -34,8 +34,8 @@ would stop at. A script catches what a script can see in between, and there is o
    secrets file.
 3. **The writer drafts the text.** It keeps writing rules 1 to 10 and 12 to 25, and the project's
    own. Every fact comes from the source; a fact the source does not hold is left out or written as
-   `not checked`. Placeholders in the source stay placeholders. It runs the humanizer on its draft
-   in embedded mode, with pattern 26 off ([humanize.md](humanize.md)). Then it runs its last check:
+   `not checked`. Placeholders in the source stay placeholders. It puts its draft in plain words
+   by [in-laymans-terms.md](in-laymans-terms.md) with `condense=none`. Then it runs its last check:
    - the first line says the outcome, or what is asked (writing rule 12);
    - every heading the outline requires is there, in order, and no other;
    - each fact is in the source, or is written as `not checked`;

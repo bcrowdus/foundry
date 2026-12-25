@@ -83,7 +83,7 @@ procedure.
 | `foundry-brain` | `RULES.md`, `PRECEDENCE.md`, `PROCEDURES.md`, `MECHANICS.md`, `procedures/`, `prompts/`, `templates/`, `migrations/`, `skills/` |
 | `foundry-python` | `RULES.md`, `PRECEDENCE.md`, `PROCEDURES.md`, `FRAMEWORK.md`, `DELIVERY.md`, `procedures/`, `guides/`, `rubrics/`, `templates/`, `agents/`, `skills/` |
 | `foundry-sdlc` | `RULES.md`, `PRECEDENCE.md`, `PROCEDURES.md`, `MECHANICS.md`, `plain-language.md`, `writing-rules.md`, `humanizer.md`, `procedures/`, `docs/sdlc/`, `templates/`, `skills/`, `tools/` |
-| `foundry-productivity` | `RULES.md`, `PRECEDENCE.md`, `PROCEDURES.md`, `plain-language.md`, `writing-rules.md`, `humanizer.md`, `procedures/`, `templates/`, `agents/`, `skills/`, `hooks/`, `tools/` |
+| `foundry-productivity` | `RULES.md`, `PRECEDENCE.md`, `PROCEDURES.md`, `plain-language.md`, `writing-rules.md`, `procedures/`, `templates/`, `agents/`, `skills/`, `tools/` |
 
 `PRECEDENCE.md`, `plain-language.md`, `writing-rules.md` and `humanizer.md` are shared documents:
 one source in the repository, and a byte-identical copy in each plugin that needs it.
@@ -144,11 +144,11 @@ project's own configuration — not by this file and not by an SDLC role.
 
 ### Writing tools and session handoff belong to foundry-productivity
 
-`foundry-productivity` owns the tools for how text reads: `humanize`, `write-for-reader` with its
+`foundry-productivity` owns the tools for how text reads: `in-laymans-terms`, `write-for-reader` with its
 `plain-checker` and lint script, and `init-writing`, which declares the project's writing rules. It
-is the home of the plain-language standard, the writing rules and the humanizer's patterns. It also
-owns session handoff: the `session-handoff` procedure and the hook that hands a fresh context its
-file. Another plugin that needs the writing rules, such as `foundry-sdlc`'s `story-editor`, reads
+is the home of the plain-language standard and the writing rules. It also
+owns session handoff: the `session-handoff` procedure and `session-handoff-resume`, which hands a fresh
+context its file. Another plugin that needs the writing rules, such as `foundry-sdlc`'s `story-editor`, reads
 its own copy of them and the project's `WRITING-RULES.md`; it does not build a second set of
 writing tools.
 
@@ -204,6 +204,7 @@ the project level.
 
 | Date | Change |
 |---|---|
+| 2026-12-25 | `foundry-productivity` 2.0.0 replaced `humanize` with `in-laymans-terms` and its session-start hook with `session-handoff-resume`. Previously this file listed `humanizer.md` and `hooks/` under that plugin and called it the home of the humanizer's patterns. |
 | 2026-11-15 | Listed the four plugins as they are after Foundry's reorganization. Added `foundry-productivity`: to the plugin list, the extension-file table (`WRITING-RULES.md`), the contents table, an ownership boundary for writing tools and session handoff, and the detection table (a `## Writing` block). The contents table now lists `procedures/` and `PROCEDURES.md` in every plugin, and the shared writing copies where they are carried. Previously this file said Foundry "ships as three plugins", "identical in all three plugins" and "three separate installs", and its tables named only brain, python and sdlc, with no `procedures/`. |
 | 2026-11-15 | Added the extension file to the project level: a project extends a plugin's rules in its own `<NAME>-RULES.md`, with `## Added` (local rules, numbered on their own) and `## Changed` (a replaced plugin rule, by number, with the reason), and a project copy of a template replaces the plugin's. Added locked rules, which a project may add to but never replace. Previously the project level was only `CLAUDE.md`, described as "Always wins", and the summary line read "Project > Plugin > Foundry > Skill default." with no exception. "Always wins" let a project switch off a safety rule; the extension file and the lock come from Foundry's reorganization plan of 2026-11-15. |
 | 2026-09-12 | `foundry-brain` rule 36 refined the same day it was written: an absent or empty `**Step order:**` now reads as *not yet assessed* — untrusted, but clearable by the digest — rather than as `reconstructed — unverified`, which only a human can clear. The earlier text said "An absent, empty, or unrecognised value is read as `reconstructed — unverified`", which collapsed two states with different owners: a page someone assessed and found unordered, and a page nobody had looked at. Measured on the first real run: after `upgrade-brain` all 12 slots in `brain-test` were empty and every one was labelled with the form only the human could clear, so the report asked for twelve confirmations where eleven needed only the next digest. `validate-brain` now counts the two states separately and never sums them; `review-brain` reports *not yet assessed* under `maintenance` rather than `needs human decision`. The three forms, the fail-closed default, and rule 36's reasoning are unchanged. |

@@ -58,8 +58,8 @@ foundry-sdlc          ${CLAUDE_PLUGIN_ROOT}/  RULES.md, PRECEDENCE.md, PROCEDURE
                                               plain-language.md, writing-rules.md, humanizer.md,
                                               procedures/, docs/sdlc/, templates/, skills/, tools/
 foundry-productivity  ${CLAUDE_PLUGIN_ROOT}/  RULES.md, PRECEDENCE.md, PROCEDURES.md,
-                                              plain-language.md, writing-rules.md, humanizer.md,
-                                              procedures/, templates/, agents/, skills/, hooks/, tools/
+                                              plain-language.md, writing-rules.md,
+                                              procedures/, templates/, agents/, skills/, tools/
 ```
 
 A plugin installs as an **isolated copy of its own directory**. Verified against the install cache:
@@ -126,7 +126,7 @@ document two plugins need is copied into each:
 | `PRECEDENCE.md` | every plugin |
 | `plain-language.md` | `foundry-productivity`, `foundry-sdlc` |
 | `writing-rules.md` | `foundry-productivity`, `foundry-sdlc` |
-| `humanizer.md` | `foundry-productivity`, `foundry-sdlc` |
+| `humanizer.md` | `foundry-sdlc` |
 
 The source in `shared/` is the only one edited; `validate_repo.py` holds this table and fails when a
 copy is missing or differs by a single byte.

@@ -66,9 +66,10 @@
       "plugin": "foundry-productivity",
       "path": "plugins/foundry-productivity",
       "skills": [
-        "humanize",
+        "in-laymans-terms",
         "write-for-reader",
         "session-handoff",
+        "session-handoff-resume",
         "init-writing"
       ],
       "documentation": "plugins/foundry-productivity/README.md",
@@ -96,7 +97,6 @@
         "plugins/foundry-sdlc/writing-rules.md"
       ],
       "humanizer.md": [
-        "plugins/foundry-productivity/humanizer.md",
         "plugins/foundry-sdlc/humanizer.md"
       ]
     },

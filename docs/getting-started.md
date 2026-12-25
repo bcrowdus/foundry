@@ -18,7 +18,7 @@ Confirm it loaded:
 /plugin list
 ```
 
-You should see the four plugins, with 30 skills between them — 10 brain, 6 Python, 10 SDLC, 4
+You should see the four plugins, with 31 skills between them — 10 brain, 6 Python, 10 SDLC, 4
 productivity. If skills are missing, a plugin did not load — check `/doctor` rather than
 continuing.
 
@@ -158,12 +158,13 @@ With `foundry-productivity` installed:
 
 ```
 /init-writing                   declare who reads your text, and add WRITING-RULES.md if wanted
-/humanize <text>                rewrite text so it does not read as machine-written
+/in-laymans-terms <text>        put a text in plain words
 /write-for-reader <topic>       draft for a reader outside the conversation, then a cold check
 /session-handoff                write what is in flight to a file before /clear
+/session-handoff-resume         after /clear, load this session's handoff
 ```
 
-After `/clear`, the plugin's hook hands the new context its handoff file. `story-editor` reads the
+Nothing loads on `/clear` by itself: run `/session-handoff-resume` in the session. `story-editor` reads the
 same `WRITING-RULES.md` when the project has one.
 
 ## 8. Your own rules

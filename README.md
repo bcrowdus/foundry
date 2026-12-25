@@ -30,9 +30,9 @@ Install any of them, or all four. A project that only wants a brain installs `fo
 | **foundry-brain** | Durable knowledge: capture, query, digest, review | `init-brain`, `query-brain`, `brain-dump`, `interview-brain`, `digest-brain`, `review-brain`, `validate-brain`, `absorb-projects`, `upgrade-brain`, `consult-brain` |
 | **foundry-python** | Python/FastAPI standards, guides, layered rubrics | `init-standards`, `architect-feature`, `rubric-audit`, `rubric-remediate`, `promote-finding`, `review-python` |
 | **foundry-sdlc** | Delivery flow, roles, work-item contract, High-risk gates | `architect`, `developer`, `code-reviewer`, `qa`, `story-editor`, `re-explain`, `create-agent`, `init-tracker`, `init-foundry`, `foundry-doctor` |
-| **foundry-productivity** | Writing for a reader, the humanizer, session handoff | `humanize`, `write-for-reader`, `session-handoff`, `init-writing` |
+| **foundry-productivity** | Writing for a reader, plain words, session handoff | `in-laymans-terms`, `write-for-reader`, `session-handoff`, `session-handoff-resume`, `init-writing` |
 
-Thirty skills and two agents (`python-auditor`, `plain-checker`), across four installs. The plugins compose; none
+Thirty-one skills and two agents (`python-auditor`, `plain-checker`), across four installs. The plugins compose; none
 depends on another. A missing plugin degrades to a skipped section and a warning, never an error.
 
 ---
@@ -108,7 +108,7 @@ Nothing forces the whole stack on a project, and now nothing installs it either.
 | Knowledge capture only | `foundry-brain` | `/foundry-brain:init-brain`, then `brain-dump`, `query-brain`, `digest-brain` |
 | Python standards only | `foundry-python` | `/foundry-python:init-standards`, then `rubric-audit` |
 | Delivery flow only | `foundry-sdlc` | `/foundry-sdlc:init-foundry`, decline the brain and pick `generic`; then `init-tracker` |
-| Writing tools only | `foundry-productivity` | `/foundry-productivity:init-writing`, then `humanize`, `write-for-reader`, `session-handoff` |
+| Writing tools only | `foundry-productivity` | `/foundry-productivity:init-writing`, then `in-laymans-terms`, `write-for-reader`, `session-handoff` |
 | The delivery flow with everything | all four | `/foundry-sdlc:init-foundry`, then `/foundry-productivity:init-writing` |
 
 ---
@@ -126,7 +126,7 @@ Four plugins can overlap, so the boundaries are stated once in
 - **`architect` then `architect-feature`**, in that order. The first produces the packet; the
   second derives the blueprint and Layer 3 rubric from it.
 - **Writing tools and session handoff belong to foundry-productivity.** It is the home of the
-  plain-language standard, the writing rules and the humanizer. `story-editor` uses its own copies
+  plain-language standard and the writing rules. `story-editor` uses its own copies
   of them; it does not build a second set of writing tools.
 
 Precedence runs **project > plugin > Foundry > skill default**. A project's own `CLAUDE.md` and

@@ -1,4 +1,4 @@
 schema_version: "1.1"
-name: humanize-keeps-facts
+name: in-laymans-terms-keeps-facts
 context:
   scaffold_script: scaffold.sh
