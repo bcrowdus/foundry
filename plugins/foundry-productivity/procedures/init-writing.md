@@ -40,7 +40,7 @@ writing rules can be found. If the person wants them, also write the project's `
    only by its own decision, with the reason, never by default.
 5. **If wanted, write `GLOSSARY.md`** at the project root from
    [templates/GLOSSARY.md](../templates/GLOSSARY.md). Add only terms the person gave, each with one
-   plain meaning. Invent none (rule 1 of [RULES.md](../RULES.md)).
+   plain meaning, in the template's layout: the term on its own line, the meaning below. Invent none (rule 1 of [RULES.md](../RULES.md)).
 6. **Report** each file written or changed, and the block as written.
 
 Do not run `git init`, and do not commit. The person commits the files when they choose.
