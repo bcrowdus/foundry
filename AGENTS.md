@@ -76,7 +76,7 @@ running skill. Anything a skill must read lives inside its own plugin.
 - **Do not add tracker, stack, product, or project-specific examples to core SDLC documents.**
 - **Prefer clarifying an existing rule over adding a new one.**
 - **Do not name or link another project or repository, or say something came from one.** Generic
-  examples are fine. Licence credits stay.
+  examples and public tools are fine. Licence credits stay.
 - **One vocabulary standard covers every document here.**
   [shared/plain-language.md](shared/plain-language.md)
   rules out words that name parts of a document from an editor's point of view — `prose`, `copy`,
