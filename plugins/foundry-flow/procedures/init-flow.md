@@ -1,0 +1,123 @@
+# init-flow: put the change pipeline into a project, or update it
+
+A wizard in four steps: look, ask, show the plan, set up. **Nothing is written to the project
+until the person says yes to the plan.** Cancelling before then leaves the project as it was.
+
+Read [RULES.md](../RULES.md) first.
+
+## Inputs
+
+- The project root: the current working directory.
+- What the person said when asking. An answer given there is not asked again.
+
+## 1. Look (changes nothing)
+
+1. Run, from the framework: `python3 <the framework>/tools/install.py <project root> --plan`.
+   It lists what an install or update would write and writes nothing. Where it refuses, say why and
+   stop, except for pipeline files edited in the project: note them for step 2.
+   A `warning:` line about an installed package named `pipelines` goes in the plan. Where the
+   project runs its own Python, such as a virtual environment, run this with it.
+   The pipeline needs git. Where the project is not a git repository, say so now: the person makes
+   it one and starts again, or stops here. Never run `git init`.
+2. Read what the project already has: `CLAUDE.md` and what it declares (`<brain-root>`,
+   `## Python Standards`, `## Writing`), a test or check command, a decision records folder, a
+   glossary, release notes, a knowledge folder, and whether it has a pre-commit hook.
+3. See which of these setup procedures are available in this session: `init-brain`
+   (foundry-brain), `init-standards` (foundry-python), `init-writing` (foundry-productivity). For
+   each `ask about` line of the `--plan` run, see whether that review or skill is available too.
+   Do not open or copy another plugin's files.
+4. **An update, or a setup that was interrupted.** Where the pipeline is already there, a line under
+   *This project* in `FLOW-RULES.md` that is filled in is an answer, with its value in `flow.json`.
+   A line that is missing or still holds `{...}` was never answered, so ask and fill it in. The
+   exception is a setting `flow.json` holds with a value other than the installer's default. Also ask about a setting the person wants to change. Where the pipeline is
+   current, every line is filled, the `CLAUDE.md` block is there, no `ask about` line names an
+   available review or skill, and nothing is to change, say so and stop.
+
+## 2. Ask (changes nothing)
+
+One question at a time, each with what step 1 found as the suggested answer. Skip what the project
+or the person has already settled. Offer a Foundry option only where the project has not declared
+it; where its plugin is not available, say so beside the option.
+
+| Question | Choices | A Foundry option also needs |
+| --- | --- | --- |
+| Gate: what must pass before a commit? | A command, none, or set up Python standards (foundry-python) | Whether to add rules of the project's own |
+| Where do decision records go? | A folder; default `docs/adr` | |
+| Glossary? | A file, none, or set up writing rules (foundry-productivity) | Who reads the project's text and what they know; `WRITING-RULES.md` wanted; `GLOSSARY.md` wanted |
+| Release notes that name each deployed drop? | A file, or none | |
+| Where does lasting knowledge go? | A folder, none, or a brain (foundry-brain) | Brain folder; register; who reviews it; rules of the brain's own |
+| Install the commit hook? | Yes or no. Where another hook exists: keep it, or replace it (a backup is kept) | |
+
+**Reviews and optional skills.** Ask about those the `--plan` run lists as `ask about` and that are
+available in this session, as two questions: the reviews at Test, then the optional skills. Each can
+be turned down on its own. The rows, with what each does and when it runs, are under *Reviews at
+Test* and *Optional skills* in the framework's `templates/FLOW-RULES.md`. `code-review` is suggested
+as yes, and it runs at `medium`. Say that one review by a fresh reviewer runs whatever is chosen,
+and that the Python reviews run only where `CLAUDE.md` has a `## Python Standards` block. Offer
+nothing that is not available, and do not ask again about a row already marked `yes` or `no`.
+
+For each pipeline file edited in the project, ask: move the edit into `FLOW-RULES.md`, or overwrite
+it.
+
+## 3. Show the plan (changes nothing)
+
+Show, together:
+
+- any warning from step 1, first: the person may cancel over it;
+- every file and folder the pipeline will create, change or remove, from the `--plan` run, plus the
+  `CLAUDE.md` block and the hook. The pipeline's scripts go in `pipelines/flow/tools/`;
+  `pipelines/__init__.py` is made only where there is none;
+- each setting and its value;
+- each review and optional skill, marked yes or no;
+- each other setup that will run, in order, and what it creates:
+  `init-brain` (`raw/`, `wiki/`, `archive/` with a `.gitkeep` in each, `.gitignore`, a `CLAUDE.md`
+  block, a `README.md` in `raw/` and `wiki/` for a plain-language brain, and `BRAIN-RULES.md` if
+  wanted);
+  `init-standards` (`pyproject.toml`, `.pre-commit-config.yaml`, `rubrics/`, a `CLAUDE.md` block,
+  and `PYTHON-RULES.md` if wanted);
+  `init-writing` (a `CLAUDE.md` block, and the files chosen);
+- each chosen plugin that is not available. The person installs it first, or carries on without it.
+
+Then ask: go ahead, change an answer, or cancel. Only a clear yes starts step 4.
+
+## 4. Set up
+
+1. **Other setups first**, because the pipeline's settings point at what they create. Run each
+   chosen one through its own plugin, giving it every answer already collected, including "no" to
+   rules of the project's own, so it does not ask again. Where one fails or stops, say what it left
+   and ask whether to carry on.
+2. **The pipeline.** For each edit the person chose to keep, add it to
+   `pipelines/flow/FLOW-RULES.md` first. Then run
+   `python3 <the framework>/tools/install.py <project root>`, with `--force` where there was any
+   edited file: both choices replace it. Where this removes a `flow_pipeline/`
+   folder from an earlier setup, say that branches started before can still commit, with a warning
+   and no checks, until they merge this change.
+3. **Settings**, in `pipelines/flow/flow.json` and `FLOW-RULES.md`. A file that already exists
+   stays where it is; point the setting at it and move nothing. Fill every line under *This project*,
+   writing `none` where the answer is none (`null` in `flow.json`). Under *Skills by stage*,
+   delete each row whose plugin is not available in this session.
+   - Under *Reviews at Test* and *Optional skills*, write each answer as the row's `Use`, `yes` or
+     `no`. A row the file does not have is copied from the framework's template, with its heading,
+     table head and the lines above the table where those are missing too, before `## Added`. Delete
+     a row that was never answered and whose plugin is not available, so that a later update offers
+     it. Keep an answered row even when its plugin is missing: Test records it as skipped.
+   - Run a gate the person gave once before writing it. Where it fails, show the output and ask:
+     keep it, which refuses every commit until it passes, or leave `gate` as `null`.
+   - After `init-standards`, `gate` is the gate commands its `CLAUDE.md` block names, joined with
+     `&&`. Run them once first. Where they cannot run yet, leave `gate` as `null` and say what is
+     missing, since a gate that fails would block every commit.
+   - With a brain, `knowledge` is the brain's folder. Where the brain is the project's top folder,
+     `knowledge` is `raw` and `not_stale` gets `wiki` and `archive`.
+4. Add this block to the project's `CLAUDE.md`, once:
+
+   ```markdown
+   ## Change pipeline
+
+   Changes go through `pipelines/flow/CONTEXT.md`.
+   ```
+
+5. Where the person said yes to the hook: `python3 -m pipelines.flow.tools.hook install`, with `--force`
+   only where they chose to replace another.
+6. **Report** each file written, each setup run, and anything that failed or was left out.
+
+Commit only when the person asks: inspect `git status` and stage each file by explicit path.

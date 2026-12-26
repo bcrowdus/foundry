@@ -5,12 +5,13 @@
 path argument, or from stdin when there is none, and prints each matching entry once, as
 `file:line: entry`, in glossary order.
 
-Two layouts are read. A table row's term is its first cell, or the bold text in that cell
+Three layouts are read. The template's: a line `**Term**:` with the meaning on the lines below, up
+to the next blank line or the next such line. A table row's term is its first cell, or the bold text in that cell
 (`| **SLA** — Service Level |`); a header row (the row above a `|---` line) is no entry. A
 paragraph entry starts `**Term** —` and runs to the next blank line. Its head, before the ` — `,
 may hold more than one bold span with plain text between them (`**Invoice** (or
 **bill**) —`, `**Question** and **Answer** —`): every bold span in the head is its own term, and
-bold text after the dash is none.
+bold text after the dash is none. The head of a `**Term**:` entry is read the same way.
 
 A term is cut like this: `*`, backticks and italic `_` are stripped; it is split on `,`, ` / `,
 ` vs ` and `→`, each side its own term; a parenthetical gives a second term (`SLA (Service Level
@@ -32,6 +33,7 @@ from pathlib import Path
 DEFAULTS = [Path("GLOSSARY.md")]
 
 PARA = re.compile(r"^(\*\*[^*]+\*\*(?:[^*—]*\*\*[^*]+\*\*)*[^*\w—]*)\s+—\s")
+COLON = re.compile(r"^(\*\*[^*]+\*\*(?:[^*:]*\*\*[^*]+\*\*)*[^*\w:]*):(?:\s|$)")
 SEP = re.compile(r"^\|\s*:?-{3,}")
 BOLD = re.compile(r"\*\*(.+?)\*\*")
 SPLIT = re.compile(r",|\s/\s|\svs\.?\s|→")
@@ -99,10 +101,13 @@ def entries(path: Path) -> list[tuple[int, str, list[tuple[str, bool]]]]:
                 found.append((i + 1, line.strip(), terms(bold.group(1) if bold else cell)))
             i += 1
             continue
-        m = PARA.match(line)
+        para = PARA.match(line)
+        m = para or COLON.match(line)
         if m:
             j = i
-            while j + 1 < len(lines) and lines[j + 1].strip():
+            while (j + 1 < len(lines) and lines[j + 1].strip()
+                   # a `**Note**:` line is part of a `**Term** —` entry, not the next entry
+                   and (para or not COLON.match(lines[j + 1]))):
                 j += 1
             head = [t for span in BOLD.findall(m.group(1)) for t in terms(span)]
             found.append((i + 1, " ".join(ln.strip() for ln in lines[i:j + 1]), head))
