@@ -18,6 +18,8 @@ jobs:
       - run: pip install jsonschema
       - name: Structural checks
         run: python3 scripts/validate_repo.py
+      - name: Script tests
+        run: python3 -m unittest discover -s tests
 
   plugin-manifest:
     name: claude plugin validate --strict
@@ -34,6 +36,7 @@ jobs:
           - "plugins/foundry-python"
           - "plugins/foundry-sdlc"
           - "plugins/foundry-productivity"
+          - "plugins/foundry-flow"
     # Blocking since 2026-08-23. This job was advisory while it was unknown whether the CLI
     # expects a signed-in session in a fresh runner; a run on ubuntu-24.04 at commit 21d70c5
     # settled it — installed in 5s and printed "Validation passed" with no Claude credentials

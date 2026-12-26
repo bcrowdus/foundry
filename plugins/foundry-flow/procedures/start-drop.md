@@ -1,0 +1,15 @@
+# start-drop: begin a change
+
+## Inputs
+
+- What the person wants changed, or fixed.
+
+## Steps
+
+1. Require `pipelines/flow/CONTEXT.md`. Without it, say the pipeline is not set up and stop.
+2. Read it, then `pipelines/flow/FLOW-RULES.md`.
+3. Choose `defect` for something that is causing a problem and `feature` for something that adds or
+   changes value, and a short slug. Say which.
+4. Follow `pipelines/flow/stages/01_intent/CONTEXT.md`.
+
+Commit only what the drop owns: inspect `git status` and stage each file by explicit path.

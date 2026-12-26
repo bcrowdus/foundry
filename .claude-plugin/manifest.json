@@ -73,6 +73,18 @@
       ],
       "documentation": "plugins/foundry-productivity/README.md",
       "rules": "plugins/foundry-productivity/RULES.md"
+    },
+    {
+      "plugin": "foundry-flow",
+      "path": "plugins/foundry-flow",
+      "skills": [
+        "init-flow",
+        "start-drop",
+        "work-drop",
+        "playbook-audit"
+      ],
+      "documentation": "plugins/foundry-flow/README.md",
+      "rules": "plugins/foundry-flow/RULES.md"
     }
   ],
   "shared": {

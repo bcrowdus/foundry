@@ -10,6 +10,7 @@ From nothing to a project running the SDLC flow. Assumes Claude Code v2.1 or lat
 /plugin install foundry-python    # Python standards and rubrics
 /plugin install foundry-brain     # knowledge capture
 /plugin install foundry-productivity   # writing tools and session handoff
+/plugin install foundry-flow      # change pipeline (instead of the SDLC flow)
 ```
 
 Confirm it loaded:
@@ -18,8 +19,8 @@ Confirm it loaded:
 /plugin list
 ```
 
-You should see the four plugins, with 30 skills between them — 10 brain, 6 Python, 10 SDLC, 4
-productivity. If skills are missing, a plugin did not load — check `/doctor` rather than
+You should see the five plugins, with 34 skills between them — 10 brain, 6 Python, 10 SDLC, 4
+productivity, 4 flow. If skills are missing, a plugin did not load — check `/doctor` rather than
 continuing.
 
 If you previously installed any of the older standalone plugins that Foundry replaced, **uninstall

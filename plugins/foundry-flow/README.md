@@ -1,0 +1,38 @@
+# foundry-flow
+
+Changes to a project move as **drops** through six stages: Intent, Spec, Plan, Build, Test, Deploy.
+Each stage writes one thing, and the person reads it before the next begins.
+
+```bash
+/plugin install foundry-flow
+/foundry-flow:init-flow        # copy the pipeline into the project
+/foundry-flow:start-drop       # a new feature or defect
+/foundry-flow:work-drop        # run the next stage, or show the board
+```
+
+`/foundry-flow:playbook-audit drop-NNN` checks a drop's documents before Build. Only you start it.
+
+## What the project holds
+
+| Path | Holds | Updated by the plugin |
+|---|---|---|
+| `pipelines/flow/CONTEXT.md`, `stages/` | The contracts and templates | Yes |
+| `flow_pipeline/` | Board, check, proof runner, commit hook | Yes |
+| `pipelines/flow/FLOW-RULES.md`, `flow.json` | The project's rules and settings | No |
+| `pipelines/flow/drops/` | The work, and the Done log | No |
+
+The scripts need Python 3.10 or later and git, and no packages. The commit hook runs them without
+Claude. The proof runner and hook run commands with `/bin/sh`.
+
+## Settings, `pipelines/flow/flow.json`
+
+| Key | Meaning |
+|---|---|
+| `gate` | Command the hook runs after the drop check |
+| `decision_records` | Folder of decision records, default `docs/adr` |
+| `glossary` | Glossary file, default `GLOSSARY.md` |
+| `release_notes` | File that must name each deployed drop as `card: drop-NNN`, or `null` |
+| `knowledge` | Folder of knowledge notes, or `null` |
+| `not_stale` | Other paths whose changes do not make a proof stale |
+
+Rules are in [RULES.md](RULES.md), procedures in [PROCEDURES.md](PROCEDURES.md).

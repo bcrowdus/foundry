@@ -1,7 +1,8 @@
 # Working in this repository
 
-Foundry is four plugins published from this one repository — `plugins/foundry-brain/`,
-`plugins/foundry-python/`, `plugins/foundry-sdlc/`, `plugins/foundry-productivity/` — each
+Foundry is five plugins published from this one repository — `plugins/foundry-brain/`,
+`plugins/foundry-python/`, `plugins/foundry-sdlc/`, `plugins/foundry-productivity/`,
+`plugins/foundry-flow/` — each
 installing and versioning on its own. See
 [FOUNDRY.md](FOUNDRY.md) for how they fit together and
 [shared/PRECEDENCE.md](shared/PRECEDENCE.md) for the precedence chain.
@@ -105,6 +106,7 @@ running skill. Anything a skill must read lives inside its own plugin.
 
 ```bash
 python3 scripts/validate_repo.py
+python3 -m unittest discover -s tests
 for target in . plugins/*; do claude plugin validate "$target" --strict; done
 ```
 

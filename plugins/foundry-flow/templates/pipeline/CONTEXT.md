@@ -1,0 +1,63 @@
+# flow: the change pipeline
+
+A change to this project is a **drop**, a folder `drops/drop-NNN-slug/`. It moves through six
+stages. Its `intent.md` front matter `status:` says which stage it is in and who it waits on.
+
+Read `FLOW-RULES.md` beside this file after it: the project's own rules, skills and settings. Where
+it changes a rule it wins, except a locked one (*Never* below).
+
+## Where a drop stands
+
+From the project root:
+
+- `python3 -m flow_pipeline.drops` prints the board: `●` waits on the person, `○` agent working.
+- `python3 -m flow_pipeline.drops check` checks every drop and exits 1 on any problem. Run it after
+  every status change.
+
+## Stages and statuses
+
+| Stage | Contract | Statuses (agent working, then waiting on the person) | Writes |
+| --- | --- | --- | --- |
+| Intent | `stages/01_intent/CONTEXT.md` | Capturing, Captured | `intent.md` |
+| Spec (optional) | `stages/02_spec/CONTEXT.md` | Specifying, Specified | `spec.md` |
+| Plan | `stages/03_plan/CONTEXT.md` | Planning, Planned | `plan.md`, decision records |
+| Build | `stages/04_build/CONTEXT.md` | Building, Built | commits |
+| Test | `stages/05_test/CONTEXT.md` | Testing, Tested | `test.md` |
+| Deploy | `stages/06_deploy/CONTEXT.md` | Deploying, Deployed, then Done | lasting content, Done log |
+
+A stage's first step sets its `-ing` status and its last sets its `-ed` status. A drop moves on only
+after the person has read the `-ed` output and said so.
+
+**Going back.** A drop sent back to Capturing, Specifying or Planning has `audit:` made blank, and a
+committed `playbook-audit.md` deleted: the answer was about documents that have since changed.
+
+## The drop
+
+`intent.md` front matter:
+
+| Field | Holds |
+| --- | --- |
+| `status:` | One of the statuses above |
+| `type:` | `feature` or `defect`. A small defect usually skips Spec |
+| `adr:` | Decision record numbers (`0007, 0008`), or `none, because ...`. Needed from Building on |
+| `audit:` | `yes` or `no`, the person's answer about the Playbook audit. Needed from Building on |
+
+Its other files: `spec.md`, `plan.md`, `test.md`, and `playbook-audit.md` when the answer is yes.
+
+## Commits
+
+Work on a branch named for the drop's folder until Deploy. Commit a stage's output when it reaches
+its `-ed` status, and the person's read with the next status. Before each commit run
+`git status`, stage each file by explicit path, and commit with
+`python3 -m flow_pipeline.hook status && git commit`, so a missing hook stops the commit.
+
+## Never
+
+These are locked. A project may make them stricter and may not replace them.
+
+1. Commit anything the drop does not own. Never stage the whole working tree.
+2. Take a high-risk action without the person's decision: a live effect outside a recorded
+   procedure, sensitive access, a new dependency, a real security or cost trade-off, or anything
+   that cannot be recovered.
+3. Count a review made in the session that built the change as independent.
+4. Move a drop past an output the person has not read.
