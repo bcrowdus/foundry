@@ -2,12 +2,17 @@
 
 ## Reviews
 
-One table per round, at most two. Ordered by class, then level (blocker, major, minor).
+At most two rounds. Findings are ordered by class, then level (blocker, major, minor).
 
 ### Round 1
 
-| # | Finding | What is wrong | Class | Level | Reproduced | Decision | Reviewer | Source |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Review | Effort | Result |
+| --- | --- | --- |
+| Fresh-context review | {level, or none} | {number of findings, or `skipped, ...`} |
+
+| # | Finding | What is wrong | Class | Level | Reproduced | Impact | Decision | Reviewer | Source |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | {short label} | {one sentence} | {Observed, Plausible, Theoretical or Note} | {blocker, major or minor} | {test name or command, or `no`} | {what it costs if left} | {Fixed in `abc1234`, your call, or not a bug: {control}} | {review and its effort} | {`file:line`} |
 
 ## Proof
 

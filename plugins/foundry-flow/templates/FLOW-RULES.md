@@ -14,14 +14,39 @@ an update never overwrites. Settings a script reads are in `flow.json` beside it
 
 ## Skills by stage
 
-A contract names a skill only through this table. "Person types" means the agent says which command
-is due and waits. A `mattpocock-skills` entry needs that plugin; delete the row where it is absent.
+A contract names a skill through this table and the two below. "Person types" means the agent says
+which command is due and waits. A `mattpocock-skills` entry needs that plugin; delete the row where
+it is absent.
 
 | Stage | Skill | Who | When |
 | --- | --- | --- | --- |
 | Intent, Spec | `/mattpocock-skills:grill-me` | Person types | Open questions. It writes no files. |
 | Build | `mattpocock-skills:tdd` | Agent runs | Test-first steps. |
 | Build | `mattpocock-skills:diagnosing-bugs` | Agent runs | `type: defect` drops. |
+
+## Reviews at Test
+
+One review by a reviewer that did not build the change always runs. It needs no plugin and is not
+listed. Each row marked `yes` under *Use* is one more. Change `Use` at any time.
+
+| Review | Needs | Use | When |
+| --- | --- | --- | --- |
+| `code-review` at `medium` | Claude Code | yes | Every change. Always name `medium`. |
+| `mattpocock-skills:code-review` | mattpocock-skills | {yes or no} | Every change. Give it the commit to compare from, and `spec.md` or `intent.md`. |
+| `foundry-python:review-python` | foundry-python | {yes or no} | Python changed and `CLAUDE.md` has a `## Python Standards` block. |
+| `foundry-python:rubric-audit` | foundry-python | {yes or no} | Python changed and `CLAUDE.md` has a `## Python Standards` block. `foundry-python:rubric-remediate` fixes a Fail. |
+
+## Optional skills
+
+Use one only where *Use* says `yes`. Where its plugin is not there, carry on without it and say so.
+
+| Stage | Skill | Who | Use | When |
+| --- | --- | --- | --- | --- |
+| Intent, Spec | `mattpocock-skills:prototype` | Agent runs | {yes or no} | A design question that only running code can answer. The code is thrown away. |
+| Spec | `/mattpocock-skills:to-spec` | Person types | {yes or no} | Writes a spec from the conversation to the issue tracker. Copy what holds into `spec.md`. |
+| Spec | `foundry-python:architect-feature` | Agent runs | {yes or no} | A Python feature that needs a blueprint and its own rubric. |
+| Plan | `mattpocock-skills:domain-modeling` | Agent runs | {yes or no} | Terms or decisions need sharpening. Records stay `proposed`. |
+| Test | `foundry-python:promote-finding` | Agent runs | {yes or no} | A finding seen twice. Run it before the proof. |
 
 ## Added
 

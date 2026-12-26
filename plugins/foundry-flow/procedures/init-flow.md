@@ -23,14 +23,15 @@ Read [RULES.md](../RULES.md) first.
    `## Python Standards`, `## Writing`), a test or check command, a decision records folder, a
    glossary, release notes, a knowledge folder, and whether it has a pre-commit hook.
 3. See which of these setup procedures are available in this session: `init-brain`
-   (foundry-brain), `init-standards` (foundry-python), `init-writing` (foundry-productivity). Do not
-   open or copy another plugin's files.
+   (foundry-brain), `init-standards` (foundry-python), `init-writing` (foundry-productivity). For
+   each `ask about` line of the `--plan` run, see whether that review or skill is available too.
+   Do not open or copy another plugin's files.
 4. **An update, or a setup that was interrupted.** Where the pipeline is already there, a line under
    *This project* in `FLOW-RULES.md` that is filled in is an answer, with its value in `flow.json`.
    A line that is missing or still holds `{...}` was never answered, so ask and fill it in. The
    exception is a setting `flow.json` holds with a value other than the installer's default. Also ask about a setting the person wants to change. Where the pipeline is
-   current, every line is filled, the `CLAUDE.md` block is there and nothing is to change, say so
-   and stop.
+   current, every line is filled, the `CLAUDE.md` block is there, no `ask about` line names an
+   available review or skill, and nothing is to change, say so and stop.
 
 ## 2. Ask (changes nothing)
 
@@ -47,6 +48,14 @@ it; where its plugin is not available, say so beside the option.
 | Where does lasting knowledge go? | A folder, none, or a brain (foundry-brain) | Brain folder; register; who reviews it; rules of the brain's own |
 | Install the commit hook? | Yes or no. Where another hook exists: keep it, or replace it (a backup is kept) | |
 
+**Reviews and optional skills.** Ask about those the `--plan` run lists as `ask about` and that are
+available in this session, as two questions: the reviews at Test, then the optional skills. Each can
+be turned down on its own. The rows, with what each does and when it runs, are under *Reviews at
+Test* and *Optional skills* in the framework's `templates/FLOW-RULES.md`. `code-review` is suggested
+as yes, and it runs at `medium`. Say that one review by a fresh reviewer runs whatever is chosen,
+and that the Python reviews run only where `CLAUDE.md` has a `## Python Standards` block. Offer
+nothing that is not available, and do not ask again about a row already marked `yes` or `no`.
+
 For each pipeline file edited in the project, ask: move the edit into `FLOW-RULES.md`, or overwrite
 it.
 
@@ -59,6 +68,7 @@ Show, together:
   `CLAUDE.md` block and the hook. The pipeline's scripts go in `pipelines/flow/tools/`;
   `pipelines/__init__.py` is made only where there is none;
 - each setting and its value;
+- each review and optional skill, marked yes or no;
 - each other setup that will run, in order, and what it creates:
   `init-brain` (`raw/`, `wiki/`, `archive/` with a `.gitkeep` in each, `.gitignore`, a `CLAUDE.md`
   block, a `README.md` in `raw/` and `wiki/` for a plain-language brain, and `BRAIN-RULES.md` if
@@ -86,6 +96,11 @@ Then ask: go ahead, change an answer, or cancel. Only a clear yes starts step 4.
    stays where it is; point the setting at it and move nothing. Fill every line under *This project*,
    writing `none` where the answer is none (`null` in `flow.json`). Under *Skills by stage*,
    delete each row whose plugin is not available in this session.
+   - Under *Reviews at Test* and *Optional skills*, write each answer as the row's `Use`, `yes` or
+     `no`. A row the file does not have is copied from the framework's template, with its heading,
+     table head and the lines above the table where those are missing too, before `## Added`. Delete
+     a row that was never answered and whose plugin is not available, so that a later update offers
+     it. Keep an answered row even when its plugin is missing: Test records it as skipped.
    - Run a gate the person gave once before writing it. Where it fails, show the output and ask:
      keep it, which refuses every commit until it passes, or leave `gate` as `null`.
    - After `init-standards`, `gate` is the gate commands its `CLAUDE.md` block names, joined with

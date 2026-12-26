@@ -12,6 +12,14 @@ Each stage writes one thing, and the person reads it before the next begins.
 
 `/foundry-flow:playbook-audit drop-NNN` checks a drop's documents before Build. Only you start it.
 
+## Reviews at Test
+
+One review by a reviewer that did not build the change always runs, and needs no plugin. Setup also
+offers, where each is available: Claude Code's `code-review` (suggested, at `medium`), the
+`mattpocock-skills` `code-review`, and the `foundry-python` `review-python` and `rubric-audit`. Each
+can be turned down, and a chosen one that is missing later is recorded as skipped. The choices are
+in the project's `FLOW-RULES.md`, with the optional planning skills.
+
 ## What the project holds
 
 | Path | Holds | Updated by the plugin |

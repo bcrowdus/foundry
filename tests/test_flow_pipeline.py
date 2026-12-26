@@ -318,7 +318,8 @@ class Pipeline(unittest.TestCase):
             self.assertIn("create pipelines/flow/CONTEXT.md", done.stdout)
             self.assertIn("create pipelines/flow/flow.json", done.stdout)
             self.assertEqual(os.listdir(fresh), [])
-        self.assertEqual(self.install("--plan").stdout, "")
+        plan = self.install("--plan").stdout.splitlines()
+        self.assertEqual([x for x in plan if not x.startswith("ask about ")], [])
         self.write("pipelines/flow/CONTEXT.md", "edited\n")
         self.assertIn("overwrite your edit to pipelines/flow/CONTEXT.md",
                       self.install("--plan").stdout)
@@ -443,6 +444,28 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(self.install().returncode, 1)
         self.assertEqual(self.install("--force").returncode, 0)
         self.assertEqual((self.root / "pipelines/flow/FLOW-RULES.md").read_text(), "mine\n")
+
+    def asked(self) -> list[str]:
+        plan = self.install("--plan").stdout.splitlines()
+        return [line.removeprefix("ask about ") for line in plan if line.startswith("ask about ")]
+
+    def test_the_plan_asks_about_reviews_not_yet_chosen(self) -> None:
+        unchosen = ["mattpocock-skills:code-review", "foundry-python:review-python",
+                    "foundry-python:rubric-audit", "mattpocock-skills:prototype",
+                    "mattpocock-skills:to-spec", "foundry-python:architect-feature",
+                    "mattpocock-skills:domain-modeling", "foundry-python:promote-finding"]
+        self.assertEqual(self.asked(), unchosen)
+        rules = self.root / "pipelines/flow/FLOW-RULES.md"
+        rules.write_text(rules.read_text().replace("{yes or no}", "no"))
+        self.assertEqual(self.asked(), [])
+
+    def test_the_plan_offers_every_review_to_a_project_set_up_without_them(self) -> None:
+        self.write("pipelines/flow/FLOW-RULES.md",
+                   "| Build | `mattpocock-skills:tdd` | Agent runs | Test-first steps. |\n")
+        self.assertEqual(self.asked()[:2], ["code-review", "mattpocock-skills:code-review"])
+        self.assertEqual(len(self.asked()), 9)
+        self.assertEqual(self.install().returncode, 0)
+        self.assertEqual(len(self.asked()), 9)  # the script leaves the project's file alone
 
 
 if __name__ == "__main__":

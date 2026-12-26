@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -84,6 +85,25 @@ def hidden_package(root: Path) -> str | None:
     if not found or Path(found).resolve() == (root / "pipelines").resolve():
         return None
     return found
+
+
+def table_rows(text: str) -> dict[str, str]:
+    """Table rows keyed by the first skill each one names."""
+    rows: dict[str, str] = {}
+    for line in text.splitlines():
+        name = re.search(r"`/?([a-z][a-z0-9:-]*)`", line) if line.startswith("|") else None
+        if name:
+            rows.setdefault(name.group(1), line)
+    return rows
+
+
+def to_ask(root: Path, plugin: Path = PLUGIN) -> list[str]:
+    """The optional reviews and skills the project has not said yes or no to."""
+    template = (plugin / "templates" / "FLOW-RULES.md").read_text("utf-8")
+    offered = table_rows(template[template.index("## Reviews at Test"):])
+    path = root / FLOW / "FLOW-RULES.md"
+    have = table_rows(path.read_text("utf-8", errors="replace")) if path.is_file() else {}
+    return [name for name in offered if name not in have or "{" in have[name]]
 
 
 def drop_empty_folders(root: Path, removed: list[str]) -> None:
@@ -162,6 +182,8 @@ def main(argv: list[str] | None = None, plugin: Path = PLUGIN) -> int:
                 print(f"create {(FLOW / name).as_posix()}")
         if record.get("version") != version(plugin) or not record_file.is_file():
             print(f"{'update' if record_file.is_file() else 'create'} {RECORD.as_posix()}")
+        for name in to_ask(root, plugin):
+            print(f"ask about {name}")
         return 0
     if changed and not args.force:
         print("refused: edited in this project, so an update would lose the edit:", file=sys.stderr)
