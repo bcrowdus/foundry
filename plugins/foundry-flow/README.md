@@ -22,7 +22,8 @@ Each stage writes one thing, and the person reads it before the next begins.
 | `pipelines/flow/drops/` | The work, and the Done log | No |
 
 The scripts need Python 3.10 or later and git, and no packages. The commit hook runs them without
-Claude. The proof runner and hook run commands with `/bin/sh`.
+Claude. Without the
+hook, `python3 -m flow_pipeline.hook commit -m "..."` runs the same checks. The proof runner and hook run commands with `/bin/sh`.
 
 ## Settings, `pipelines/flow/flow.json`
 

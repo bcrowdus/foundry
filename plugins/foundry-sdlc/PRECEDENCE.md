@@ -161,7 +161,7 @@ lasting knowledge to `foundry-brain` where a brain is declared.
 
 ## Graceful degradation
 
-A plugin may be absent, and with four separate installs that is the normal case rather than the
+A plugin may be absent, and with five separate installs that is the normal case rather than the
 exception. When a skill references content from a plugin that is not installed, it says so and
 continues without that section rather than failing. **No skill hard-depends on another plugin.**
 

@@ -1,5 +1,7 @@
 # init-flow: put the change pipeline into a project, or update it
 
+Read [RULES.md](../RULES.md) first.
+
 ## Inputs
 
 - The project root: the current working directory.

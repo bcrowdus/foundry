@@ -1,5 +1,7 @@
 # start-drop: begin a change
 
+Read [RULES.md](../RULES.md) first.
+
 ## Inputs
 
 - What the person wants changed, or fixed.

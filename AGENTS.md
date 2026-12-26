@@ -39,7 +39,7 @@ running skill. Anything a skill must read lives inside its own plugin.
   | Tier | Files | The variable |
   |---|---|---|
   | **Adapter** — Claude Code specific | `*/skills/`, `*/agents/`, `*/hooks/`, `.claude-plugin/` | Allowed, and usually required: a skill runs with the consuming project as its working directory, so it has no other way to name a framework file |
-  | **Portable** — any runtime, or copied into a project | Every plugin's `procedures/` and `PROCEDURES.md`, `foundry-python/{guides,rubrics,templates}/`, `foundry-brain/{templates,migrations,prompts}/`, `foundry-sdlc/docs/`, `foundry-productivity/templates/`, `shared/PRECEDENCE.md`, each plugin's `RULES.md` | **Forbidden as a path.** Link with plugin-relative paths, which resolve under every delivery mechanism. `validate_repo.py` enforces this |
+  | **Portable** — any runtime, or copied into a project | Every plugin's `procedures/` and `PROCEDURES.md`, `foundry-python/{guides,rubrics,templates}/`, `foundry-brain/{templates,migrations,prompts}/`, `foundry-sdlc/docs/`, `foundry-productivity/templates/`, `foundry-flow/templates/`, `shared/PRECEDENCE.md`, each plugin's `RULES.md` | **Forbidden as a path.** Link with plugin-relative paths, which resolve under every delivery mechanism. `validate_repo.py` enforces this |
 
   Naming the variable in a sentence to explain the Claude binding is fine anywhere; writing it as a
   *path* in a portable file is the defect. Where a portable document needs the install location,

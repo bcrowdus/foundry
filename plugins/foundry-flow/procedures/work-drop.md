@@ -1,5 +1,7 @@
 # work-drop: run the stage a drop is in
 
+Read [RULES.md](../RULES.md) first.
+
 ## Inputs
 
 - The drop, by number or folder name. Without one, show the board and ask.

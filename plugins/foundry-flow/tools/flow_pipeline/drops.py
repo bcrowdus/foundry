@@ -2,7 +2,7 @@
 
 Usage, from the project root:
 
-    python3 -m flow_pipeline.drops                 print the board
+    python3 -m flow_pipeline.drops                 print the board, other branches' drops included
     python3 -m flow_pipeline.drops check           check every drop; exit 1 on any problem
     python3 -m flow_pipeline.drops new SLUG [--type feature|defect]
 
@@ -58,6 +58,7 @@ class Drop:
     status: str = "?"
     type: str = "?"
     problems: list[str] = field(default_factory=list)
+    elsewhere: bool = False  # read from the drop's own branch, not from this checkout
 
     @property
     def id(self) -> str:
@@ -110,17 +111,49 @@ def _audit_problems(status: str, folder: Path, audit: str) -> list[str]:
     return []
 
 
-def _changed_since(root: Path, folder: Path, commit: str) -> list[str]:
-    """Paths changed after the proof. Committed changes count up to the last commit that touched
-    the drop, so later work by other drops does not spoil a proof. While the drop itself has
-    uncommitted changes it is being moved, and every uncommitted path counts too."""
-    inside = folder.relative_to(root).as_posix()
-    last = git.out(root, "log", "-1", "--format=%H", "--", inside).strip() or commit
-    proof_is_newer = git.run(root, "merge-base", "--is-ancestor", last, commit).returncode == 0
-    changed = [] if proof_is_newer else git.paths(
-        root, "diff", "--name-only", "--no-renames", "-z", commit, last, "--")
-    if git.out(root, "status", "--porcelain", "--untracked-files=all", "--", inside).strip():
-        changed += git.uncommitted(root)
+def drop_branches(repo: Path) -> list[tuple[str, str]]:
+    """(ref, folder name) for each local or fetched branch named for a drop, local ones first."""
+    res = git.run(repo, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes")
+    names = [(ref, ref.rsplit("/", 1)[-1]) for ref in res.stdout.split()]
+    return [(ref, name) for ref, name in names if FOLDER.match(name)]
+
+
+def _log_paths(repo: Path, *revs: str) -> list[str]:
+    out = git.out(repo, "-c", "core.quotePath=false", "log", "--name-only", "--no-renames", "-c",
+                  "--format=", *revs, "--")
+    return [line for line in out.splitlines() if line]
+
+
+def _changed_since(folder: Path, root: Path, repo: Path, commit: str, staged: bool) -> list[str]:
+    """Paths changed after the proof.
+
+    On the drop's own branch every later commit counts. On another drop's branch only commits on
+    this drop's own branch count: the other drop's work is not this one's. Elsewhere (a Deploy
+    batch on the main branch) every later commit counts except those that arrived on the branch of
+    another drop that is itself tested. Uncommitted changes count while the drop's folder is being changed; for the
+    commit hook (`staged`), "uncommitted" means staged."""
+    name, inside = folder.name, folder.relative_to(root).as_posix()
+    current = git.run(repo, "symbolic-ref", "--short", "-q", "HEAD").stdout.strip()
+    branches = drop_branches(repo)
+    own = [ref for ref, other in branches if other == name]
+    if current == name:
+        changed = _log_paths(repo, f"{commit}..HEAD")
+    else:
+        changed = [p for ref in own for p in _log_paths(repo, f"{commit}..{ref}")]
+        if not (own and FOLDER.match(current)):
+            peers = []
+            for ref, other in branches:
+                text = _read(folder.parent / other / "intent.md") if other != name else None
+                status = intent.front_matter(text or "").get("status")
+                if status in STAGE_OF and reached(status, "Tested"):
+                    peers.append(f"^{ref}")
+            changed += _log_paths(repo, "HEAD", f"^{commit}", *peers)
+    if staged:
+        pending = git.paths(repo, "diff", "--cached", "--name-only", "--no-renames", "-z", "HEAD")
+        if any(p.startswith(inside + "/") for p in pending):
+            changed += pending
+    elif git.out(repo, "status", "--porcelain", "--untracked-files=all", "--", inside).strip():
+        changed += git.uncommitted(repo)
     return changed
 
 
@@ -130,8 +163,8 @@ def _exempt(path: str, cfg: config.Config) -> bool:
     return path in files or any(f and path.startswith(f.rstrip("/") + "/") for f in folders)
 
 
-def _proof_problems(drop: Drop, folder: Path, root: Path, cfg: config.Config,
-                    found: list[intent.Box]) -> list[str]:
+def _proof_problems(drop: Drop, folder: Path, root: Path, repo: Path, staged: bool,
+                    cfg: config.Config, found: list[intent.Box]) -> list[str]:
     proof = intent.read_proof(_read(folder / "test.md") or "")
     if proof is None:
         return [f"status {drop.status} with no `## Proof` in test.md"]
@@ -152,15 +185,17 @@ def _proof_problems(drop: Drop, folder: Path, root: Path, cfg: config.Config,
             problems.append(f"proof block {n} (manual) has no result")
         elif box.command is not None and block.exit != 0:
             problems.append(f"proof block {n} exited {block.exit}")
-    if git.run(root, "cat-file", "-e", f"{proof.commit}^{{commit}}").returncode != 0:
+    if git.run(repo, "cat-file", "-e", f"{proof.commit}^{{commit}}").returncode != 0:
         return [*problems, f"proof commit {proof.commit} is not in this repository"]
-    stale = sorted({p for p in _changed_since(root, folder, proof.commit) if not _exempt(p, cfg)})
+    stale = sorted({p for p in _changed_since(folder, root, repo, proof.commit, staged)
+                    if not _exempt(p, cfg)})
     if stale:
         problems.append(f"stale proof, changed since: {', '.join(stale)}")
     return problems
 
 
-def check_drop(folder: Path, root: Path, cfg: config.Config) -> Drop:
+def check_drop(folder: Path, root: Path, cfg: config.Config, repo: Path,
+               staged: bool) -> Drop:
     drop = Drop(folder.name)
     if not FOLDER.match(folder.name):
         drop.problems.append("folder name is not drop-NNN-slug")
@@ -180,6 +215,9 @@ def check_drop(folder: Path, root: Path, cfg: config.Config) -> Drop:
     found = intent.boxes(text)
     if not found:
         drop.problems.append("intent.md has no `## Done when` box")
+    if reached(status, "Captured") and any(
+            box.text.startswith(("{", "manual: {")) for box in found):
+        drop.problems.append("a `## Done when` box still holds the template's text")
     drop.problems += _audit_problems(status, folder, fields.get("audit", ""))
     if status == "Specified" and not (folder / "spec.md").is_file():
         drop.problems.append("status Specified with no spec.md")
@@ -189,7 +227,7 @@ def check_drop(folder: Path, root: Path, cfg: config.Config) -> Drop:
         drop.problems += _decision_problems(status, fields.get("adr", ""), root, cfg)
     if reached(status, "Testing"):
         try:
-            drop.problems += _proof_problems(drop, folder, root, cfg, found)
+            drop.problems += _proof_problems(drop, folder, root, repo, staged, cfg, found)
         except git.GitError as exc:
             drop.problems.append(f"cannot check the proof: {exc}")
     if reached(status, "Deployed"):
@@ -203,11 +241,12 @@ def check_drop(folder: Path, root: Path, cfg: config.Config) -> Drop:
     return drop
 
 
-def check_all(root: Path) -> list[Drop]:
+def check_all(root: Path, repo: Path | None = None, staged: bool = False) -> list[Drop]:
+    """Check the drops whose files are under `root`; git history is read from `repo`."""
     cfg = config.load(root)
     base = root / config.DROPS
     folders = sorted(p for p in base.iterdir() if p.is_dir()) if base.is_dir() else []
-    drops = [check_drop(p, root, cfg) for p in folders]
+    drops = [check_drop(p, root, cfg, repo or root, staged) for p in folders]
     seen: dict[str, str] = {}
     for drop in drops:
         match = FOLDER.match(drop.folder)
@@ -218,13 +257,43 @@ def check_all(root: Path) -> list[Drop]:
     return drops
 
 
+def _on_ref(repo: Path, ref: str, path: Path) -> str:
+    res = git.run(repo, "show", f"{ref}:./{path.as_posix()}")
+    return res.stdout if res.returncode == 0 else ""
+
+
 def next_number(root: Path) -> int:
-    """One more than the highest number in the drop folders or the Done log."""
+    """One more than the highest number in this checkout or on any local or fetched branch."""
     base = root / config.DROPS
     names = [p.name for p in base.iterdir()] if base.is_dir() else []
+    logs = [_read(root / INDEX) or ""]
+    res = git.run(root, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes")
+    for ref in res.stdout.split():
+        listing = git.run(root, "ls-tree", "--name-only", ref, f"{config.DROPS.as_posix()}/")
+        names += [ref.rsplit("/", 1)[-1], *(p.rsplit("/", 1)[-1]
+                                             for p in listing.stdout.splitlines())]
+        logs.append(_on_ref(root, ref, INDEX))
     used = [int(m.group(2)) for m in map(FOLDER.match, names) if m]
-    used += [int(n) for n in re.findall(r"\b(?:drop|card)-(\d{3})\b", _read(root / INDEX) or "")]
+    used += [int(n) for n in re.findall(r"\b(?:drop|card)-(\d{3})\b", "\n".join(logs))]
     return max(used, default=0) + 1
+
+
+def elsewhere(root: Path, local: list[Drop]) -> list[Drop]:
+    """Open drops that are only on their own branch."""
+    seen = {d.folder for d in local}
+    done = set(re.findall(r"\b(?:drop|card)-\d{3}\b", _read(root / INDEX) or ""))
+    found = []
+    for ref, name in drop_branches(root):
+        drop = Drop(name, elsewhere=True)
+        if name in seen or drop.id in done:
+            continue
+        text = _on_ref(root, ref, config.DROPS / name / "intent.md")
+        if text:
+            seen.add(name)
+            fields = intent.front_matter(text)
+            drop.status, drop.type = fields.get("status", "?"), fields.get("type", "?")
+            found.append(drop)
+    return found
 
 
 def new_drop(root: Path, slug: str, kind: str) -> Path:
@@ -249,7 +318,8 @@ def board(drops: list[Drop]) -> str:
             continue
         mark = "" if drop.status == "Done" else (" ○" if drop.status.endswith("ing") else " ●")
         columns[STAGE_OF[drop.status]].append(
-            f"{drop.id}{mark}{' defect' if drop.type == 'defect' else ''}")
+            f"{drop.id}{mark}{' defect' if drop.type == 'defect' else ''}"
+            f"{' ~' if drop.elsewhere else ''}")
     width = 18
     lines = ["".join(s.ljust(width) for s in STAGES).rstrip(),
              "".join(("-" * (width - 2)).ljust(width) for _ in STAGES).rstrip()]
@@ -258,6 +328,8 @@ def board(drops: list[Drop]) -> str:
                              for s in STAGES).rstrip())
     bad = sum(1 for d in drops if d.problems)
     legend = "● waits on you   ○ agent working"
+    if any(d.elsewhere for d in drops):
+        legend += "   ~ on its own branch"
     if bad:
         legend += f"   {bad} with problems: python3 -m flow_pipeline.drops check"
     return "\n".join([*lines, *other, "", legend]) + "\n"
@@ -280,8 +352,13 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
         print(f"drops: {exc}", file=sys.stderr)
         return 2
     if not args:
-        print(board(drops), end="")
+        print(board(drops + elsewhere(root, drops)), end="")
         return 0
+    return report(drops)
+
+
+def report(drops: list[Drop]) -> int:
+    """Print each drop's problems; 1 when there is any."""
     for drop in drops:
         print(f"{drop.folder}: {drop.status}, {len(drop.problems)} problem(s)")
         for problem in drop.problems:

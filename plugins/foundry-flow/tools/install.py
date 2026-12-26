@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -53,6 +54,12 @@ def main(argv: list[str] | None = None, plugin: Path = PLUGIN) -> int:
     root = args.project
     if not root.is_dir():
         print(f"not a folder: {root}", file=sys.stderr)
+        return 2
+    inside = subprocess.run(["git", "-C", str(root), "rev-parse", "--show-cdup"],
+                            capture_output=True, text=True, check=False)
+    if inside.returncode == 0 and inside.stdout.strip():
+        print(f"refused: {root} is a subfolder of a repository; install at its top folder",
+              file=sys.stderr)
         return 2
     record_file = root / RECORD
     record = json.loads(record_file.read_text("utf-8")) if record_file.is_file() else {}

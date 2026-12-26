@@ -6,6 +6,7 @@ import contextlib
 import io
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -112,6 +113,113 @@ class Pipeline(unittest.TestCase):
         self.set_field(folder, "status", "Tested")
         self.write("export.txt", "changed\n")
         self.assertIn("stale proof", self.check().stderr)
+
+    def ready_drop(self, slug: str, number: int) -> str:
+        """A drop taken to Tested on its own branch, its code in `<slug>.txt`."""
+        folder = self.run_module("drops", "new", slug).stdout.strip()
+        self.git("switch", "-q", "-c", f"drop-{number:03d}-{slug}")
+        self.assertEqual(folder, f"pipelines/flow/drops/drop-{number:03d}-{slug}")
+        intent = self.root / folder / "intent.md"
+        text = intent.read_text().split("## Done when")[0]
+        intent.write_text(text + f"## Done when\n\n- [ ] exists: `test -f {slug}.txt`\n")
+        self.write(f"{folder}/plan.md", "# Plan\n")
+        self.write(f"{folder}/test.md", "# Test\n")
+        for key, value in (("status", "Testing"), ("audit", "no"), ("adr", "none, because x")):
+            self.set_field(folder, key, value)
+        self.write(f"{slug}.txt", "x\n")
+        self.commit(f"build {slug}")
+        self.prove(folder, number)
+        return folder
+
+    def prove(self, folder: str, number: int) -> None:
+        self.set_field(folder, "status", "Testing")
+        if self.git("status", "--porcelain").stdout:
+            self.commit("testing")
+        proof = self.run_module("proof", f"drop-{number:03d}")
+        self.assertEqual(proof.returncode, 0, proof.stdout + proof.stderr)
+        self.set_field(folder, "status", "Tested")
+        self.commit("tested")
+
+    def test_a_commit_after_tested_makes_the_proof_stale(self) -> None:
+        self.ready_drop("export", 1)
+        self.assertEqual(self.check().returncode, 0, self.check().stderr)
+        (self.root / "export.txt").unlink()
+        self.commit("remove it")
+        self.assertIn("stale proof", self.check().stderr)
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "drop-001-export")
+        self.assertIn("stale proof", self.check().stderr)
+
+    def test_a_deploy_batch_is_not_stale_but_a_later_fix_on_main_is(self) -> None:
+        self.ready_drop("first", 1)
+        self.git("switch", "-q", "main")
+        second = self.ready_drop("second", 2)
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "drop-001-first")
+        self.git("switch", "-q", "drop-002-second")
+        self.git("rebase", "-q", "main")
+        self.prove(second, 2)
+        self.assertEqual(self.check().returncode, 0, self.check().stderr)
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "drop-002-second")
+        self.assertEqual(self.check().returncode, 0, self.check().stderr)
+        self.write("first.txt", "hand fix\n")
+        self.commit("fix on main")
+        self.assertIn("stale proof", self.check().stderr)
+
+    def test_numbers_and_board_see_other_branches(self) -> None:
+        self.ready_drop("first", 1)
+        self.git("switch", "-q", "main")
+        self.assertIn("drop-001 ● ~", self.run_module("drops").stdout)
+        folder = self.run_module("drops", "new", "second").stdout.strip()
+        self.assertEqual(folder, "pipelines/flow/drops/drop-002-second")
+
+    def test_commit_checks_with_no_hook_or_another_hook(self) -> None:
+        folder = self.new()
+        self.git("add", folder)
+        self.set_field(folder, "status", "Shipped")  # on disk only: not what is committed
+        ok = self.run_module("hook", "commit", "-m", "intent")
+        self.assertEqual(ok.returncode, 0, ok.stderr)
+        self.git("add", folder)
+        refused = self.run_module("hook", "commit", "-m", "bad")
+        self.assertEqual(refused.returncode, 1)
+        self.assertIn("Shipped", refused.stderr)
+        self.write(".git/hooks/pre-commit", "#!/bin/sh\nexit 0\n")
+        (self.root / ".git/hooks/pre-commit").chmod(0o755)
+        self.assertEqual(self.run_module("hook", "commit", "-m", "bad").returncode, 1)
+
+    def test_the_hook_checks_the_staged_files(self) -> None:
+        self.assertEqual(self.run_module("hook", "install").returncode, 0)
+        folder = self.new()
+        self.set_field(folder, "status", "Shipped")
+        self.git("add", folder)
+        self.set_field(folder, "status", "Capturing")  # fixed on disk, not staged
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.git("commit", "-q", "-m", "bad")
+
+    def test_force_keeps_the_old_hook(self) -> None:
+        self.write(".git/hooks/pre-commit", "mine\n")
+        self.assertEqual(self.run_module("hook", "install").returncode, 1)
+        self.assertEqual(self.run_module("hook", "install", "--force").returncode, 0)
+        self.assertEqual((self.root / ".git/hooks/pre-commit.bak").read_text(), "mine\n")
+
+    def test_install_refuses_a_subfolder(self) -> None:
+        (self.root / "sub").mkdir()
+        done = subprocess.run([sys.executable, str(PLUGIN / "tools" / "install.py"),
+                               str(self.root / "sub")], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 2)
+
+    def test_the_gate_in_a_linked_worktree_sees_no_git_variables(self) -> None:
+        self.write("pipelines/flow/flow.json", '{"gate": "test -z \\"$GIT_DIR\\""}\n')
+        self.commit("gate")
+        self.assertEqual(self.run_module("hook", "install").returncode, 0)
+        other = Path(self.tmp.name + "-wt")
+        self.git("worktree", "add", "-q", str(other), "-b", "side")
+        self.addCleanup(shutil.rmtree, other, True)
+        (other / "file").write_text("x\n")
+        for args in (["add", "file"], ["commit", "-q", "-m", "in worktree"]):
+            done = subprocess.run(["git", "-C", str(other), *args], capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
 
     def test_the_proof_refuses_loose_files_and_reports_a_failure(self) -> None:
         folder = self.new()
