@@ -374,6 +374,14 @@ class Pipeline(unittest.TestCase):
         done = self.git("commit", "-q", "-m", "before the pipeline")
         self.assertIn("merge the branch that has the pipeline", done.stderr)
 
+    def test_a_hook_script_deleted_but_tracked_still_refuses(self) -> None:
+        self.assertEqual(self.run_module("hook", "install").returncode, 0)
+        (self.root / "pipelines/flow/tools/hook.py").unlink()
+        self.write("note.txt", "x\n")
+        self.git("add", "note.txt")
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.git("commit", "-q", "-m", "unchecked")
+
     def test_an_update_keeps_a_copy_of_an_edited_hook(self) -> None:
         self.assertEqual(self.run_module("hook", "install").returncode, 0)
         hook = self.root / ".git/hooks/pre-commit"

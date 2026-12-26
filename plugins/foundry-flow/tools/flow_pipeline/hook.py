@@ -31,7 +31,8 @@ OLD_MARKER = "# flow_pipeline.hook"  # written when the scripts sat at the proje
 SCRIPT = (f"#!/bin/sh\n{MARKER}\n"
           'cd "$(git rev-parse --show-toplevel)" || exit 1\n'
           # git runs one hook for every branch, and some branches do not have the pipeline.
-          'if [ ! -f pipelines/flow/tools/hook.py ]; then\n'
+          'if [ ! -f pipelines/flow/tools/hook.py ] &&'
+          ' ! git cat-file -e :pipelines/flow/tools/hook.py 2>/dev/null; then\n'
           '  echo "pipeline hook: warning: nothing checked, this branch has no pipelines/flow/tools/;'
           ' merge the branch that has the pipeline" >&2\n'
           '  exit 0\n'

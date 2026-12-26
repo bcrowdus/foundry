@@ -79,8 +79,9 @@ Then ask: go ahead, change an answer, or cancel. Only a clear yes starts step 4.
 2. **The pipeline.** For each edit the person chose to keep, add it to
    `pipelines/flow/FLOW-RULES.md` first. Then run
    `python3 <the framework>/tools/install.py <project root>`, with `--force` where there was any
-   edited file: both choices replace it. Where this removes a `flow_pipeline/` folder from an
-   earlier setup, say that branches started before need this change merged before they can commit.
+   edited file: both choices replace it. Where this removes a `flow_pipeline/`
+   folder from an earlier setup, say that branches started before can still commit, with a warning
+   and no checks, until they merge this change.
 3. **Settings**, in `pipelines/flow/flow.json` and `FLOW-RULES.md`. A file that already exists
    stays where it is; point the setting at it and move nothing. Fill every line under *This project*,
    writing `none` where the answer is none (`null` in `flow.json`).

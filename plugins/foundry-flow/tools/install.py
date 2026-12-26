@@ -63,7 +63,7 @@ def old_hook(root: Path) -> Path | None:
     if res.returncode or not path.is_file():
         return None
     text = path.read_text("utf-8", errors="replace")
-    outdated = OLD_HOOK in text or (HOOK in text and "pipelines/flow/tools/hook.py" not in text)
+    outdated = OLD_HOOK in text or (HOOK in text and "git cat-file -e" not in text)
     return path if outdated else None
 
 
