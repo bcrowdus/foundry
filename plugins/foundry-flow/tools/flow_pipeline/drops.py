@@ -166,7 +166,8 @@ def _proof_problems(drop: Drop, folder: Path, root: Path, repo: Path, staged: bo
     if drop.status == "Done":  # finished: later work is not measured against it
         return problems
     inside = folder.relative_to(root).as_posix()
-    own = git.run(repo, "symbolic-ref", "--short", "-q", "HEAD").stdout.strip() == drop.folder
+    branch = git.run(repo, "symbolic-ref", "--short", "-q", "HEAD").stdout.strip()
+    own = branch.rsplit("/", 1)[-1] == drop.folder  # `feature/drop-001-x` is its branch too
     if git.run(repo, "cat-file", "-e", f"{proof.commit}^{{commit}}").returncode != 0:
         outdated = f"proof commit {proof.commit} is not in this repository"
     else:

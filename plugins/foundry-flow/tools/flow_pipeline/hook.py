@@ -18,6 +18,7 @@ warns and lets the commit through. With no hook of ours, `commit` runs the check
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -72,10 +73,20 @@ def check_staged(root: Path) -> int:
 
 def run_gate(root: Path, gate: str) -> int:
     """The gate, without git's hook variables: a gate that makes its own repositories must not
-    be pointed at this one."""
+    be pointed at this one.
+
+    `git commit -a` and `git commit <paths>` build what they commit in a second index, which a gate
+    reading staged files has to see. The gate is given a copy of it, so nothing the gate does can
+    reach the real one."""
     local = set(git.out(root, "rev-parse", "--local-env-vars").split())
     env = {k: v for k, v in os.environ.items() if k not in local}
-    return subprocess.run(["/bin/sh", "-c", gate], cwd=root, env=env, check=False).returncode
+    with tempfile.TemporaryDirectory() as tmp:
+        index = os.environ.get("GIT_INDEX_FILE")
+        if index:
+            usual = root / git.out(root, "rev-parse", "--git-dir").strip() / "index"
+            if (root / index).resolve() != usual.resolve():
+                env["GIT_INDEX_FILE"] = shutil.copy(root / index, Path(tmp) / "index")
+        return subprocess.run(["/bin/sh", "-c", gate], cwd=root, env=env, check=False).returncode
 
 
 def run(root: Path) -> int:

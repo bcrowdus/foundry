@@ -12,6 +12,9 @@ Read [RULES.md](../RULES.md) first.
 ## Start
 
 1. Require the drop at `Planned`, with its documents committed (front matter aside).
+   Where the framework is available, run
+   `python3 <the framework>/tools/install.py <project root> --check`; if the project is behind,
+   say so in one line and carry on.
 2. Starting the audit is the person's yes: set `audit: yes`.
 3. Start a fresh context with only this: "Follow
    `pipelines/flow/stages/03_plan/references/audit-steps.md` for {drop}." Add no summary and no

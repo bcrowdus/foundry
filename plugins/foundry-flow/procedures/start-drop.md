@@ -9,7 +9,9 @@ Read [RULES.md](../RULES.md) first.
 ## Steps
 
 1. Require `pipelines/flow/CONTEXT.md`. Without it, say the pipeline is not set up and stop.
-2. Read it, then `pipelines/flow/FLOW-RULES.md`.
+2. Read it, then `pipelines/flow/FLOW-RULES.md`. Where the framework is available, run
+   `python3 <the framework>/tools/install.py <project root> --check`; if the project is behind,
+   say so in one line and carry on.
 3. Choose `defect` for something that is causing a problem and `feature` for something that adds or
    changes value, and a short slug. Say which.
 4. Follow `pipelines/flow/stages/01_intent/CONTEXT.md`.

@@ -101,11 +101,13 @@ def entries(path: Path) -> list[tuple[int, str, list[tuple[str, bool]]]]:
                 found.append((i + 1, line.strip(), terms(bold.group(1) if bold else cell)))
             i += 1
             continue
-        m = PARA.match(line) or COLON.match(line)
+        para = PARA.match(line)
+        m = para or COLON.match(line)
         if m:
             j = i
             while (j + 1 < len(lines) and lines[j + 1].strip()
-                   and not COLON.match(lines[j + 1])):
+                   # a `**Note**:` line is part of a `**Term** —` entry, not the next entry
+                   and (para or not COLON.match(lines[j + 1]))):
                 j += 1
             head = [t for span in BOLD.findall(m.group(1)) for t in terms(span)]
             found.append((i + 1, " ".join(ln.strip() for ln in lines[i:j + 1]), head))

@@ -51,6 +51,7 @@ doing, for different reasons — do not treat the tag as the cache-busting step.
 
    ```bash
    python3 scripts/validate_repo.py
+   python3 -m unittest discover -s tests
    for target in . plugins/*; do claude plugin validate "$target" --strict; done
    ```
 

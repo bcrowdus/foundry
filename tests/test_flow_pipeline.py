@@ -398,6 +398,43 @@ class Pipeline(unittest.TestCase):
                                   env={**os.environ, "PYTHONPATH": site})
             self.assertIn("warning: an installed package named pipelines", done.stdout)
 
+    def test_a_prefixed_branch_is_the_drops_own(self) -> None:
+        self.ready_drop("export", 1)
+        self.git("branch", "-q", "-m", "feature/drop-001-export")
+        self.write("export.txt", "changed\n")
+        self.git("add", "export.txt")
+        done = self.run_module("hook", "commit", "-m", "late")
+        self.assertEqual(done.returncode, 1, done.stderr)
+        self.assertIn("status: Testing", done.stderr)
+
+    def test_a_gate_reading_staged_files_sees_commit_all(self) -> None:
+        self.write("bad.txt", "x\n")
+        self.write("pipelines/flow/flow.json",
+                   '{"gate": "! git diff --cached --name-only | grep -q bad.txt"}\n')
+        self.commit("start")
+        self.assertEqual(self.run_module("hook", "install").returncode, 0)
+        self.write("bad.txt", "changed\n")
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.git("commit", "-q", "-a", "-m", "all")
+
+    def test_a_gate_making_repositories_cannot_reach_the_index_of_commit_all(self) -> None:
+        self.write("kept.txt", "x\n")
+        self.write("pipelines/flow/flow.json",
+                   '{"gate": "d=$(mktemp -d) && git init -q $d && cd $d && touch stray && '
+                   'git add stray; rm -rf $d"}\n')
+        self.commit("start")
+        self.assertEqual(self.run_module("hook", "install").returncode, 0)
+        self.write("kept.txt", "changed\n")
+        self.git("commit", "-q", "-a", "-m", "all")
+        self.assertNotIn("stray", self.git("ls-tree", "-r", "--name-only", "HEAD").stdout)
+
+    def test_setup_starts_the_done_log_once(self) -> None:
+        log = self.root / "pipelines/flow/drops/index.md"
+        self.assertIn("| Drop | Title |", log.read_text())
+        log.write_text("mine\n")
+        self.assertEqual(self.install().returncode, 0)
+        self.assertEqual(log.read_text(), "mine\n")
+
     def test_an_update_keeps_local_edits(self) -> None:
         self.assertEqual(self.install("--check").returncode, 0)
         self.write("pipelines/flow/CONTEXT.md", "edited\n")

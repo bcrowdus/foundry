@@ -84,7 +84,8 @@ Then ask: go ahead, change an answer, or cancel. Only a clear yes starts step 4.
    and no checks, until they merge this change.
 3. **Settings**, in `pipelines/flow/flow.json` and `FLOW-RULES.md`. A file that already exists
    stays where it is; point the setting at it and move nothing. Fill every line under *This project*,
-   writing `none` where the answer is none (`null` in `flow.json`).
+   writing `none` where the answer is none (`null` in `flow.json`). Under *Skills by stage*,
+   delete each row whose plugin is not available in this session.
    - Run a gate the person gave once before writing it. Where it fails, show the output and ask:
      keep it, which refuses every commit until it passes, or leave `gate` as `null`.
    - After `init-standards`, `gate` is the gate commands its `CLAUDE.md` block names, joined with

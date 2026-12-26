@@ -28,7 +28,11 @@ TOOLS = FLOW / "tools"
 # The project's own once written: created only where absent, never recorded, changed or removed.
 # Without `pipelines/__init__.py`, an installed Python package named `pipelines` would be imported
 # in place of this folder.
-PROJECT_FILES = {"pipelines/__init__.py": b"", "pipelines/.gitignore": b"__pycache__/\n"}
+DONE_LOG = (b"# Done log\n\n"
+            b"| Drop | Title | Type | Done | Last commit with the folder | Where the content went |\n"
+            b"| --- | --- | --- | --- | --- | --- |\n")
+PROJECT_FILES = {"pipelines/__init__.py": b"", "pipelines/.gitignore": b"__pycache__/\n",
+                 "pipelines/flow/drops/index.md": DONE_LOG}
 OLD_HOOK = "flow_pipeline.hook"
 HOOK = "# change pipeline hook"
 
@@ -174,6 +178,7 @@ def main(argv: list[str] | None = None, plugin: Path = PLUGIN) -> int:
     drop_empty_folders(root, removed)
     for name, data in PROJECT_FILES.items():
         if not (root / name).exists():
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
             (root / name).write_bytes(data)
     for name in ("FLOW-RULES.md", "flow.json"):
         target = root / FLOW / name

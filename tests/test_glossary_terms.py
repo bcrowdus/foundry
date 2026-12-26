@@ -29,10 +29,10 @@ A command that must pass.
 
 
 class Layouts(unittest.TestCase):
-    def run_on(self, text: str) -> str:
+    def run_on(self, text: str, entries: str = GLOSSARY) -> str:
         with tempfile.TemporaryDirectory() as tmp:
             glossary = Path(tmp) / "GLOSSARY.md"
-            glossary.write_text(GLOSSARY, "utf-8")
+            glossary.write_text(entries, "utf-8")
             return subprocess.run([sys.executable, str(SCRIPT), "--glossary", str(glossary)],
                                   input=text, capture_output=True, text=True, check=True).stdout
 
@@ -45,6 +45,10 @@ class Layouts(unittest.TestCase):
         out = self.run_on("a pin")
         self.assertIn("A checkout.", out)
         self.assertNotIn("must pass", out)
+
+    def test_a_note_line_stays_inside_a_dash_entry(self) -> None:
+        out = self.run_on("a lock", "**Lock** \u2014 one holder.\n**Note**: released on exit.\n")
+        self.assertIn("one holder. **Note**: released on exit.", out)
 
     def test_table_rows_still_read(self) -> None:
         self.assertIn("A promise.", self.run_on("our SLA"))

@@ -13,7 +13,7 @@ tools with session handoff, and a change pipeline. Each installs on its own, ver
 ```
 
 Install any of them, or all five. A project that only wants a brain installs `foundry-brain`, runs
-`/foundry-brain:init-brain`, and never sees the other twenty commands.
+`/foundry-brain:init-brain`, and never sees the other twenty-four commands.
 
 > **Upgrading from Foundry 1.x?** The single `foundry` plugin became three plugins at 2.0.0, and the
 > command prefix moved with it: `/foundry:query-brain` is now `/foundry-brain:query-brain`. Skill
@@ -111,7 +111,7 @@ Nothing forces the whole stack on a project, and now nothing installs it either.
 | Delivery flow only | `foundry-sdlc` | `/foundry-sdlc:init-foundry`, decline the brain and pick `generic`; then `init-tracker` |
 | Writing tools only | `foundry-productivity` | `/foundry-productivity:init-writing`, then `in-laymans-terms`, `session-handoff` |
 | The change pipeline only | `foundry-flow` | `/foundry-flow:init-flow`, then `start-drop` |
-| The delivery flow with everything | `foundry-sdlc` and the three above it | `/foundry-sdlc:init-foundry`, then `/foundry-productivity:init-writing` |
+| The delivery flow with everything | `foundry-sdlc`, `foundry-brain`, `foundry-python`, `foundry-productivity` | `/foundry-sdlc:init-foundry`, then `/foundry-productivity:init-writing` |
 
 ---
 
