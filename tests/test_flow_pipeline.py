@@ -366,6 +366,30 @@ class Pipeline(unittest.TestCase):
         self.assertIn("pipelines.flow.tools.hook run",
                       (self.root / ".git/hooks/pre-commit").read_text())
 
+    def test_the_hook_lets_a_branch_without_the_pipeline_commit(self) -> None:
+        self.assertEqual(self.run_module("hook", "install").returncode, 0)
+        self.git("switch", "-q", "--orphan", "older")
+        self.write("note.txt", "x\n")
+        self.git("add", "note.txt")
+        done = self.git("commit", "-q", "-m", "before the pipeline")
+        self.assertIn("merge the branch that has the pipeline", done.stderr)
+
+    def test_an_update_keeps_a_copy_of_an_edited_hook(self) -> None:
+        self.assertEqual(self.run_module("hook", "install").returncode, 0)
+        hook = self.root / ".git/hooks/pre-commit"
+        hook.write_text(hook.read_text() + "echo mine\n")
+        self.assertEqual(self.run_module("hook", "install").returncode, 0)
+        self.assertIn("echo mine", (self.root / ".git/hooks/pre-commit.bak").read_text())
+
+    def test_the_plan_warns_of_a_package_it_would_hide(self) -> None:
+        with tempfile.TemporaryDirectory() as site, tempfile.TemporaryDirectory() as fresh:
+            (Path(site) / "pipelines").mkdir()
+            (Path(site) / "pipelines" / "__init__.py").write_text("")
+            done = subprocess.run([sys.executable, str(PLUGIN / "tools" / "install.py"), fresh,
+                                   "--plan"], capture_output=True, text=True,
+                                  env={**os.environ, "PYTHONPATH": site})
+            self.assertIn("warning: an installed package named pipelines", done.stdout)
+
     def test_an_update_keeps_local_edits(self) -> None:
         self.assertEqual(self.install("--check").returncode, 0)
         self.write("pipelines/flow/CONTEXT.md", "edited\n")

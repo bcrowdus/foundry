@@ -1,7 +1,7 @@
 {
   "name": "foundry-flow",
   "displayName": "Foundry Flow: Change Pipeline",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Changes move as drops through six stages (intent, spec, plan, build, test, deploy), with a board, a check, a proof runner, a commit hook and an optional Playbook audit. Installs and versions independently of the other Foundry plugins.",
   "author": {
     "name": "Brinn Crowdus",

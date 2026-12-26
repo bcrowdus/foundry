@@ -15,6 +15,8 @@ Read [RULES.md](../RULES.md) first.
 1. Run, from the framework: `python3 <the framework>/tools/install.py <project root> --plan`.
    It lists what an install or update would write and writes nothing. Where it refuses, say why and
    stop, except for pipeline files edited in the project: note them for step 2.
+   A `warning:` line about an installed package named `pipelines` goes in the plan. Where the
+   project runs its own Python, such as a virtual environment, run this with it.
    The pipeline needs git. Where the project is not a git repository, say so now: the person makes
    it one and starts again, or stops here. Never run `git init`.
 2. Read what the project already has: `CLAUDE.md` and what it declares (`<brain-root>`,
@@ -25,8 +27,8 @@ Read [RULES.md](../RULES.md) first.
    open or copy another plugin's files.
 4. **An update, or a setup that was interrupted.** Where the pipeline is already there, a line under
    *This project* in `FLOW-RULES.md` that is filled in is an answer, with its value in `flow.json`.
-   A line still holding `{...}` was never answered, and `flow.json` holds only the installer's
-   default for it: ask. Also ask about a setting the person wants to change. Where the pipeline is
+   A line that is missing or still holds `{...}` was never answered, so ask and fill it in. The
+   exception is a setting `flow.json` holds with a value other than the installer's default. Also ask about a setting the person wants to change. Where the pipeline is
    current, every line is filled, the `CLAUDE.md` block is there and nothing is to change, say so
    and stop.
 
@@ -52,6 +54,7 @@ it.
 
 Show, together:
 
+- any warning from step 1, first: the person may cancel over it;
 - every file and folder the pipeline will create, change or remove, from the `--plan` run, plus the
   `CLAUDE.md` block and the hook. The pipeline's scripts go in `pipelines/flow/tools/`;
   `pipelines/__init__.py` is made only where there is none;

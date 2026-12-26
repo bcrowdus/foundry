@@ -10,8 +10,9 @@ it is a warning. `drops check` is always strict.
     python3 -m pipelines.flow.tools.hook commit -m MSG       commit what is staged, checked either way
 
 The gate is the `gate` command in `pipelines/flow/flow.json`; with none, only the drop check runs.
-A hook this script did not write is left alone unless `--force` is given, which keeps a copy of it
-beside the new one. With no hook of ours, `commit` runs the check and gate itself.
+A hook this script did not write is left alone unless `--force` is given. Any hook that is replaced,
+ours included, is first copied beside the new one. On a branch without these scripts the hook
+warns and lets the commit through. With no hook of ours, `commit` runs the check and gate itself.
 """
 
 from __future__ import annotations
@@ -29,6 +30,12 @@ MARKER = "# change pipeline hook"
 OLD_MARKER = "# flow_pipeline.hook"  # written when the scripts sat at the project root
 SCRIPT = (f"#!/bin/sh\n{MARKER}\n"
           'cd "$(git rev-parse --show-toplevel)" || exit 1\n'
+          # git runs one hook for every branch, and some branches do not have the pipeline.
+          'if [ ! -f pipelines/flow/tools/hook.py ]; then\n'
+          '  echo "pipeline hook: warning: nothing checked, this branch has no pipelines/flow/tools/;'
+          ' merge the branch that has the pipeline" >&2\n'
+          '  exit 0\n'
+          'fi\n'
           "exec python3 -m pipelines.flow.tools.hook run\n")
 
 
@@ -131,7 +138,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
         print(f"refused: {path} was not written here; read it, then use --force")
         return 1
     path.parent.mkdir(parents=True, exist_ok=True)
-    if found == "foreign":
+    if found in ("foreign", "stale"):  # stale may hold lines someone added
         print(f"kept the old hook: {keep(path)}")
     path.write_text(SCRIPT, "utf-8")
     path.chmod(0o755)

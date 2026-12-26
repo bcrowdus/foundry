@@ -18,6 +18,7 @@ import hashlib
 import json
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 PLUGIN = Path(__file__).resolve().parent.parent
@@ -29,6 +30,7 @@ TOOLS = FLOW / "tools"
 # in place of this folder.
 PROJECT_FILES = {"pipelines/__init__.py": b"", "pipelines/.gitignore": b"__pycache__/\n"}
 OLD_HOOK = "flow_pipeline.hook"
+HOOK = "# change pipeline hook"
 
 
 def shipped(plugin: Path = PLUGIN) -> dict[str, bytes]:
@@ -53,13 +55,31 @@ def digest(data: bytes) -> str:
 
 
 def old_hook(root: Path) -> Path | None:
-    """The commit hook that still calls the scripts where they used to be, if there is one."""
+    """A commit hook of ours that needs replacing: it calls the scripts where they used to be, or
+    would block a branch that does not have them."""
     res = subprocess.run(["git", "-C", str(root), "rev-parse", "--git-path", "hooks"],
                          capture_output=True, text=True, check=False)
     path = root / res.stdout.strip() / "pre-commit"
     if res.returncode or not path.is_file():
         return None
-    return path if OLD_HOOK in path.read_text("utf-8", errors="replace") else None
+    text = path.read_text("utf-8", errors="replace")
+    outdated = OLD_HOOK in text or (HOOK in text and "pipelines/flow/tools/hook.py" not in text)
+    return path if outdated else None
+
+
+def hidden_package(root: Path) -> str | None:
+    """Where an installed Python package named `pipelines` is, if making `pipelines/__init__.py`
+    would hide it from the project's top folder."""
+    if (root / "pipelines" / "__init__.py").exists():
+        return None
+    code = ("import importlib.util as u\ns = u.find_spec('pipelines')\n"
+            "print('' if s is None else next(iter(s.submodule_search_locations or []), s.origin))")
+    with tempfile.TemporaryDirectory() as empty:  # so only installed packages are seen
+        found = subprocess.run([sys.executable, "-c", code], cwd=empty, capture_output=True,
+                               text=True, check=False).stdout.strip()
+    if not found or Path(found).resolve() == (root / "pipelines").resolve():
+        return None
+    return found
 
 
 def drop_empty_folders(root: Path, removed: list[str]) -> None:
@@ -115,6 +135,10 @@ def main(argv: list[str] | None = None, plugin: Path = PLUGIN) -> int:
         current = have == version(plugin) and not changed and not missing
         return 0 if current else 1
     if args.plan:
+        hidden = hidden_package(root)
+        if hidden:
+            print(f"warning: an installed package named pipelines ({hidden}) can no longer be "
+                  "imported from the project's top folder once pipelines/__init__.py is made")
         for name, data in files.items():
             path = root / name
             if not path.is_file():
@@ -128,7 +152,7 @@ def main(argv: list[str] | None = None, plugin: Path = PLUGIN) -> int:
             if not (root / name).exists():
                 print(f"create {name}")
         if old_hook(root):
-            print("replace the commit hook, which calls the old scripts")
+            print("replace the commit hook, which is out of date (a copy is kept)")
         for name in ("FLOW-RULES.md", "flow.json"):
             if not (root / FLOW / name).exists():
                 print(f"create {(FLOW / name).as_posix()}")
