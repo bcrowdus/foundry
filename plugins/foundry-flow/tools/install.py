@@ -2,6 +2,7 @@
 """Put the change pipeline into a project, update it, or say whether it is behind.
 
     python3 install.py PROJECT            install or update
+    python3 install.py PROJECT --plan     list what would be written, and write nothing
     python3 install.py PROJECT --check    report only: exit 0 current, 1 behind, changed or missing
     python3 install.py PROJECT --force    also overwrite files the project has edited
 
@@ -48,6 +49,7 @@ def digest(data: bytes) -> str:
 def main(argv: list[str] | None = None, plugin: Path = PLUGIN) -> int:
     ap = argparse.ArgumentParser(prog="install.py")
     ap.add_argument("project", type=Path)
+    ap.add_argument("--plan", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args(argv)
@@ -86,6 +88,22 @@ def main(argv: list[str] | None = None, plugin: Path = PLUGIN) -> int:
                 print(f"{label}: {name}")
         current = have == version(plugin) and not changed and not missing
         return 0 if current else 1
+    if args.plan:
+        for name, data in files.items():
+            path = root / name
+            if not path.is_file():
+                print(f"create {name}")
+            elif path.read_bytes() != data:
+                print(f"{'overwrite your edit to' if name in changed else 'update'} {name}")
+        for name in sorted(set(known) - set(files)):
+            if (root / name).is_file():
+                print(f"remove {name}")
+        for name in ("FLOW-RULES.md", "flow.json"):
+            if not (root / FLOW / name).exists():
+                print(f"create {(FLOW / name).as_posix()}")
+        if record.get("version") != version(plugin) or not record_file.is_file():
+            print(f"{'update' if record_file.is_file() else 'create'} {RECORD.as_posix()}")
+        return 0
     if changed and not args.force:
         print("refused: edited in this project, so an update would lose the edit:", file=sys.stderr)
         for name in changed:

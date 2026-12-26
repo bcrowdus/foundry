@@ -310,6 +310,20 @@ class Pipeline(unittest.TestCase):
         self.git("rm", "-q", "--cached", "block")
         self.git("commit", "-q", "-m", "passes")
 
+    def test_the_plan_writes_nothing(self) -> None:
+        with tempfile.TemporaryDirectory() as fresh:
+            done = subprocess.run([sys.executable, str(PLUGIN / "tools" / "install.py"), fresh,
+                                   "--plan"], capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertIn("create pipelines/flow/CONTEXT.md", done.stdout)
+            self.assertIn("create pipelines/flow/flow.json", done.stdout)
+            self.assertEqual(os.listdir(fresh), [])
+        self.assertEqual(self.install("--plan").stdout, "")
+        self.write("pipelines/flow/CONTEXT.md", "edited\n")
+        self.assertIn("overwrite your edit to pipelines/flow/CONTEXT.md",
+                      self.install("--plan").stdout)
+        self.assertEqual((self.root / "pipelines/flow/CONTEXT.md").read_text(), "edited\n")
+
     def test_an_update_keeps_local_edits(self) -> None:
         self.assertEqual(self.install("--check").returncode, 0)
         self.write("pipelines/flow/CONTEXT.md", "edited\n")

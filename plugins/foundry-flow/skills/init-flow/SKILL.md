@@ -1,7 +1,7 @@
 ---
 name: init-flow
 description: >
-  Put the change pipeline (pipelines/flow/) into a project, update it, or check whether it is behind.
+  Set up the change pipeline (pipelines/flow/) in a project with a wizard that writes nothing until you agree to the plan, or update it, or check whether it is behind.
 argument-hint: ""
 ---
 

@@ -6,6 +6,7 @@ an update never overwrites. Settings a script reads are in `flow.json` beside it
 ## This project
 
 - **Gate:** {the command a commit must pass; also `gate` in `flow.json`}
+- **Glossary:** {the file, or none; also `glossary`}
 - **Release notes:** {the file, or none; also `release_notes`}
 - **Lasting notes:** {where a finished drop's knowledge goes; also `knowledge`}
 - **Extra front matter:** {fields a drop's `intent.md` carries here, or none}

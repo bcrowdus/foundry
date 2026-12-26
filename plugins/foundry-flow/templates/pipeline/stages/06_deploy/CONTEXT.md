@@ -23,7 +23,7 @@ knowledge moved out, folders deleted.
    `python3 -m flow_pipeline.drops check`; it must pass.
 3. **Decisions.** Mark each record named in `adr:` as `status: accepted`, corrected to what was
    built. A decision made during Build or Test gets its record now, and its number in `adr:`.
-4. **Glossary.** Add the terms under `## Terms and decisions` to the glossary: one plain meaning
+4. **Glossary.** Where the project keeps one, add the terms under `## Terms and decisions` to it: one plain meaning
    per term, in the layout the file already uses.
 5. **Deployed.** `status: Deployed`. Show the person everything that will move, at once.
 6. **Done.** On their yes: `status: Done`, run the check while the folders exist, then per drop

@@ -5,7 +5,7 @@ Each stage writes one thing, and the person reads it before the next begins.
 
 ```bash
 /plugin install foundry-flow
-/foundry-flow:init-flow        # copy the pipeline into the project
+/foundry-flow:init-flow        # setup wizard: asks, shows the plan, then writes
 /foundry-flow:start-drop       # a new feature or defect
 /foundry-flow:work-drop        # run the next stage, or show the board
 ```
