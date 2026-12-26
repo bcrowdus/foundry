@@ -9,12 +9,11 @@ chooses one of the two.
 proven on a real project, then retired — the same path `brain-kernel` took", and named the plugin
 `foundry-ai-native-sdlc`. Brinn decided to keep `foundry-sdlc` as a second choice and to name the
 new plugin `foundry-flow`.
-**Built after:** [foundry-reorganization.md](foundry-reorganization.md), which sets the layout this
+**Built after:** the reorganization of 2026-11-15, which set the layout this
 plugin starts in: procedures outside the skills, `<NAME>-RULES.md` extension files with locked
 rules, shared copies, and `foundry-productivity` for the writing tools.
-**Companion:** the build is a staged run like
-[reorganization-run/](reorganization-run/AGENTS.md), written once that run has merged. This file is
-the argument.
+**Companion:** the build is a staged run like the reorganization's (in git history, under
+`docs/reorganization-run/`). This file is the argument.
 
 **Sources.** The playbook PDF is at [AI-Native-SDLC-Playbook.pdf](AI-Native-SDLC-Playbook.pdf);
 page numbers below refer to it. The web article carries the same six stages; the PDF adds the
@@ -266,7 +265,7 @@ guardrail still holds under another agent tool.
 ## Build order
 
 Follows the playbook's dependency graph (p.9), so each phase uses only what earlier phases built.
-It starts after [foundry-reorganization.md](foundry-reorganization.md) has merged.
+The reorganization it starts from has merged.
 
 1. **The entry points.** `RULES.md`, the stage documents, the `feature-run/` templates,
    `init-feature-run`, `start-feature`, `feature-status`; `capture-intent` and `intent-writer`;

@@ -96,8 +96,7 @@ Two cross-plugin needs survive, and neither is a path:
 
 ## Procedures, extension files and shared copies
 
-Three parts of the layout come from the reorganization of 2026-11-15
-([docs/foundry-reorganization.md](docs/foundry-reorganization.md)), and every plugin has all three.
+Three parts of the layout come from the reorganization of 2026-11-15, and every plugin has all three.
 
 **A skill's steps live in a procedure.** Each plugin has a `procedures/` folder, one file per
 procedure, and a `PROCEDURES.md` that lists each one with a line on when to use it. A `SKILL.md` or
@@ -224,7 +223,7 @@ Two consequences worth knowing:
 ## Verified mechanics
 
 Measured 2026-08-16 against this tree, loaded with `--plugin-dir` on Claude Code 2.1.224. Full
-transcripts and method in [docs/smoke-test-results.md](docs/smoke-test-results.md). Until this date
+transcripts and method are in git history, as `docs/smoke-test-results.md`. Until this date
 the three claims marked below were asserted by this document and never tested; one of them was wrong.
 
 | Mechanic | Status |

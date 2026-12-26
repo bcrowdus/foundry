@@ -1,7 +1,8 @@
 # Test projects: proving Foundry end to end
 
-Written 2026-08-16. Prerequisite: every item in [pre-flight-fixes.md](pre-flight-fixes.md) is
-done, including the three smoke tests. This file gives four candidate projects, a shared pipeline
+Written 2026-08-16. Its prerequisite, sections 0 to 3 of the pre-flight work order (the fixes and
+smoke tests), is done; that record is in git history, as `docs/pre-flight-fixes.md` and
+`docs/smoke-test-results.md`. This file gives four candidate projects, a shared pipeline
 procedure, and the success criteria that decide whether Foundry is "proven on a real project" —
 the bar [README.md](../README.md) and both frozen predecessor repos set for themselves.
 
@@ -75,7 +76,7 @@ Why this fits better than it first looks: every `agent()` call in a workflow run
 context**, which is precisely the independence [quality-and-risk.md](../plugins/foundry-sdlc/docs/sdlc/quality-and-risk.md)
 demands of the Code Review stage — the workflow satisfies by construction the requirement the
 manual flow satisfies by opening a new session. And workflow subagents can be spawned **as the
-generated role agents** via `agentType` (pre-flight smoke test M4 verifies this), so the workflow
+generated role agents** via `agentType` (verified, see [FOUNDRY.md](../FOUNDRY.md#verified-mechanics)), so the workflow
 orchestrates the same narrowed agents, not lookalike prompts.
 
 The shape of the per-item workflow (write it in the test project, not in the plugin, per
@@ -265,5 +266,5 @@ the repo's own bar, that report is what un-freezes the predecessor repos:
 - [ ] No agent invoked a skill outside its role
 - [ ] No `${CLAUDE_PLUGIN_ROOT}` reference failed to resolve during the run
 
-Anything that fails goes back into [pre-flight-fixes.md](pre-flight-fixes.md) as a new numbered
+Anything that fails is written down as a new numbered
 item with what was observed — the failure record is worth more than the pass record.
