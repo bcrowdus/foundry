@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import contextlib
-import io
+import hashlib
+import json
 import os
 import re
 import shutil
@@ -41,7 +41,7 @@ class Pipeline(unittest.TestCase):
 
     def run_module(self, module: str, *args: str) -> subprocess.CompletedProcess[str]:
         env = {k: v for k, v in os.environ.items() if k != "PYTHONDONTWRITEBYTECODE"}
-        return subprocess.run([sys.executable, "-m", f"flow_pipeline.{module}", *args],
+        return subprocess.run([sys.executable, "-m", f"pipelines.flow.tools.{module}", *args],
                               cwd=self.root, capture_output=True, text=True, env=env)
 
     def write(self, name: str, text: str) -> None:
@@ -323,6 +323,48 @@ class Pipeline(unittest.TestCase):
         self.assertIn("overwrite your edit to pipelines/flow/CONTEXT.md",
                       self.install("--plan").stdout)
         self.assertEqual((self.root / "pipelines/flow/CONTEXT.md").read_text(), "edited\n")
+
+    def test_no_glossary_is_a_valid_setting(self) -> None:
+        self.write("pipelines/flow/flow.json", '{"glossary": null}\n')
+        self.ready_drop("export", 1)
+        self.assertEqual(self.check().returncode, 0, self.check().stderr)
+
+    def test_an_installed_package_named_pipelines_does_not_take_over(self) -> None:
+        with tempfile.TemporaryDirectory() as site:
+            (Path(site) / "pipelines").mkdir()
+            (Path(site) / "pipelines" / "__init__.py").write_text("")
+            done = subprocess.run([sys.executable, "-m", "pipelines.flow.tools.drops"],
+                                  cwd=self.root, capture_output=True, text=True,
+                                  env={**os.environ, "PYTHONPATH": site})
+            self.assertEqual(done.returncode, 0, done.stderr)
+
+    def test_a_projects_own_pipelines_files_are_left_alone(self) -> None:
+        self.write("pipelines/__init__.py", "OWN = 1\n")
+        self.write("pipelines/.gitignore", "data/\n")
+        self.assertEqual(self.install().returncode, 0)
+        self.assertEqual((self.root / "pipelines/__init__.py").read_text(), "OWN = 1\n")
+        self.assertEqual((self.root / "pipelines/.gitignore").read_text(), "data/\n")
+        self.assertNotIn("pipelines/__init__.py",
+                         (self.root / "pipelines/flow/factory.json").read_text())
+        self.ready_drop("export", 1)  # the proof runs though the cache is not ignored
+
+    def test_an_update_moves_the_scripts_out_of_the_root_folder(self) -> None:
+        record = self.root / "pipelines/flow/factory.json"
+        data = json.loads(record.read_text())
+        self.write("flow_pipeline/hook.py", "old\n")
+        self.write("flow_pipeline/__pycache__/hook.cpython-312.pyc", "cache")
+        data["files"]["flow_pipeline/hook.py"] = hashlib.sha256(b"old\n").hexdigest()
+        record.write_text(json.dumps(data))
+        old = "#!/bin/sh\n# flow_pipeline.hook\nexec python3 -m flow_pipeline.hook run\n"
+        self.write(".git/hooks/pre-commit", old)
+        plan = self.install("--plan").stdout
+        self.assertIn("remove flow_pipeline/hook.py", plan)
+        self.assertIn("replace the commit hook", plan)
+        done = self.install()
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertFalse((self.root / "flow_pipeline").exists())
+        self.assertIn("pipelines.flow.tools.hook run",
+                      (self.root / ".git/hooks/pre-commit").read_text())
 
     def test_an_update_keeps_local_edits(self) -> None:
         self.assertEqual(self.install("--check").returncode, 0)

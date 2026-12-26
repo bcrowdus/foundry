@@ -31,4 +31,6 @@ def paths(root: Path, *args: str) -> list[str]:
 def uncommitted(root: Path) -> list[str]:
     """Every path that differs from HEAD, staged or not, untracked files included."""
     changed = paths(root, "diff", "--name-only", "--no-renames", "-z", "HEAD", "--")
-    return changed + paths(root, "ls-files", "--others", "--exclude-standard", "-z")
+    new = paths(root, "ls-files", "--others", "--exclude-standard", "-z")
+    # Running these scripts makes Python's cache, which is never anyone's work.
+    return changed + [p for p in new if "__pycache__" not in p.split("/")]

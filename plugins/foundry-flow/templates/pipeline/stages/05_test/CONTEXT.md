@@ -19,7 +19,7 @@ One job: review the committed build, fix what is observed, and prove every `## D
    line in a file already touched.
 4. Review the fixes once more if they changed code. There is no third round: a real bug found then
    goes to the person.
-5. **The proof, last.** Commit everything, then run `python3 -m flow_pipeline.proof drop-NNN`. A
+5. **The proof, last.** Commit everything, then run `python3 -m pipelines.flow.tools.proof drop-NNN`. A
    person fills each `manual:` box's `result:` line. Commit it. A later change outside the drop's
    documents makes the proof stale.
 6. `status: Tested`; run the check.

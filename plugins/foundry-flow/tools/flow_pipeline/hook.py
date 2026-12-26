@@ -4,10 +4,10 @@ The drop check reads the staged files. The gate runs in the working tree. A stal
 commit only when the commit touches that drop's folder or is on that drop's own branch; otherwise
 it is a warning. `drops check` is always strict.
 
-    python3 -m flow_pipeline.hook install [--force]   write .git/hooks/pre-commit
-    python3 -m flow_pipeline.hook status              exit 0 when the hook is in place
-    python3 -m flow_pipeline.hook run                 what the hook runs
-    python3 -m flow_pipeline.hook commit -m MSG       commit what is staged, checked either way
+    python3 -m pipelines.flow.tools.hook install [--force]   write .git/hooks/pre-commit
+    python3 -m pipelines.flow.tools.hook status              exit 0 when the hook is in place
+    python3 -m pipelines.flow.tools.hook run                 what the hook runs
+    python3 -m pipelines.flow.tools.hook commit -m MSG       commit what is staged, checked either way
 
 The gate is the `gate` command in `pipelines/flow/flow.json`; with none, only the drop check runs.
 A hook this script did not write is left alone unless `--force` is given, which keeps a copy of it
@@ -24,11 +24,12 @@ from pathlib import Path
 
 from . import config, drops, git
 
-ROOT = Path(__file__).resolve().parent.parent
-MARKER = "# flow_pipeline.hook"
+ROOT = Path(__file__).resolve().parents[3]
+MARKER = "# change pipeline hook"
+OLD_MARKER = "# flow_pipeline.hook"  # written when the scripts sat at the project root
 SCRIPT = (f"#!/bin/sh\n{MARKER}\n"
           'cd "$(git rev-parse --show-toplevel)" || exit 1\n'
-          "exec python3 -m flow_pipeline.hook run\n")
+          "exec python3 -m pipelines.flow.tools.hook run\n")
 
 
 def hook_path(root: Path) -> Path:
@@ -40,7 +41,7 @@ def state(path: Path) -> str:
     if not path.is_file():
         return "missing"
     text = path.read_text("utf-8", errors="replace")
-    if MARKER not in text:
+    if MARKER not in text and OLD_MARKER not in text:
         return "foreign"
     return "installed" if text == SCRIPT else "stale"
 
@@ -114,7 +115,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
             flag == "-m" for flag in args[1::2]):
         return commit(root, args[2::2])
     if args not in (["status"], ["install"], ["install", "--force"]):
-        print("usage: python3 -m flow_pipeline.hook install [--force] | status | run | "
+        print("usage: python3 -m pipelines.flow.tools.hook install [--force] | status | run | "
               "commit -m MSG", file=sys.stderr)
         return 2
     try:

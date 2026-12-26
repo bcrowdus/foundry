@@ -14,7 +14,7 @@ Do not load other drops.
 ## Process
 
 1. Where there is a remote, fetch first, so a number taken elsewhere is seen. Start the drop if
-   there is none: `python3 -m flow_pipeline.drops new SLUG --type feature|defect`,
+   there is none: `python3 -m pipelines.flow.tools.drops new SLUG --type feature|defect`,
    then make a branch named for the folder. `status: Capturing`.
 2. Fill `## Problem`, `## Outcome`, `## Affected` and `## Constraints`.
 3. Write `## Done when`. Each box ends in a backticked command that exits 0 only when it holds, or

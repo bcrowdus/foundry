@@ -1,6 +1,6 @@
 """Run each `## Done when` command and write the drop's `test.md` `## Proof`.
 
-Usage, from the project root: `python3 -m flow_pipeline.proof drop-NNN`
+Usage, from the project root: `python3 -m pipelines.flow.tools.proof drop-NNN`
 
 It refuses (exit 2) while anything outside `pipelines/flow/drops/` is uncommitted, so the commit it
 records is the code that ran. A `manual:` box is not run; its `result:` line is kept while the box
@@ -19,7 +19,7 @@ from pathlib import Path
 
 from . import config, git, intent
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[3]
 TIMEOUT_SECONDS = 600
 KEEP_WHOLE, HEAD_LINES, TAIL_LINES = 60, 20, 40
 
@@ -113,7 +113,7 @@ def write(root: Path, drop: str) -> list[str]:
 def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     args = sys.argv[1:] if argv is None else argv
     if len(args) != 1 or not re.fullmatch(r"(?:drop|card)-\d{3}", args[0]):
-        print("usage: python3 -m flow_pipeline.proof drop-NNN", file=sys.stderr)
+        print("usage: python3 -m pipelines.flow.tools.proof drop-NNN", file=sys.stderr)
         return 2
     try:
         verdicts = write(root, args[0])

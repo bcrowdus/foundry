@@ -10,9 +10,9 @@ it changes a rule it wins, except a locked one (*Never* below).
 
 From the project root:
 
-- `python3 -m flow_pipeline.drops` prints the board: `●` waits on the person, `○` agent working,
+- `python3 -m pipelines.flow.tools.drops` prints the board: `●` waits on the person, `○` agent working,
   `~` read from the drop's own branch.
-- `python3 -m flow_pipeline.drops check` checks every drop and exits 1 on any problem. Run it after
+- `python3 -m pipelines.flow.tools.drops check` checks every drop and exits 1 on any problem. Run it after
   every status change.
 
 ## Stages and statuses
@@ -50,7 +50,7 @@ Its other files: `spec.md`, `plan.md`, `test.md`, and `playbook-audit.md` when t
 Work on a branch named for the drop's folder until Deploy. Commit a stage's output when it reaches
 its `-ed` status, and the person's read with the next status. Before each commit run
 `git status`, stage each file by explicit path, and commit with
-`python3 -m flow_pipeline.hook commit -m "..."`. It runs the drop check and the gate whether or not
+`python3 -m pipelines.flow.tools.hook commit -m "..."`. It runs the drop check and the gate whether or not
 the commit hook is installed.
 
 ## Never

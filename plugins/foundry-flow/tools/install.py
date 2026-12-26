@@ -23,6 +23,12 @@ from pathlib import Path
 PLUGIN = Path(__file__).resolve().parent.parent
 FLOW = Path("pipelines", "flow")
 RECORD = FLOW / "factory.json"
+TOOLS = FLOW / "tools"
+# The project's own once written: created only where absent, never recorded, changed or removed.
+# Without `pipelines/__init__.py`, an installed Python package named `pipelines` would be imported
+# in place of this folder.
+PROJECT_FILES = {"pipelines/__init__.py": b"", "pipelines/.gitignore": b"__pycache__/\n"}
+OLD_HOOK = "flow_pipeline.hook"
 
 
 def shipped(plugin: Path = PLUGIN) -> dict[str, bytes]:
@@ -32,9 +38,9 @@ def shipped(plugin: Path = PLUGIN) -> dict[str, bytes]:
     for path in sorted(pipeline.rglob("*.md")):
         files[(FLOW / path.relative_to(pipeline)).as_posix()] = path.read_bytes()
     for path in sorted((plugin / "tools" / "flow_pipeline").glob("*.py")):
-        files[f"flow_pipeline/{path.name}"] = path.read_bytes()
+        files[(TOOLS / path.name).as_posix()] = path.read_bytes()
     # Python's cache would otherwise count as uncommitted work and make the proof refuse.
-    files["flow_pipeline/.gitignore"] = b"__pycache__/\n"
+    files[(TOOLS / ".gitignore").as_posix()] = b"__pycache__/\n"
     return files
 
 
@@ -44,6 +50,26 @@ def version(plugin: Path = PLUGIN) -> str:
 
 def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def old_hook(root: Path) -> Path | None:
+    """The commit hook that still calls the scripts where they used to be, if there is one."""
+    res = subprocess.run(["git", "-C", str(root), "rev-parse", "--git-path", "hooks"],
+                         capture_output=True, text=True, check=False)
+    path = root / res.stdout.strip() / "pre-commit"
+    if res.returncode or not path.is_file():
+        return None
+    return path if OLD_HOOK in path.read_text("utf-8", errors="replace") else None
+
+
+def drop_empty_folders(root: Path, removed: list[str]) -> None:
+    """Delete the folders that removing files left with nothing but Python's cache."""
+    for folder in sorted({(root / name).parent for name in removed}, reverse=True):
+        for cached in folder.glob("__pycache__/*.pyc"):
+            cached.unlink()
+        for empty in (folder / "__pycache__", folder):
+            if empty.is_dir() and not any(empty.iterdir()):
+                empty.rmdir()
 
 
 def main(argv: list[str] | None = None, plugin: Path = PLUGIN) -> int:
@@ -98,6 +124,11 @@ def main(argv: list[str] | None = None, plugin: Path = PLUGIN) -> int:
         for name in sorted(set(known) - set(files)):
             if (root / name).is_file():
                 print(f"remove {name}")
+        for name in PROJECT_FILES:
+            if not (root / name).exists():
+                print(f"create {name}")
+        if old_hook(root):
+            print("replace the commit hook, which calls the old scripts")
         for name in ("FLOW-RULES.md", "flow.json"):
             if not (root / FLOW / name).exists():
                 print(f"create {(FLOW / name).as_posix()}")
@@ -113,8 +144,13 @@ def main(argv: list[str] | None = None, plugin: Path = PLUGIN) -> int:
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
-    for name in sorted(set(known) - set(files)):
+    removed = sorted(set(known) - set(files))
+    for name in removed:
         (root / name).unlink(missing_ok=True)
+    drop_empty_folders(root, removed)
+    for name, data in PROJECT_FILES.items():
+        if not (root / name).exists():
+            (root / name).write_bytes(data)
     for name in ("FLOW-RULES.md", "flow.json"):
         target = root / FLOW / name
         if not target.exists():
@@ -124,6 +160,11 @@ def main(argv: list[str] | None = None, plugin: Path = PLUGIN) -> int:
         {"version": version(plugin), "files": {n: digest(d) for n, d in files.items()}},
         indent=2) + "\n", "utf-8")
     print(f"installed {len(files)} pipeline files, version {version(plugin)}")
+    if old_hook(root):
+        done = subprocess.run([sys.executable, "-m", "pipelines.flow.tools.hook", "install"],
+                              cwd=root, check=False)
+        if done.returncode:
+            return done.returncode
     return 0
 
 

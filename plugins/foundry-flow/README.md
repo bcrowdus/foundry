@@ -17,13 +17,14 @@ Each stage writes one thing, and the person reads it before the next begins.
 | Path | Holds | Updated by the plugin |
 |---|---|---|
 | `pipelines/flow/CONTEXT.md`, `stages/` | The contracts and templates | Yes |
-| `flow_pipeline/` | Board, check, proof runner, commit hook | Yes |
+| `pipelines/flow/tools/` | Board, check, proof runner, commit hook | Yes |
+| `pipelines/__init__.py` | Lets Python find the scripts ahead of any installed package named `pipelines` | No |
 | `pipelines/flow/FLOW-RULES.md`, `flow.json` | The project's rules and settings | No |
 | `pipelines/flow/drops/` | The work, and the Done log | No |
 
 The scripts need Python 3.10 or later and git, and no packages. The commit hook runs them without
 Claude. Without the
-hook, `python3 -m flow_pipeline.hook commit -m "..."` runs the same checks. The proof runner and hook run commands with `/bin/sh`.
+hook, `python3 -m pipelines.flow.tools.hook commit -m "..."` runs the same checks. The proof runner and hook run commands with `/bin/sh`.
 
 ## Settings, `pipelines/flow/flow.json`
 
@@ -31,7 +32,7 @@ hook, `python3 -m flow_pipeline.hook commit -m "..."` runs the same checks. The 
 |---|---|
 | `gate` | Command the hook runs after the drop check |
 | `decision_records` | Folder of decision records, default `docs/adr` |
-| `glossary` | Glossary file, default `GLOSSARY.md` |
+| `glossary` | Glossary file, default `GLOSSARY.md`, or `null` for none |
 | `release_notes` | File that must name each deployed drop as `card: drop-NNN`, or `null` |
 | `knowledge` | Folder of knowledge notes, or `null` |
 | `not_stale` | Other paths whose changes do not make a proof stale |

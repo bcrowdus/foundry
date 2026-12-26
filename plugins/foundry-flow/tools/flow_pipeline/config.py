@@ -20,7 +20,7 @@ class Config:
     gate: str | None = None
     release_notes: str | None = None
     decision_records: str = "docs/adr"
-    glossary: str = "GLOSSARY.md"
+    glossary: str | None = "GLOSSARY.md"
     knowledge: str | None = None
     not_stale: tuple[str, ...] = ()
 
@@ -42,7 +42,8 @@ def load(root: Path) -> Config:
                     raise ConfigError(f"{SETTINGS.as_posix()}: not_stale is a list of paths")
                 data[key] = tuple(value)
             elif not (isinstance(value, str) or (value is None and key in
-                      ("gate", "release_notes", "knowledge"))):
+                      ("gate", "release_notes", "knowledge",
+                                                               "glossary"))):
                 raise ConfigError(f"{SETTINGS.as_posix()}: {key} is a string")
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ConfigError(f"{SETTINGS.as_posix()}: {exc}") from exc

@@ -2,9 +2,9 @@
 
 Usage, from the project root:
 
-    python3 -m flow_pipeline.drops                 print the board, other branches' drops included
-    python3 -m flow_pipeline.drops check           check every drop; exit 1 on any problem
-    python3 -m flow_pipeline.drops new SLUG [--type feature|defect]
+    python3 -m pipelines.flow.tools.drops                 print the board, other branches' drops included
+    python3 -m pipelines.flow.tools.drops check           check every drop; exit 1 on any problem
+    python3 -m pipelines.flow.tools.drops new SLUG [--type feature|defect]
 
 A drop is a folder `pipelines/flow/drops/drop-NNN-slug/`. A `card-NNN-slug` folder is read the same
 way, so work begun under that name keeps its number.
@@ -34,7 +34,7 @@ from pathlib import Path
 
 from . import config, git, intent
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[3]
 STAGES = ("Intent", "Spec", "Plan", "Build", "Test", "Deploy")
 STAGE_OF = {
     "Capturing": "Intent", "Captured": "Intent",
@@ -150,7 +150,7 @@ def _proof_problems(drop: Drop, folder: Path, root: Path, repo: Path, staged: bo
                 if not box.manual and box.command is None]
     if not reached(drop.status, "Tested"):
         return problems
-    rerun = f"run python3 -m flow_pipeline.proof {drop.id}"
+    rerun = f"run python3 -m pipelines.flow.tools.proof {drop.id}"
     if proof.commit is None or proof.drop != drop.id:
         return [*problems, f"the proof was not written for {drop.id}; {rerun}"]
     if len(proof.blocks) != len(found):
@@ -325,13 +325,13 @@ def board(drops: list[Drop]) -> str:
     if any(d.elsewhere for d in drops):
         legend += "   ~ on its own branch"
     if bad:
-        legend += f"   {bad} with problems: python3 -m flow_pipeline.drops check"
+        legend += f"   {bad} with problems: python3 -m pipelines.flow.tools.drops check"
     return "\n".join([*lines, *other, "", legend]) + "\n"
 
 
 def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     args = sys.argv[1:] if argv is None else argv
-    usage = "usage: python3 -m flow_pipeline.drops [check | new SLUG [--type feature|defect]]"
+    usage = "usage: python3 -m pipelines.flow.tools.drops [check | new SLUG [--type feature|defect]]"
     try:
         if args[:1] == ["new"] and (len(args) == 2 or (len(args) == 4 and args[2] == "--type"
                                                        and args[3] in TYPES)):

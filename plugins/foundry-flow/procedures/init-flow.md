@@ -15,16 +15,20 @@ Read [RULES.md](../RULES.md) first.
 1. Run, from the framework: `python3 <the framework>/tools/install.py <project root> --plan`.
    It lists what an install or update would write and writes nothing. Where it refuses, say why and
    stop, except for pipeline files edited in the project: note them for step 2.
+   The pipeline needs git. Where the project is not a git repository, say so now: the person makes
+   it one and starts again, or stops here. Never run `git init`.
 2. Read what the project already has: `CLAUDE.md` and what it declares (`<brain-root>`,
    `## Python Standards`, `## Writing`), a test or check command, a decision records folder, a
-   glossary, release notes, a knowledge folder, whether it is a git repository, and whether it has
-   a pre-commit hook. Never run `git init`.
+   glossary, release notes, a knowledge folder, and whether it has a pre-commit hook.
 3. See which of these setup procedures are available in this session: `init-brain`
    (foundry-brain), `init-standards` (foundry-python), `init-writing` (foundry-productivity). Do not
    open or copy another plugin's files.
-4. **An update.** Where `pipelines/flow/flow.json` exists, its settings and `FLOW-RULES.md` are the
-   answers: ask only about a setting they do not hold, or one the person wants to change. Where the
-   pipeline is current and nothing is to change, say so and stop.
+4. **An update, or a setup that was interrupted.** Where the pipeline is already there, a line under
+   *This project* in `FLOW-RULES.md` that is filled in is an answer, with its value in `flow.json`.
+   A line still holding `{...}` was never answered, and `flow.json` holds only the installer's
+   default for it: ask. Also ask about a setting the person wants to change. Where the pipeline is
+   current, every line is filled, the `CLAUDE.md` block is there and nothing is to change, say so
+   and stop.
 
 ## 2. Ask (changes nothing)
 
@@ -49,11 +53,15 @@ it.
 Show, together:
 
 - every file and folder the pipeline will create, change or remove, from the `--plan` run, plus the
-  `CLAUDE.md` block and the hook;
+  `CLAUDE.md` block and the hook. The pipeline's scripts go in `pipelines/flow/tools/`;
+  `pipelines/__init__.py` is made only where there is none;
 - each setting and its value;
 - each other setup that will run, in order, and what it creates:
-  `init-brain` (`raw/`, `wiki/`, `archive/`, `.gitignore`, a `CLAUDE.md` block);
-  `init-standards` (`pyproject.toml`, `.pre-commit-config.yaml`, `rubrics/`, a `CLAUDE.md` block);
+  `init-brain` (`raw/`, `wiki/`, `archive/` with a `.gitkeep` in each, `.gitignore`, a `CLAUDE.md`
+  block, a `README.md` in `raw/` and `wiki/` for a plain-language brain, and `BRAIN-RULES.md` if
+  wanted);
+  `init-standards` (`pyproject.toml`, `.pre-commit-config.yaml`, `rubrics/`, a `CLAUDE.md` block,
+  and `PYTHON-RULES.md` if wanted);
   `init-writing` (a `CLAUDE.md` block, and the files chosen);
 - each chosen plugin that is not available. The person installs it first, or carries on without it.
 
@@ -65,10 +73,16 @@ Then ask: go ahead, change an answer, or cancel. Only a clear yes starts step 4.
    chosen one through its own plugin, giving it every answer already collected, including "no" to
    rules of the project's own, so it does not ask again. Where one fails or stops, say what it left
    and ask whether to carry on.
-2. **The pipeline:** `python3 <the framework>/tools/install.py <project root>` (with `--force` only
-   where the person chose to overwrite).
+2. **The pipeline.** For each edit the person chose to keep, add it to
+   `pipelines/flow/FLOW-RULES.md` first. Then run
+   `python3 <the framework>/tools/install.py <project root>`, with `--force` where there was any
+   edited file: both choices replace it. Where this removes a `flow_pipeline/` folder from an
+   earlier setup, say that branches started before need this change merged before they can commit.
 3. **Settings**, in `pipelines/flow/flow.json` and `FLOW-RULES.md`. A file that already exists
-   stays where it is; point the setting at it and move nothing.
+   stays where it is; point the setting at it and move nothing. Fill every line under *This project*,
+   writing `none` where the answer is none (`null` in `flow.json`).
+   - Run a gate the person gave once before writing it. Where it fails, show the output and ask:
+     keep it, which refuses every commit until it passes, or leave `gate` as `null`.
    - After `init-standards`, `gate` is the gate commands its `CLAUDE.md` block names, joined with
      `&&`. Run them once first. Where they cannot run yet, leave `gate` as `null` and say what is
      missing, since a gate that fails would block every commit.
@@ -82,7 +96,7 @@ Then ask: go ahead, change an answer, or cancel. Only a clear yes starts step 4.
    Changes go through `pipelines/flow/CONTEXT.md`.
    ```
 
-5. Where the person said yes to the hook: `python3 -m flow_pipeline.hook install`, with `--force`
+5. Where the person said yes to the hook: `python3 -m pipelines.flow.tools.hook install`, with `--force`
    only where they chose to replace another.
 6. **Report** each file written, each setup run, and anything that failed or was left out.
 
