@@ -12,9 +12,12 @@ knowledge moved out, folders deleted.
 
 ## Process
 
-1. With a clean tree, bring each drop's branch to the main branch by fast-forward. A branch that
-   is behind is rebased first, and its proof run again (set `status: Testing` before, `Tested`
-   after).
+1. With a clean tree, bring each drop's branch to the main branch by fast-forward, rebasing a
+   branch that is behind. Then, with all of them merged, run
+   `python3 -m flow_pipeline.proof drop-NNN` for each, so every proof is of the code being
+   deployed. Commit the proofs together. Where a proof fails or a fix is needed, set every merged
+   drop to `status: Testing`, fix, run all the proofs again and set them back to `Tested`. Run them
+   again too if the main branch gains any other change before Done.
 2. **Deploying.** For each drop: `status: Deploying`; tick each box whose result the proof holds;
    where there are release notes, add its entry with a `card: drop-NNN` line.
 3. **Decisions.** Mark each record named in `adr:` as `status: accepted`, corrected to what was

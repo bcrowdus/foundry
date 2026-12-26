@@ -118,40 +118,17 @@ def drop_branches(repo: Path) -> list[tuple[str, str]]:
     return [(ref, name) for ref, name in names if FOLDER.match(name)]
 
 
-def _log_paths(repo: Path, *revs: str) -> list[str]:
-    out = git.out(repo, "-c", "core.quotePath=false", "log", "--name-only", "--no-renames", "-c",
-                  "--format=", *revs, "--")
-    return [line for line in out.splitlines() if line]
+def _changed_since(repo: Path, inside: str, commit: str, staged: bool) -> list[str]:
+    """Paths changed after the proof: in any commit since it, and not yet committed.
 
-
-def _changed_since(folder: Path, root: Path, repo: Path, commit: str, staged: bool) -> list[str]:
-    """Paths changed after the proof.
-
-    On the drop's own branch every later commit counts. On another drop's branch only commits on
-    this drop's own branch count: the other drop's work is not this one's. Elsewhere (a Deploy
-    batch on the main branch) every later commit counts except those that arrived on the branch of
-    another drop that is itself tested. Uncommitted changes count while the drop's folder is being changed; for the
-    commit hook (`staged`), "uncommitted" means staged."""
-    name, inside = folder.name, folder.relative_to(root).as_posix()
-    current = git.run(repo, "symbolic-ref", "--short", "-q", "HEAD").stdout.strip()
-    branches = drop_branches(repo)
-    own = [ref for ref, other in branches if other == name]
-    if current == name:
-        changed = _log_paths(repo, f"{commit}..HEAD")
-    else:
-        changed = [p for ref in own for p in _log_paths(repo, f"{commit}..{ref}")]
-        if not (own and FOLDER.match(current)):
-            peers = []
-            for ref, other in branches:
-                text = _read(folder.parent / other / "intent.md") if other != name else None
-                status = intent.front_matter(text or "").get("status")
-                if status in STAGE_OF and reached(status, "Tested"):
-                    peers.append(f"^{ref}")
-            changed += _log_paths(repo, "HEAD", f"^{commit}", *peers)
+    For the commit hook (`staged`) that is whatever is staged. Otherwise uncommitted files count
+    only while the drop's own folder is being changed, so unrelated work in progress is left out.
+    No branch but the current one is read: a Deploy batch runs each proof again after merging."""
+    log = git.out(repo, "-c", "core.quotePath=false", "log", "--name-only", "--no-renames", "-c",
+                  "--format=", f"{commit}..HEAD", "--")
+    changed = [line for line in log.splitlines() if line]
     if staged:
-        pending = git.paths(repo, "diff", "--cached", "--name-only", "--no-renames", "-z", "HEAD")
-        if any(p.startswith(inside + "/") for p in pending):
-            changed += pending
+        changed += git.paths(repo, "diff", "--cached", "--name-only", "--no-renames", "-z", "HEAD")
     elif git.out(repo, "status", "--porcelain", "--untracked-files=all", "--", inside).strip():
         changed += git.uncommitted(repo)
     return changed
@@ -187,8 +164,8 @@ def _proof_problems(drop: Drop, folder: Path, root: Path, repo: Path, staged: bo
             problems.append(f"proof block {n} exited {block.exit}")
     if git.run(repo, "cat-file", "-e", f"{proof.commit}^{{commit}}").returncode != 0:
         return [*problems, f"proof commit {proof.commit} is not in this repository"]
-    stale = sorted({p for p in _changed_since(folder, root, repo, proof.commit, staged)
-                    if not _exempt(p, cfg)})
+    stale = sorted({p for p in _changed_since(repo, folder.relative_to(root).as_posix(),
+                                              proof.commit, staged) if not _exempt(p, cfg)})
     if stale:
         problems.append(f"stale proof, changed since: {', '.join(stale)}")
     return problems

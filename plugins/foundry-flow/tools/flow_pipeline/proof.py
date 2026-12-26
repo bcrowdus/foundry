@@ -2,7 +2,7 @@
 
 Usage, from the project root: `python3 -m flow_pipeline.proof drop-NNN`
 
-It refuses (exit 2) while anything outside the drop's folder is uncommitted, so the commit it
+It refuses (exit 2) while anything outside `pipelines/flow/drops/` is uncommitted, so the commit it
 records is the code that ran. A `manual:` box is not run; its `result:` line is kept while the box
 text is unchanged. Exit 0 when every other box has a command that passed, else 1.
 """
@@ -65,10 +65,10 @@ def find_drop(root: Path, drop: str) -> Path:
 def write(root: Path, drop: str) -> list[str]:
     """Run the boxes, rewrite `## Proof`, and return one verdict per box."""
     folder = find_drop(root, drop)
-    inside = folder.relative_to(root).as_posix() + "/"
-    loose = sorted(p for p in set(git.uncommitted(root)) if not p.startswith(inside))
+    documents = config.DROPS.as_posix() + "/"
+    loose = sorted(p for p in set(git.uncommitted(root)) if not p.startswith(documents))
     if loose:
-        raise Refused("uncommitted outside the drop: " + ", ".join(loose))
+        raise Refused("uncommitted outside the drops' documents: " + ", ".join(loose))
     test_file = folder / "test.md"
     try:
         test = test_file.read_text("utf-8")

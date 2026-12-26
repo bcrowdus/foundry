@@ -150,22 +150,63 @@ class Pipeline(unittest.TestCase):
         self.git("merge", "-q", "drop-001-export")
         self.assertIn("stale proof", self.check().stderr)
 
-    def test_a_deploy_batch_is_not_stale_but_a_later_fix_on_main_is(self) -> None:
-        self.ready_drop("first", 1)
+    def merged_pair(self) -> tuple[str, str]:
+        """Two tested drops brought to main as Deploy step 1 does it, before the proofs re-run."""
+        first = self.ready_drop("first", 1)
         self.git("switch", "-q", "main")
         second = self.ready_drop("second", 2)
         self.git("switch", "-q", "main")
         self.git("merge", "-q", "drop-001-first")
         self.git("switch", "-q", "drop-002-second")
         self.git("rebase", "-q", "main")
-        self.prove(second, 2)
-        self.assertEqual(self.check().returncode, 0, self.check().stderr)
         self.git("switch", "-q", "main")
         self.git("merge", "-q", "drop-002-second")
+        return first, second
+
+    def reprove(self) -> None:
+        for number in (1, 2):
+            proof = self.run_module("proof", f"drop-{number:03d}")
+            self.assertEqual(proof.returncode, 0, proof.stdout + proof.stderr)
+        self.git("add", "pipelines/flow/drops")
+        done = self.run_module("hook", "commit", "-m", "proofs")
+        self.assertEqual(done.returncode, 0, done.stderr)
+
+    def test_a_deploy_batch_passes_once_the_proofs_run_again(self) -> None:
+        self.git("init", "-q", "--bare", self.tmp.name + "-remote")
+        self.addCleanup(shutil.rmtree, self.tmp.name + "-remote", True)
+        self.git("remote", "add", "origin", self.tmp.name + "-remote")
+        first = self.ready_drop("first", 1)
+        self.git("push", "-q", "origin", "drop-001-first")
+        self.git("switch", "-q", "main")
+        self.ready_drop("second", 2)
+        self.git("push", "-q", "origin", "drop-002-second")  # stays behind the rebase below
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "drop-001-first")
+        self.git("switch", "-q", "drop-002-second")
+        self.git("rebase", "-q", "main")
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "drop-002-second")
+        self.git("branch", "-q", "-d", "drop-001-first", "drop-002-second")
+        self.assertIn("stale proof", self.check().stderr)  # the first has not seen the second
+        self.reprove()
         self.assertEqual(self.check().returncode, 0, self.check().stderr)
-        self.write("first.txt", "hand fix\n")
-        self.commit("fix on main")
+        self.assertTrue((self.root / first / "test.md").is_file())
+
+    def test_a_change_on_main_during_a_batch_is_caught(self) -> None:
+        self.merged_pair()
+        self.reprove()
+        (self.root / "first.txt").unlink()
+        self.commit("delete it on main")
         self.assertIn("stale proof", self.check().stderr)
+        self.assertNotEqual(self.run_module("proof", "drop-001").returncode, 0)
+
+    def test_the_hook_refuses_the_commit_that_makes_a_proof_stale(self) -> None:
+        self.ready_drop("export", 1)
+        self.write("export.txt", "changed\n")
+        self.git("add", "export.txt")
+        done = self.run_module("hook", "commit", "-m", "late")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("stale proof", done.stderr)
 
     def test_numbers_and_board_see_other_branches(self) -> None:
         self.ready_drop("first", 1)
