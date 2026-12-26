@@ -36,8 +36,8 @@ jobs:
     # Blocking since 2026-08-23. This job was advisory while it was unknown whether the CLI
     # expects a signed-in session in a fresh runner; a run on ubuntu-24.04 at commit 21d70c5
     # settled it — installed in 5s and printed "Validation passed" with no Claude credentials
-    # present (the job sets no ANTHROPIC_API_KEY, and GITHUB_TOKEN is read-only). Evidence:
-    # docs/claude-plugin-validate.log. The `structure` job is still the independent hard gate
+    # present (the job sets no ANTHROPIC_API_KEY, and GITHUB_TOKEN is read-only). The log is in
+    # git history, as docs/claude-plugin-validate.log. The `structure` job is still the independent hard gate
     # and encodes the rule that broke v1.0.0 (agents takes file paths).
     #
     # The CLI is deliberately UNPINNED. Catching platform-level manifest drift is this job's

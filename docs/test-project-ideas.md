@@ -1,6 +1,6 @@
 # Test projects: proving Foundry end to end
 
-Written 2026-08-16. Prerequisite: every item in [pre-flight-fixes.md](pre-flight-fixes.md) is
+Written 2026-08-16. Prerequisite: every item in the pre-flight work order is
 done, including the three smoke tests. This file gives four candidate projects, a shared pipeline
 procedure, and the success criteria that decide whether Foundry is "proven on a real project" —
 the bar [README.md](../README.md) and both frozen predecessor repos set for themselves.
@@ -265,5 +265,5 @@ the repo's own bar, that report is what un-freezes the predecessor repos:
 - [ ] No agent invoked a skill outside its role
 - [ ] No `${CLAUDE_PLUGIN_ROOT}` reference failed to resolve during the run
 
-Anything that fails goes back into [pre-flight-fixes.md](pre-flight-fixes.md) as a new numbered
+Anything that fails is written down as a new numbered
 item with what was observed — the failure record is worth more than the pass record.

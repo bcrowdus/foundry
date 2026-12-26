@@ -40,7 +40,7 @@ the average of its runs.
   time, which is what a comparison across stages needs.
 - **`foundry-doctor` reads a planted `.claude/agents/architect.md`.** The scaffold script writes
   that file, not the skill, so the harness's block on writing into `.claude/` does not apply. That
-  block is recorded in `docs/smoke-test-results.md`. For the same reason, `init-foundry` and
+  block is recorded in the smoke test results, now in git history. For the same reason, `init-foundry` and
   `create-agent` have no case: both must write into `.claude/agents/`.
 - `re-explain` has no case: it cannot be started by the model (`disable-model-invocation: true`),
   and it only rewords the reply before it.
