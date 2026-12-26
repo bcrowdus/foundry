@@ -58,6 +58,7 @@ class Drop:
     status: str = "?"
     type: str = "?"
     problems: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)  # reported, never a failure
     elsewhere: bool = False  # read from the drop's own branch, not from this checkout
 
     @property
@@ -162,13 +163,29 @@ def _proof_problems(drop: Drop, folder: Path, root: Path, repo: Path, staged: bo
             problems.append(f"proof block {n} (manual) has no result")
         elif box.command is not None and block.exit != 0:
             problems.append(f"proof block {n} exited {block.exit}")
+    if drop.status == "Done":  # finished: later work is not measured against it
+        return problems
+    inside = folder.relative_to(root).as_posix()
+    own = git.run(repo, "symbolic-ref", "--short", "-q", "HEAD").stdout.strip() == drop.folder
     if git.run(repo, "cat-file", "-e", f"{proof.commit}^{{commit}}").returncode != 0:
-        return [*problems, f"proof commit {proof.commit} is not in this repository"]
-    stale = sorted({p for p in _changed_since(repo, folder.relative_to(root).as_posix(),
-                                              proof.commit, staged) if not _exempt(p, cfg)})
-    if stale:
-        problems.append(f"stale proof, changed since: {', '.join(stale)}")
-    return problems
+        outdated = f"proof commit {proof.commit} is not in this repository"
+    else:
+        stale = sorted({p for p in _changed_since(repo, inside, proof.commit, staged)
+                        if not _exempt(p, cfg)})
+        if not stale:
+            return problems
+        outdated = f"stale proof, changed since: {', '.join(stale)}"
+    if own:
+        outdated += "; set the drop to `status: Testing` before changing code, then prove it again"
+    else:
+        outdated += f"; {rerun}"
+    # A commit that has nothing to do with this drop is not held up by it.
+    if staged and not own and not any(
+            p.startswith(inside + "/") for p in git.paths(
+                repo, "diff", "--cached", "--name-only", "--no-renames", "-z", "HEAD")):
+        drop.warnings.append(outdated)
+        return problems
+    return [*problems, outdated]
 
 
 def check_drop(folder: Path, root: Path, cfg: config.Config, repo: Path,
@@ -335,11 +352,13 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
 
 
 def report(drops: list[Drop]) -> int:
-    """Print each drop's problems; 1 when there is any."""
+    """Print each drop's problems and warnings; 1 when there is a problem."""
     for drop in drops:
         print(f"{drop.folder}: {drop.status}, {len(drop.problems)} problem(s)")
         for problem in drop.problems:
             print(f"{drop.folder}: {problem}", file=sys.stderr)
+        for warning in drop.warnings:
+            print(f"{drop.folder}: warning: {warning}", file=sys.stderr)
     if not drops:
         print("no drops")
     return 1 if any(d.problems for d in drops) else 0

@@ -19,7 +19,8 @@ knowledge moved out, folders deleted.
    drop to `status: Testing`, fix, run all the proofs again and set them back to `Tested`. Run them
    again too if the main branch gains any other change before Done.
 2. **Deploying.** For each drop: `status: Deploying`; tick each box whose result the proof holds;
-   where there are release notes, add its entry with a `card: drop-NNN` line.
+   where there are release notes, add its entry with a `card: drop-NNN` line. Then run
+   `python3 -m flow_pipeline.drops check`; it must pass.
 3. **Decisions.** Mark each record named in `adr:` as `status: accepted`, corrected to what was
    built. A decision made during Build or Test gets its record now, and its number in `adr:`.
 4. **Glossary.** Add the terms under `## Terms and decisions` to the glossary: one plain meaning

@@ -1,6 +1,8 @@
 """The git pre-commit hook: the drop check, then the project's own gate.
 
-The drop check reads the staged files. The gate runs in the working tree.
+The drop check reads the staged files. The gate runs in the working tree. A stale proof refuses a
+commit only when the commit touches that drop's folder or is on that drop's own branch; otherwise
+it is a warning. `drops check` is always strict.
 
     python3 -m flow_pipeline.hook install [--force]   write .git/hooks/pre-commit
     python3 -m flow_pipeline.hook status              exit 0 when the hook is in place

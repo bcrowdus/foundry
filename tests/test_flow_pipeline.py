@@ -200,6 +200,25 @@ class Pipeline(unittest.TestCase):
         self.assertIn("stale proof", self.check().stderr)
         self.assertNotEqual(self.run_module("proof", "drop-001").returncode, 0)
 
+    def test_unrelated_commits_pass_while_a_tested_drop_is_on_main(self) -> None:
+        folder = self.ready_drop("export", 1)
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "drop-001-export")
+        self.write("note.txt", "x\n")
+        self.git("add", "note.txt")
+        done = self.run_module("hook", "commit", "-m", "note")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("warning: stale proof", done.stderr)
+        self.assertEqual(self.check().returncode, 1)  # the check stays strict
+        with open(self.root / folder / "test.md", "a") as test:
+            test.write("\n")
+        self.git("add", folder)
+        self.assertEqual(self.run_module("hook", "commit", "-m", "touches it").returncode, 1)
+        self.set_field(folder, "status", "Done")
+        intent = self.root / folder / "intent.md"
+        intent.write_text(intent.read_text().replace("- [ ]", "- [x]"))
+        self.assertNotIn("stale proof", self.check().stderr)
+
     def test_the_hook_refuses_the_commit_that_makes_a_proof_stale(self) -> None:
         self.ready_drop("export", 1)
         self.write("export.txt", "changed\n")
@@ -207,6 +226,7 @@ class Pipeline(unittest.TestCase):
         done = self.run_module("hook", "commit", "-m", "late")
         self.assertEqual(done.returncode, 1)
         self.assertIn("stale proof", done.stderr)
+        self.assertIn("status: Testing", done.stderr)
 
     def test_numbers_and_board_see_other_branches(self) -> None:
         self.ready_drop("first", 1)
