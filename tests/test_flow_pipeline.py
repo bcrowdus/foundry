@@ -462,10 +462,40 @@ class Pipeline(unittest.TestCase):
     def test_the_plan_offers_every_review_to_a_project_set_up_without_them(self) -> None:
         self.write("pipelines/flow/FLOW-RULES.md",
                    "| Build | `mattpocock-skills:tdd` | Agent runs | Test-first steps. |\n")
-        self.assertEqual(self.asked()[:2], ["code-review", "mattpocock-skills:code-review"])
-        self.assertEqual(len(self.asked()), 9)
+        self.assertEqual(self.asked()[:3], ["mattpocock-skills:grill-me",
+                                            "mattpocock-skills:diagnosing-bugs", "code-review"])
+        self.assertEqual(len(self.asked()), 11)
         self.assertEqual(self.install().returncode, 0)
-        self.assertEqual(len(self.asked()), 9)  # the script leaves the project's file alone
+        self.assertEqual(len(self.asked()), 11)  # the script leaves the project's file alone
+
+    def test_the_plan_offers_the_new_diagnosing_row_over_the_old_one(self) -> None:
+        offer = "offer the new row for mattpocock-skills:diagnosing-bugs"
+        old = ("| Build | `mattpocock-skills:diagnosing-bugs` | Agent runs | "
+               "`type: defect` drops. |")
+        self.assertNotIn(offer, self.install("--plan").stdout)
+        self.write("pipelines/flow/FLOW-RULES.md", old + "\n")
+        self.assertIn(offer, self.install("--plan").stdout)
+        self.assertNotIn("ask about mattpocock-skills:diagnosing-bugs",
+                         self.install("--plan").stdout)
+        self.write("pipelines/flow/FLOW-RULES.md", old[:-2] + " Kept as it is. |\n")
+        self.assertNotIn(offer, self.install("--plan").stdout)
+
+    def test_the_done_log_shows_how_to_read_a_deleted_drop(self) -> None:
+        log = (self.root / "pipelines/flow/drops/index.md").read_text()
+        list_files, open_file = re.findall(r"`(git [^`]+)`", log)
+        folder = self.new()
+        self.commit("drop")
+        last = self.git("log", "-1", "--format=%h", "--", folder).stdout.strip()
+        wanted = (self.root / folder / "intent.md").read_text()
+        shutil.rmtree(self.root / folder)
+        self.commit("done")
+
+        def run(command: str) -> str:
+            args = command.replace("<last commit>", last).replace("<path>", f"{folder}/intent.md")
+            return self.git(*args.split()[1:]).stdout
+
+        self.assertIn(f"{folder}/intent.md", run(list_files).splitlines())
+        self.assertEqual(run(open_file), wanted)
 
 
 if __name__ == "__main__":

@@ -30,12 +30,16 @@ TOOLS = FLOW / "tools"
 # Without `pipelines/__init__.py`, an installed Python package named `pipelines` would be imported
 # in place of this folder.
 DONE_LOG = (b"# Done log\n\n"
+            b"To read a deleted drop, `git ls-tree -r --name-only <last commit> pipelines/flow/drops/` "
+            b"lists its files and `git show <last commit>:<path>` opens one.\n\n"
             b"| Drop | Title | Type | Done | Last commit with the folder | Where the content went |\n"
             b"| --- | --- | --- | --- | --- | --- |\n")
 PROJECT_FILES = {"pipelines/__init__.py": b"", "pipelines/.gitignore": b"__pycache__/\n",
                  "pipelines/flow/drops/index.md": DONE_LOG}
 OLD_HOOK = "flow_pipeline.hook"
 HOOK = "# change pipeline hook"
+# The row earlier versions wrote; a project's rules are never rewritten, so the plan offers the new.
+OLD_DIAGNOSING = "| Build | `mattpocock-skills:diagnosing-bugs` | Agent runs | `type: defect` drops. |"
 
 
 def shipped(plugin: Path = PLUGIN) -> dict[str, bytes]:
@@ -98,12 +102,21 @@ def table_rows(text: str) -> dict[str, str]:
 
 
 def to_ask(root: Path, plugin: Path = PLUGIN) -> list[str]:
-    """The optional reviews and skills the project has not said yes or no to."""
+    """The reviews and skills the project has not said yes or no to."""
     template = (plugin / "templates" / "FLOW-RULES.md").read_text("utf-8")
-    offered = table_rows(template[template.index("## Reviews at Test"):])
+    stage, chosen = (template.index(h) for h in ("## Skills by stage", "## Reviews at Test"))
     path = root / FLOW / "FLOW-RULES.md"
     have = table_rows(path.read_text("utf-8", errors="replace")) if path.is_file() else {}
+    # A first setup copies the stage skills in, so only a project's own file can lack one.
+    offered = table_rows(template[stage if path.is_file() else chosen:])
     return [name for name in offered if name not in have or "{" in have[name]]
+
+
+def outdated_rows(root: Path) -> list[str]:
+    """Skills whose row in the project's rules is still an earlier version's."""
+    path = root / FLOW / "FLOW-RULES.md"
+    lines = path.read_text("utf-8", errors="replace").splitlines() if path.is_file() else []
+    return ["mattpocock-skills:diagnosing-bugs"] if OLD_DIAGNOSING in lines else []
 
 
 def drop_empty_folders(root: Path, removed: list[str]) -> None:
@@ -184,6 +197,8 @@ def main(argv: list[str] | None = None, plugin: Path = PLUGIN) -> int:
             print(f"{'update' if record_file.is_file() else 'create'} {RECORD.as_posix()}")
         for name in to_ask(root, plugin):
             print(f"ask about {name}")
+        for name in outdated_rows(root):
+            print(f"offer the new row for {name}")
         return 0
     if changed and not args.force:
         print("refused: edited in this project, so an update would lose the edit:", file=sys.stderr)

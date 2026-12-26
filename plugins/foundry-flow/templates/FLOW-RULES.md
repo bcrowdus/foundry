@@ -14,15 +14,17 @@ an update never overwrites. Settings a script reads are in `flow.json` beside it
 
 ## Skills by stage
 
+A name written with a leading `/` is a command the person types; the agent runs the others.
+
 A contract names a skill through this table and the two below. "Person types" means the agent says
-which command is due and waits. A `mattpocock-skills` entry needs that plugin; delete the row where
-it is absent.
+which command is due and waits. `Off` under *Who* means the person turned the skill down. A
+`mattpocock-skills` entry needs that plugin; where it is not there, carry on without it and say so.
 
 | Stage | Skill | Who | When |
 | --- | --- | --- | --- |
 | Intent, Spec | `/mattpocock-skills:grill-me` | Person types | Open questions. It writes no files. |
 | Build | `mattpocock-skills:tdd` | Agent runs | Test-first steps. |
-| Build | `mattpocock-skills:diagnosing-bugs` | Agent runs | `type: defect` drops. |
+| Intent, Build, Test | `mattpocock-skills:diagnosing-bugs` | Agent runs | At Intent, a `type: defect` drop whose cause is not known. At Build and Test, only a hard bug that shows up along the way. |
 
 ## Reviews at Test
 

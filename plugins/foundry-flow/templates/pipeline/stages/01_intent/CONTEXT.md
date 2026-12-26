@@ -16,14 +16,21 @@ Do not load other drops.
 1. Where there is a remote, fetch first, so a number taken elsewhere is seen. Start the drop if
    there is none: `python3 -m pipelines.flow.tools.drops new SLUG --type feature|defect`,
    then make a branch named for the folder. `status: Capturing`.
-2. Fill `## Problem`, `## Outcome`, `## Affected` and `## Constraints`.
-3. Write `## Done when`. Each box ends in a backticked command that exits 0 only when it holds, or
+2. **A defect whose cause is not known is diagnosed first**, once the drop exists, with the skill
+   `FLOW-RULES.md` lists for it where there is one. Get one command that fails because of the bug,
+   then find the cause. That command goes into `## Done when`. Keep any script it needs in the
+   drop's folder and undo what was added to the code to find the cause: the fix and its regression
+   test are Build's. Where it turns out not to be a bug, write why in `intent.md` and commit it.
+   Then, on the person's yes, delete the folder and add its line to the Done log
+   (`../06_deploy/references/done-log-line.md`), with the reason as where the content went.
+3. Fill `## Problem`, `## Outcome`, `## Affected` and `## Constraints`.
+4. Write `## Done when`. Each box ends in a backticked command that exits 0 only when it holds, or
    starts `manual:`.
-4. Settle open questions one round at a time, each with a recommendation. Never ask the person to
+5. Settle open questions one round at a time, each with a recommendation. Never ask the person to
    type answers into the file.
-5. Note new terms and decisions under `## Terms and decisions`. Write no glossary entry and no
+6. Note new terms and decisions under `## Terms and decisions`. Write no glossary entry and no
    decision record yet.
-6. `status: Captured`; run the check.
+7. `status: Captured`; run the check.
 
 ## Human check
 

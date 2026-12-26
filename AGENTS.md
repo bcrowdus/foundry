@@ -57,7 +57,8 @@ running skill. Anything a skill must read lives inside its own plugin.
 - **A procedure names the action, never the tool.** Write "start a reviewer in a fresh context",
   not the name of a Claude Code tool or slash command. The adapter file's frontmatter settings,
   such as its `tools` list, are where the tool is chosen. A procedure that names a tool runs only
-  where that tool exists, which undoes the reason it was moved out of the skill.
+  where that tool exists, which undoes the reason it was moved out of the skill. The exception is a
+  tool the person chooses by name: `init-flow.md` offers Claude Code's `code-review`.
 - **Executable code may ship, under two constraints.** Foundry is mostly prompts and config, but a
   script runs under any agent runtime while a skill runs only under Claude Code — so for anything
   deterministic (rendering, validation), a script is the more portable artifact, not the compromise.

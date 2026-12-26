@@ -29,6 +29,10 @@ One job: review the committed build, fix what is observed, and prove every `## D
    documents makes the proof stale.
 7. `status: Tested`; run the check.
 
+A hard bug that shows up here is diagnosed with the skill `FLOW-RULES.md` lists for it, where there
+is one. Where the cause changes the plan, the drop goes back to Plan (`../../CONTEXT.md`
+*Going back*).
+
 Where `FLOW-RULES.md` has no *Reviews at Test* table, run Claude Code's `code-review` at `medium`
 beside the fresh review, where it is available, and tell the person that `init-flow` offers the
 other reviews.
