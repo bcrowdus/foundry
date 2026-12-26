@@ -179,6 +179,10 @@ For a Python project with a brain enabled, the expected flow is:
 
 ## Findings and recommended fixes
 
+> **Note:** the findings below were addressed on 2026-08-23, except the consuming-project fixture
+> (finding 12) and the role-card wording comparison (finding 10), which were never built. The record
+> is in git history, as `docs/foundry-findings-fixes-todo.md`.
+
 ### High priority: fix before relying on the pilot result
 
 #### 1. Release version and installed-cache integrity
