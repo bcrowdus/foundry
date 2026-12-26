@@ -20,9 +20,7 @@ Do not load other drops.
    `FLOW-RULES.md` lists for it where there is one. Get one command that fails because of the bug,
    then find the cause. That command goes into `## Done when`. Keep any script it needs in the
    drop's folder and undo what was added to the code to find the cause: the fix and its regression
-   test are Build's. Where it turns out not to be a bug, write why in `intent.md` and commit it.
-   Then, on the person's yes, delete the folder and add its line to the Done log
-   (`../06_deploy/references/done-log-line.md`), with the reason as where the content went.
+   test are Build's. Where it turns out not to be a bug, close the drop (*Not a bug* below).
 3. Fill `## Problem`, `## Outcome`, `## Affected` and `## Constraints`.
 4. Write `## Done when`. Each box ends in a backticked command that exits 0 only when it holds, or
    starts `manual:`.
@@ -31,6 +29,21 @@ Do not load other drops.
 6. Note new terms and decisions under `## Terms and decisions`. Write no glossary entry and no
    decision record yet.
 7. `status: Captured`; run the check.
+
+## Not a bug
+
+The drop is closed on the main branch, so that its record and its number are not lost with its
+branch.
+
+1. Write why in `intent.md` and commit it, as `../../CONTEXT.md` *Commits* says. Ask the person
+   whether to close the drop, and go on only on their yes.
+2. Where the drop's branch is behind the main branch, rebase it onto the main branch.
+3. Only then take the *Last commit* value and write the drop's line in the Done log
+   (`../06_deploy/references/done-log-line.md`), with the reason as where the content went.
+4. Delete the drop's folder and commit the deletion with the log line.
+5. Bring the main branch to the drop's branch by fast-forward. Where the main branch has moved
+   again, do not rebase the commit that deletes the folder: undo that one commit, so that the
+   folder and the log are as they were before it, and repeat from step 2.
 
 ## Human check
 

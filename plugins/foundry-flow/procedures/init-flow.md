@@ -34,8 +34,8 @@ Read [RULES.md](../RULES.md) first.
    A line that is missing or still holds `{...}` was never answered, so ask and fill it in. The
    exception is a setting `flow.json` holds with a value other than the installer's default. Also ask about a setting the person wants to change. Where the pipeline is
    current, every line is filled, the `CLAUDE.md` block is there, no `ask about` or
-   `offer the new row for` line names a review or skill whose plugin is installed, and nothing is to
-   change, say so and stop.
+   `offer the new row for` line names a review or skill whose plugin is installed, the run offers no
+   new wording, and nothing is to change, say so and stop.
 
 ## 2. Ask (changes nothing)
 
@@ -54,7 +54,10 @@ it; where its plugin is not available, say so beside the option.
 
 **Missing and outdated stage skills.** An `ask about` line for a row under *Skills by stage* means
 the project's file lacks it: offer it where its plugin is installed. `offer the new row for` means
-the row is an earlier version's: show the old and new rows, and ask whether to change it.
+the row is an earlier version's: show the old and new rows, and ask whether to change it. `offer the
+new wording above the skills table` means the text there still says to delete a row whose plugin is
+missing: show it beside the template's text under *Skills by stage*, which also explains the leading
+`/` and `Off`, and ask whether to replace it.
 
 **Reviews and optional skills.** Ask about those the `--plan` run lists as `ask about` and whose
 plugin is installed, as two questions: the reviews at Test, then the optional skills. Each can
@@ -108,6 +111,9 @@ Then ask: go ahead, change an answer, or cancel. Only a clear yes starts step 4.
      installed. It adds a missing row from the framework's template on a yes, and on a no adds it
      with `Off` under *Who*. An outdated row is replaced on a yes; on a no, add `Kept as it is.` to
      its *When*, so that it is not offered again.
+   - Where new wording above the skills table was offered: on a yes, replace the text between the
+     *Skills by stage* heading and its table with the template's; on a no, add `Kept as it is.`
+     directly after the sentence that says to delete the row.
    - Under *Reviews at Test* and *Optional skills*, write each answer as the row's `Use`, `yes` or
      `no`. A row the file does not have is copied from the framework's template, with its heading,
      table head and the lines above the table where those are missing too, before `## Added`. Delete

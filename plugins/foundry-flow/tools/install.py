@@ -40,6 +40,7 @@ OLD_HOOK = "flow_pipeline.hook"
 HOOK = "# change pipeline hook"
 # The row earlier versions wrote; a project's rules are never rewritten, so the plan offers the new.
 OLD_DIAGNOSING = "| Build | `mattpocock-skills:diagnosing-bugs` | Agent runs | `type: defect` drops. |"
+OLD_WORDING = "delete the row where it is absent."
 
 
 def shipped(plugin: Path = PLUGIN) -> dict[str, bytes]:
@@ -99,6 +100,13 @@ def table_rows(text: str) -> dict[str, str]:
         if name:
             rows.setdefault(name.group(1), line)
     return rows
+
+
+def outdated_wording(root: Path) -> bool:
+    """Whether the rules still say, as earlier versions did, to delete a skill's row."""
+    path = root / FLOW / "FLOW-RULES.md"
+    text = " ".join(path.read_text("utf-8", errors="replace").split()) if path.is_file() else ""
+    return OLD_WORDING in text and f"{OLD_WORDING} Kept as it is." not in text
 
 
 def to_ask(root: Path, plugin: Path = PLUGIN) -> list[str]:
@@ -199,6 +207,8 @@ def main(argv: list[str] | None = None, plugin: Path = PLUGIN) -> int:
             print(f"ask about {name}")
         for name in outdated_rows(root):
             print(f"offer the new row for {name}")
+        if outdated_wording(root):
+            print("offer the new wording above the skills table")
         return 0
     if changed and not args.force:
         print("refused: edited in this project, so an update would lose the edit:", file=sys.stderr)

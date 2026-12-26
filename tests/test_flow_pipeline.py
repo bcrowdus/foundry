@@ -480,6 +480,16 @@ class Pipeline(unittest.TestCase):
         self.write("pipelines/flow/FLOW-RULES.md", old[:-2] + " Kept as it is. |\n")
         self.assertNotIn(offer, self.install("--plan").stdout)
 
+    def test_the_plan_offers_new_wording_over_the_old(self) -> None:
+        offer = "offer the new wording above the skills table"
+        self.assertNotIn(offer, self.install("--plan").stdout)
+        for old in ("delete the row where it is absent.", "delete the row where\nit is absent."):
+            self.write("pipelines/flow/FLOW-RULES.md", f"A plugin entry: {old}\n")
+            self.assertIn(offer, self.install("--plan").stdout)
+        self.write("pipelines/flow/FLOW-RULES.md",
+                   "delete the row where\nit is absent. Kept as it is.\n")
+        self.assertNotIn(offer, self.install("--plan").stdout)
+
     def test_the_done_log_shows_how_to_read_a_deleted_drop(self) -> None:
         log = (self.root / "pipelines/flow/drops/index.md").read_text()
         list_files, open_file = re.findall(r"`(git [^`]+)`", log)
