@@ -13,7 +13,8 @@ One job: build the change, one commit per step of the accepted `plan.md`, each p
    `git status`, then `git log --format=%s --grep='^drop-NNN '` with the drop's number. The next
    step is the first one in the plan's order with no `drop-NNN step N:` commit. Where the plan
    groups its steps and a finished group has no `drop-NNN group N read:` commit, show the person
-   that group first. Uncommitted changes are the step in progress: read them before writing more.
+   that group first. Uncommitted changes are the step in progress: read them before writing more. Where the drop's branch has Build commits without step names,
+   compare the plan with the branch's commits and code to find the next step.
 2. Take the steps in order. Write each step's tests first and see them fail; commit them with the
    code that passes them.
 3. Commit each step as `../../CONTEXT.md` *Commits* says, one commit for each step, with a message
