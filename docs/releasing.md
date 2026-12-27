@@ -49,6 +49,10 @@ is added, removed or renamed.
    Installer metadata in `.claude-plugin/` and `__pycache__` folders may differ. If anything else
    does, do not edit the cache. Find out why the update did not take.
 
+5. **After a `foundry-flow` release, update the pipeline that runs in this repository.** Do step 4
+   first. Then run `/foundry-flow:init-flow` at the top of the repository, and merge what it changes
+   as its own pull request. Until then, this repository runs the earlier release.
+
 ## Tags (optional)
 
 A tag marks a release so you can compare two versions later. It does not update any installed

@@ -7,3 +7,5 @@ __pycache__/
 plugins/*/evals/results/
 .claude/session-handoff
 .session-handoff
+# git worktrees made inside the repository would block every commit
+.claude/worktrees/

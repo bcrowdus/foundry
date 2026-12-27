@@ -1,0 +1,13 @@
+{
+  "gate": "python3 scripts/validate_repo.py && python3 -m unittest discover -s tests",
+  "release_notes": null,
+  "decision_records": "docs/adr",
+  "glossary": null,
+  "knowledge": null,
+  "not_stale": [],
+  "docs_only": [
+    "pipelines/flow/drops/",
+    "docs/adr/"
+  ],
+  "docs_gate": "python3 scripts/validate_repo.py"
+}
