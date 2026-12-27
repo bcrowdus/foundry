@@ -8,9 +8,20 @@ Each stage writes one thing, and the person reads it before the next begins.
 /foundry-flow:init-flow        # setup wizard: asks, shows the plan, then writes
 /foundry-flow:start-drop       # a new feature or defect
 /foundry-flow:work-drop        # run the next stage, or show the board
+/foundry-flow:post-office      # note an idea or bug for later
 ```
 
 `/foundry-flow:playbook-audit drop-NNN` checks a drop's documents before Build. Only you start it.
+
+## Post office
+
+Ideas and bugs wait in `pipelines/flow/post-office/`, one file each. Say "add this to the post
+office" at any time. You or Claude can add an entry, and only you accept or decline one. An
+accepted entry becomes a drop, with its text filled into the intent. A declined one stays, with the
+reason. The board lists what is waiting, `next` before `later`, including entries added on another
+branch. Only what is missing, or what happens, has to be written.
+
+A project set up earlier gets it by running `init-flow` again.
 
 ## Reviews at Test
 
@@ -49,6 +60,7 @@ with `docs_only` set, a commit of only those paths runs `docs_gate` in its place
 | `pipelines/flow/CONTEXT.md`, `stages/` | The contracts and templates | Yes |
 | `pipelines/flow/in-laymans-terms.md` | How to write a plain copy | Yes |
 | `pipelines/flow/GLOSSARY.md` | The pipeline's own words | Yes |
+| `pipelines/flow/post-office/` | What is waiting. Its `CONTEXT.md` and `references/` are the plugin's; the entries are yours | Those two only |
 | `pipelines/flow/tools/` | Board, check, proof runner, commit hook | Yes |
 | `pipelines/__init__.py` | Lets Python find the scripts ahead of any installed package named `pipelines` | No |
 | `pipelines/flow/FLOW-RULES.md`, `flow.json` | The project's rules and settings | No |

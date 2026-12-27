@@ -4,7 +4,10 @@ Usage, from the project root:
 
     python3 -m pipelines.flow.tools.drops                 print the board, other branches' drops included
     python3 -m pipelines.flow.tools.drops check           check every drop; exit 1 on any problem
-    python3 -m pipelines.flow.tools.drops new SLUG [--type feature|defect]
+    python3 -m pipelines.flow.tools.drops new SLUG [--type feature|defect] [--from NAME]
+
+`--from` accepts a post office entry (see `post.py`): its text fills the intent, and the entry is
+deleted. The board lists what is waiting there, and the check warns of an entry it cannot read.
 
 A drop is a folder `pipelines/flow/drops/drop-NNN-slug/`. A `card-NNN-slug` folder is read the same
 way, so work begun under that name keeps its number.
@@ -32,7 +35,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import config, git, intent
+from . import config, git, intent, post
 
 ROOT = Path(__file__).resolve().parents[3]
 STAGES = ("Intent", "Spec", "Plan", "Build", "Test", "Deploy")
@@ -143,7 +146,8 @@ def exempt(path: str, cfg: config.Config) -> bool:
     """A document of the pipeline: a change to it says nothing about the code."""
     folders = [config.DROPS.as_posix(), cfg.decision_records, cfg.knowledge, *cfg.not_stale]
     files = [cfg.release_notes, cfg.glossary, *cfg.not_stale]
-    return path in files or any(f and path.startswith(f.rstrip("/") + "/") for f in folders)
+    return (post.is_entry(path) or path in files
+            or any(f and path.startswith(f.rstrip("/") + "/") for f in folders))
 
 
 def _proof_problems(drop: Drop, folder: Path, root: Path, repo: Path, staged: bool,
@@ -304,14 +308,24 @@ def elsewhere(root: Path, local: list[Drop]) -> list[Drop]:
     return found
 
 
-def new_drop(root: Path, slug: str, kind: str) -> Path:
+def new_drop(root: Path, slug: str, kind: str | None = None, source: str | None = None) -> Path:
     if not SLUG.match(slug):
         raise ValueError("a slug is lower-case words joined by hyphens")
     template = (root / TEMPLATE).read_text("utf-8")
+    entry = post.find(root, source) if source else None
+    if entry:
+        if entry.status == "declined":
+            raise ValueError(f"{source} was declined; raise it again as a new entry")
+        if not entry.part("Problem"):
+            raise ValueError(f"nothing is written under `## Problem` in {source}")
+        template = post.fill(template, entry)
+        kind = kind or post.KINDS.get(entry.fields.get("kind", ""))
     folder = root / config.DROPS / f"drop-{next_number(root):03d}-{slug}"
     folder.mkdir(parents=True)
-    text = re.sub(r"^type:.*$", f"type: {kind}", template, count=1, flags=re.M)
+    text = re.sub(r"^type:.*$", f"type: {kind or 'feature'}", template, count=1, flags=re.M)
     (folder / "intent.md").write_text(text, "utf-8")
+    if entry:
+        (root / config.POST / f"{entry.name}.md").unlink()
     return folder
 
 
@@ -347,26 +361,45 @@ def board(drops: list[Drop]) -> str:
     return "\n".join([*lines, *other, *notes, "", legend]) + "\n"
 
 
+def new_options(args: list[str]) -> dict[str, str] | None:
+    """The `--type` and `--from` of a `new` command; None where the arguments are wrong."""
+    flags, values = args[::2], args[1::2]
+    if (len(flags) != len(values) or len(set(flags)) != len(flags)
+            or not set(flags) <= {"--type", "--from"}):
+        return None
+    options = dict(zip(flags, values))
+    return options if options.get("--type", TYPES[0]) in TYPES else None
+
+
 def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     args = sys.argv[1:] if argv is None else argv
-    usage = "usage: python3 -m pipelines.flow.tools.drops [check | new SLUG [--type feature|defect]]"
+    usage = ("usage: python3 -m pipelines.flow.tools.drops "
+             "[check | new SLUG [--type feature|defect] [--from NAME]]")
+    options = new_options(args[2:]) if args[:1] == ["new"] and len(args) > 1 else None
     try:
-        if args[:1] == ["new"] and (len(args) == 2 or (len(args) == 4 and args[2] == "--type"
-                                                       and args[3] in TYPES)):
-            folder = new_drop(root, args[1], args[3] if len(args) == 4 else "feature")
+        if options is not None:
+            folder = new_drop(root, args[1], options.get("--type"), options.get("--from"))
             print(folder.relative_to(root).as_posix())
             return 0
         if args not in ([], ["check"]):
             print(usage, file=sys.stderr)
             return 2
         drops = check_all(root)
+        if not args:
+            print(board(drops + elsewhere(root, drops)), end="")
+            waiting = post.listing(post.everywhere(root))
+            if waiting:
+                print(f"\n{waiting}")
+            return 0
+        entries = post.local(root)
     except (config.ConfigError, ValueError, OSError) as exc:
         print(f"drops: {exc}", file=sys.stderr)
         return 2
-    if not args:
-        print(board(drops + elsewhere(root, drops)), end="")
-        return 0
-    return report(drops)
+    code = report(drops)
+    for entry in entries:  # a note that is not filled in never stops a commit
+        for problem in entry.problems():
+            print(f"post office {entry.name}: warning: {problem}", file=sys.stderr)
+    return code
 
 
 def report(drops: list[Drop]) -> int:

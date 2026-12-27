@@ -23,9 +23,11 @@ change can be read in one place.
 From the project root:
 
 - `python3 -m pipelines.flow.tools.drops` prints the board: `●` waits on the person, `○` agent working,
-  `~` read from the drop's own branch.
+  `~` read from the drop's own branch. It lists the post office's waiting
+  entries under the drops.
 - `python3 -m pipelines.flow.tools.drops check` checks every drop and exits 1 on any problem. Run it after
   every status change.
+- `python3 -m pipelines.flow.tools.post` lists the post office, declined entries included.
 
 ## Stages and statuses
 
@@ -43,6 +45,12 @@ after the person has read the `-ed` output and said so.
 
 **Going back.** A drop sent back to Capturing, Specifying or Planning has `audit:` made blank, and a
 committed `playbook-audit.md` deleted: the answer was about documents that have since changed.
+
+## The post office
+
+`post-office/` holds ideas and bugs that are waiting, one file each. Anyone may add one, and only the
+person accepts or declines it. An accepted one becomes a drop. `post-office/CONTEXT.md` says how.
+Something noticed during a drop that is outside it goes there, not into the drop.
 
 ## The drop
 
@@ -68,6 +76,7 @@ follow them yourself, at `condense=distill`. They need no plugin. The project's 
 | --- | --- | --- |
 | The agent | Contracts, rules, code, commit messages | As usual |
 | The person | Every question put to them, grilling included; decision records; the audit report; what a human check or Deploy shows | In plain words. No second file |
+| Both | Post office entries | In plain words. No second file |
 | Both | `intent.md`, `spec.md`, `plan.md` | Keep the file as it is, and write a plain copy beside it: `intent-plain.md`, `spec-plain.md`, `plan-plain.md` |
 
 A plain copy is for the person: the agent works only from the original. Rewrite it whenever the
@@ -102,3 +111,4 @@ These are locked. A project may make them stricter and may not replace them.
    that cannot be recovered.
 3. Count a review made in the session that built the change as independent.
 4. Move a drop past an output the person has not read.
+5. Accept or decline a post office entry without the person's word.

@@ -81,7 +81,8 @@
         "init-flow",
         "start-drop",
         "work-drop",
-        "playbook-audit"
+        "playbook-audit",
+        "post-office"
       ],
       "documentation": "plugins/foundry-flow/README.md",
       "rules": "plugins/foundry-flow/RULES.md"

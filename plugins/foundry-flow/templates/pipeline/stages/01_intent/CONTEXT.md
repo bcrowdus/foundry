@@ -15,7 +15,8 @@ Do not load other drops, or the plain copies.
 
 1. Where there is a remote, fetch first, so a number taken elsewhere is seen. Start the drop if
    there is none: `python3 -m pipelines.flow.tools.drops new SLUG --type feature|defect`,
-   then make a branch named for the folder. `status: Capturing`.
+   then make a branch named for the folder. `status: Capturing`. A post office entry the person
+   accepted is started with `--from NAME` in place of `--type` (`../../post-office/CONTEXT.md`).
 2. **A defect whose cause is not known is diagnosed first**, once the drop exists, with the skill
    `FLOW-RULES.md` lists for it where there is one. Get one command that fails because of the bug,
    then find the cause. That command goes into `## Done when`. Keep any script it needs in the

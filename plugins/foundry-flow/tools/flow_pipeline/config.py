@@ -8,6 +8,7 @@ from pathlib import Path
 
 FLOW = Path("pipelines", "flow")
 DROPS = FLOW / "drops"
+POST = FLOW / "post-office"
 SETTINGS = FLOW / "flow.json"
 
 
