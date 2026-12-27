@@ -175,7 +175,7 @@ rather than whether this project uses it. The declarations are:
 | A brain | a `<brain-root>` declaration, in the `## Brain` block |
 | Python standards | a `## Python Standards` block |
 | Writing rules | a `## Writing` block |
-| The change pipeline | a `## Change pipeline` block |
+| The change pipeline | a `## Foundry-Flow Pipeline` block, or `## Change pipeline` from an earlier setup |
 
 A project may have a plugin installed and never have initialized anything with it. The declaration
 distinguishes those two states; a path test does not.
@@ -212,6 +212,7 @@ the project level.
 
 | Date | Change |
 |---|---|
+| 2026-12-27 | `foundry-flow` now writes its `CLAUDE.md` block as `## Foundry-Flow Pipeline`, and the detection table lists it. Previously the table named only `## Change pipeline`, which projects set up earlier keep until their next `init-flow` update. |
 | 2026-12-25 | Added `foundry-flow`: to the plugin list, the extension-file table (`FLOW-RULES.md`), the contents table, an ownership boundary and the detection table. Previously this file said Foundry ships as four plugins. |
 | 2026-12-25 | `foundry-productivity` 2.0.0 replaced `humanize` with `in-laymans-terms` and its session-start hook with `session-handoff-resume`. It also dropped `write-for-reader`, the `plain-checker` and the lint script. Previously this file listed `humanizer.md`, `writing-rules.md`, `plain-language.md`, `agents/` and `hooks/` under that plugin and called it the home of the writing rules. |
 | 2026-11-15 | Listed the four plugins as they are after Foundry's reorganization. Added `foundry-productivity`: to the plugin list, the extension-file table (`WRITING-RULES.md`), the contents table, an ownership boundary for writing tools and session handoff, and the detection table (a `## Writing` block). The contents table now lists `procedures/` and `PROCEDURES.md` in every plugin, and the shared writing copies where they are carried. Previously this file said Foundry "ships as three plugins", "identical in all three plugins" and "three separate installs", and its tables named only brain, python and sdlc, with no `procedures/`. |

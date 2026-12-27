@@ -38,7 +38,7 @@ Read [RULES.md](../RULES.md) first.
    *This project* in `FLOW-RULES.md` that is filled in is an answer, with its value in `flow.json`.
    A line that is missing or still holds `{...}` was never answered, so ask and fill it in. The
    exception is a setting `flow.json` holds with a value other than the installer's default. Also ask about a setting the person wants to change. Where the pipeline is
-   current, every line is filled, the `CLAUDE.md` block is there with its glossary lines, the
+   current, every line is filled, the `CLAUDE.md` block is there under its current heading with its glossary lines, the
    glossary check found no unread entry, no `ask about` or
    `offer the new row for` line names a review or skill whose plugin is installed, the run offers no
    new wording or label, and nothing is to change, say so and stop.
@@ -160,12 +160,14 @@ Then ask: go ahead, change an answer, or cancel. Only a clear yes starts step 4.
    - With a brain, `knowledge` is the brain's folder. Where the brain is the project's top folder,
      `knowledge` is `raw` and `not_stale` gets `wiki` and `archive`.
 4. Add this block to the project's `CLAUDE.md`, once. Where the block is there without its
-   glossary line, add the line:
+   glossary line, add the line. Where it is headed `## Change pipeline`, the heading an earlier
+   version wrote, replace that heading and the sentence below it with these, and leave the rest of
+   the block as it is:
 
    ```markdown
-   ## Change pipeline
+   ## Foundry-Flow Pipeline
 
-   Changes go through `pipelines/flow/CONTEXT.md`.
+   foundry-flow changes go through `pipelines/flow/CONTEXT.md`.
 
    - **Glossary:** `pipelines/flow/GLOSSARY.md`
    ```
