@@ -1,8 +1,8 @@
 # Verified Claude Code mechanics
 
-Measured behavior of Claude Code, moved here from `foundry-sdlc` when that plugin was removed. No
-plugin reads this file. [FOUNDRY.md](../FOUNDRY.md#verified-mechanics) holds the method behind the
-rows.
+This file records how Claude Code behaved when tested. It came from `foundry-sdlc`, which has been
+removed. No plugin reads it. [FOUNDRY.md](../FOUNDRY.md#verified-mechanics) explains how the rows were
+tested.
 
 **Rephrase a row only with a new measurement.**
 

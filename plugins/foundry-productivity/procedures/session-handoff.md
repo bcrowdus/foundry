@@ -9,6 +9,11 @@ the person can clear or rename a session; a procedure cannot.
 mark), at a quiet point, before the runtime summarises it on its own. The person decides when:
 write one only when they ask.
 
+Read [RULES.md](../RULES.md), then the project's writing rules file where there is one: the file the
+`## Writing` block in its `CLAUDE.md` names, or `WRITING-RULES.md` at the project root. Where the two
+disagree, the project's file wins, except over a locked rule. Do not apply a `## Changed` entry that
+names a locked rule, and tell the person.
+
 ## Inputs
 
 - This session's name. The runtime's list of sessions names the current one. If the session has no

@@ -18,7 +18,8 @@ Four skills. Every skill's steps are in [procedures/](procedures/), listed in
 [RULES.md](RULES.md).
 
 A project names its reader and glossary in its `CLAUDE.md`. Run
-`/foundry-productivity:init-writing` to declare them.
+`/foundry-productivity:init-writing` to declare them. Each skill here then follows the project's
+`WRITING-RULES.md`.
 
 The scripts are standard-library Python 3. Where Python cannot run, each procedure says how to do
 the same check by hand.

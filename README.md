@@ -14,7 +14,7 @@ handoff, and a change pipeline. Each installs on its own, versions on its own, a
 Install any of them, or all four. A project that only wants a brain installs `foundry-brain`, runs
 `/foundry-brain:init-brain`, and never sees the other plugins' commands.
 
-> **Had `foundry-sdlc`, or Foundry 1.x?** `foundry-sdlc` has been removed. See
+> **Did you use `foundry-sdlc` or Foundry 1.x?** `foundry-sdlc` is gone. See
 > [Moving off foundry-sdlc](#moving-off-foundry-sdlc).
 
 ---
@@ -103,25 +103,28 @@ them.
 
 ## Moving off foundry-sdlc
 
-`foundry-sdlc`, the role-and-agent delivery flow, was removed. `foundry-flow` is the delivery flow
-now. A 1.x `foundry` install pointed at `foundry-sdlc`, so this covers it too.
+`foundry-sdlc` ran your work through roles and agents. It is gone, and `foundry-flow` replaces it.
 
-**The installed plugin.** Once your copy of the marketplace updates, Claude Code drops
-`foundry-sdlc` from your settings and says `Removed from the "foundry-marketplace" marketplace`, and
-its commands stop. Settings managed by an organization have to be edited by their administrator.
+**The plugin.** When your copy of the marketplace updates, Claude Code takes `foundry-sdlc` out of
+your settings. It shows `Removed from the "foundry-marketplace" marketplace`, and the commands stop.
+If your organization manages your settings, an administrator has to edit them.
 
-**A project that was set up with it** keeps its files, and nothing deletes them:
+**If you still have the old `foundry` 1.x plugin,** it goes too. It also held the brain and Python
+commands, so you lose those until you install `foundry-brain` and `foundry-python`. Their commands
+start with the new plugin name: `/foundry:query-brain` is now `/foundry-brain:query-brain`.
+
+**Your project keeps its files.** Nothing deletes them for you:
 
 | In your project | What to do |
 |---|---|
-| `.claude/agents/` files that list `foundry-sdlc:<role>` under `skills:` | Delete them. Their procedure can no longer load |
-| `SDLC-RULES.md` | Move any rule you still want into `pipelines/flow/FLOW-RULES.md` or `CLAUDE.md`, then delete it |
-| The `## Foundry Configuration` block in `CLAUDE.md`, and a tracker mapping recorded there | Delete them |
-| `.github/ISSUE_TEMPLATE/work-item.yml` | Keep it if you still use it, but take out the mentions of the Architect |
+| Files in `.claude/agents/` that list `foundry-sdlc:<role>` or `foundry:<role>` under `skills:` | Delete them. They can no longer load their steps |
+| `SDLC-RULES.md` | Move the rules you still want to `pipelines/flow/FLOW-RULES.md` or `CLAUDE.md`. Then delete it |
+| The `## Foundry Configuration` block in `CLAUDE.md`, and any tracker mapping there | Delete them |
+| `.github/ISSUE_TEMPLATE/work-item.yml` | If you still use it, remove the mentions of the Architect. If not, delete it |
 
-Then run `/plugin install foundry-flow` and `/foundry-flow:init-flow`. Work items in a tracker are
-not converted: start a drop for each one you still want. Python standards and brain setups are
-unaffected.
+Then run `/plugin install foundry-flow` and `/foundry-flow:init-flow`. Work items in a tracker do not
+move over, so start a drop for each one you still want. Your Python standards and brain files stay as
+they are.
 
 ---
 

@@ -16,10 +16,10 @@ running see [docs/getting-started.md](docs/getting-started.md).
 
 ## Why separate plugins out of one repository
 
-At 1.0.0, Foundry was a single `foundry` plugin. That imposed something nobody asked for:
-installing any part installed all of it. A project that wanted a brain got twenty-six commands and a
-delivery framework with them. Splitting at 2.0.0 keeps one repository — one place to change a shared
-idea, one validation gate — while letting each plugin install and version alone.
+At 1.0.0, Foundry was one plugin, called `foundry`. If you wanted any part of it, you had to install
+all of it. A project that only wanted a brain also got twenty-six commands and a delivery framework.
+At 2.0.0 it was split. One repository remains, so a shared idea changes in one place and one set of
+checks covers everything. Each plugin now installs and has versions on its own.
 
 > **Corrected 2026-09-12.** This section previously argued for one plugin and stated "there is no
 > per-component version pinning any more. All three move together," calling that a feature for a solo
@@ -31,11 +31,10 @@ The cost of splitting, stated plainly: **the command prefix is the plugin name, 
 separately-installable plugins share one prefix — separate installability is exactly what costs the
 single namespace. Skill *names* are untouched.
 
-`foundry-productivity` and `foundry-flow` were added after the split, each as its own plugin, so a
-project that wants only one of them installs nothing else. A third plugin from the split,
-`foundry-sdlc`, a role-and-agent delivery flow, was removed on 2026-12-27: `foundry-flow` replaced
-it. `marketplace.json`'s `renames` field maps `foundry-sdlc` to `null`, and a 1.x `foundry` install
-follows the same chain.
+`foundry-productivity` and `foundry-flow` came after the split, each as its own plugin, so you can
+install either one alone. A third plugin from the split, `foundry-sdlc`, ran work through roles and
+agents. It was removed on 2026-12-27, and `foundry-flow` replaced it. In `marketplace.json`, `renames`
+maps `foundry-sdlc` to `null`. An old `foundry` 1.x install leads there too.
 
 Every plugin has the layout described under
 [Procedures, extension files and shared copies](#procedures-extension-files-and-shared-copies).
