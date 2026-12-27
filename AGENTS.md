@@ -23,8 +23,8 @@ running skill. Anything a skill must read lives inside its own plugin.
 - **`${CLAUDE_PLUGIN_ROOT}` is the plugin's own root, so reach content directly:**
   `${CLAUDE_PLUGIN_ROOT}/RULES.md` is now correct and means *this plugin's* ruleset. A component
   segment (`${CLAUDE_PLUGIN_ROOT}/brain/…`) is a defect — it points at a subdirectory that does not
-  exist. `${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_PROJECT_DIR}` are the only variables Claude Code
-  substitutes.
+  exist. Claude Code also substitutes `${CLAUDE_PROJECT_DIR}`, and `${CLAUDE_PLUGIN_DATA}` for a
+  plugin's saved data, which no plugin here uses.
 - **Never reach another plugin, by path or by link.** The variable resolves to the calling plugin's
   install directory, so a sibling's files are invisible and the read fails silently. `validate_repo.py`
   rejects any `${CLAUDE_PLUGIN_ROOT}/<x>` that does not exist inside the plugin that wrote it, and any
@@ -32,7 +32,7 @@ running skill. Anything a skill must read lives inside its own plugin.
   project's `CLAUDE.md` declaration — a `<brain-root>` line, or a `## Python Standards` block — not the
   filesystem.
 - **`${CLAUDE_PLUGIN_ROOT}/<path>` belongs only in the adapter layer.** The variable is a Claude
-  Code construct that only the skill loader expands, so a portable document carrying one is either
+  Code construct that only Claude Code expands, so a portable document carrying one is either
   dead text or unusable in another runtime. Two tiers:
 
   | Tier | Files | The variable |
@@ -58,6 +58,8 @@ running skill. Anything a skill must read lives inside its own plugin.
   such as its `tools` list, are where the tool is chosen. A procedure that names a tool runs only
   where that tool exists, which undoes the reason it was moved out of the skill. The exception is a
   tool the person chooses by name: `init-flow.md` offers Claude Code's `code-review`.
+- **Every plugin carries a copy of the root `LICENSE`.** Edit the root file, then copy it to each
+  plugin folder. `validate_repo.py` fails when a copy is missing or differs.
 - **Executable code may ship, under two constraints.** Foundry is mostly prompts and config, but a
   script runs under any agent runtime while a skill runs only under Claude Code — so for anything
   deterministic (rendering, validation), a script is the more portable artifact, not the compromise.

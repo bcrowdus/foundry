@@ -39,6 +39,9 @@ SHARED_COPIES: dict[str, tuple[str, ...]] = {
     "procedures/in-laymans-terms.md": ("foundry-productivity", "foundry-flow"),
 }
 
+# An installed plugin is a copy of its own folder, so each one carries the repository's license.
+LICENSE = ROOT / "LICENSE"
+
 # Plugins whose skills and agents have moved their steps into `procedures/`. In one of these, an
 # adapter file (a SKILL.md or an agent file) holds frontmatter and a single pointer line and nothing
 # else. A plugin joins this list in the change that converts it, never before.
@@ -47,10 +50,9 @@ CONVERTED_PLUGINS: tuple[str, ...] = (
 )
 
 # marketplace.json accepts these at the top level; anything else is ignored at load time and
-# is reported as a warning by `claude plugin validate --strict`. `renames` redirects an old plugin
-# name to its current one — it is what carries a pre-2.0.0 `foundry` install forward.
+# is reported as a warning by `claude plugin validate --strict`.
 MARKETPLACE_TOP_LEVEL = {
-    "name", "description", "version", "owner", "plugins", "metadata", "renames", "$schema",
+    "name", "description", "version", "owner", "plugins", "metadata", "$schema",
 }
 
 
@@ -104,18 +106,6 @@ def check_manifests() -> None:
         fail(f"marketplace.json: does not list plugin '{missing}', which exists in plugins/")
     for extra in sorted(set(listed) - set(PLUGIN_NAMES)):
         fail(f"marketplace.json: lists plugin '{extra}', which is not in PLUGIN_NAMES")
-
-    # A rename chain must end at a published plugin, or at null for a removed one. Anything else
-    # redirects a user on the old name into nothing.
-    renames = marketplace.get("renames") or {}
-    for old in renames:
-        seen, name = {old}, renames[old]
-        while name not in listed and name in renames and name not in seen:
-            seen.add(name)
-            name = renames[name]
-        if name is not None and name not in listed:
-            fail(f"marketplace.json: renames '{old}' leads to '{name}', which is neither a "
-                 "published plugin nor null")
 
     for name in PLUGIN_NAMES:
         path = plugin_json(name)
@@ -711,6 +701,18 @@ def check_plugin_isolation() -> None:
                 )
 
 
+def check_licenses() -> None:
+    """Every plugin carries a byte-identical copy of the root LICENSE."""
+    if not LICENSE.is_file():
+        fail("LICENSE: missing")
+        return
+    expected = LICENSE.read_bytes()
+    for plugin_name in PLUGIN_NAMES:
+        copy = PLUGINS_DIR / plugin_name / "LICENSE"
+        if not copy.is_file() or copy.read_bytes() != expected:
+            fail(f"{copy.relative_to(ROOT)}: missing or differs — copy it from LICENSE")
+
+
 # The one line an adapter file may carry after its frontmatter. The variable is optional because a
 # skill needs it to reach its own plugin from the project's working directory, and an agent may not.
 POINTER_RE = re.compile(r"^Follow `(?:\$\{CLAUDE_PLUGIN_ROOT\}/)?procedures/([\w./-]+\.md)` exactly\.$")
@@ -820,6 +822,7 @@ def main() -> int:
     check_gate_coverage()
     check_plugin_isolation()
     check_adapters()
+    check_licenses()
     check_locked_rules()
     check_brain_invariants()
     if errors:

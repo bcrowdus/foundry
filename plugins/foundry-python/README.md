@@ -106,10 +106,6 @@ Copyable config, not documentation:
 
 The Python standards are their own plugin, `foundry-python`, and need no other Foundry plugin.
 
-> **Corrected 2026-11-15.** This section said "The Python standards ship inside the `foundry`
-> plugin. There is no separate install." That was true before 2.0.0, when Foundry split into
-> separate plugins.
-
 ```bash
 /plugin marketplace add https://github.com/bcrowdus/foundry.git
 /plugin install foundry-python
@@ -144,10 +140,6 @@ with an include, a rules-file path setting, or a symlink).
 ```
 
 This updates `foundry-python` only; each Foundry plugin versions on its own.
-
-> **Corrected 2026-11-15.** This section said `/plugin update foundry`, and that it "updates all
-> three Foundry components together — brain, python, and sdlc are versioned as one". That was the
-> single plugin before 2.0.0.
 
 Every project picks up the change on its next session. There is no per-project pin: the plugin is
 installed once at user scope, so for a team, or a project you will return to in a year, weigh that

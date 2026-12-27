@@ -1,8 +1,7 @@
 # Verified Claude Code mechanics
 
-This file records how Claude Code behaved when tested. It came from `foundry-sdlc`, which has been
-removed. No plugin reads it. [FOUNDRY.md](../FOUNDRY.md#verified-mechanics) explains how the rows were
-tested.
+This file records how Claude Code behaved when tested. No plugin reads it. The test transcripts and method are in git history, as
+`docs/smoke-test-results.md`.
 
 **Rephrase a row only with a new measurement.**
 
@@ -26,12 +25,30 @@ started by a Workflow with `agentType`.
 
 ## The plugin-root variable
 
-`${CLAUDE_PLUGIN_ROOT}` is expanded by the **skill** loader, not the **agent** loader. Inside a
-project's `.claude/agents/*.md` file it stays a literal string, so an import or path written with it
+`${CLAUDE_PLUGIN_ROOT}` is expanded in a plugin's own skills and agent files. It is **not** expanded
+in a project's own files: inside a project's `.claude/agents/*.md` file it stays a literal string, so an import or path written with it
 finds nothing, without an error.
 
 It is also **empty in a shell command**: `echo "[${CLAUDE_PLUGIN_ROOT}]"` prints `[]` in a Bash
 session. A skill's text may name the variable; a shell block may not contain it.
+
+Claude Code's
+[plugins reference](https://code.claude.com/docs/en/plugins-reference.md) (read 2026-12-27) also
+lists hook commands, monitor commands, and MCP and LSP server settings as places where it expands.
+
+## Installed plugins and plugin.json
+
+These were first written down on the dates shown. The Claude Code version was not recorded for them.
+
+- An installed plugin is a copy of its own folder, checked against the install cache. No other
+  plugin and no file from the top of the repository is there (2026-09-12).
+- `${CLAUDE_PLUGIN_ROOT}` is not expanded inside a tool argument. A read of
+  `"${CLAUDE_PLUGIN_ROOT}/RULES.md"` looks for a folder with that literal name (2026-08-17).
+- In `plugin.json`, `skills` takes folders and `agents` takes file paths. A folder in `agents` fails
+  `claude plugin validate --strict` (2026-08-16).
+- `skills` adds to the default `skills/` scan. `agents` replaces the default (2026-08-16; the plugins
+  reference says the same).
+- A plugin's agent loads under the plugin's name (2026-08-17).
 
 ## Reporting gaps that are not failures
 
@@ -52,5 +69,6 @@ the agent.
 
 | Date | Change |
 |---|---|
-| 2026-12-27 | Moved from `plugins/foundry-sdlc/MECHANICS.md` to `docs/` when `foundry-sdlc` was removed. The sections on generated role agents were cut to what holds for any agent. |
-| 2026-09-12 | Created when Foundry split into three plugins. These rows previously lived only in the repository root's `FOUNDRY.md`, which `create-agent` read through `${CLAUDE_PLUGIN_ROOT}/FOUNDRY.md` — a path that resolved while Foundry was one plugin and resolves to nothing now that each plugin installs in isolation. The full `FOUNDRY.md` was deliberately not copied: its value is that its claims are dated and measured, and three shipped copies would be three things able to drift. |
+| 2026-12-27 | `FOUNDRY.md` was shortened. The facts about installed plugins and `plugin.json` moved here from it, and the link back for the test method was replaced. No row changed. |
+| 2026-12-27 | Moved to `docs/`. The sections on generated role agents were cut to what holds for any agent. |
+| 2026-09-12 | Created. These rows previously lived only in `FOUNDRY.md`. |

@@ -3,6 +3,9 @@
 Four plugins in one repository: knowledge capture, Python standards, writing tools with session
 handoff, and a change pipeline. Each installs on its own, versions on its own, and works without the others.
 
+In the change pipeline, each change is called a **drop**. A drop moves through six stages: intent,
+spec, plan, build, test and deploy.
+
 ```bash
 /plugin marketplace add https://github.com/bcrowdus/foundry.git
 /plugin install foundry-python    # Python standards and rubrics
@@ -13,9 +16,6 @@ handoff, and a change pipeline. Each installs on its own, versions on its own, a
 
 Install any of them, or all four. A project that only wants a brain installs `foundry-brain`, runs
 `/foundry-brain:init-brain`, and never sees the other plugins' commands.
-
-> **Did you use `foundry-sdlc` or Foundry 1.x?** `foundry-sdlc` is gone. See
-> [Moving off foundry-sdlc](#moving-off-foundry-sdlc).
 
 ---
 
@@ -42,7 +42,7 @@ depends on another. A missing plugin degrades to a skipped section and a warning
 
 ## Using one plugin without the others
 
-Nothing forces the whole stack on a project, and now nothing installs it either.
+You don't need all of Foundry. Install only the plugins you want.
 
 | You want | Install | Run |
 |---|---|---|
@@ -101,36 +101,11 @@ them.
 
 ---
 
-## Moving off foundry-sdlc
-
-`foundry-sdlc` ran your work through roles and agents. It is gone, and `foundry-flow` replaces it.
-
-**The plugin.** When your copy of the marketplace updates, Claude Code takes `foundry-sdlc` out of
-your settings. It shows `Removed from the "foundry-marketplace" marketplace`, and the commands stop.
-If your organization manages your settings, an administrator has to edit them.
-
-**If you still have the old `foundry` 1.x plugin,** it goes too. It also held the brain and Python
-commands, so you lose those until you install `foundry-brain` and `foundry-python`. Their commands
-start with the new plugin name: `/foundry:query-brain` is now `/foundry-brain:query-brain`.
-
-**Your project keeps its files.** Nothing deletes them for you:
-
-| In your project | What to do |
-|---|---|
-| Files in `.claude/agents/` that list `foundry-sdlc:<role>` or `foundry:<role>` under `skills:` | Delete them. They can no longer load their steps |
-| `SDLC-RULES.md` | Move the rules you still want to `pipelines/flow/FLOW-RULES.md` or `CLAUDE.md`. Then delete it |
-| The `## Foundry Configuration` block in `CLAUDE.md`, and any tracker mapping there | Delete them |
-| `.github/ISSUE_TEMPLATE/work-item.yml` | If you still use it, remove the mentions of the Architect. If not, delete it |
-
-Then run `/plugin install foundry-flow` and `/foundry-flow:init-flow`. Work items in a tracker do not
-move over, so start a drop for each one you still want. Your Python standards and brain files stay as
-they are.
-
----
-
 ## Documentation
 
-- [FOUNDRY.md](FOUNDRY.md) — how the pieces fit together, and the measured Claude Code mechanics
+- [FOUNDRY.md](FOUNDRY.md) — how the pieces fit together
+- [docs/claude-code-mechanics.md](docs/claude-code-mechanics.md) — how Claude Code behaved when tested
+- [docs/adr/](docs/adr/) — why the larger choices were made
 - [shared/PRECEDENCE.md](shared/PRECEDENCE.md) — precedence and ownership boundaries, copied into each plugin
 - [docs/getting-started.md](docs/getting-started.md) — first project, start to finish
 - [foundry-brain](plugins/foundry-brain/README.md) · [foundry-python](plugins/foundry-python/README.md) · [foundry-productivity](plugins/foundry-productivity/README.md) · [foundry-flow](plugins/foundry-flow/README.md) — per plugin
@@ -144,7 +119,7 @@ One repository, four independently versioned plugins. A plugin's rules belong in
 a plugin's copy — edit the source in `shared/` and re-copy, which `scripts/validate_repo.py`
 checks. The rules for changing the repository are in [AGENTS.md](AGENTS.md).
 
-Run both gates before pushing:
+Run these checks before pushing:
 
 ```bash
 python3 scripts/validate_repo.py
@@ -152,4 +127,13 @@ python3 -m unittest discover -s tests
 for t in . plugins/*; do claude plugin validate "$t" --strict; done
 ```
 
-MIT.
+---
+
+## License
+
+[MIT](LICENSE). You may use, copy, change and share Foundry, free of charge. If you share a copy,
+keep the copyright and license notice in it. Foundry comes with no warranty.
+
+Parts of it build on other people's work. The plain-words steps are adapted from Matt Pocock's
+`wait-what` skill and keep that MIT notice. [foundry-flow's credits](plugins/foundry-flow/README.md#credits)
+list its sources.

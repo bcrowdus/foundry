@@ -111,7 +111,5 @@ under `## Locked rules` in a plugin's `RULES.md` can be made stricter but not re
 ## If something is wrong
 
 - **Skills do not appear.** Run `/plugin list`, then `/doctor`.
-- **Every skill appears twice.** An older standalone plugin that Foundry replaced is still
-  installed. Uninstall it.
 - **A commit is refused.** The message says why. With a gate set, every changed or new file
   outside the pipeline's documents has to be staged.

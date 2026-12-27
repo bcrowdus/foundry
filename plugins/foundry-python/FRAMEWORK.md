@@ -128,7 +128,7 @@ implementation.
 > **not** expanded in a project's `.claude/agents/` file, where it stays a literal string — so an
 > `@`-import there imports nothing — and it is never expanded inside a tool argument. Generated
 > agents therefore carry no Foundry paths at all; see
-> the Foundry repository's `FOUNDRY.md` ("Verified mechanics"), which
+> the Foundry repository's `docs/claude-code-mechanics.md`, which
 > does not ship inside an installed plugin.
 
 ### Project-level slash commands — sequencing
