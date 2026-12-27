@@ -162,12 +162,8 @@ Stated so you can rely on it:
 
 > **Scope of the never-commit rule, stated 2026-08-16.** The row above previously read *"Every skill
 > leaves changes unstaged"* without qualification, which read as a repository-wide promise. It is not
-> one, and it never could be: Foundry's SDLC `developer` **agent** commits to a feature branch and
-> opens a pull request — that pull request is its durable handoff, and the GitHub-Project pipeline
-> cannot function without it. What that agent never does is commit to the default branch or merge
-> anything. The never-commit guarantee belongs to the Python component's skills — `rubric-audit`,
-> `rubric-remediate`, `promote-finding`, `review-python`, `architect-feature` — and it is unchanged
-> for them.
+> one. The never-commit guarantee belongs to the Python component's skills — `rubric-audit`,
+> `rubric-remediate`, `promote-finding`, `review-python`, `architect-feature`.
 
 ---
 

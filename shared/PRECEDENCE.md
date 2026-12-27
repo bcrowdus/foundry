@@ -1,11 +1,11 @@
 # Foundry Rules and Precedence
 
-Foundry ships as five plugins that install and version separately: `foundry-sdlc`,
-`foundry-python`, `foundry-brain`, `foundry-productivity`, and `foundry-flow`. Each carries its own numbered ruleset, written
+Foundry ships as four plugins that install and version separately: `foundry-python`,
+`foundry-brain`, `foundry-productivity`, and `foundry-flow`. Each carries its own numbered ruleset, written
 independently of the others. This document does one job: **arbitrate between them.** It does not
 restate them, and it does not add rules of its own.
 
-This file is identical in all five plugins, and in the repository's `shared/` directory, which is
+This file is identical in all four plugins, and in the repository's `shared/` directory, which is
 the source of truth. A build check asserts the copies are byte-identical. It carries no links,
 because a link that resolves from one copy's location would break from another's.
 
@@ -34,14 +34,11 @@ section of its `CLAUDE.md`. Each plugin reads one such file, the **extension fil
 | --- | --- | --- |
 | `foundry-brain` | `BRAIN-RULES.md` | the brain root |
 | `foundry-python` | `PYTHON-RULES.md` | the project root |
-| `foundry-sdlc` | `SDLC-RULES.md` | the project root |
 | `foundry-productivity` | `WRITING-RULES.md` | the project root |
 | `foundry-flow` | `FLOW-RULES.md` | `pipelines/flow/` |
 
 The project's `CLAUDE.md` declares where the file is; without a declaration the default above
-applies. The project owns the file, so it outlives a plugin upgrade. `WRITING-RULES.md` is the one
-file more than one plugin reads: `foundry-sdlc`'s `story-editor` reads it too, before its own copies
-of the writing rules.
+applies. The project owns the file, so it outlives a plugin upgrade.
 
 **Every procedure reads the plugin's own `RULES.md`, then the extension file.** Where the two
 conflict, the extension file wins, unless the rule is locked.
@@ -83,12 +80,11 @@ procedure.
 | --- | --- |
 | `foundry-brain` | `RULES.md`, `PRECEDENCE.md`, `PROCEDURES.md`, `MECHANICS.md`, `procedures/`, `prompts/`, `templates/`, `migrations/`, `skills/` |
 | `foundry-python` | `RULES.md`, `PRECEDENCE.md`, `PROCEDURES.md`, `FRAMEWORK.md`, `DELIVERY.md`, `procedures/`, `guides/`, `rubrics/`, `templates/`, `agents/`, `skills/` |
-| `foundry-sdlc` | `RULES.md`, `PRECEDENCE.md`, `PROCEDURES.md`, `MECHANICS.md`, `plain-language.md`, `writing-rules.md`, `humanizer.md`, `procedures/`, `docs/sdlc/`, `templates/`, `skills/`, `tools/` |
 | `foundry-productivity` | `RULES.md`, `PRECEDENCE.md`, `PROCEDURES.md`, `procedures/`, `templates/`, `skills/`, `tools/` |
 | `foundry-flow` | `RULES.md`, `PRECEDENCE.md`, `PROCEDURES.md`, `procedures/`, `templates/`, `skills/`, `tools/` |
 
-`PRECEDENCE.md`, `plain-language.md`, `writing-rules.md` and `humanizer.md` are shared documents:
-one source in the repository, and a byte-identical copy in each plugin that needs it.
+`PRECEDENCE.md` is a shared document: one source in the repository, and a byte-identical copy in each
+plugin that needs it.
 
 **A sibling plugin's files are not reachable, and nothing may try.** Each plugin installs as an
 isolated copy of its own directory, so a path that climbs out of one plugin to reach another finds
@@ -112,56 +108,44 @@ this file makes.
 
 ### Knowledge capture belongs to foundry-brain
 
-`foundry-brain` owns capture, digest, review, and validation of durable knowledge. The SDLC's
-`knowledge-capture.md` describes the trust and escalation boundary; it does not describe storage.
-A project that wants knowledge capture uses `brain-dump` and `digest-brain`, not a parallel
+`foundry-brain` owns capture, digest, review, and validation of durable knowledge. A project that wants knowledge capture uses `brain-dump` and `digest-brain`, not a parallel
 mechanism.
 
 Reading it back is `query-brain`, which applies rule 19 of `foundry-brain`'s own `RULES.md`: the
 wiki is current, an `## Evolution` section is history, `raw/` is provenance rather than an answer,
 and a hedged claim keeps its hedge.
 
-### Code review has three distinct entry points
+### Code review has two distinct entry points
 
 | Skill | Question it answers | Verdict |
 |-------|--------------------|---------|
-| `code-reviewer` (foundry-sdlc) | Does this change deliver its Architect packet? | Advisory |
 | `review-python` (foundry-python) | Is this good Python, per the guides? | Advisory |
 | `rubric-audit` (foundry-python) | Does this pass L0–L3? | Pass / Fail |
 
-`code-reviewer` is the only one that reads the work-item packet. On a Python project it defers
-code-quality judgement to the other two rather than duplicating it. Never run `review-python` and
-`rubric-audit` as though either substitutes for the other — one suggests, one gates.
-
-### Design has two stages, not two options
-
-`architect` (foundry-sdlc) produces the issue packet: Story, acceptance criteria, scope boundary,
-plan. `architect-feature` (foundry-python) consumes an approved packet and produces the blueprint
-plus the Layer 3 feature rubric. They run in that order. Neither replaces the other.
+Never run `review-python` and `rubric-audit` as though either substitutes for the other — one
+suggests, one gates.
 
 ### Rubric applicability is foundry-python's call
 
 Which rubric layers apply to a project is decided by `foundry-python`'s own `RULES.md` and the
-project's own configuration — not by this file and not by an SDLC role.
+project's own configuration — not by this file.
 
 ### Plain words and session handoff belong to foundry-productivity
 
 `foundry-productivity` owns `in-laymans-terms`, which puts a text in plain words, and
 `init-writing`, which declares the project's reader, writing rules and glossary. It also owns
 session handoff: the `session-handoff` procedure and `session-handoff-resume`, which hands a fresh
-context its file. The writing rules, the plain-language standard and the humanizer's patterns belong
-to `foundry-sdlc`, whose `story-editor` applies them along with the project's `WRITING-RULES.md`.
+context its file.
 
 ### The change pipeline belongs to foundry-flow
 
 `foundry-flow` owns how a change moves: drops, stages, statuses, the check, the proof and the
-Playbook audit. A project uses it or the `foundry-sdlc` delivery flow for a piece of work, not both.
-It writes decision records and glossary terms where the project already keeps them, and hands
+Playbook audit. It writes decision records and glossary terms where the project already keeps them, and hands
 lasting knowledge to `foundry-brain` where a brain is declared.
 
 ## Graceful degradation
 
-A plugin may be absent, and with five separate installs that is the normal case rather than the
+A plugin may be absent, and with four separate installs that is the normal case rather than the
 exception. When a skill references content from a plugin that is not installed, it says so and
 continues without that section rather than failing. **No skill hard-depends on another plugin.**
 
@@ -198,8 +182,7 @@ it records which kernel conventions that project's brain **data** follows, and i
 
 A consuming project's `CLAUDE.md` and its extension files outrank everything here, except a locked
 rule. Record deliberate overrides and why they exist: in the extension file's `## Changed` section
-for a plugin rule, and per the mount contract in `foundry-sdlc`'s `docs/sdlc/mount-contract.md` for
-anything else.
+for a plugin rule, and in `CLAUDE.md` for anything else.
 
 ---
 
@@ -212,6 +195,7 @@ the project level.
 
 | Date | Change |
 |---|---|
+| 2026-12-27 | Removed `foundry-sdlc`, which was taken out of Foundry: from the plugin list, the extension-file and contents tables, the review and design boundaries, the writing boundary and the project-override section. Its three shared writing documents went with it. Previously this file said Foundry ships as five plugins, named three review entry points and two design stages, and sent a project override that is not a plugin rule to that plugin's mount contract. |
 | 2026-12-27 | `foundry-flow` now writes its `CLAUDE.md` block as `## Foundry-Flow Pipeline`, and the detection table lists it. Previously the table named only `## Change pipeline`, which projects set up earlier keep until their next `init-flow` update. |
 | 2026-12-25 | Added `foundry-flow`: to the plugin list, the extension-file table (`FLOW-RULES.md`), the contents table, an ownership boundary and the detection table. Previously this file said Foundry ships as four plugins. |
 | 2026-12-25 | `foundry-productivity` 2.0.0 replaced `humanize` with `in-laymans-terms` and its session-start hook with `session-handoff-resume`. It also dropped `write-for-reader`, the `plain-checker` and the lint script. Previously this file listed `humanizer.md`, `writing-rules.md`, `plain-language.md`, `agents/` and `hooks/` under that plugin and called it the home of the writing rules. |

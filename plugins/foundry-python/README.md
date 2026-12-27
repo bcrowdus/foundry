@@ -115,7 +115,6 @@ The Python standards are their own plugin, `foundry-python`, and need no other F
 /plugin install foundry-python
 
 # Optional, and independent — install any of them, or none:
-#   /plugin install foundry-sdlc
 #   /plugin install foundry-brain
 #   /plugin install foundry-productivity
 ```

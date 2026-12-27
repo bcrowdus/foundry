@@ -103,7 +103,7 @@ naming a locked rule is not applied, and the report says so (*Locked rules* in
    `source: local-only document` and nothing more — `proposals/` is committed, and rule 7's
    material must not reach it even in paraphrase.
 
-   **Decision:** *(added when a human, or a role agent under rule 28, decides — with the reason. A
+   **Decision:** *(added when a human, or an agent under rule 28, decides — with the reason. A
    decline without a reason is a wasted decline.)*
    ```
 

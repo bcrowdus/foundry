@@ -81,7 +81,7 @@ summarize a set of them into a general observation: that is the leak the flag ex
    needed to decide whether you are allowed to read the content.
 
    Search from the shell — `rg -i '<concept>' wiki/` with those exclusions applied, or `grep -ri` where
-   ripgrep is unavailable. Do not assume a dedicated search tool: Claude Code 2.1.224 has none, and a role agent's tools are
+   ripgrep is unavailable. Do not assume a dedicated search tool: Claude Code 2.1.224 has none, and an agent's tools may be
    narrowed further by its own frontmatter. Verified 2026-08-17; see
    [MECHANICS.md](../MECHANICS.md).
 2. **Take the current position, not the history.** Anything under a page's `## Evolution` section
@@ -114,7 +114,7 @@ Where the consuming project declares `Proposals: on`:
 
 - **Surface a relevant open proposal in one line**, marked as unpromoted inference — e.g. "An open
   proposal touches this: <one line> (`proposals/<file>`, not fact, nobody has promoted it)." This
-  is the only way a role agent ever meets a suggestion; never present one as an answer, and never
+  is the only way an agent ever meets a suggestion; never present one as an answer, and never
   let it change the answer above it.
 - **Where the reading surfaced a tension** — a contradiction, or a page assuming something another
   page denies — say so in one line and suggest `consult-brain`, which is what records it. Do not

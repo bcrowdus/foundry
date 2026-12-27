@@ -50,7 +50,7 @@ sections:
 
 `init-writing` writes the `## Writing` block and, if wanted, the file from
 [templates/WRITING-RULES.md](templates/WRITING-RULES.md). This plugin's `in-laymans-terms` reads the
-glossary the block names; `foundry-sdlc`'s story editor reads `WRITING-RULES.md`.
+glossary the block names.
 
 ## Change log
 

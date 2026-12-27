@@ -1,0 +1,56 @@
+# Verified Claude Code mechanics
+
+Measured behavior of Claude Code, moved here from `foundry-sdlc` when that plugin was removed. No
+plugin reads this file. [FOUNDRY.md](../FOUNDRY.md#verified-mechanics) holds the method behind the
+rows.
+
+**Rephrase a row only with a new measurement.**
+
+Measured 2026-08-16 against Claude Code 2.1.224, loaded with `--plugin-dir`. Until that date three
+of these rows were asserted and never tested; one of them was wrong.
+
+| Mechanic | Status |
+|---|---|
+| `skills:` frontmatter preloads the skill's full body into the agent | **Verified** |
+| `disallowedTools: Skill` removes the Skill tool from the agent's schema | **Verified** — absent, not merely discouraged |
+| Both survive a Workflow spawn via `agentType: '<role>'` | **Verified** |
+| `${CLAUDE_PLUGIN_ROOT}` expands inside preloaded skill content | **Verified** |
+| `${CLAUDE_PLUGIN_ROOT}` expands inside a generated `.claude/agents/*.md` | **False** — it does not |
+| A `Grep` or `Glob` tool exists | **False** — 2.1.224 has neither, in any session |
+
+## Agents and skills
+
+The first two rows together keep an agent to the skills it is given: the listed skill is loaded at
+startup, and the agent has no tool to call another. The third row says this holds when the agent is
+started by a Workflow with `agentType`.
+
+## The plugin-root variable
+
+`${CLAUDE_PLUGIN_ROOT}` is expanded by the **skill** loader, not the **agent** loader. Inside a
+project's `.claude/agents/*.md` file it stays a literal string, so an import or path written with it
+finds nothing, without an error.
+
+It is also **empty in a shell command**: `echo "[${CLAUDE_PLUGIN_ROOT}]"` prints `[]` in a Bash
+session. A skill's text may name the variable; a shell block may not contain it.
+
+## Reporting gaps that are not failures
+
+Measured against an installed copy on 2026-08-17, rather than `--plugin-dir`: path expansion in
+preloaded skill content still holds, resolving to the version-stamped install directory.
+
+An agent declared by explicit file path loads and is spawnable, but `claude plugin details` reports
+`Agents (0)` for it. That is a reporting gap in the CLI, not a load failure — confirmed by spawning
+the agent.
+
+## Still unmeasured, recorded rather than assumed
+
+- **`disable-model-invocation: true` cannot be preloaded.** Not tested.
+- **Whether `Grep`/`Glob` exist in other builds.** Measured only on 2.1.224. If a later build
+  reintroduces them, the rows change with a new measurement; nothing depends on their absence.
+
+## Change log
+
+| Date | Change |
+|---|---|
+| 2026-12-27 | Moved from `plugins/foundry-sdlc/MECHANICS.md` to `docs/` when `foundry-sdlc` was removed. The sections on generated role agents were cut to what holds for any agent. |
+| 2026-09-12 | Created when Foundry split into three plugins. These rows previously lived only in the repository root's `FOUNDRY.md`, which `create-agent` read through `${CLAUDE_PLUGIN_ROOT}/FOUNDRY.md` — a path that resolved while Foundry was one plugin and resolves to nothing now that each plugin installs in isolation. The full `FOUNDRY.md` was deliberately not copied: its value is that its claims are dated and measured, and three shipped copies would be three things able to drift. |

@@ -29,10 +29,16 @@ knowledge moved out, folders deleted.
    per term, in the layout the file already uses.
 5. **Deployed.** `status: Deployed`. Show the person everything that will move, at once, in plain
    words (`../../CONTEXT.md` *Plain words*), as the two tables under *What the person is shown*.
-6. **Done.** On their yes: `status: Done`, run the check while the folders exist, then per drop
-   move other lasting content out (rules, knowledge notes; where `CLAUDE.md` declares a brain,
-   capture the knowledge there), put each *left behind* row marked as kept where it says, add its
-   Done-log line, and delete its folder.
+6. **Done.** On their yes, and before any drop is set to `Done`, run the check again: the main branch
+   may have changed while you waited, and the check no longer looks for that once a drop is `Done`.
+   Where it reports a stale proof, set every drop of the pass to `status: Testing`, commit what
+   steps 2 to 4 wrote, run the proofs again as step 1 does, set the drops back to `Tested` and repeat
+   from step 2, keeping what is already written. The person is asked again.
+
+   Then `status: Done`, run the check while the folders exist, and per drop move other lasting
+   content out (rules, knowledge notes; where `CLAUDE.md` declares a brain, capture the knowledge
+   there), put each *left behind* row marked as kept where it says, add its Done-log line, and
+   delete its folder.
 7. Commit once, on the main branch, as `../../CONTEXT.md` *Commits* says. Post office entries added
    at step 6 are not part of it: commit them straight after (`../../post-office/CONTEXT.md`
    *Commits*).

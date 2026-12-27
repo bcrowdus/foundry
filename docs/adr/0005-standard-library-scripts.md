@@ -14,6 +14,6 @@ status: proposed
 
 **Turned down.** Shipping Jinja2 for the agent templates.
 
-**Consequences.** A small purpose-built renderer is maintained in place of a library.
+**Consequences.** A small purpose-built renderer was maintained in place of a library. It was removed with `foundry-sdlc`, which held the agent templates.
 
 **Sources.** [b8d1bed](https://github.com/bcrowdus/foundry/commit/b8d1bed); [cecc868](https://github.com/bcrowdus/foundry/commit/cecc868); AGENTS.md.

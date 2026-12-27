@@ -1,44 +1,39 @@
 {
   "name": "foundry-marketplace",
-  "description": "Foundry: five independently-installable plugins for agentic delivery — SDLC role agents, Python standards and rubrics, a project second brain, plain words with session handoff, and a change pipeline. Install any of them, or all five.",
-  "version": "3.1.0",
+  "description": "Foundry: four independently-installable plugins for agentic delivery — Python standards and rubrics, a project second brain, plain words with session handoff, and a change pipeline. Install any of them, or all four.",
+  "version": "4.0.0",
   "owner": {
     "name": "Brinn Crowdus",
     "email": "brinn@crowdus.com"
   },
   "renames": {
-    "foundry": "foundry-sdlc"
+    "foundry": "foundry-sdlc",
+    "foundry-sdlc": null
   },
   "plugins": [
-    {
-      "name": "foundry-sdlc",
-      "source": "./plugins/foundry-sdlc",
-      "displayName": "Foundry SDLC: Agent Factory and Delivery Flow",
-      "description": "Role-based SDLC agents generated on demand, with the delivery flow and work-item contract behind them. Composes with foundry-python and foundry-brain when they are installed, and degrades without them."
-    },
     {
       "name": "foundry-python",
       "source": "./plugins/foundry-python",
       "displayName": "Foundry Python: Standards and Rubrics",
-      "description": "Python standards as runnable guides plus layered Pass/Fail rubrics. Useful on its own; the SDLC plugin defers code-quality judgement to it when both are installed."
+      "description": "Python standards as runnable guides plus layered Pass/Fail rubrics. Useful on its own."
     },
     {
       "name": "foundry-brain",
       "source": "./plugins/foundry-brain",
       "displayName": "Foundry Brain: Knowledge Capture",
-      "description": "A second brain for a project: capture, curate, query, and review durable knowledge. Useful on its own, with no dependency on the other four."
+      "description": "A second brain for a project: capture, curate, query, and review durable knowledge. Useful on its own, with no dependency on the other three."
     },
     {
       "name": "foundry-productivity",
       "source": "./plugins/foundry-productivity",
       "displayName": "Foundry Productivity: Writing and Session Handoff",
-      "description": "Plain words and session handoff for any project: put text in plain words for a reader without its context, and hand a long session to a fresh context that resumes after /clear. Useful on its own, with no dependency on the other four."
+      "description": "Plain words and session handoff for any project: put text in plain words for a reader without its context, and hand a long session to a fresh context that resumes after /clear. Useful on its own, with no dependency on the other three."
     },
     {
       "name": "foundry-flow",
       "source": "./plugins/foundry-flow",
       "displayName": "Foundry Flow: Change Pipeline",
-      "description": "Changes move as drops through six stages, with a board, a check, a proof runner, a commit hook and an optional Playbook audit. Useful on its own, with no dependency on the other four."
+      "description": "Changes move as drops through six stages, with a board, a check, a proof runner, a commit hook and an optional Playbook audit. Useful on its own, with no dependency on the other three."
     }
   ]
 }

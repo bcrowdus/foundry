@@ -205,7 +205,6 @@ Foundry plugin is required, and nothing here reads them.
 /plugin install foundry-brain
 
 # Optional, and independent — install any of them, or none:
-#   /plugin install foundry-sdlc
 #   /plugin install foundry-python
 #   /plugin install foundry-productivity
 ```
