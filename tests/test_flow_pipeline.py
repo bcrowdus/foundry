@@ -913,7 +913,8 @@ class PostOffice(Project):
         self.git("merge", "-q", "--no-edit", "drop-001-other")
         self.assertTrue((self.root / path).is_file())  # git brings the file back
         self.assertNotIn("streams:", self.board())
-        self.assertIn("back from a merge", self.check().stderr)
+        self.assertIn("if a merge brought this file back", self.check().stderr)
+        self.assertIn("delete accepted/streams.md instead", self.check().stderr)
         self.assertIn("already been accepted", self.accept("streams", "again").stderr)
         self.git("branch", "-q", "-d", "drop-001-other")
         self.assertNotIn("streams:", self.board())

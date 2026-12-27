@@ -127,11 +127,13 @@ def local(root: Path) -> list[Entry]:
 
 def warnings(root: Path) -> list[str]:
     """What is wrong with the entries in this checkout, for the check to print."""
-    closed = {name for folder, name in _here(root) if folder}
+    closed = {name: folder for folder, name in _here(root) if folder}
     found = []
     for entry in local(root):
         if not entry.declined and entry.name in closed:
-            problems = ["already accepted or declined, and back from a merge: delete this file"]
+            record = f"{closed[entry.name]}/{entry.name}.md"
+            problems = [f"here and in {record}: if a merge brought this file back, delete it; if "
+                        f"you restored it to undo the decision, delete {record} instead"]
         else:
             problems = entry.problems()
         found += [f"post office {entry.name}: warning: {problem}" for problem in problems]

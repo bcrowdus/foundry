@@ -42,7 +42,9 @@ part with the person.
 `declined/NAME.md`.
 
 Do not delete an entry by hand to be rid of it: a branch that still holds it would go on listing it.
-Where the check says an entry is back from a merge, delete that file.
+Where the check says an entry is here and also in `accepted/` or `declined/`, find out how it came
+back. After a merge, delete the entry's file. Where someone restored it to undo the decision, delete
+the file in `accepted/` or `declined/` instead: deleting the entry would lose it.
 
 ## Commits
 
@@ -52,4 +54,6 @@ Where the check says an entry is back from a merge, delete that file.
 | An accepted one: the deleted entry and `accepted/NAME.md` | With that drop's intent: the drop owns them |
 
 Commit an entry when nothing else is staged or changed. During a drop, that is often just after one
-of the drop's commits. Until then leave it uncommitted: it stops no commit and makes no proof stale.
+of the drop's commits. Until then leave it uncommitted: it makes no proof stale, and is not counted among the files that
+must be staged. The gate still runs in the working tree, so one that reads Markdown under
+`pipelines/` can fail on it and refuse other commits.

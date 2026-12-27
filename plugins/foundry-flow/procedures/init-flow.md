@@ -112,7 +112,7 @@ Show, together:
   `init-brain` (`raw/`, `wiki/`, `archive/` with a `.gitkeep` in each, `.gitignore`, a `CLAUDE.md`
   block, a `README.md` in `raw/` and `wiki/` for a plain-language brain, and `BRAIN-RULES.md` if
   wanted);
-  `init-standards` (`pyproject.toml`, `.pre-commit-config.yaml`, `rubrics/`, a `CLAUDE.md` block,
+  `init-standards` (`pyproject.toml`, `rubrics/`, a `CLAUDE.md` block, and `.pre-commit-config.yaml`
   and `PYTHON-RULES.md` if wanted);
   `init-writing` (a `CLAUDE.md` block, and the files chosen);
 - each chosen plugin that is not available. The person installs it first, or carries on without it.
