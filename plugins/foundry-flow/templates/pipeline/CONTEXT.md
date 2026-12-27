@@ -12,8 +12,11 @@ adds terms to the project's glossary, never to this one.
 
 This pipeline is Brinn Crowdus's own work in `foundry-flow`, not an Anthropic product. It is based
 on Anthropic's [AI-Native SDLC Playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook) by Louis Claxton (stages and audit),
-[Interpretable Context Methodology](https://arxiv.org/abs/2603.16021) by Jake Van Clief and David McDermott (numbered stage
-folders) and [Matt Pocock's skills](https://github.com/mattpocock/skills) (grilling, test-first, review).
+[Interpretable Context Methodology](https://arxiv.org/abs/2603.16021) by Jake Van Clief and David McDermott, and Jake Van
+Clief's [icm-architect](https://github.com/RinDig/icm-architect) skill (numbered stage folders) and [Matt Pocock's skills](https://github.com/mattpocock/skills) (grilling, test-first, review).
+
+A drop keeps all its files in one folder rather than in each stage's folder, so that the whole
+change can be read in one place.
 
 ## Where a drop stands
 
@@ -73,7 +76,8 @@ and the check warn when one is missing.
 
 ## Commits
 
-Work on a branch named for the drop's folder until Deploy. Commit a stage's output when it reaches
+Work on a branch named for the drop's folder until Deploy. Start each commit message with the
+drop's number, such as `drop-001:`; Build's step commits say which step (`stages/04_build`). Commit a stage's output when it reaches
 its `-ed` status, and the person's read with the next status. Before each commit run
 `git status`, stage each file by explicit path, and commit with
 `python3 -m pipelines.flow.tools.hook commit -m "..."`. It runs the drop check and the gate whether or not

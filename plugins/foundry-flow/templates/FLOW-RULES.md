@@ -8,7 +8,7 @@ an update never overwrites. Settings a script reads are in `flow.json` beside it
 - **Gate:** {the command a commit must pass; also `gate` in `flow.json`}
 - **Docs-only paths:** {paths the gate never reads, or none; also `docs_only`, with `docs_gate`}
 - **Decision records:** {the folder; also `decision_records`}
-- **Glossary:** {the file, or none; also `glossary`}
+- **Project glossary:** {the file, or none; also `glossary`}
 - **Release notes:** {the file, or none; also `release_notes`}
 - **Lasting notes:** {where a finished drop's knowledge goes; also `knowledge`}
 - **Extra front matter:** {fields a drop's `intent.md` carries here, or none}

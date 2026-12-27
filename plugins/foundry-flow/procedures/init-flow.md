@@ -41,7 +41,7 @@ Read [RULES.md](../RULES.md) first.
    current, every line is filled, the `CLAUDE.md` block is there with its glossary lines, the
    glossary check found no unread entry, no `ask about` or
    `offer the new row for` line names a review or skill whose plugin is installed, the run offers no
-   new wording, and nothing is to change, say so and stop.
+   new wording or label, and nothing is to change, say so and stop.
 
 ## 2. Ask (changes nothing)
 
@@ -58,6 +58,11 @@ it; where its plugin is not available, say so beside the option.
 | Release notes that name each deployed drop? | A file, or none | |
 | Where does lasting knowledge go? | A folder, none, or a brain (foundry-brain) | Brain folder; register; who reviews it; rules of the brain's own |
 | Install the commit hook? | Yes or no. Where another hook exists: keep it, or replace it (a backup is kept) | |
+
+**The glossary's label.** `offer the new label for the project glossary line` means
+`FLOW-RULES.md` says `- **Glossary:**` for the project's glossary, which reads as if it covered the
+pipeline's too. Ask whether to change the label to `- **Project glossary:**`. On a yes, change the
+label only. On a no, add `Kept as it is.` at the end of that line, so it is not offered again.
 
 **Docs-only paths.** Say what the answer does: a commit of only these paths, on top of content the
 gate has passed, does not run the gate. So a path the gate reads, such as a document a test opens

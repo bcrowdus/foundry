@@ -125,6 +125,14 @@ def to_ask(root: Path, plugin: Path = PLUGIN) -> list[str]:
     return [name for name in offered if name not in have or "{" in have[name]]
 
 
+def old_glossary_label(root: Path) -> bool:
+    """Whether the rules still call the project's glossary `Glossary`, as earlier versions did."""
+    path = root / FLOW / "FLOW-RULES.md"
+    lines = path.read_text("utf-8", errors="replace").splitlines() if path.is_file() else []
+    return any(line.startswith("- **Glossary:**") and not line.endswith("Kept as it is.")
+               for line in lines)
+
+
 def unasked_docs_only(root: Path) -> bool:
     """Whether a project set up earlier was never asked which paths its gate does not read."""
     path = root / FLOW / "FLOW-RULES.md"
@@ -221,6 +229,8 @@ def main(argv: list[str] | None = None, plugin: Path = PLUGIN) -> int:
             print("ask about docs-only paths")
         for name in outdated_rows(root):
             print(f"offer the new row for {name}")
+        if old_glossary_label(root):
+            print("offer the new label for the project glossary line")
         if outdated_wording(root):
             print("offer the new wording above the skills table")
         return 0

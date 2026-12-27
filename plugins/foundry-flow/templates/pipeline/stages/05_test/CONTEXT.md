@@ -21,7 +21,7 @@ Not the plain copies: the reviews and the proof work from the originals.
    whose plugin is not there is `skipped, plugin not installed`, and the drop carries on. One
    whose *When* does not hold is `skipped`, with the reason.
 4. **Triage** every finding (below) into the round's one table, then fix every Observed bug, each
-   with a test that fails first and in its own commit.
+   with a test that fails first and in its own commit, its message starting `drop-NNN fix:`.
 5. **Round 2**, only when round 1's fixes changed code or contracts: the same reviews, over the fix
    commits only. **There is no round 3.** A real bug found in round 2 stops Test, and the person
    chooses: fix it and finish, or send the drop back to Build (or to Spec or Plan, when the design

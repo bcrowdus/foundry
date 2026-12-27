@@ -62,6 +62,7 @@ class Drop:
     problems: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)  # reported, never a failure
     elsewhere: bool = False  # read from the drop's own branch, not from this checkout
+    branch: str = ""  # that branch's name, as `git switch` takes it
     unplain: list[str] = field(default_factory=list)  # documents with no plain copy
 
     @property
@@ -297,6 +298,8 @@ def elsewhere(root: Path, local: list[Drop]) -> list[Drop]:
             seen.add(name)
             fields = intent.front_matter(text)
             drop.status, drop.type = fields.get("status", "?"), fields.get("type", "?")
+            # `refs/heads/x` is `x`; `refs/remotes/origin/x` is `x`, which switch then tracks
+            drop.branch = ref.split("/", 2 if ref.startswith("refs/heads/") else 3)[-1]
             found.append(drop)
     return found
 
@@ -339,6 +342,8 @@ def board(drops: list[Drop]) -> str:
         legend += f"   {bad} with problems: python3 -m pipelines.flow.tools.drops check"
     notes = [f"{d.id}: no plain copy of {', '.join(f'{n}.md' for n in d.unplain)}"
              for d in drops if d.unplain]
+    notes += [f"{d.id} is on its own branch; open it with: git switch {d.branch}"
+              for d in drops if d.elsewhere]
     return "\n".join([*lines, *other, *notes, "", legend]) + "\n"
 
 

@@ -731,6 +731,39 @@ class Gate(Project):
         self.assertEqual(self.ran(), 1)
 
 
+class PickingUp(Project):
+    def test_the_board_says_how_to_open_a_drop_on_another_branch(self) -> None:
+        folder = self.new()
+        self.git("switch", "-q", "-c", "feature/drop-001-add-export")
+        self.commit("drop-001: intent")
+        self.git("switch", "-q", "main")
+        board = self.run_module("drops").stdout
+        self.assertIn("git switch feature/drop-001-add-export", board)
+        self.git("switch", "-q", "feature/drop-001-add-export")
+        self.assertTrue((self.root / folder / "intent.md").is_file())
+
+    def test_step_commits_are_found_by_their_messages(self) -> None:
+        for message in ("drop-001 step 1: one", "drop-001 fix: a typo", "drop-001 step 2: two"):
+            self.write("code.txt", message)
+            self.git("add", "code.txt")
+            done = self.run_module("hook", "commit", "-m", message)
+            self.assertEqual(done.returncode, 0, done.stderr)
+        found = self.git("log", "--format=%s", "--grep=^drop-001 ").stdout.splitlines()
+        self.assertEqual([m for m in found if " step " in m],
+                         ["drop-001 step 2: two", "drop-001 step 1: one"])
+
+    def test_the_plan_offers_the_new_glossary_label_until_answered(self) -> None:
+        offer = "offer the new label for the project glossary line"
+        self.assertNotIn(offer, self.install("--plan").stdout)
+        rules = "pipelines/flow/FLOW-RULES.md"
+        self.write(rules, "- **Glossary:** GLOSSARY.md\n")
+        self.assertIn(offer, self.install("--plan").stdout)
+        self.assertEqual(self.install().returncode, 0)
+        self.assertEqual((self.root / rules).read_text(), "- **Glossary:** GLOSSARY.md\n")
+        self.write(rules, "- **Glossary:** GLOSSARY.md Kept as it is.\n")
+        self.assertNotIn(offer, self.install("--plan").stdout)
+
+
 class PlainCopies(Project):
     def test_the_board_and_check_warn_until_each_is_written(self) -> None:
         folder = self.new()
