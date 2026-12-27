@@ -1,7 +1,7 @@
 {
   "name": "foundry-marketplace",
-  "description": "Foundry: four independently-installable plugins for agentic delivery — SDLC role agents, Python standards and rubrics, a project second brain, and plain words with session handoff. Install any of them, or all four.",
-  "version": "3.0.0",
+  "description": "Foundry: five independently-installable plugins for agentic delivery — SDLC role agents, Python standards and rubrics, a project second brain, plain words with session handoff, and a change pipeline. Install any of them, or all five.",
+  "version": "3.1.0",
   "owner": {
     "name": "Brinn Crowdus",
     "email": "brinn@crowdus.com"
@@ -26,13 +26,19 @@
       "name": "foundry-brain",
       "source": "./plugins/foundry-brain",
       "displayName": "Foundry Brain: Knowledge Capture",
-      "description": "A second brain for a project: capture, curate, query, and review durable knowledge. Useful on its own, with no dependency on the other three."
+      "description": "A second brain for a project: capture, curate, query, and review durable knowledge. Useful on its own, with no dependency on the other four."
     },
     {
       "name": "foundry-productivity",
       "source": "./plugins/foundry-productivity",
       "displayName": "Foundry Productivity: Writing and Session Handoff",
-      "description": "Plain words and session handoff for any project: put text in plain words for a reader without its context, and hand a long session to a fresh context that resumes after /clear. Useful on its own, with no dependency on the other three."
+      "description": "Plain words and session handoff for any project: put text in plain words for a reader without its context, and hand a long session to a fresh context that resumes after /clear. Useful on its own, with no dependency on the other four."
+    },
+    {
+      "name": "foundry-flow",
+      "source": "./plugins/foundry-flow",
+      "displayName": "Foundry Flow: Change Pipeline",
+      "description": "Changes move as drops through six stages, with a board, a check, a proof runner, a commit hook and an optional Playbook audit. Useful on its own, with no dependency on the other four."
     }
   ]
 }

@@ -3,9 +3,9 @@
 Cutting a release is four steps in a fixed order. The order is the whole point: three separate
 incidents have come from doing them out of order or skipping one.
 
-**Since 2.0.0 you release one plugin at a time.** Foundry publishes four plugins from this
-repository — `foundry-brain`, `foundry-python`, `foundry-sdlc`, and since 2026-11-15
-`foundry-productivity` — and each has its own version. A fix
+**Since 2.0.0 you release one plugin at a time.** Foundry publishes five plugins from this
+repository — `foundry-brain`, `foundry-python`, `foundry-sdlc`, since 2026-11-15
+`foundry-productivity`, and `foundry-flow` — and each has its own version. A fix
 to one does not require touching the others. Everything below is per plugin; `<plugin>` means the one
 you are shipping.
 
@@ -42,7 +42,7 @@ doing, for different reasons — do not treat the tag as the cache-busting step.
      naming the old one silently resolves to nothing.
 
    **If the change touches a document in `shared/`, it is a release of every plugin that carries
-   it.** `PRECEDENCE.md` is in all four; `plain-language.md`, `writing-rules.md` and `humanizer.md`
+   it.** `PRECEDENCE.md` is in all five; `plain-language.md`, `writing-rules.md` and `humanizer.md`
    are in `foundry-sdlc`. Edit the source in `shared/`, re-copy it into
    each plugin that carries it, and bump each of them — the copies must stay byte-identical, and
    `validate_repo.py` fails the build if they drift.
@@ -51,6 +51,7 @@ doing, for different reasons — do not treat the tag as the cache-busting step.
 
    ```bash
    python3 scripts/validate_repo.py
+   python3 -m unittest discover -s tests
    for target in . plugins/*; do claude plugin validate "$target" --strict; done
    ```
 

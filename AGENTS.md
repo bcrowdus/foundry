@@ -1,7 +1,8 @@
 # Working in this repository
 
-Foundry is four plugins published from this one repository — `plugins/foundry-brain/`,
-`plugins/foundry-python/`, `plugins/foundry-sdlc/`, `plugins/foundry-productivity/` — each
+Foundry is five plugins published from this one repository — `plugins/foundry-brain/`,
+`plugins/foundry-python/`, `plugins/foundry-sdlc/`, `plugins/foundry-productivity/`,
+`plugins/foundry-flow/` — each
 installing and versioning on its own. See
 [FOUNDRY.md](FOUNDRY.md) for how they fit together and
 [shared/PRECEDENCE.md](shared/PRECEDENCE.md) for the precedence chain.
@@ -38,7 +39,7 @@ running skill. Anything a skill must read lives inside its own plugin.
   | Tier | Files | The variable |
   |---|---|---|
   | **Adapter** — Claude Code specific | `*/skills/`, `*/agents/`, `*/hooks/`, `.claude-plugin/` | Allowed, and usually required: a skill runs with the consuming project as its working directory, so it has no other way to name a framework file |
-  | **Portable** — any runtime, or copied into a project | Every plugin's `procedures/` and `PROCEDURES.md`, `foundry-python/{guides,rubrics,templates}/`, `foundry-brain/{templates,migrations,prompts}/`, `foundry-sdlc/docs/`, `foundry-productivity/templates/`, `shared/PRECEDENCE.md`, each plugin's `RULES.md` | **Forbidden as a path.** Link with plugin-relative paths, which resolve under every delivery mechanism. `validate_repo.py` enforces this |
+  | **Portable** — any runtime, or copied into a project | Every plugin's `procedures/` and `PROCEDURES.md`, `foundry-python/{guides,rubrics,templates}/`, `foundry-brain/{templates,migrations,prompts}/`, `foundry-sdlc/docs/`, `foundry-productivity/templates/`, `foundry-flow/templates/`, `shared/PRECEDENCE.md`, each plugin's `RULES.md` | **Forbidden as a path.** Link with plugin-relative paths, which resolve under every delivery mechanism. `validate_repo.py` enforces this |
 
   Naming the variable in a sentence to explain the Claude binding is fine anywhere; writing it as a
   *path* in a portable file is the defect. Where a portable document needs the install location,
@@ -56,7 +57,8 @@ running skill. Anything a skill must read lives inside its own plugin.
 - **A procedure names the action, never the tool.** Write "start a reviewer in a fresh context",
   not the name of a Claude Code tool or slash command. The adapter file's frontmatter settings,
   such as its `tools` list, are where the tool is chosen. A procedure that names a tool runs only
-  where that tool exists, which undoes the reason it was moved out of the skill.
+  where that tool exists, which undoes the reason it was moved out of the skill. The exception is a
+  tool the person chooses by name: `init-flow.md` offers Claude Code's `code-review`.
 - **Executable code may ship, under two constraints.** Foundry is mostly prompts and config, but a
   script runs under any agent runtime while a skill runs only under Claude Code — so for anything
   deterministic (rendering, validation), a script is the more portable artifact, not the compromise.
@@ -105,6 +107,7 @@ running skill. Anything a skill must read lives inside its own plugin.
 
 ```bash
 python3 scripts/validate_repo.py
+python3 -m unittest discover -s tests
 for target in . plugins/*; do claude plugin validate "$target" --strict; done
 ```
 

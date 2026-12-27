@@ -1,6 +1,6 @@
 # How Foundry Fits Together
 
-Four plugins published out of one repository: three rulesets that grew up separately, and
+Five plugins published out of one repository: three rulesets that grew up separately, and
 `foundry-productivity`, added on 2026-11-15 for the writing tools and session handoff every project
 can use. This document explains the seams — what each plugin owns, why they cannot reach each other, and which
 design decisions were deliberate.
@@ -40,7 +40,10 @@ single namespace. Skill *names* are untouched, and `marketplace.json`'s `renames
 The reorganization of 2026-11-15 added the fourth plugin, `foundry-productivity`, rather than
 putting its tools in one of the three: the humanizer, the writing rules and session handoff are not
 about the SDLC, Python or a brain, and a project that wants only them should not install any of
-those. The same change gave every plugin the layout described under
+those. `foundry-flow` is the fifth: the change pipeline, self-contained, with no dependency on the other
+four.
+
+The same change gave every plugin the layout described under
 [Procedures, extension files and shared copies](#procedures-extension-files-and-shared-copies).
 
 ## How content is reached
@@ -58,6 +61,8 @@ foundry-sdlc          ${CLAUDE_PLUGIN_ROOT}/  RULES.md, PRECEDENCE.md, PROCEDURE
                                               plain-language.md, writing-rules.md, humanizer.md,
                                               procedures/, docs/sdlc/, templates/, skills/, tools/
 foundry-productivity  ${CLAUDE_PLUGIN_ROOT}/  RULES.md, PRECEDENCE.md, PROCEDURES.md,
+                                              procedures/, templates/, skills/, tools/
+foundry-flow          ${CLAUDE_PLUGIN_ROOT}/  RULES.md, PRECEDENCE.md, PROCEDURES.md,
                                               procedures/, templates/, skills/, tools/
 ```
 
@@ -142,7 +147,7 @@ copy is missing or differs by a single byte.
 "agents": ["./agents/python-auditor.md"]
 ```
 
-There are four of these now, one per plugin, and **each plugin's `name` is its slash-command
+There are five of these now, one per plugin, and **each plugin's `name` is its slash-command
 prefix** — so a name that disagrees with its directory silently renames every command the plugin
 owns. `validate_repo.py` checks that they match. Paths inside a `plugin.json` are relative to its own
 plugin, never to the repository.
@@ -159,7 +164,7 @@ file paths.** A directory in `agents` fails validation outright.
 > Both the manifest and this snippet now name the file.
 
 `.claude-plugin/marketplace.json` is what Claude Code reads at the repository root. It lists the
-four plugins by relative path (`"source": "./plugins/foundry-brain"`) — the same pattern the official
+five plugins by relative path (`"source": "./plugins/foundry-brain"`) — the same pattern the official
 marketplace uses for its 53 in-repository plugins — plus a `renames` map carrying the old `foundry`
 name to `foundry-sdlc`.
 

@@ -1,0 +1,8 @@
+{
+  "gate": null,
+  "release_notes": null,
+  "decision_records": "docs/adr",
+  "glossary": "GLOSSARY.md",
+  "knowledge": null,
+  "not_stale": []
+}
