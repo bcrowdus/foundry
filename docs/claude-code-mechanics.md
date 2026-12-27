@@ -48,7 +48,7 @@ These were first written down on the dates shown. The Claude Code version was no
   `claude plugin validate --strict` (2026-08-16).
 - `skills` adds to the default `skills/` scan. `agents` replaces the default (2026-08-16; the plugins
   reference says the same).
-- A plugin's agent loads under the plugin's name, such as `foundry-python:python-auditor` (2026-08-17).
+- A plugin's agent loads under the plugin's name (2026-08-17).
 
 ## Reporting gaps that are not failures
 
