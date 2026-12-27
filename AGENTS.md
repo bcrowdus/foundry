@@ -1,8 +1,7 @@
 # Working in this repository
 
-Foundry is five plugins published from this one repository — `plugins/foundry-brain/`,
-`plugins/foundry-python/`, `plugins/foundry-sdlc/`, `plugins/foundry-productivity/`,
-`plugins/foundry-flow/` — each
+Foundry is four plugins published from this one repository — `plugins/foundry-brain/`,
+`plugins/foundry-python/`, `plugins/foundry-productivity/` and `plugins/foundry-flow/` — each
 installing and versioning on its own. See
 [FOUNDRY.md](FOUNDRY.md) for how they fit together and
 [shared/PRECEDENCE.md](shared/PRECEDENCE.md) for the precedence chain.
@@ -39,7 +38,7 @@ running skill. Anything a skill must read lives inside its own plugin.
   | Tier | Files | The variable |
   |---|---|---|
   | **Adapter** — Claude Code specific | `*/skills/`, `*/agents/`, `*/hooks/`, `.claude-plugin/` | Allowed, and usually required: a skill runs with the consuming project as its working directory, so it has no other way to name a framework file |
-  | **Portable** — any runtime, or copied into a project | Every plugin's `procedures/` and `PROCEDURES.md`, `foundry-python/{guides,rubrics,templates}/`, `foundry-brain/{templates,migrations,prompts}/`, `foundry-sdlc/docs/`, `foundry-productivity/templates/`, `foundry-flow/templates/`, `shared/PRECEDENCE.md`, each plugin's `RULES.md` | **Forbidden as a path.** Link with plugin-relative paths, which resolve under every delivery mechanism. `validate_repo.py` enforces this |
+  | **Portable** — any runtime, or copied into a project | Every plugin's `procedures/` and `PROCEDURES.md`, `foundry-python/{guides,rubrics,templates}/`, `foundry-brain/{templates,migrations,prompts}/`, `foundry-productivity/templates/`, `foundry-flow/templates/`, `shared/PRECEDENCE.md`, each plugin's `RULES.md` | **Forbidden as a path.** Link with plugin-relative paths, which resolve under every delivery mechanism. `validate_repo.py` enforces this |
 
   Naming the variable in a sentence to explain the Claude binding is fine anywhere; writing it as a
   *path* in a portable file is the defect. Where a portable document needs the install location,
@@ -67,39 +66,27 @@ running skill. Anything a skill must read lives inside its own plugin.
 
   | Invoked by | Lives in | Example |
   |---|---|---|
-  | A consuming project or another runtime, directly | `<plugin>/tools/` | `plugins/foundry-sdlc/tools/validate_task_contract.py` |
-  | One skill, and only that skill | A `scripts/` folder in that skill | `plugins/foundry-sdlc/skills/create-agent/scripts/render_agent.py` |
+  | A consuming project or another runtime, directly | `<plugin>/tools/` | `plugins/foundry-flow/tools/install.py` |
+  | One skill, and only that skill | A `scripts/` folder in that skill | none at present |
   | This repository's own development | `scripts/` — ships to nobody | `scripts/validate_repo.py` |
 
   A skill-bound script sits with the assets it operates on, in its own `scripts/` folder beside
-  `templates/`. Separating a renderer from its templates means a grammar change has to remember two
-  directories; keeping each kind of asset in its own named folder keeps the skill directory legible
-  as it grows.
-- **Do not add tracker, stack, product, or project-specific examples to core SDLC documents.**
+  `templates/`.
 - **Prefer clarifying an existing rule over adding a new one.**
 - **Do not name or link another project or repository, or say something came from one.** Generic
   examples and public tools are fine. Licence credits stay.
-- **One vocabulary standard covers every document here.**
-  [shared/plain-language.md](shared/plain-language.md)
-  rules out words that name parts of a document from an editor's point of view — `prose`, `copy`,
-  `boilerplate`, `scaffolding`, `cadence`. They pass as ordinary English and only mean something to
-  someone who edits text for a living. It applies to rulesets, skill instructions, templates,
-  migrations, guides, and `docs/`, not only to the SDLC Story it was written for. See
-  [FOUNDRY.md](FOUNDRY.md) for why one document binds every plugin.
+- **One vocabulary standard covers every document here.** It rules out words that name parts of a
+  document from an editor's point of view — `prose`, `copy`, `boilerplate`, `scaffolding`,
+  `cadence`. They pass as ordinary English and only mean something to someone who edits text for a
+  living. Say the concrete thing instead. It applies to rulesets, skill instructions, templates,
+  migrations, guides, and `docs/`.
 - **A skill's frontmatter needs `name` and `description`.** Without a description the model cannot
   route to it.
-- **`disallowedTools: Skill` belongs to the five SDLC role agent templates only.** It is not a
-  repository-wide policy. Skills are unrestricted, and
-  `plugins/foundry-python/agents/python-auditor.md` keeps `Skill` deliberately.
 - **A plugin's `name` in its `plugin.json` is its slash-command prefix.** Changing it renames every
-  command the plugin owns and invalidates every generated agent that names them. `validate_repo.py`
+  command the plugin owns and breaks every project file that names them. `validate_repo.py`
   checks the name matches its directory.
 - **A skill with `disable-model-invocation: true` cannot be preloaded into an agent.** Preloading
   draws from the same pool the model can invoke.
-- **When changing a rule referenced by `task-contract.schema.json` or `task-contract.md`**, update
-  the examples in the same change, and validate the schema as JSON afterwards.
-- **The stage name `qa` is pinned by the contract schema.** The role and skill are also `qa`; do not
-  rename either.
 - **Skills take a single free-form argument string.** There are no `--flags`. Do not write
   documentation examples that imply otherwise.
 
@@ -114,5 +101,4 @@ for target in . plugins/*; do claude plugin validate "$target" --strict; done
 Both gates, and both matter. Validating the repository root checks the **marketplace** manifest only —
 it opens no `plugin.json` — so each plugin is validated separately; CI does the same with a matrix.
 
-Confirm every `${CLAUDE_PLUGIN_ROOT}` reference resolves inside its own plugin, and that no `{% %}`
-template markers survive into generated output.
+Confirm every `${CLAUDE_PLUGIN_ROOT}` reference resolves inside its own plugin.

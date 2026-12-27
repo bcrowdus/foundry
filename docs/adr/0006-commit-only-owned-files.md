@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # A run commits only the files it owns

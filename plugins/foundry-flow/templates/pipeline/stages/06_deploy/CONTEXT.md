@@ -29,10 +29,19 @@ knowledge moved out, folders deleted.
    per term, in the layout the file already uses.
 5. **Deployed.** `status: Deployed`. Show the person everything that will move, at once, in plain
    words (`../../CONTEXT.md` *Plain words*), as the two tables under *What the person is shown*.
-6. **Done.** On their yes: `status: Done`, run the check while the folders exist, then per drop
-   move other lasting content out (rules, knowledge notes; where `CLAUDE.md` declares a brain,
-   capture the knowledge there), put each *left behind* row marked as kept where it says, add its
-   Done-log line, and delete its folder.
+6. **Done.** Do this after their yes, and before you set any drop to `Done`. The main branch may have
+   changed while you waited, and the check does not look for that once a drop is `Done`.
+   - Where the project has a remote, fetch. If the remote's main branch has new commits, merge them
+     into yours. If git refuses, tell the person.
+   - Run the check again.
+   - If it reports a stale proof, set every drop of the pass to `status: Testing`. Commit what steps 2
+     to 4 wrote. Run the proofs again, as in step 1. Set the drops back to `Tested` and repeat from
+     step 2. Keep what is already written. Ask the person again.
+
+   Then `status: Done`, run the check while the folders exist, and per drop move other lasting
+   content out (rules, knowledge notes; where `CLAUDE.md` declares a brain, capture the knowledge
+   there), put each *left behind* row marked as kept where it says, add its Done-log line, and
+   delete its folder.
 7. Commit once, on the main branch, as `../../CONTEXT.md` *Commits* says. Post office entries added
    at step 6 are not part of it: commit them straight after (`../../post-office/CONTEXT.md`
    *Commits*).

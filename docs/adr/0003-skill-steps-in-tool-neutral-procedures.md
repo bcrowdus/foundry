@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # Skill steps live in procedure files that name no tool

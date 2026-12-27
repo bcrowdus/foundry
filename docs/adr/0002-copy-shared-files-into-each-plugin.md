@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # A plugin never reads another plugin's files; shared files are copied into each

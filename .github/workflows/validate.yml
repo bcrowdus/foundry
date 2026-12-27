@@ -15,7 +15,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install jsonschema
       - name: Structural checks
         run: python3 scripts/validate_repo.py
       - name: Script tests
@@ -34,7 +33,6 @@ jobs:
           - "."
           - "plugins/foundry-brain"
           - "plugins/foundry-python"
-          - "plugins/foundry-sdlc"
           - "plugins/foundry-productivity"
           - "plugins/foundry-flow"
     # Blocking since 2026-08-23. This job was advisory while it was unknown whether the CLI

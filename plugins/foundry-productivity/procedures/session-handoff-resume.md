@@ -6,6 +6,11 @@ file by any other route (rule 5 of [RULES.md](../RULES.md)). A session with no f
 the table of unused handoffs and reads none of them; it takes one only when the person runs that
 row's `/rename` on purpose. The write half is [session-handoff.md](session-handoff.md).
 
+Read [RULES.md](../RULES.md), then the project's writing rules file where there is one: the file the
+`## Writing` block in its `CLAUDE.md` names, or `WRITING-RULES.md` at the project root. Where the two
+disagree, the project's file wins, except over a locked rule. Do not apply a `## Changed` entry that
+names a locked rule, and tell the person.
+
 ## Inputs
 
 - This session's name. The runtime's list of sessions names the current one.

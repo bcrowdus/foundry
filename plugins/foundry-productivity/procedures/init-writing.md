@@ -4,6 +4,11 @@ Declare the writing rules in the project's `CLAUDE.md`, so the glossary and the 
 writing rules can be found. If the person wants them, also write the project's `WRITING-RULES.md` and a
 `GLOSSARY.md` from this plugin's templates.
 
+Read [RULES.md](../RULES.md), then the project's writing rules file where there is one: the file the
+`## Writing` block in its `CLAUDE.md` names, or `WRITING-RULES.md` at the project root. Where the two
+disagree, the project's file wins, except over a locked rule. Do not apply a `## Changed` entry that
+names a locked rule, and tell the person.
+
 ## Inputs
 
 - The project root: the current working directory.

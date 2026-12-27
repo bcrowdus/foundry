@@ -43,6 +43,11 @@ Adapted from `mattpocock/skills` `wait-what` 1.3.1, MIT licence, copyright (c) 2
 
 ## Steps
 
+Before step 1, read the project's writing rules file where there is one: the file the `## Writing`
+block in its `CLAUDE.md` names, or `WRITING-RULES.md` at the project root. Keep to it, also where it
+differs from the steps below. It never lets the result add a fact the text does not have, or drop a
+claim the text makes. With no such file, or a block that says `none`, go on.
+
 1. **Terms.** Find the project's glossaries, in this order:
    - the project's own: the file the `## Writing` block in its `CLAUDE.md` names, or `GLOSSARY.md`
      at the project root where the block names none;

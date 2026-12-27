@@ -19,22 +19,14 @@ ROOT = Path(__file__).resolve().parent.parent
 MARKETPLACE_JSON = ROOT / ".claude-plugin" / "marketplace.json"
 MANIFEST_JSON = ROOT / ".claude-plugin" / "manifest.json"
 
-# Foundry ships as five plugins out of one repository. Each installs as an isolated copy of its
+# Foundry ships as four plugins out of one repository. Each installs as an isolated copy of its
 # own directory, so every path below is relative to a *plugin* root, never the repository root.
 PLUGINS_DIR = ROOT / "plugins"
 PLUGIN_NAMES = (
-    "foundry-brain", "foundry-python", "foundry-sdlc", "foundry-productivity", "foundry-flow",
+    "foundry-brain", "foundry-python", "foundry-productivity", "foundry-flow",
 )
-SDLC = PLUGINS_DIR / "foundry-sdlc"
 PYTHON = PLUGINS_DIR / "foundry-python"
 BRAIN = PLUGINS_DIR / "foundry-brain"
-
-CONTRACT_SCHEMA = SDLC / "docs" / "sdlc" / "task-contract.schema.json"
-CONTRACT_DOC = SDLC / "docs" / "sdlc" / "task-contract.md"
-TEMPLATE_DIR = SDLC / "skills" / "create-agent" / "templates"
-CONTRACT_TOOL = SDLC / "tools" / "validate_task_contract.py"
-RENDERER = TEMPLATE_DIR.parent / "scripts" / "render_agent.py"
-EXPECTED_ROLES = 5
 
 # Shared documents. A repository-root file is unreachable from inside an installed plugin, so each
 # plugin that needs one carries a byte-identical copy at its own root; `shared/` is the source of
@@ -43,9 +35,6 @@ EXPECTED_ROLES = 5
 SHARED_DIR = ROOT / "shared"
 SHARED_COPIES: dict[str, tuple[str, ...]] = {
     "PRECEDENCE.md": PLUGIN_NAMES,
-    "plain-language.md": ("foundry-sdlc",),
-    "writing-rules.md": ("foundry-sdlc",),
-    "humanizer.md": ("foundry-sdlc",),
     "tools/glossary_terms.py": ("foundry-productivity", "foundry-flow"),
     "procedures/in-laymans-terms.md": ("foundry-productivity", "foundry-flow"),
 }
@@ -54,7 +43,7 @@ SHARED_COPIES: dict[str, tuple[str, ...]] = {
 # adapter file (a SKILL.md or an agent file) holds frontmatter and a single pointer line and nothing
 # else. A plugin joins this list in the change that converts it, never before.
 CONVERTED_PLUGINS: tuple[str, ...] = (
-    "foundry-productivity", "foundry-brain", "foundry-python", "foundry-sdlc", "foundry-flow",
+    "foundry-productivity", "foundry-brain", "foundry-python", "foundry-flow",
 )
 
 # marketplace.json accepts these at the top level; anything else is ignored at load time and
@@ -116,10 +105,17 @@ def check_manifests() -> None:
     for extra in sorted(set(listed) - set(PLUGIN_NAMES)):
         fail(f"marketplace.json: lists plugin '{extra}', which is not in PLUGIN_NAMES")
 
-    # A rename target must exist, or a user on the old name is redirected into nothing.
-    for old, new in (marketplace.get("renames") or {}).items():
-        if new not in listed:
-            fail(f"marketplace.json: renames '{old}' to '{new}', which is not a published plugin")
+    # A rename chain must end at a published plugin, or at null for a removed one. Anything else
+    # redirects a user on the old name into nothing.
+    renames = marketplace.get("renames") or {}
+    for old in renames:
+        seen, name = {old}, renames[old]
+        while name not in listed and name in renames and name not in seen:
+            seen.add(name)
+            name = renames[name]
+        if name is not None and name not in listed:
+            fail(f"marketplace.json: renames '{old}' leads to '{name}', which is neither a "
+                 "published plugin nor null")
 
     for name in PLUGIN_NAMES:
         path = plugin_json(name)
@@ -247,157 +243,6 @@ def check_skill_counts() -> None:
                 fail(f"{rel}: claims {raw} skills; {expected} is the number it should state")
 
 
-def check_agent_templates() -> None:
-    """Render every role template in every combination, and assert on the rendered agent.
-
-    The assertions run against **rendered output**, not template source. Parsing the source would
-    read `{% if model %}model: ...` as no `tools:` line at all and pass every tool check vacuously —
-    which is what happened the moment the model line became conditional.
-    """
-    templates = sorted(TEMPLATE_DIR.glob("*-agent.md.jinja2"))
-    if not templates:
-        fail(f"{TEMPLATE_DIR.relative_to(ROOT)}: no agent templates found")
-        return
-    if len(templates) != EXPECTED_ROLES:
-        fail(f"{TEMPLATE_DIR.relative_to(ROOT)}: {len(templates)} templates, expected {EXPECTED_ROLES}")
-
-    sys.path.insert(0, str(RENDERER.parent))
-    try:
-        from render_agent import TemplateError, render
-    except ImportError as exc:
-        fail(f"{RENDERER.relative_to(ROOT)}: cannot be imported — {exc}")
-        return
-
-    for template in templates:
-        rel = template.relative_to(ROOT)
-        source = template.read_text()
-        # The templates once emitted @${CLAUDE_PLUGIN_ROOT} imports that silently resolved to
-        # nothing inside a project's .claude/agents/ file.
-        if "CLAUDE_PLUGIN_ROOT" in source:
-            fail(
-                f"{rel}: contains ${{CLAUDE_PLUGIN_ROOT}} — the variable is not expanded in a "
-                "project's agent definition, so the path would be dead text"
-            )
-        role = template.name[: -len("-agent.md.jinja2")]
-
-        # 5 roles x python/generic x brain/no-brain x model/no-model. Every combination must
-        # produce a loadable agent; a conditional that only works in the common case is a defect
-        # that surfaces in whichever project happens to take the other branch.
-        for python in (True, False):
-            for brain in (True, False):
-                for model in ("opus", ""):
-                    variables = {
-                        "role_name": role,
-                        "role_display_name": role.replace("-", " ").title(),
-                        "has_python_standards": python,
-                        "has_brain_integration": brain,
-                        "project_context": "Example project context." if python else "",
-                        "model": model,
-                    }
-                    combination = f"python={python}, brain={brain}, model={model or 'none'}"
-                    try:
-                        rendered = render(source, variables)
-                    except TemplateError as exc:
-                        fail(f"{rel} [{combination}]: {exc}")
-                        continue
-                    check_rendered_agent(rel, combination, rendered, model)
-
-
-def check_rendered_agent(rel: Path, combination: str, rendered: str, model: str) -> None:
-    """The contract every generated agent must satisfy, whatever it was rendered from."""
-    where = f"{rel} [{combination}]"
-    if not rendered.startswith("---\n") or rendered.count("---\n") < 2:
-        fail(f"{where}: rendered output has no frontmatter block")
-        return
-    block = rendered.split("---\n", 2)[1]
-    meta: dict[str, str] = {}
-    for line in block.splitlines():
-        match = re.match(r"^([A-Za-z][\w-]*):\s*(.*)$", line)
-        if match:
-            meta[match.group(1)] = match.group(2).strip()
-
-    for marker in ("{{", "}}", "{%", "%}"):
-        if marker in rendered:
-            fail(f"{where}: template marker {marker!r} survived rendering")
-    if "CLAUDE_PLUGIN_ROOT" in rendered:
-        fail(f"{where}: rendered agent carries a plugin-root path, which does not expand there")
-    if meta.get("disallowedTools") != "Skill":
-        fail(f"{where}: rendered agent must keep 'disallowedTools: Skill'")
-    if "skills:" not in block:
-        fail(f"{where}: rendered agent must declare a 'skills:' list")
-    for field in ("name", "description"):
-        if not meta.get(field):
-            fail(f"{where}: rendered agent has no '{field}'")
-
-    tools = [item.strip() for item in meta.get("tools", "").split(",") if item.strip()]
-    if not tools:
-        fail(f"{where}: rendered agent declares no tools")
-    if "Skill" in tools:
-        fail(f"{where}: 'Skill' must not appear in tools:")
-    for absent in ("Grep", "Glob"):
-        if absent in tools:
-            fail(f"{where}: declares '{absent}', which is not a tool in Claude Code 2.1.x")
-
-    # The model line is a project decision: present when one was chosen, absent otherwise. An
-    # absent line is not the same as `model: inherit` — see AGENTS.md.
-    if model and meta.get("model") != model:
-        fail(f"{where}: model chosen as {model!r} but the agent says {meta.get('model')!r}")
-    if not model and "model" in meta:
-        fail(f"{where}: no model was chosen, but the agent hardcodes {meta['model']!r}")
-
-
-def check_contract_schema() -> None:
-    schema = load_json(CONTRACT_SCHEMA)
-    if schema is None:
-        return
-    try:
-        import jsonschema
-    except ImportError:
-        fail("jsonschema is not installed; cannot compile task-contract.schema.json")
-        return
-    try:
-        jsonschema.Draft202012Validator.check_schema(schema)
-    except jsonschema.exceptions.SchemaError as exc:
-        fail(f"task-contract.schema.json: not a valid schema — {exc.message}")
-        return
-    match = re.search(r"## Example\s*```json\n(.*?)\n```", CONTRACT_DOC.read_text(), re.S)
-    if not match:
-        fail("task-contract.md: no ```json example block found under '## Example'")
-        return
-    try:
-        example = json.loads(match.group(1))
-    except json.JSONDecodeError as exc:
-        fail(f"task-contract.md: example is not valid JSON — {exc}")
-        return
-    for error in jsonschema.Draft202012Validator(schema).iter_errors(example):
-        fail(f"task-contract.md example: {error.message} (at {list(error.path) or 'root'})")
-    # What the schema cannot express is the semantic script's job, and the documented example is
-    # what proves the two agree. Importing it here also keeps the script honest: a syntax error or
-    # a stdlib-only violation fails this run.
-    sys.path.insert(0, str(CONTRACT_TOOL.parent))
-    try:
-        from validate_task_contract import check as semantic_check
-    except ImportError as exc:
-        fail(f"{CONTRACT_TOOL.relative_to(ROOT)}: cannot be imported — {exc}")
-        return
-    for problem in semantic_check(dict(example)):
-        fail(f"task-contract.md example: {problem}")
-
-    # The transition table must name every state the schema allows, or a state exists that the
-    # semantic check silently treats as reachable from nothing.
-    from validate_task_contract import LEGITIMATE_PREDECESSORS
-
-    declared = set(schema["properties"]["state"]["enum"])
-    missing = declared - set(LEGITIMATE_PREDECESSORS)
-    if missing:
-        fail(
-            f"{CONTRACT_TOOL.relative_to(ROOT)}: no transition rule for state(s) {sorted(missing)}"
-        )
-    unknown = set(LEGITIMATE_PREDECESSORS) - declared
-    if unknown:
-        fail(f"{CONTRACT_TOOL.relative_to(ROOT)}: transition rule for unknown state(s) {sorted(unknown)}")
-
-
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 SKIP_PREFIXES = ("http://", "https://", "mailto:", "#", "${")
 
@@ -420,7 +265,6 @@ PORTABLE_DIRS = (
     "plugins/foundry-brain/templates",
     "plugins/foundry-brain/migrations",
     "plugins/foundry-brain/prompts",
-    "plugins/foundry-sdlc/docs",
     "plugins/foundry-productivity/templates",
     "plugins/foundry-flow/templates",
 )
@@ -431,12 +275,8 @@ PORTABLE_DIRS = (
 # byte-identical to it, so checking the source checks every copy.
 PORTABLE_FILES = (
     "shared/PRECEDENCE.md",
-    "shared/plain-language.md",
-    "shared/writing-rules.md",
-    "shared/humanizer.md",
     "plugins/foundry-brain/RULES.md",
     "plugins/foundry-python/RULES.md",
-    "plugins/foundry-sdlc/RULES.md",
     "plugins/foundry-productivity/RULES.md",
     "plugins/foundry-flow/RULES.md",
 )
@@ -512,7 +352,7 @@ def check_portability() -> None:
 
 
 # A skill that stages broadly commits whatever else was dirty in the worktree — a human's
-# work-in-progress included. brain/RULES.md rule 29 and sdlc/RULES.md both forbid it; these are the
+# work-in-progress included. brain/RULES.md rule 29 forbids it; these are the
 # spellings that would slip past a prose rule.
 # Matched as whole arguments: `git add .standards/python` stages one explicit path and is fine,
 # while `git add .` stages the worktree. Substring matching cannot tell them apart.
@@ -545,7 +385,6 @@ COMMIT_EXEMPT = {
     "plugins/foundry-brain/procedures/validate-brain.md": "read-only preflight; states it never commits",
     "plugins/foundry-brain/skills/validate-brain/SKILL.md": "a pointer; 'commit' is in its description, 'before review or commit'",
     "plugins/foundry-brain/procedures/query-brain.md": "read-only; mentions the archive, does not write",
-    "plugins/foundry-sdlc/procedures/foundry-doctor.md": "read-only; 'commit' appears as a noun in its findings",
     "plugins/foundry-python/procedures/python-auditor.md": "states 'Never commit, push, or open a pull request'",
 }
 
@@ -602,7 +441,7 @@ def check_commit_scope() -> None:
 
 # `${CLAUDE_PLUGIN_ROOT}` is an environment variable only inside the skill loader. In a Bash
 # session it is empty — measured: `echo "[${CLAUDE_PLUGIN_ROOT}]"` prints `[]` — so a command
-# built with it runs against `/sdlc/...` and fails. Skill text may name the variable freely; a
+# built with it runs against a path starting `/` and fails. Skill text may name the variable freely; a
 # shell command inside a skill may not.
 SHELL_FENCE_RE = re.compile(r"```(?:bash|sh|shell|console|zsh)\n(.*?)```", re.S)
 
@@ -811,8 +650,7 @@ def check_plugin_isolation() -> None:
 
     The test is existence, not a list of forbidden names. `${CLAUDE_PLUGIN_ROOT}/<x>` is correct
     exactly when `<x>` exists inside the plugin that wrote it — which catches a sibling's directory,
-    a repository-root document, and a path left behind by a rename, without a list to maintain and
-    without misreading `docs/` (inside foundry-sdlc) as the repository's own `docs/`.
+    a repository-root document, and a path left behind by a rename, without a list to maintain.
 
     Change-log sections are exempt: a history entry quotes a path in order to record that it was
     once wrong, and rewriting it would destroy the reason anyone believed the old thing.
@@ -974,8 +812,6 @@ def main() -> int:
     check_manifests()
     check_skills()
     check_skill_counts()
-    check_agent_templates()
-    check_contract_schema()
     check_relative_links()
     check_template_links()
     check_portability()

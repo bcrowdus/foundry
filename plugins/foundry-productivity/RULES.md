@@ -49,8 +49,9 @@ sections:
   decided and when.
 
 `init-writing` writes the `## Writing` block and, if wanted, the file from
-[templates/WRITING-RULES.md](templates/WRITING-RULES.md). This plugin's `in-laymans-terms` reads the
-glossary the block names; `foundry-sdlc`'s story editor reads `WRITING-RULES.md`.
+[templates/WRITING-RULES.md](templates/WRITING-RULES.md). Each procedure here reads
+this file after these rules, where the project has one. `in-laymans-terms` also reads the glossary
+the block names.
 
 ## Change log
 
@@ -58,3 +59,4 @@ glossary the block names; `foundry-sdlc`'s story editor reads `WRITING-RULES.md`
 |---|---|
 | 2026-11-15 | First version, with the plugin. |
 | 2026-12-25 | 2.0.0. Replaced the humanizer (`humanize`, `humanizer.md`) with `in-laymans-terms`, and removed `write-for-reader`, the `plain-checker` agent, the lint script and the plugin's copies of the writing rules and plain-language standard. The rules for the checker and the script (previously 4 to 6) are gone, as is the rule to read `WRITING-RULES.md` first (previously 1), so previous rules 2, 3, 7, 8, 9 and 10 are now 1 to 6. Replaced the handoff: it is now resumed by session name with `session-handoff-resume`, and the session-start hook is gone. Previous rule 9 said "A hook never blocks"; the plugin now ships no hook. |
+| 2026-12-27 | 2.4.0. Each procedure now reads the project's `WRITING-RULES.md`. Before, none of them did: only the story editor in `foundry-sdlc` read it, and that plugin is gone. |

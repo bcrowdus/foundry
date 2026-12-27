@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # A project extends a plugin with its own rules file and cannot replace a locked rule

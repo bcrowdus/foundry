@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # Simpler skills replace the humanizer and the hook-delivered handoff

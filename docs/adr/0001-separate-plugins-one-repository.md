@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # Foundry ships as separately installable plugins from one repository

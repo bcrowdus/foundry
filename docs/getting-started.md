@@ -16,10 +16,6 @@ Code v2.1 or later. For what each plugin holds, see the [README](../README.md).
 Each plugin works without the others. `/plugin list` shows what loaded. If a plugin's skills are
 missing, check `/doctor`.
 
-`foundry-sdlc` is a different delivery flow, built on roles and agents. A piece of work goes
-through it or through `foundry-flow`, not both. To use it, see its
-[README](../plugins/foundry-sdlc/README.md).
-
 ## 2. Set up the project
 
 The project must be a git repository. The pipeline's scripts need Python 3.10 or later. From inside

@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # The repository names no other project

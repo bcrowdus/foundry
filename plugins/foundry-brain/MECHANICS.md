@@ -16,7 +16,7 @@ which tool to search with based on the row below.
 ## What the first row means for a skill
 
 Search with `Bash` — `rg -i '<pattern>' <dir>/`, or `grep -ri` where ripgrep is unavailable. Do not
-reach for a `Grep` or `Glob` tool: it is absent from the schema, not merely discouraged, and a role
+reach for a `Grep` or `Glob` tool: it is absent from the schema, not merely discouraged, and an
 agent's tools are narrowed further by its own frontmatter.
 
 Measured only on 2.1.224. If a later build reintroduces them, this row changes with a new
