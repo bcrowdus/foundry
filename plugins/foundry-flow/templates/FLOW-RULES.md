@@ -6,6 +6,7 @@ an update never overwrites. Settings a script reads are in `flow.json` beside it
 ## This project
 
 - **Gate:** {the command a commit must pass; also `gate` in `flow.json`}
+- **Docs-only paths:** {paths the gate never reads, or none; also `docs_only`, with `docs_gate`}
 - **Decision records:** {the folder; also `decision_records`}
 - **Glossary:** {the file, or none; also `glossary`}
 - **Release notes:** {the file, or none; also `release_notes`}
@@ -25,6 +26,8 @@ which command is due and waits. `Off` under *Who* means the person turned the sk
 | Intent, Spec | `/mattpocock-skills:grill-me` | Person types | Open questions. It writes no files. |
 | Build | `mattpocock-skills:tdd` | Agent runs | Test-first steps. |
 | Intent, Build, Test | `mattpocock-skills:diagnosing-bugs` | Agent runs | At Intent, a `type: defect` drop whose cause is not known. At Build and Test, only a hard bug that shows up along the way. |
+| Deploy | `/foundry-brain:digest-brain` | Person types | `CLAUDE.md` declares a brain. Once for the batch, before the commit. |
+| Deploy | `/mattpocock-skills:retro` | Person types | Optional, after the commit. |
 
 ## Reviews at Test
 

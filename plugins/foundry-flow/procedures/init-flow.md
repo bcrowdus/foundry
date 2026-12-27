@@ -52,11 +52,17 @@ it; where its plugin is not available, say so beside the option.
 | Question | Choices | A Foundry option also needs |
 | --- | --- | --- |
 | Gate: what must pass before a commit? | A command, none, or set up Python standards (foundry-python) | Whether to add rules of the project's own |
+| Which paths does the gate never read? Asked only with a gate | Paths, or none. Suggest `pipelines/flow/drops/` and the decision records folder | |
 | Where do decision records go? | A folder; default `docs/adr` | |
 | Glossary? | A file, none, or set up writing rules (foundry-productivity) | Who reads the project's text and what they know; `WRITING-RULES.md` wanted; `GLOSSARY.md` wanted |
 | Release notes that name each deployed drop? | A file, or none | |
 | Where does lasting knowledge go? | A folder, none, or a brain (foundry-brain) | Brain folder; register; who reviews it; rules of the brain's own |
 | Install the commit hook? | Yes or no. Where another hook exists: keep it, or replace it (a backup is kept) | |
+
+**Docs-only paths.** Say what the answer does: a commit of only these paths, on top of content the
+gate has passed, does not run the gate. So a path the gate reads, such as a document a test opens
+or a folder a linter checks, is never one. Read the gate before suggesting a path. Where there is a
+short check for those paths, ask for it too.
 
 **Missing and outdated stage skills.** An `ask about` line for a row under *Skills by stage* means
 the project's file lacks it: offer it where its plugin is installed. `offer the new row for` means
@@ -132,6 +138,9 @@ Then ask: go ahead, change an answer, or cancel. Only a clear yes starts step 4.
      table head and the lines above the table where those are missing too, before `## Added`. Delete
      a row that was never answered and whose plugin is not installed, so that a later update offers
      it. Keep an answered row even when its plugin is missing: Test records it as skipped.
+   - Docs-only paths go in `docs_only` as a list, folders ending in `/`, and their short check, if
+     any, in `docs_gate`. With none, or no gate, `docs_only` is `[]`. Add the line under *This
+     project* where the file has none.
    - Run a gate the person gave once before writing it. Where it fails, show the output and ask:
      keep it, which refuses every commit until it passes, or leave `gate` as `null`.
    - After `init-standards`, `gate` is the gate commands its `CLAUDE.md` block names, joined with
@@ -154,8 +163,11 @@ Then ask: go ahead, change an answer, or cancel. Only a clear yes starts step 4.
    Where the person said yes to fixing the project's glossary, change the layout of those entries
    only, then run the `--check` command again and report any line still unread.
 
-5. Where the person said yes to the hook: `python3 -m pipelines.flow.tools.hook install`, with `--force`
+5. With a gate, say that a commit is refused while a file outside the pipeline's documents is
+   changed or new and not staged. A file the person keeps untracked on purpose goes in
+   `.gitignore` or `not_stale`, and they decide which.
+6. Where the person said yes to the hook: `python3 -m pipelines.flow.tools.hook install`, with `--force`
    only where they chose to replace another.
-6. **Report** each file written, each setup run, and anything that failed or was left out.
+7. **Report** each file written, each setup run, and anything that failed or was left out.
 
 Commit only when the person asks: inspect `git status` and stage each file by explicit path.

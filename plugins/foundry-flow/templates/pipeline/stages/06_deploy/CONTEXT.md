@@ -25,14 +25,33 @@ knowledge moved out, folders deleted.
    built. A decision made during Build or Test gets its record now, and its number in `adr:`.
 4. **Glossary.** Where the project keeps one, add the terms under `## Terms and decisions` to it: one plain meaning
    per term, in the layout the file already uses.
-5. **Deployed.** `status: Deployed`. Show the person everything that will move, at once.
+5. **Deployed.** `status: Deployed`. Show the person everything that will move, at once, in plain
+   words (`../../CONTEXT.md` *Plain words*).
 6. **Done.** On their yes: `status: Done`, run the check while the folders exist, then per drop
    move other lasting content out (rules, knowledge notes; where `CLAUDE.md` declares a brain,
    capture the knowledge there), add its Done-log line, and delete its folder.
-7. Commit once, on the main branch, as `../../CONTEXT.md` *Commits* says.
+7. **Brain digest.** Where `CLAUDE.md` declares a brain, run the digest that `FLOW-RULES.md`
+   lists under Deploy, once for the batch, before the commit. The person reads what it wrote. Where
+   no digest is listed, or its plugin is not there, say so and go on.
+8. Commit once, on the main branch, as `../../CONTEXT.md` *Commits* says.
+9. **Retro, optional.** After the commit, offer the retro that `FLOW-RULES.md` lists under Deploy.
+   The person types it or skips it. What it finds is something to start a drop for, or a lasting
+   note: change nothing for it in this pass.
 
 `Deploying` and `Deployed` are never committed.
 
+## Definition of done
+
+Every drop meets all of these before `status: Done`, each on a result read after the last edit:
+
+1. **The checks pass:** the proof at step 1, the drop check, and the gate at the commit.
+2. **The documents match the change.** Every decision record, rule, contract, guide and glossary
+   entry the drop touches says what is now true.
+3. **The release note is written**, where the project keeps release notes.
+4. **Nothing open is lost.** Each open question, declined finding and thing left undone is in the
+   lasting notes, or the person has said to let it go.
+5. **It is committed**, on the main branch.
+
 ## Human check
 
-The person reads what moves out of each drop and says yes.
+The person reads what moves out of each drop and says yes, and reads what a digest wrote.

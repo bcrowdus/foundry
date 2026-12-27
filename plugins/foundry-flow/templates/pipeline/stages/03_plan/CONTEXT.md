@@ -16,9 +16,12 @@ fresh.
    riskiest step, risks, options turned down.
 3. **Decisions.** For each decision that is hard to reverse, would surprise a reader, or chose
    between real alternatives, write a record from the template with `status: proposed`, in the
-   decision records folder (`flow.json` `decision_records`), with the next free number. Put the
+   decision records folder (`flow.json` `decision_records`), with the next free number. Write the record in plain words: the person is its reader. Put the
    numbers in `adr:`. With none, write `adr: none, because ...`.
-4. `status: Planned`; run the check.
+4. Where the plan is long enough that the person should read part way through Build, put its
+   steps under `### Group` headings and say what they read at the end of each.
+5. Write `plan-plain.md`, and rewrite the other plain copies where their originals changed.
+   `status: Planned`; run the check.
 
 ## Human check
 
@@ -30,4 +33,4 @@ Never skip the question, answer it, or start the audit without a yes. Record the
 On a yes, ask the person to start the audit (the `playbook-audit` procedure) and wait; they read its
 report before saying yes to Build.
 
-The person accepts the plan and the proposed records. Then `stages/04_build`.
+The person reads `plan-plain.md`, or the plan itself, and the proposed records, and accepts them. Then `stages/04_build`.

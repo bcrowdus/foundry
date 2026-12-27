@@ -51,6 +51,11 @@ def shipped(plugin: Path = PLUGIN) -> dict[str, bytes]:
         files[(FLOW / path.relative_to(pipeline)).as_posix()] = path.read_bytes()
     for path in sorted((plugin / "tools" / "flow_pipeline").glob("*.py")):
         files[(TOOLS / path.name).as_posix()] = path.read_bytes()
+    # The plain-words steps and their glossary lookup, so a stage needs no plugin to write one.
+    files[(FLOW / "in-laymans-terms.md").as_posix()] = (
+        plugin / "procedures" / "in-laymans-terms.md").read_bytes()
+    files[(TOOLS / "glossary_terms.py").as_posix()] = (
+        plugin / "tools" / "glossary_terms.py").read_bytes()
     # Python's cache would otherwise count as uncommitted work and make the proof refuse.
     files[(TOOLS / ".gitignore").as_posix()] = b"__pycache__/\n"
     return files
@@ -118,6 +123,13 @@ def to_ask(root: Path, plugin: Path = PLUGIN) -> list[str]:
     # A first setup copies the stage skills in, so only a project's own file can lack one.
     offered = table_rows(template[stage if path.is_file() else chosen:])
     return [name for name in offered if name not in have or "{" in have[name]]
+
+
+def unasked_docs_only(root: Path) -> bool:
+    """Whether a project set up earlier was never asked which paths its gate does not read."""
+    path = root / FLOW / "FLOW-RULES.md"
+    return path.is_file() and "**Docs-only paths:**" not in path.read_text("utf-8",
+                                                                          errors="replace")
 
 
 def outdated_rows(root: Path) -> list[str]:
@@ -205,6 +217,8 @@ def main(argv: list[str] | None = None, plugin: Path = PLUGIN) -> int:
             print(f"{'update' if record_file.is_file() else 'create'} {RECORD.as_posix()}")
         for name in to_ask(root, plugin):
             print(f"ask about {name}")
+        if unasked_docs_only(root):
+            print("ask about docs-only paths")
         for name in outdated_rows(root):
             print(f"offer the new row for {name}")
         if outdated_wording(root):

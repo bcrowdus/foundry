@@ -20,11 +20,25 @@ offers, where each is available: Claude Code's `code-review` (suggested, at `med
 can be turned down, and a chosen one that is missing later is recorded as skipped. The choices are
 in the project's `FLOW-RULES.md`, with the optional planning skills.
 
+## Plain copies
+
+`intent.md`, `spec.md` and `plan.md` each get a plain copy beside them for the person, ending in
+`-plain.md`. The agent writes it with the steps in `pipelines/flow/in-laymans-terms.md`, which the
+project holds, so no other plugin is needed. The board and the check warn when one is missing.
+
+## Commits
+
+With a gate set, a commit is refused while a file that is not one of the pipeline's documents is
+changed or new and not staged. The gate does not run again on staged content it has passed, and
+with `docs_only` set, a commit of only those paths runs `docs_gate` in its place.
+`python3 -m pipelines.flow.tools.hook run --full` runs the whole gate.
+
 ## What the project holds
 
 | Path | Holds | Updated by the plugin |
 |---|---|---|
 | `pipelines/flow/CONTEXT.md`, `stages/` | The contracts and templates | Yes |
+| `pipelines/flow/in-laymans-terms.md` | How to write a plain copy | Yes |
 | `pipelines/flow/GLOSSARY.md` | The pipeline's own words | Yes |
 | `pipelines/flow/tools/` | Board, check, proof runner, commit hook | Yes |
 | `pipelines/__init__.py` | Lets Python find the scripts ahead of any installed package named `pipelines` | No |
@@ -53,5 +67,7 @@ layout, only on a yes.
 | `release_notes` | File that must name each deployed drop as `card: drop-NNN`, or `null` |
 | `knowledge` | Folder of knowledge notes, or `null` |
 | `not_stale` | Other paths whose changes do not make a proof stale |
+| `docs_only` | Paths the gate never reads, default none |
+| `docs_gate` | Command run in the gate's place for a commit of only `docs_only` paths, or `null` |
 
 Rules are in [RULES.md](RULES.md), procedures in [PROCEDURES.md](PROCEDURES.md).

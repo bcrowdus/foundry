@@ -127,6 +127,21 @@ options turned down.
 **`test.md`**:
 The drop's record of its reviews, their findings and the proof.
 
+**Plain copy**:
+The plain-words file beside `intent.md`, `spec.md` or `plan.md`, ending in `-plain.md`, written for
+the person. The agent works from the original.
+
+**Docs-only commit**:
+A commit that changes only the paths in `docs_only`, on top of content the gate passed. It runs
+`docs_gate` in the gate's place.
+
+**Pass record**:
+The list, kept inside the git folder, of staged content the gate has passed, so that the gate does
+not run on it again.
+
+**Definition of done**:
+What a drop meets before Deploy sets it to `Done`.
+
 **Done when**:
 The list in `intent.md` of results that must hold before the drop is finished.
 

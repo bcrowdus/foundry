@@ -16,7 +16,7 @@ from pathlib import Path
 PLUGIN = Path(__file__).resolve().parent.parent / "plugins" / "foundry-flow"
 
 
-class Pipeline(unittest.TestCase):
+class Project(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -65,6 +65,8 @@ class Pipeline(unittest.TestCase):
     def check(self) -> subprocess.CompletedProcess[str]:
         return self.run_module("drops", "check")
 
+
+class Pipeline(Project):
     def test_a_drop_from_intent_to_done(self) -> None:
         folder = self.new()
         self.assertEqual(self.check().returncode, 0, self.check().stderr)
@@ -462,11 +464,13 @@ class Pipeline(unittest.TestCase):
     def test_the_plan_offers_every_review_to_a_project_set_up_without_them(self) -> None:
         self.write("pipelines/flow/FLOW-RULES.md",
                    "| Build | `mattpocock-skills:tdd` | Agent runs | Test-first steps. |\n")
-        self.assertEqual(self.asked()[:3], ["mattpocock-skills:grill-me",
-                                            "mattpocock-skills:diagnosing-bugs", "code-review"])
-        self.assertEqual(len(self.asked()), 11)
+        self.assertEqual(self.asked()[:5], [
+            "mattpocock-skills:grill-me", "mattpocock-skills:diagnosing-bugs",
+            "foundry-brain:digest-brain", "mattpocock-skills:retro", "code-review"])
+        self.assertEqual(len(self.asked()), 14)
+        self.assertIn("docs-only paths", self.asked())
         self.assertEqual(self.install().returncode, 0)
-        self.assertEqual(len(self.asked()), 11)  # the script leaves the project's file alone
+        self.assertEqual(len(self.asked()), 14)  # the script leaves the project's file alone
 
     def test_the_plan_offers_the_new_diagnosing_row_over_the_old_one(self) -> None:
         offer = "offer the new row for mattpocock-skills:diagnosing-bugs"
@@ -506,6 +510,230 @@ class Pipeline(unittest.TestCase):
 
         self.assertIn(f"{folder}/intent.md", run(list_files).splitlines())
         self.assertEqual(run(open_file), wanted)
+
+class Gate(Project):
+    """The hook's gate: unstaged files, and not running it again. `ran` counts the gate's runs."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.log = Path(self.tmp.name + ".log")
+        self.addCleanup(self.log.unlink, missing_ok=True)
+        self.write("code.txt", "good\n")
+        # The gate fails when code.txt does not say good, and notes each run outside the tree.
+        self.settings(gate=f"echo run >> {self.log}; grep -q good code.txt")
+        self.commit("gate")
+
+    def settings(self, **values: object) -> None:
+        path = self.root / "pipelines/flow/flow.json"
+        path.write_text(json.dumps({**json.loads(path.read_text()), **values}))
+
+    def hook(self, *args: str) -> subprocess.CompletedProcess[str]:
+        return self.run_module("hook", *(args or ("run",)))
+
+    def ran(self) -> int:
+        return len(self.log.read_text().split()) if self.log.is_file() else 0
+
+    def stage(self, name: str, text: str) -> None:
+        self.write(name, text)
+        self.git("add", name)
+
+    def passes_once(self) -> None:
+        """Stage a change and pass the gate on it."""
+        self.stage("code.txt", "good 2\n")
+        self.assertEqual(self.hook().returncode, 0)
+        self.assertEqual(self.ran(), 1)
+
+    def test_it_does_not_run_again_on_the_same_staged_tree(self) -> None:
+        self.passes_once()
+        done = self.hook()
+        self.assertEqual((done.returncode, self.ran()), (0, 1))
+        self.assertIn("not run again", done.stdout)
+        self.assertEqual(self.hook("run", "--full").returncode, 0)
+        self.assertEqual(self.ran(), 2)
+
+    def test_a_changed_tree_runs_it_again(self) -> None:
+        self.passes_once()
+        self.stage("code.txt", "bad\n")
+        self.assertEqual(self.hook().returncode, 1)
+        self.stage("new.txt", "x\n")
+        self.assertEqual(self.hook().returncode, 1)
+        self.assertEqual(self.ran(), 3)
+
+    def test_a_failure_is_not_remembered_as_a_pass(self) -> None:
+        self.stage("code.txt", "bad\n")
+        self.assertEqual(self.hook().returncode, 1)
+        self.assertEqual(self.hook().returncode, 1)
+        self.assertEqual(self.ran(), 2)
+
+    def test_a_later_failure_forgets_the_pass(self) -> None:
+        self.settings(gate=f"echo run >> {self.log}; test ! -e {self.log}.broken")
+        self.commit("gate with an outside switch")
+        broken = Path(f"{self.log}.broken")
+        self.addCleanup(broken.unlink, missing_ok=True)
+        self.passes_once()
+        broken.write_text("")
+        self.assertEqual(self.hook("run", "--full").returncode, 1)
+        self.assertEqual(self.hook().returncode, 1)
+
+    def test_another_gate_runs_it_again(self) -> None:
+        self.passes_once()
+        self.settings(gate="false")
+        self.git("add", "pipelines/flow/flow.json")
+        self.assertEqual(self.hook().returncode, 1)
+        self.git("reset", "-q", "pipelines/flow/flow.json")
+        self.git("checkout", "-q", "pipelines/flow/flow.json")
+        self.git("update-index", "--assume-unchanged", "pipelines/flow/flow.json")
+        self.settings(gate="false")
+        self.assertEqual(self.hook().returncode, 1)
+
+    def test_unstaged_or_new_files_are_refused(self) -> None:
+        self.stage("code.txt", "bad\n")
+        self.write("code.txt", "good\n")  # the fix is not staged
+        done = self.hook()
+        self.assertEqual((done.returncode, self.ran()), (1, 0))
+        self.assertIn("not staged: code.txt", done.stderr)
+        self.git("add", "code.txt")
+        self.write("helper.txt", "x\n")
+        self.assertIn("not staged: helper.txt", self.hook().stderr)
+        self.assertEqual(self.ran(), 0)
+
+    def test_commit_all_and_commit_paths_are_checked_as_committed(self) -> None:
+        self.assertEqual(self.hook("install").returncode, 0)
+        self.write("code.txt", "good 2\n")
+        self.git("commit", "-q", "-am", "all")
+        self.write("code.txt", "good 3\n")
+        self.git("commit", "-q", "-m", "one path", "code.txt")
+        self.write("code.txt", "bad\n")
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.git("commit", "-q", "-am", "broken")
+        self.assertEqual(self.ran(), 3)
+
+    def test_the_drops_documents_may_stay_unstaged(self) -> None:
+        folder = self.new()
+        self.stage("code.txt", "good 2\n")
+        self.assertEqual(self.hook().returncode, 0, self.hook().stderr)
+        self.assertTrue(folder)
+
+    def test_a_run_with_loose_documents_records_nothing(self) -> None:
+        self.new()
+        self.stage("code.txt", "good 2\n")
+        self.hook()
+        self.hook()
+        self.assertEqual(self.ran(), 2)
+
+    def test_a_hidden_edit_records_nothing(self) -> None:
+        self.write("other.txt", "a\n")
+        self.commit("other")
+        self.git("update-index", "--assume-unchanged", "other.txt")
+        self.write("other.txt", "edited where git does not look\n")
+        self.stage("code.txt", "good 2\n")
+        self.hook()
+        self.hook()
+        self.assertEqual(self.ran(), 2)
+
+    def test_a_gate_that_changes_the_tree_records_nothing(self) -> None:
+        self.settings(gate=f"echo run >> {self.log}; echo made > made.txt")
+        self.commit("messy gate")
+        self.stage("code.txt", "good 2\n")
+        self.hook()
+        (self.root / "made.txt").unlink()
+        self.hook()
+        self.assertEqual(self.ran(), 2)
+
+    def test_a_gate_that_tidies_the_tree_records_nothing(self) -> None:
+        loose = "pipelines/flow/drops/loose.txt"
+        self.settings(gate=f"echo run >> {self.log}; rm -f {loose}")
+        self.commit("tidying gate")
+        self.write(loose, "there while the gate ran\n")
+        self.stage("code.txt", "good 2\n")
+        self.hook()
+        self.hook()
+        self.assertEqual(self.ran(), 2)
+
+    def test_a_broken_record_runs_it(self) -> None:
+        self.passes_once()
+        (self.root / ".git" / "flow-gate-pass").write_text("nonsense\n")
+        self.assertEqual(self.hook().returncode, 0)
+        self.assertEqual(self.ran(), 2)
+
+    def test_docs_only_on_top_of_a_pass_skips_it(self) -> None:
+        self.settings(docs_only=["notes/", "README.md"])
+        self.commit("docs paths")
+        self.passes_once()
+        self.git("commit", "-q", "-m", "code")
+        for name in ("notes/a.md", "README.md"):
+            self.stage(name, "words\n")
+            done = self.hook()
+            self.assertEqual((done.returncode, self.ran()), (0, 1), done.stderr)
+            self.assertIn("only docs changed", done.stdout)
+            self.git("commit", "-q", "-m", name)  # the next one builds on this docs commit
+        self.stage("notes/b.md", "words\n")
+        self.stage("code.txt", "bad\n")
+        self.assertEqual(self.hook().returncode, 1)
+
+    def test_docs_only_needs_a_passed_base(self) -> None:
+        self.settings(docs_only=["notes/"])
+        self.commit("docs paths, never passed")
+        self.stage("notes/a.md", "words\n")
+        self.hook()
+        self.assertEqual(self.ran(), 1)
+
+    def test_a_move_out_of_code_into_docs_runs_it(self) -> None:
+        self.settings(docs_only=["notes/"])
+        self.write("extra.txt", "x\n")
+        self.commit("docs paths")
+        self.passes_once()
+        self.git("commit", "-q", "-m", "code")
+        (self.root / "notes").mkdir()
+        self.git("mv", "extra.txt", "notes/extra.txt")
+        self.hook()
+        self.assertEqual(self.ran(), 2)
+
+    def test_the_pipeline_is_never_docs(self) -> None:
+        self.settings(docs_only=["pipelines/", "."])
+        self.commit("too broad")
+        self.passes_once()
+        self.git("commit", "-q", "-m", "code")
+        self.stage("pipelines/flow/FLOW-RULES.md", "changed\n")
+        self.hook()
+        self.assertEqual(self.ran(), 2)
+
+    def test_the_docs_gate_runs_in_its_place(self) -> None:
+        self.settings(docs_only=["notes/"], docs_gate="! grep -r TODO notes")
+        self.commit("docs gate")
+        self.passes_once()
+        self.git("commit", "-q", "-m", "code")
+        self.stage("notes/a.md", "TODO\n")
+        self.assertEqual(self.hook().returncode, 1)
+        self.stage("notes/a.md", "done\n")
+        self.assertEqual(self.hook().returncode, 0)
+        self.assertEqual(self.ran(), 1)
+
+
+class PlainCopies(Project):
+    def test_the_board_and_check_warn_until_each_is_written(self) -> None:
+        folder = self.new()
+        self.set_field(folder, "status", "Planned")
+        self.write(f"{folder}/plan.md", "# Plan\n")
+        done = self.check()
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("no intent-plain.md", done.stderr)
+        self.assertIn("no plan-plain.md", done.stderr)
+        self.assertNotIn("spec-plain", done.stderr)
+        self.assertIn("no plain copy of intent.md, plan.md", self.run_module("drops").stdout)
+        self.write(f"{folder}/intent-plain.md", "plain\n")
+        self.write(f"{folder}/plan-plain.md", "plain\n")
+        self.assertNotIn("plain", self.check().stderr)
+        self.assertNotIn("plain", self.run_module("drops").stdout)
+
+    def test_the_lookup_and_its_steps_are_in_the_project(self) -> None:
+        self.assertTrue((self.root / "pipelines/flow/in-laymans-terms.md").is_file())
+        done = subprocess.run(
+            [sys.executable, "pipelines/flow/tools/glossary_terms.py", "--glossary",
+             "pipelines/flow/GLOSSARY.md"], cwd=self.root, input="one Drop", text=True,
+            capture_output=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("Drop", done.stdout)
 
 
 if __name__ == "__main__":

@@ -7,6 +7,8 @@ One job: review the committed build, fix what is observed, and prove every `## D
 - This drop: its commits since its branch left the main branch, `intent.md`, `spec.md` if any.
 - Every drop: `references/test.md`, `../../CONTEXT.md`, `../../FLOW-RULES.md`.
 
+Not the plain copies: the reviews and the proof work from the originals.
+
 ## Process
 
 1. `status: Testing`; copy `references/test.md` to the drop as `test.md`.

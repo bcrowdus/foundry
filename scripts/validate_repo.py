@@ -47,6 +47,7 @@ SHARED_COPIES: dict[str, tuple[str, ...]] = {
     "writing-rules.md": ("foundry-sdlc",),
     "humanizer.md": ("foundry-sdlc",),
     "tools/glossary_terms.py": ("foundry-productivity", "foundry-flow"),
+    "procedures/in-laymans-terms.md": ("foundry-productivity", "foundry-flow"),
 }
 
 # Plugins whose skills and agents have moved their steps into `procedures/`. In one of these, an
