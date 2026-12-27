@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # Brain suggestions go in proposals/, which the digest never reads

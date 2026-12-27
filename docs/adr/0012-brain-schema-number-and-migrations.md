@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # A brain has its own schema number and written migrations

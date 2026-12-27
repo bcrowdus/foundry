@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # foundry-flow copies its stage files and scripts into the project

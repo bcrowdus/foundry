@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # Personal brain pages are committed and marked restricted
