@@ -16,7 +16,8 @@ Each stage writes one thing, and the person reads it before the next begins.
 
 Test has two rounds: the whole change, then the fixes. Where the second finds real bugs, you are
 asked whether to run a third over the fixes to them, with `code-review` at `low` and the
-`mattpocock-skills` `code-review`, where chosen. There is no fourth.
+`mattpocock-skills` `code-review`, where chosen. There is no fourth. A rubric audit that said Fail
+is run again after the fix, even where only tests changed.
 
 A finding counts as a bug only where it breaks something the intent, spec or a rule promised; a
 crash, lost data or a write to a live system counts even where nothing is written. Where

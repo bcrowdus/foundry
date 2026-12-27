@@ -17,6 +17,11 @@ One job: build the change, one commit per step of the accepted `plan.md`, each p
    compare the plan with the branch's commits and code to find the next step.
 2. Take the steps in order. Write each step's tests first and see them fail; commit them with the
    code that passes them.
+   **Lists and ranges.** Where a step's behaviour depends on a list or a range written in the code,
+   such as a set of characters or file types, check before its commit that each part is tested: in
+   a copy of the code, one change at a time, remove each entry and move each end of each range in by
+   one, and see a test fail. Add the test where none does. Where none can, because something else
+   covers that part, tell the person at the human check.
 3. Commit each step as `../../CONTEXT.md` *Commits* says, one commit for each step, with a message
    that starts with the drop and the step's number:
    `python3 -m pipelines.flow.tools.hook commit -m "drop-001 step 2: add the export button"`.
@@ -38,4 +43,5 @@ One job: build the change, one commit per step of the accepted `plan.md`, each p
 
 ## Human check
 
-The person reads the commit list and any departures. Then `stages/05_test`.
+The person reads the commit list, any departures, and any part of a list or range that no test
+can watch. Then `stages/05_test`.
