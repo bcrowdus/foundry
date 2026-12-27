@@ -39,6 +39,9 @@ SHARED_COPIES: dict[str, tuple[str, ...]] = {
     "procedures/in-laymans-terms.md": ("foundry-productivity", "foundry-flow"),
 }
 
+# An installed plugin is a copy of its own folder, so each one carries the repository's license.
+LICENSE = ROOT / "LICENSE"
+
 # Plugins whose skills and agents have moved their steps into `procedures/`. In one of these, an
 # adapter file (a SKILL.md or an agent file) holds frontmatter and a single pointer line and nothing
 # else. A plugin joins this list in the change that converts it, never before.
@@ -711,6 +714,18 @@ def check_plugin_isolation() -> None:
                 )
 
 
+def check_licenses() -> None:
+    """Every plugin carries a byte-identical copy of the root LICENSE."""
+    if not LICENSE.is_file():
+        fail("LICENSE: missing")
+        return
+    expected = LICENSE.read_bytes()
+    for plugin_name in PLUGIN_NAMES:
+        copy = PLUGINS_DIR / plugin_name / "LICENSE"
+        if not copy.is_file() or copy.read_bytes() != expected:
+            fail(f"{copy.relative_to(ROOT)}: missing or differs — copy it from LICENSE")
+
+
 # The one line an adapter file may carry after its frontmatter. The variable is optional because a
 # skill needs it to reach its own plugin from the project's working directory, and an agent may not.
 POINTER_RE = re.compile(r"^Follow `(?:\$\{CLAUDE_PLUGIN_ROOT\}/)?procedures/([\w./-]+\.md)` exactly\.$")
@@ -820,6 +835,7 @@ def main() -> int:
     check_gate_coverage()
     check_plugin_isolation()
     check_adapters()
+    check_licenses()
     check_locked_rules()
     check_brain_invariants()
     if errors:

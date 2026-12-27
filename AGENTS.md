@@ -32,7 +32,7 @@ running skill. Anything a skill must read lives inside its own plugin.
   project's `CLAUDE.md` declaration — a `<brain-root>` line, or a `## Python Standards` block — not the
   filesystem.
 - **`${CLAUDE_PLUGIN_ROOT}/<path>` belongs only in the adapter layer.** The variable is a Claude
-  Code construct that only the skill loader expands, so a portable document carrying one is either
+  Code construct that only Claude Code expands, so a portable document carrying one is either
   dead text or unusable in another runtime. Two tiers:
 
   | Tier | Files | The variable |
@@ -58,6 +58,8 @@ running skill. Anything a skill must read lives inside its own plugin.
   such as its `tools` list, are where the tool is chosen. A procedure that names a tool runs only
   where that tool exists, which undoes the reason it was moved out of the skill. The exception is a
   tool the person chooses by name: `init-flow.md` offers Claude Code's `code-review`.
+- **Every plugin carries a copy of the root `LICENSE`.** Edit the root file, then copy it to each
+  plugin folder. `validate_repo.py` fails when a copy is missing or differs.
 - **Executable code may ship, under two constraints.** Foundry is mostly prompts and config, but a
   script runs under any agent runtime while a skill runs only under Claude Code — so for anything
   deterministic (rendering, validation), a script is the more portable artifact, not the compromise.

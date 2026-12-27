@@ -3,6 +3,9 @@
 Four plugins in one repository: knowledge capture, Python standards, writing tools with session
 handoff, and a change pipeline. Each installs on its own, versions on its own, and works without the others.
 
+In the change pipeline, each change is called a **drop**. A drop moves through six stages: intent,
+spec, plan, build, test and deploy.
+
 ```bash
 /plugin marketplace add https://github.com/bcrowdus/foundry.git
 /plugin install foundry-python    # Python standards and rubrics
@@ -42,7 +45,7 @@ depends on another. A missing plugin degrades to a skipped section and a warning
 
 ## Using one plugin without the others
 
-Nothing forces the whole stack on a project, and now nothing installs it either.
+You don't need all of Foundry. Install only the plugins you want.
 
 | You want | Install | Run |
 |---|---|---|
@@ -158,8 +161,8 @@ for t in . plugins/*; do claude plugin validate "$t" --strict; done
 
 ## License
 
-[MIT](LICENSE). You may use, copy, change and share Foundry, free of charge. It comes with no
-warranty.
+[MIT](LICENSE). You may use, copy, change and share Foundry, free of charge. If you share a copy,
+keep the copyright and license notice in it. Foundry comes with no warranty.
 
 Parts of it build on other people's work. The plain-words steps are adapted from Matt Pocock's
 `wait-what` skill and keep that MIT notice. [foundry-flow's credits](plugins/foundry-flow/README.md#credits)

@@ -35,12 +35,14 @@ A plugin installs as a copy of its own folder and nothing else:
 The other plugins and the files at the top of the repository are not there. A path that points at
 them fails **silently**: the skill carries on as though it had read the file.
 
-Claude Code fills in two variables inside a skill's text:
+Foundry uses two variables that Claude Code fills in:
 
 - `${CLAUDE_PLUGIN_ROOT}` is the folder of the plugin whose skill is running.
 - `${CLAUDE_PROJECT_DIR}` is the project that is using the plugin.
 
-It fills them in nowhere else. [AGENTS.md](AGENTS.md) says which files may use them.
+Claude Code fills them in inside a plugin's own skills and agent files, and in its hook and server
+settings. It does **not** fill them in inside a project's own `.claude/agents/` files.
+[AGENTS.md](AGENTS.md) says which files may use them.
 `scripts/validate_repo.py` rejects a `${CLAUDE_PLUGIN_ROOT}` path that does not exist in the plugin
 that wrote it.
 
@@ -77,11 +79,14 @@ copy it again. `scripts/validate_repo.py` fails when a copy is missing or differ
 | `tools/glossary_terms.py` | `foundry-productivity`, `foundry-flow` |
 | `procedures/in-laymans-terms.md` | `foundry-productivity`, `foundry-flow` |
 
+Each plugin also carries a copy of the [LICENSE](LICENSE) file from the top of the repository, so an
+installed plugin keeps the notice. The same script checks those copies.
+
 ## How Claude Code finds everything
 
 | File | What it does |
 |---|---|
-| `.claude-plugin/marketplace.json` | Claude Code reads this. It lists the four plugins by their folder, and its `renames` map moves old plugin names forward |
+| `.claude-plugin/marketplace.json` | Claude Code reads this. It lists the four plugins by their folder, and its `renames` map moves an old plugin name to a new one, or marks it removed |
 | `plugins/<plugin>/.claude-plugin/plugin.json` | Gives the plugin's name and version, and where its skills and agents are |
 | `.claude-plugin/manifest.json` | A list for maintainers. Claude Code does not read it |
 
@@ -105,5 +110,5 @@ Before you push, follow *Before pushing* in [AGENTS.md](AGENTS.md). To publish a
 ## Verified mechanics
 
 Some of this design rests on how Claude Code behaves. Those facts were tested, not assumed. See
-[Verified Claude Code mechanics](docs/claude-code-mechanics.md) for each one, with the date and the
-version it was tested on.
+[Verified Claude Code mechanics](docs/claude-code-mechanics.md). It gives the date and the Claude
+Code version where those were recorded.
