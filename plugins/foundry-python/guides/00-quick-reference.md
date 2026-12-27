@@ -577,7 +577,8 @@ in a terminal and in CI. Make `--json` explicit.
 rest crash with a traceback.
 
 **`chmod` after writing a token file.** The file is readable by anyone until the `chmod` runs. Create
-it with `os.open(..., 0o600)`.
+it with `tempfile.mkstemp`, which makes it owner-only under a name no other save is using, then
+rename it into place.
 
 → [15-cli.md](15-cli.md)
 

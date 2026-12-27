@@ -465,7 +465,7 @@ class FileTokenStore:
             with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
                 json.dump(token, handle)
                 handle.flush()
-                os.fsync(handle.fileno())    # on a Mac, see "Saving a File Safely"
+                os.fsync(handle.fileno())  # on a Mac, see "Saving a File Safely"
             temporary.replace(self._path)
         finally:
             # Gone already after a rename. An error here must not hide the one that got us here.
@@ -500,7 +500,7 @@ folder, then rename it over the real one, and check these:
           fcntl.fcntl(descriptor, fcntl.F_FULLFSYNC)
   ```
 
-  A drive that does not support the call raises `OSError`. Decide whether that fails the save.
+  The call raises `OSError` if it fails. Decide whether that fails the save.
 - **Keep what the person set.** The rename puts a new file in place, so copy the old file's
   permissions onto the temporary one (`shutil.copymode`), and `resolve()` the path first so that a
   symbolic link stays a link. A token file is the exception on permissions: it stays owner-only.

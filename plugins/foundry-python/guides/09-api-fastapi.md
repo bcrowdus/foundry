@@ -153,6 +153,7 @@ value before Pydantic converts it:
 import re
 from datetime import date
 from typing import Annotated
+
 from pydantic import BeforeValidator
 
 ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)
