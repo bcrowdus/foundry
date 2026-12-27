@@ -18,7 +18,8 @@ Test has two rounds: the whole change, then the fixes. Where the second finds re
 asked whether to run a third over the fixes to them, with `code-review` at `low` and the
 `mattpocock-skills` `code-review`, where chosen. There is no fourth.
 
-A finding counts as a bug only where it breaks something the intent, spec or a rule promised. Where
+A finding counts as a bug only where it breaks something the intent, spec or a rule promised; a
+crash, lost data or a write to a live system counts even where nothing is written. Where
 a later round finds another bug in the same rule, the drop goes back to Spec to define the rule.
 
 One review by a reviewer that did not build the change always runs, and needs no plugin. Setup also

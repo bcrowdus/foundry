@@ -11,7 +11,9 @@ Not the plain copies: the reviews and the proof work from the originals.
 
 ## Process
 
-1. `status: Testing`; copy `references/test.md` to the drop as `test.md`.
+1. `status: Testing`; copy `references/test.md` to the drop as `test.md`. Where the drop already
+   has one, because it went back, keep it: add this pass's rounds under `## Reviews`, below the
+   earlier ones and above `## Proof`, with the date in each heading.
 2. **Round 1**, over the whole change, on the committed build. Run one review by a reviewer in a
    fresh context, one that did not build it, against the spec (or intent) and the project's rules.
    It always runs and needs no plugin. Run with it each review that `FLOW-RULES.md`
@@ -28,7 +30,7 @@ Not the plain copies: the reviews and the proof work from the originals.
    found here stops Test: show the person the counts, and they choose to fix and go on, or to send
    the drop back to Build (or to Spec or Plan, when the design is wrong). *The same rule twice*
    (below) takes that choice away. On "fix", fix the Observed findings and the Plausible and Choice
-   ones the person chooses, and any cheap Untested one.
+   ones the person chooses, and any Untested one that is cheap or that a rubric rule needs.
 6. **Round 3, only on the person's yes.** Offer it only when round 2 found Observed bugs and fixing
    them changed code. Show what round 2 found, by class, say whether you recommend another look and
    why, and ask. Never start it without a yes, and **there is no round 4**.
@@ -36,7 +38,7 @@ Not the plain copies: the reviews and the proof work from the originals.
    - It runs only Claude Code's `code-review`, at `low`, and `mattpocock-skills:code-review`, each
      where `FLOW-RULES.md` *Reviews at Test* marks it `yes` and its plugin is there. List a missing
      one as in the other rounds. Where neither can run, say so and do not offer the round.
-   - Fix only the Observed findings and any cheap Untested one. A blocker, or a finding that shows
+   - Fix only the Observed findings and any Untested one that is cheap or that a rubric rule needs. A blocker, or a finding that shows
      the design is wrong, is not fixed here: tell the person, and send the drop back to Build, Spec
      or Plan. *The same rule twice* (below) holds here too.
    - Every finding left unfixed stays in its table in `test.md`, with the reason.
@@ -45,9 +47,9 @@ Not the plain copies: the reviews and the proof work from the originals.
    documents makes the proof stale.
 8. `status: Tested`; run the check.
 
-**The same rule twice.** Where round 2 or 3 finds an Observed bug in a rule of behaviour that an
-earlier round's fix was for, such as what an input may be or what happens after a failure, do not
-patch it again. Tell the person, and send the drop back to Spec (`../../CONTEXT.md` *Going back*)
+**The same rule twice.** Where round 2 or 3 finds an Observed bug, or a Choice finding that the
+person wants fixed, in a rule of behaviour that an earlier round's fix was for, written down or not,
+such as what an input may be or what happens after a failure, do not patch it again. Tell the person, and send the drop back to Spec (`../../CONTEXT.md` *Going back*)
 so that the rule is defined there, and in `intent.md` under `## Valid input` where it is about
 input. Prefer a rule for what is allowed to a list of what is refused. A drop that skipped Spec
 gets one now.
@@ -69,15 +71,16 @@ other reviews.
 
 Every finding gets one class, and the class decides what happens to it. **A promise** is something
 `intent.md`, `spec.md` or a rule says. A crash, lost data or a write to a live system under correct
-use breaks a promise whether or not one is written.
+use breaks a promise whether or not one is written, and so does a silent write to a live system or
+lost data under misuse.
 
 | Class | Means | What happens |
 | --- | --- | --- |
-| Observed | Breaks a promise under correct use, and is shown: a failing test, or a command on a real path, gives a wrong result or a crash. A failed rubric rule is always Observed, shown by the audit's Fail. | Fixed in this round, with a test that fails first. Where no test can show a failed rubric rule, run that audit again instead. |
+| Observed | Breaks a promise, and is shown: a failing test, or a command on a real path, gives a wrong result or a crash. A failed rubric rule is Observed, shown by the audit's Fail, unless it fails only for a missing test. | Fixed in this round, with a test that fails first. Where no test can show a failed rubric rule, run that audit again instead. |
 | Plausible | A concrete path through correct use to a broken promise, not yet reproduced. | Try to reproduce it with a test. The test fails: it is Observed. It passes, or none can be written: the person decides. |
 | Choice | Behaviour that could be better, where no promise is broken. | The person decides. A fix is a change of behaviour (above). One left unfixed stays in the table. |
-| Untested | The code is right, but a behaviour has no test, or a test can fail while the code is right. | Not a bug. Fixed when cheap (one short test, no change to the code); it need not fail first. |
-| Theoretical | Needs misuse, an input the controls already reject, or an environment this code does not run in. Controls are such things as types, lint, tests, argument validation, the gate and the hook. | Not a bug. One row naming the control that stops it, and no fix. |
+| Untested | The code is right, but a behaviour has no test, or a test can fail while the code is right. | Not a bug. Fixed when cheap (one short test, no change to the code); it need not fail first. A rubric rule that fails only because a test is missing is Untested, and must still be fixed. |
+| Theoretical | Needs misuse (and neither silently writes to a live system nor loses data), an input the controls already reject, or an environment this code does not run in. Controls are such things as types, lint, tests, argument validation, the gate and the hook. | Not a bug. One row naming the control that stops it, and no fix. |
 | Note | Style, naming or advice; nothing is wrong and no rule is broken. | In round 1, fixed when it is one line in a file the drop already touches. Otherwise dropped. |
 
 **Misuse** is use the docs do not allow: arguments outside the usage line, editing generated text

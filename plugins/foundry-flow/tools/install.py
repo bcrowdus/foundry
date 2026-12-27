@@ -40,6 +40,8 @@ OLD_HOOK = "flow_pipeline.hook"
 HOOK = "# change pipeline hook"
 # The row earlier versions wrote; a project's rules are never rewritten, so the plan offers the new.
 OLD_DIAGNOSING = "| Build | `mattpocock-skills:diagnosing-bugs` | Agent runs | `type: defect` drops. |"
+# The review row as earlier versions wrote it, whatever its *Use*: it rules out a round 3 at `low`.
+OLD_REVIEW = ("| `code-review` at `medium` |", "| Every change. Always name `medium`. |")
 OLD_WORDING = "delete the row where it is absent."
 
 
@@ -144,7 +146,10 @@ def outdated_rows(root: Path) -> list[str]:
     """Skills whose row in the project's rules is still an earlier version's."""
     path = root / FLOW / "FLOW-RULES.md"
     lines = path.read_text("utf-8", errors="replace").splitlines() if path.is_file() else []
-    return ["mattpocock-skills:diagnosing-bugs"] if OLD_DIAGNOSING in lines else []
+    found = ["mattpocock-skills:diagnosing-bugs"] if OLD_DIAGNOSING in lines else []
+    if any(line.startswith(OLD_REVIEW[0]) and line.endswith(OLD_REVIEW[1]) for line in lines):
+        found.append("code-review")
+    return found
 
 
 def drop_empty_folders(root: Path, removed: list[str]) -> None:

@@ -484,6 +484,17 @@ class Pipeline(Project):
         self.write("pipelines/flow/FLOW-RULES.md", old[:-2] + " Kept as it is. |\n")
         self.assertNotIn(offer, self.install("--plan").stdout)
 
+    def test_the_plan_offers_the_new_review_row_over_the_old_one(self) -> None:
+        offer = "offer the new row for code-review"
+        self.assertNotIn(offer, self.install("--plan").stdout)
+        for use in ("yes", "no"):
+            old = (f"| `code-review` at `medium` | Claude Code | {use} | "
+                   "Every change. Always name `medium`. |")
+            self.write("pipelines/flow/FLOW-RULES.md", old + "\n")
+            self.assertIn(offer, self.install("--plan").stdout)
+        self.write("pipelines/flow/FLOW-RULES.md", old[:-2] + " Kept as it is. |\n")
+        self.assertNotIn(offer, self.install("--plan").stdout)
+
     def test_the_plan_offers_new_wording_over_the_old(self) -> None:
         offer = "offer the new wording above the skills table"
         self.assertNotIn(offer, self.install("--plan").stdout)

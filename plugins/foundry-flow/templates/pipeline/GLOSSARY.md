@@ -229,8 +229,10 @@ Sorting each review finding into one of six classes: Observed, Plausible, Choice
 Theoretical or Note. The class decides what happens to it.
 
 **`Observed`**:
-The finding class for a bug shown under correct use that breaks a promise of the intent, the spec or
-a rule. It is fixed, with a test that fails first where a test can show it.
+The finding class for a shown bug that breaks a promise of the intent, the spec or a rule. A crash,
+lost data or a write to a live system under correct use counts even where nothing is written, and so
+does a silent write or lost data under misuse. It is fixed, with a test that fails first where a test
+can show it.
 
 **`Plausible`**:
 The finding class for a bug that could happen under correct use but has not been reproduced yet. The
@@ -242,11 +244,12 @@ whether to change it.
 
 **`Untested`**:
 The finding class for a missing or unreliable test where the code is right. It is not a bug, and is
-fixed when cheap.
+fixed when cheap, or in any case where a rubric rule fails for want of the test.
 
 **`Theoretical`**:
 The finding class for a problem that needs misuse, that a control already stops, or that needs a
-setting the code does not run in. It is not treated as a bug.
+setting the code does not run in. It is not treated as a bug. A silent write to a live system or
+lost data is never Theoretical for needing misuse.
 
 **`Note`**:
 The finding class for advice on style or naming, where nothing is wrong.

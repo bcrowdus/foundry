@@ -76,6 +76,10 @@ new wording above the skills table` means the text there still says to delete a 
 missing: show it beside the template's text under *Skills by stage*, which also explains the leading
 `/` and `Off`, and ask whether to replace it.
 
+**Outdated review row.** `offer the new row for code-review` means the row under *Reviews at Test*
+is an earlier version's, which names only `medium` and so keeps a round 3 from running at `low`.
+It needs no plugin. Show the old and new rows, and ask whether to change it.
+
 **Reviews and optional skills.** Ask about those the `--plan` run lists as `ask about` and whose
 plugin is installed, as two questions: the reviews at Test, then the optional skills. Each can
 be turned down on its own. The rows, with what each does and when it runs, are under *Reviews at
@@ -143,6 +147,8 @@ Then ask: go ahead, change an answer, or cancel. Only a clear yes starts step 4.
      table head and the lines above the table where those are missing too, before `## Added`. Delete
      a row that was never answered and whose plugin is not installed, so that a later update offers
      it. Keep an answered row even when its plugin is missing: Test records it as skipped.
+   - Where the new `code-review` row was offered: on a yes, replace the row with the template's,
+     keeping its `Use`; on a no, add `Kept as it is.` to its *When*.
    - Docs-only paths go in `docs_only` as a list, folders ending in `/`, and their short check, if
      any, in `docs_gate`. With none, or no gate, `docs_only` is `[]`. Add the line under *This
      project* where the file has none.
