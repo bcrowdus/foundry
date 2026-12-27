@@ -272,7 +272,7 @@ Still unmeasured, recorded rather than assumed:
 ## How Foundry is written
 
 Every document this repository publishes — plugin rulesets, skill instructions, templates,
-migrations, guides, and the design documents under `docs/` — follows one vocabulary standard:
+migrations, guides, and the documents under `docs/` — follows one vocabulary standard:
 [shared/plain-language.md](shared/plain-language.md).
 
 It rules out words that name parts of a document from an editor's point of view — `prose`, `copy`,
