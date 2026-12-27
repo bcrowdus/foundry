@@ -121,9 +121,9 @@ Install Foundry once through Claude Code's plugin commands:
 /plugin list
 ```
 
-The plugin list should show the single `foundry` plugin and its 26 skills. Uninstall the retired
-standalone `brain-kernel` or `python-pattern-practices` plugins if they are still present; otherwise
-the same skill names appear twice under different namespaces.
+The plugin list should show the single `foundry` plugin and its 26 skills. Uninstall any earlier
+brain or Python standards plugin whose name does not start with `foundry-`; otherwise the same skill
+names appear twice under different namespaces.
 
 Then run this from the consuming project:
 

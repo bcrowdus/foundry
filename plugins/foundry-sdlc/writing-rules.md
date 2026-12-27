@@ -118,7 +118,3 @@ copyright its authors), itself drawn from Wikipedia's *Signs of AI writing*
 (https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing). Rule 16 follows ASD-STE100
 Simplified Technical English (https://www.asd-ste100.org/), the plain English written for aircraft
 maintenance manuals.
-
-The rules were adapted on 2026-11-15 from the card-writing rules of the `dts7x-tooling` project
-(its rules 1 to 3 and 5 to 29), with that project's card sections, tracker and named reader taken
-out.

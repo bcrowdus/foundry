@@ -55,7 +55,7 @@ the working summary):
 - **Fill the system back-pointers** (rule 35) — `lives-in:` on an `entity` or `thing`,
   `reads-from:` and `submits-into:` on a `procedure`. Each value is the filename stem of a
   `kind: system` page, optionally followed by `/` and a free-text location inside that system
-  (`monday-com/REO Reimbursements`). **Never create a page for what follows the slash**: a page per
+  (`monday-com/Expense reports`). **Never create a page for what follows the slash**: a page per
   board or per table is the brain mirroring what rule 35 says the system owns. Where nothing
   applies, say so with a reason; left blank these emit ordinary gap markers like any other required
   slot.
