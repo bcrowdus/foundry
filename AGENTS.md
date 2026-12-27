@@ -92,6 +92,19 @@ running skill. Anything a skill must read lives inside its own plugin.
 - **Skills take a single free-form argument string.** There are no `--flags`. Do not write
   documentation examples that imply otherwise.
 
+## Changing Foundry with its own pipeline
+
+A change to what a plugin does is a drop. A small fix, such as a typo or a docs correction, can go
+straight to a pull request. The pipeline starts at
+[pipelines/flow/CONTEXT.md](pipelines/flow/CONTEXT.md).
+
+There are two sets of `foundry-flow` files here:
+
+- `pipelines/flow/` is the released pipeline that runs here. Only `init-flow` changes its tools and
+  stages, after a release. `FLOW-RULES.md` and `flow.json` in it are this repository's own settings,
+  and are edited by hand.
+- `plugins/foundry-flow/` is the next version of the plugin. To change `foundry-flow`, edit it here.
+
 ## Before pushing
 
 ```bash

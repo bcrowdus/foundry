@@ -379,11 +379,18 @@ COMMIT_EXEMPT = {
 }
 
 
+def repository_markdown() -> list[Path]:
+    """Every Markdown file of this checkout. A worktree under `.claude/worktrees/` is another one."""
+    return [
+        md for md in sorted(ROOT.rglob("*.md"))
+        if ".git" not in md.parts
+        and md.relative_to(ROOT).parts[:2] != (".claude", "worktrees")
+    ]
+
+
 def check_commit_scope() -> None:
     """No skill stages broadly, and every skill that commits says how it stages."""
-    for md in sorted(ROOT.rglob("*.md")):
-        if ".git" in md.parts:
-            continue
+    for md in repository_markdown():
         lines = md.read_text().splitlines()
         for number, line in enumerate(lines):
             for match in BROAD_STAGE_RE.finditer(line):
@@ -504,8 +511,8 @@ def check_relative_links() -> None:
     A template's links describe paths in the *consuming* project (`../archive/<date>-topic.md`),
     not paths in this repository, so resolving them here would be meaningless.
     """
-    for md in sorted(ROOT.rglob("*.md")):
-        if ".git" in md.parts or "templates" in md.parts:
+    for md in repository_markdown():
+        if "templates" in md.parts:
             continue
         for target in LINK_RE.findall(md.read_text()):
             target = target.strip()
