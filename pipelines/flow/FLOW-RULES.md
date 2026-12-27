@@ -65,7 +65,7 @@ Local rule 3. A drop is closed on its pull request's branch, never on the main b
 
 Local rule 4. Drops and post office entries are public. Name no other project or repository, and include no personal path or secret.
 
-Local rule 5. A change to what a plugin does is a drop. A small fix, such as a typo or a docs correction, can go straight to a pull request.
+Local rule 5. A change to what a plugin or the repository's checks do is a drop. A small fix, such as a typo or a docs correction, can go straight to a pull request.
 
 ## Changed
 

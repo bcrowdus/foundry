@@ -94,8 +94,8 @@ running skill. Anything a skill must read lives inside its own plugin.
 
 ## Changing Foundry with its own pipeline
 
-A change to what a plugin does is a drop. A small fix, such as a typo or a docs correction, can go
-straight to a pull request. The pipeline starts at
+A change to what a plugin or the repository's checks do is a drop. A small fix, such as a typo or a
+docs correction, can go straight to a pull request. The pipeline starts at
 [pipelines/flow/CONTEXT.md](pipelines/flow/CONTEXT.md).
 
 There are two sets of `foundry-flow` files here:
