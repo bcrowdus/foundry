@@ -26,7 +26,7 @@ knowledge moved out, folders deleted.
 4. **Glossary.** Where the project keeps one, add the terms under `## Terms and decisions` to it: one plain meaning
    per term, in the layout the file already uses.
 5. **Deployed.** `status: Deployed`. Show the person everything that will move, at once, in plain
-   words (`../../CONTEXT.md` *Plain words*).
+   words (`../../CONTEXT.md` *Plain words*), as the two tables under *What the person is shown*.
 6. **Done.** On their yes: `status: Done`, run the check while the folders exist, then per drop
    move other lasting content out (rules, knowledge notes; where `CLAUDE.md` declares a brain,
    capture the knowledge there), add its Done-log line, and delete its folder.
@@ -40,6 +40,34 @@ knowledge moved out, folders deleted.
    note: change nothing for it in this pass.
 
 `Deploying` and `Deployed` are never committed.
+
+## What the person is shown
+
+For each drop, two tables. The first has a row for every release note, decision record, glossary
+term, rule and knowledge note, written already or still to move.
+
+**What moves out of drop-NNN**
+
+| # | What | Where it goes | State | Source |
+| --- | --- | --- | --- | --- |
+| 1 | Release note for the export button | `CHANGELOG.md` | Written | `CHANGELOG.md` |
+| 2 | Record 0007, exports are plain CSV | Accepted; now says why other formats were left out | Written | 0007 |
+| 3 | A note on how large files are written | The project's knowledge folder | Drafted at `{path}` | none |
+
+*State* is `Written`, `Drafted at {path}` or `Ready; added with the final commit`.
+
+The second has a row for everything left behind: each known gap, declined finding, open question
+and thing left undone.
+
+**What is left behind**
+
+| # | What | Where it is kept |
+| --- | --- | --- |
+| 1 | An export over 1 GB has not been tried | The project's knowledge folder |
+| 2 | Declined: a progress bar | Lost when the folder is deleted |
+
+With nothing to list, write `None.` in place of the table. Their yes at step 6 lets go of each row
+that says it will be lost.
 
 ## Definition of done
 
