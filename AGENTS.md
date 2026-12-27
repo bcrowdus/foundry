@@ -23,8 +23,8 @@ running skill. Anything a skill must read lives inside its own plugin.
 - **`${CLAUDE_PLUGIN_ROOT}` is the plugin's own root, so reach content directly:**
   `${CLAUDE_PLUGIN_ROOT}/RULES.md` is now correct and means *this plugin's* ruleset. A component
   segment (`${CLAUDE_PLUGIN_ROOT}/brain/…`) is a defect — it points at a subdirectory that does not
-  exist. `${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_PROJECT_DIR}` are the only variables Claude Code
-  substitutes.
+  exist. Claude Code also substitutes `${CLAUDE_PROJECT_DIR}`, and `${CLAUDE_PLUGIN_DATA}` for a
+  plugin's saved data, which no plugin here uses.
 - **Never reach another plugin, by path or by link.** The variable resolves to the calling plugin's
   install directory, so a sibling's files are invisible and the read fails silently. `validate_repo.py`
   rejects any `${CLAUDE_PLUGIN_ROOT}/<x>` that does not exist inside the plugin that wrote it, and any

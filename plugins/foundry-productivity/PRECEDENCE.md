@@ -96,8 +96,8 @@ development material only; none of it ships, and no skill may read it.
 the variable `CLAUDE_PLUGIN_ROOT`, expanded by the skill loader and resolving to the install
 directory of the plugin whose skill is running — a skill runs with the consuming project as its
 working directory, so it needs its own root spelled out. The consuming project root is
-`CLAUDE_PROJECT_DIR`. Those two are the only variables Claude Code substitutes, and nothing resolves
-a `FOUNDRY_*` token. Another runtime binds its own equivalent. Keeping the binding here and the
+`CLAUDE_PROJECT_DIR`. Claude Code also substitutes `CLAUDE_PLUGIN_DATA`, a folder for a plugin's
+saved data, which no Foundry plugin uses. Nothing resolves a `FOUNDRY_*` token. Another runtime binds its own equivalent. Keeping the binding here and the
 paths above runtime-neutral is what lets a second runtime consume this precedence chain unchanged;
 the repository's `AGENTS.md` says which files may name the variable as a path and which may not.
 
@@ -195,4 +195,5 @@ the project level.
 
 | Date | Change |
 |---|---|
+| 2026-12-27 | Added `CLAUDE_PLUGIN_DATA` to the variables Claude Code substitutes. Before, this file said `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PROJECT_DIR` were the only two. |
 | 2026-12-27 | The older entries were cut from this log to keep the file short. Git history holds them. No rule changed. |
