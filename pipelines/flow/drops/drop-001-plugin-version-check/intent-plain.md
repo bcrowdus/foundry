@@ -44,7 +44,9 @@ This work changes no file in `plugins/`, so no plugin needs a release for it.
 
 - **What counts as a change:** any file in `plugins/<plugin>/` that is different from the point where
   the branch left `main`. This includes work that is not committed yet. It does not include files that
-  git ignores. A branch that is only behind `main` has changed nothing.
+  git ignores. A branch that is only behind `main` has changed nothing. A file that is the same as on
+  `main` is not a change either. So when you merge `main` into a branch, the plugins that `main` changed
+  do not count as changed by the branch.
 - **What the version is compared with:** the newest `main` that was fetched, not the `main` that the
   branch started from. This is how the check finds a version that another branch has already used.
 - **No file is exempt.** Copies of the files in `shared/` count too (`docs/releasing.md`).
@@ -68,8 +70,8 @@ This work changes no file in `plugins/`, so no plugin needs a release for it.
   used. It requires the check to pass and the branch to be up to date. Turned down: running the check on
   `main` after each merge, because it finds the problem only after the release. This may get a decision
   record, a short file that says what was decided and why.
-- Left for the Plan stage: whether the setting also applies to the repository's owner. If it does not,
-  the owner can bypass it.
+- Proposed in `plan.md`: the setting also applies to the repository's owner. If it did not, the owner
+  could bypass it.
 - Decided: the check runs at each commit and on each pull request. The first commit that changes a
   plugin also raises its version.
 
@@ -86,6 +88,7 @@ Each of these must be true. A command in `intent.md` proves each one, except the
 - A changed plugin with a higher version passes. This includes 1.9.1 to 1.10.0.
 - A version that `main` has taken since the branch started fails.
 - A branch that is behind `main` and changed no plugin passes.
+- A merge of `main` into a branch that changed no plugin passes before the merge is committed.
 - The check sees a change that is not committed yet.
 - A new plugin passes, and a removed one is not checked.
 - A version that is not three whole numbers fails.

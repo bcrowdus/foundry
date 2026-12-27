@@ -1,7 +1,7 @@
 ---
-status: Captured
+status: Planned
 type: feature
-adr:
+adr: 0015
 audit:
 ---
 
@@ -45,7 +45,8 @@ No file in `plugins/` changes, so no plugin needs a release for this drop.
 
 - What counts as changed: any file in `plugins/<plugin>/` that differs from where the branch left
   `main`, uncommitted work included, files git ignores excluded. A branch that is only behind `main`
-  has changed nothing.
+  has changed nothing. A file that is the same as on `main` is not a change either, so merging `main`
+  into a branch does not count as changing the plugins that `main` changed.
 - The version is compared with the newest `main` that has been fetched, not with where the branch
   started. This is what catches a version another branch has already used.
 - No file is exempt, copies of `shared/` files included (`docs/releasing.md`).
@@ -67,7 +68,7 @@ No file in `plugins/` changes, so no plugin needs a release for this drop.
 - Decided: a GitHub setting on `main` stops a second branch from releasing a version already used. It
   requires the check to pass and the branch to be up to date. Turned down: running the check on `main`
   after each merge, which finds the problem only once it is released. Possible decision record.
-- Left for Plan: whether the setting also binds the repository's owner, who can otherwise bypass it.
+- Proposed in `plan.md`: the setting also binds the repository's owner, who could otherwise bypass it.
 - Decided: the check runs at each commit and on each pull request. The first commit that changes a
   plugin also raises its version.
 
@@ -82,6 +83,7 @@ None.
 - [ ] A changed plugin with a higher version passes, 1.9.1 to 1.10.0 included: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_higher_version_passes`
 - [ ] A version that `main` has taken since the branch started fails: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_version_taken_on_main_fails`
 - [ ] A branch that is behind `main` and changed no plugin passes: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_branch_behind_main_passes`
+- [ ] Merging `main` into a branch that changed no plugin passes before the merge is committed: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_merging_main_passes`
 - [ ] A change that is not committed yet is seen: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_uncommitted_change_is_seen`
 - [ ] A new plugin passes and a removed one is not checked: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_new_and_removed_plugins`
 - [ ] A version that is not three whole numbers fails: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_malformed_version_fails`
