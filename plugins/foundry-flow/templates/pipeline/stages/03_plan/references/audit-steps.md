@@ -18,7 +18,9 @@ documents name. Do not read other drops, the plain copies or an earlier report.
    for what is allowed over a list of what is refused, to go in `intent.md` under `## Valid input`.
    Do not hunt for further bugs. Where the change takes no such input, score row 9 `no input`.
 5. Recommend only what a decision or rule needs, or step 4 asks, as the smallest change that meets
-   it.
+   it. Before you offer new wording for a rule, try it against at least three edge cases, some it
+   should allow and some it should not, reading the code where the answer depends on it. Offer only
+   wording that gets each one right, and list the cases in the finding.
 6. Write `playbook-audit.md` in the
    drop's folder, from the template of that name beside this file, taking the verdict from the scale.
    Write it in plain words, following `pipelines/flow/in-laymans-terms.md`: the person is its

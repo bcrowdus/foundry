@@ -50,9 +50,9 @@ Not the plain copies: the reviews and the proof work from the originals.
 **The same rule twice.** Where round 2 or 3 finds an Observed bug, or a Choice finding that the
 person wants fixed, in a rule of behaviour that an earlier round's fix was for, written down or not,
 such as what an input may be or what happens after a failure, do not patch it again. Tell the person, and send the drop back to Spec (`../../CONTEXT.md` *Going back*)
-so that the rule is defined there, and in `intent.md` under `## Valid input` where it is about
-input. Prefer a rule for what is allowed to a list of what is refused. A drop that skipped Spec
-gets one now.
+so that the rule is defined there, once. Where it is about input, `## Valid input` in `intent.md`
+points to the spec and does not restate it. Prefer a rule for what is allowed to a list of what is
+refused. A drop that skipped Spec gets one now.
 
 **A fix that changes behaviour.** Where a fix changes what `intent.md` or `spec.md` says the
 change does, or adds behaviour neither states (a new refusal, say), update both to match, with the
