@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Print only the glossary entries whose term a text uses.
 
-`procedures/in-laymans-terms.md` runs this so it never reads a glossary whole. It reads the text from a
+A procedure runs this so it never reads a glossary whole. It reads the text from a
 path argument, or from stdin when there is none, and prints each matching entry once, as
 `file:line: entry`, in glossary order.
 
@@ -20,8 +20,15 @@ ignores case, except that an all-capitals term (`API`) or a backticked code term
 matches only exactly.
 
 The glossary defaults to `GLOSSARY.md` in the current working directory, which is the project root;
-`--glossary PATH` (repeatable) replaces it. Standard library only. Exit 0, also
-when nothing matches; 2 on an unreadable file.
+`--glossary PATH` (repeatable) replaces it. Name the project's own glossary first: a term that an
+earlier glossary defines is not printed again from a later one.
+
+`--check` reads no text. It prints, as `file:line: line`, each line that looks like an entry the
+lookup cannot read, and each entry with no meaning under it. It judges by shape, so a line it prints
+may not be an entry at all. It changes nothing.
+
+Standard library only. Exit 0, also when nothing matches; 1 when `--check` prints a line; 2 on an
+unreadable file.
 """
 from __future__ import annotations
 
@@ -39,6 +46,14 @@ BOLD = re.compile(r"\*\*(.+?)\*\*")
 SPLIT = re.compile(r",|\s/\s|\svs\.?\s|→")
 PAREN = re.compile(r"^(.*?)\s*\(([^()]*)\)\s*$")
 MIN_TERM_LEN = 2
+FENCE = re.compile(r"^\s*(```|~~~)")
+HEADING = re.compile(r"^#{2,6}\s")
+# shapes an entry is often written in that the three layouts do not cover
+LOOKS_LIKE_ENTRY = re.compile(
+    r"^\s*(?:[-*+]\s+)?\*\*"                          # bold first: `**Term:** x`, `- **Term** - x`
+    r"|^\s*[-*+]\s+[^:.|]{1,40}(?::|\s[—–-])\s"          # `- Term: x`
+    r"|^:\s+\S")                                       # a definition list's meaning
+BARE = re.compile(r"^[^\s#*_>|<`\[-][^:.|]{0,39}(?::|\s[—–-])\s+\S")  # `Term: x`
 SUMMARY = "Print only the glossary entries whose term a text uses."
 
 
@@ -117,6 +132,54 @@ def entries(path: Path) -> list[tuple[int, str, list[tuple[str, bool]]]]:
     return found
 
 
+def unread(path: Path) -> list[tuple[int, str]]:
+    """(line, text) for each line that looks like an entry `entries` does not read in full."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    covered: set[int] = set()
+    out: list[tuple[int, str]] = []
+    for number, text, _ in entries(path):
+        line = lines[number - 1]
+        m = PARA.match(line) or COLON.match(line)
+        if m:
+            end = number  # the entry's last line: its text is these lines joined
+            joined = line.strip()
+            while joined != text and end < len(lines):
+                joined += " " + lines[end].strip()
+                end += 1
+            covered.update(range(number, end + 1))
+            if not text[len(m.group(0).strip()):].strip():
+                out.append((number, line.strip()))
+        else:
+            covered.add(number)
+    fenced = comment = False
+    for i, line in enumerate(lines):
+        if FENCE.match(line):
+            fenced = not fenced
+            continue
+        if comment or "<!--" in line:
+            comment = "-->" not in line
+            continue
+        if fenced or i + 1 in covered or line.startswith("|"):
+            continue
+        if HEADING.match(line):
+            # a heading with plain text under it may be a term; one over entries is a section
+            after = next((n for n in range(i + 1, len(lines)) if lines[n].strip()), None)
+            if (after is None or after + 1 in covered
+                    or lines[after].startswith(("#", "|")) or LOOKS_LIKE_ENTRY.match(lines[after])):
+                continue
+        elif not (LOOKS_LIKE_ENTRY.match(line)
+                  or (BARE.match(line) and (i == 0 or not lines[i - 1].strip()
+                                            or BARE.match(lines[i - 1])))):
+            continue
+        out.append((i + 1, line.strip()))
+    return sorted(out)
+
+
+def defined(term: str, exact: bool, earlier: list[tuple[str, bool]]) -> bool:
+    """Whether an earlier glossary defines this term; case counts where either side is exact."""
+    return any(term == t if exact or e else term.casefold() == t.casefold() for t, e in earlier)
+
+
 def shown(path: Path) -> str:
     """`path` relative to the project root for output, or as given when it is outside it."""
     try:
@@ -128,24 +191,38 @@ def shown(path: Path) -> str:
 def main(argv: list[str] | None = None) -> int:
     """Print the glossary entries the text uses, as `file:line: entry`, in glossary order.
 
-    Reads the text from the path in `argv`, or stdin. Returns 0, also when nothing matches, and 2
-    when the text or a glossary cannot be read (missing, or not UTF-8).
+    Reads the text from the path in `argv`, or stdin. Returns 0, also when nothing matches, 1 when
+    `--check` prints a line, and 2 when the text or a glossary cannot be read (missing, or not
+    UTF-8).
     """
     ap = argparse.ArgumentParser(description=SUMMARY)
     ap.add_argument("text", nargs="?", help="file to read; stdin when left out")
     ap.add_argument("--glossary", action="append", type=Path,
                     help="a glossary to read (repeatable); default: GLOSSARY.md")
+    ap.add_argument("--check", action="store_true",
+                    help="print the lines that look like entries the lookup cannot read")
     args = ap.parse_args(argv)
+    if args.check and args.text:
+        ap.error("--check takes no text")
     try:
+        glossaries = args.glossary or [g for g in DEFAULTS if g.is_file()]
+        if args.check:
+            found = [(g, line, text) for g in glossaries for line, text in unread(g)]
+            for g, line, text in found:
+                print(f"{shown(g)}:{line}: {text}")
+            return 1 if found else 0
         text = Path(args.text).read_text(encoding="utf-8") if args.text else sys.stdin.read()
-        books = [(g, entries(g)) for g in (args.glossary or [g for g in DEFAULTS if g.is_file()])]
+        books = [(g, entries(g)) for g in glossaries]
     except (OSError, UnicodeDecodeError) as e:
         print(f"glossary_terms: {e}", file=sys.stderr)
         return 2
+    earlier: list[tuple[str, bool]] = []
     for path, items in books:
         for line, entry, ts in items:
-            if any(pattern(t, exact).search(text) for t, exact in ts):
+            if any(pattern(t, exact).search(text) and not defined(t, exact, earlier)
+                   for t, exact in ts):
                 print(f"{shown(path)}:{line}: {entry}")
+        earlier += [term for _, _, ts in items for term in ts]
     return 0
 
 

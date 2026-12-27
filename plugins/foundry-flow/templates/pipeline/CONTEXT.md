@@ -6,6 +6,10 @@ stages. Its `intent.md` front matter `status:` says which stage it is in and who
 Read `FLOW-RULES.md` beside this file after it: the project's own rules, skills and settings. Where
 it changes a rule it wins, except a locked one (*Never* below).
 
+`GLOSSARY.md` beside this file gives the meaning of the pipeline's words. Look a word up there when
+you need it. Where the project's glossary defines the same word, the project's meaning holds. Deploy
+adds terms to the project's glossary, never to this one.
+
 ## Where a drop stands
 
 From the project root:

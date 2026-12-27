@@ -11,7 +11,7 @@ own; it needs no other Foundry plugin.
 | Skill | `session-handoff-resume` | After `/clear`, loads this session's handoff and says whether it may start on the next step or should ask first |
 | Skill | `init-writing` | Declares the writing rules in a project's `CLAUDE.md`, and writes its `WRITING-RULES.md` and `GLOSSARY.md` if wanted |
 | Tool | `tools/session_handoff_resume.py` | Loads a handoff by session name, checks how stale it is, and marks it used |
-| Tool | `tools/glossary_terms.py` | Prints only the glossary entries whose term a text uses |
+| Tool | `tools/glossary_terms.py` | Prints only the glossary entries whose term a text uses, the project's own meaning first |
 
 Four skills. Every skill's steps are in [procedures/](procedures/), listed in
 [PROCEDURES.md](PROCEDURES.md), so another agent tool can follow them. The rules are in
