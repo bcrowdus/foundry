@@ -38,10 +38,10 @@ Read [RULES.md](../RULES.md) first.
    *This project* in `FLOW-RULES.md` that is filled in is an answer, with its value in `flow.json`.
    A line that is missing or still holds `{...}` was never answered, so ask and fill it in. The
    exception is a setting `flow.json` holds with a value other than the installer's default. Also ask about a setting the person wants to change. Where the pipeline is
-   current, every line is filled, the `CLAUDE.md` block is there with its glossary line, the
+   current, every line is filled, the `CLAUDE.md` block is there with its glossary lines, the
    glossary check found no unread entry, no `ask about` or
    `offer the new row for` line names a review or skill whose plugin is installed, the run offers no
-   new wording, and nothing is to change, say so and stop.
+   new wording or label, and nothing is to change, say so and stop.
 
 ## 2. Ask (changes nothing)
 
@@ -52,11 +52,22 @@ it; where its plugin is not available, say so beside the option.
 | Question | Choices | A Foundry option also needs |
 | --- | --- | --- |
 | Gate: what must pass before a commit? | A command, none, or set up Python standards (foundry-python) | Whether to add rules of the project's own |
+| Which paths does the gate never read? Asked only with a gate | Paths, or none. Suggest `pipelines/flow/drops/` and the decision records folder | |
 | Where do decision records go? | A folder; default `docs/adr` | |
 | Glossary? | A file, none, or set up writing rules (foundry-productivity) | Who reads the project's text and what they know; `WRITING-RULES.md` wanted; `GLOSSARY.md` wanted |
 | Release notes that name each deployed drop? | A file, or none | |
 | Where does lasting knowledge go? | A folder, none, or a brain (foundry-brain) | Brain folder; register; who reviews it; rules of the brain's own |
 | Install the commit hook? | Yes or no. Where another hook exists: keep it, or replace it (a backup is kept) | |
+
+**The glossary's label.** `offer the new label for the project glossary line` means
+`FLOW-RULES.md` says `- **Glossary:**` for the project's glossary, which reads as if it covered the
+pipeline's too. Ask whether to change the label to `- **Project glossary:**`. On a yes, change the
+label only. On a no, add `Kept as it is.` at the end of that line, so it is not offered again.
+
+**Docs-only paths.** Say what the answer does: a commit of only these paths, on top of content the
+gate has passed, does not run the gate. So a path the gate reads, such as a document a test opens
+or a folder a linter checks, is never one. Read the gate before suggesting a path. Where there is a
+short check for those paths, ask for it too.
 
 **Missing and outdated stage skills.** An `ask about` line for a row under *Skills by stage* means
 the project's file lacks it: offer it where its plugin is installed. `offer the new row for` means
@@ -64,6 +75,10 @@ the row is an earlier version's: show the old and new rows, and ask whether to c
 new wording above the skills table` means the text there still says to delete a row whose plugin is
 missing: show it beside the template's text under *Skills by stage*, which also explains the leading
 `/` and `Off`, and ask whether to replace it.
+
+**Outdated review row.** `offer the new row for code-review` means the row under *Reviews at Test*
+is an earlier version's, which names only `medium` and so keeps a round 3 from running at `low`.
+It needs no plugin. Show the old and new rows, and ask whether to change it.
 
 **Reviews and optional skills.** Ask about those the `--plan` run lists as `ask about` and whose
 plugin is installed, as two questions: the reviews at Test, then the optional skills. Each can
@@ -132,6 +147,11 @@ Then ask: go ahead, change an answer, or cancel. Only a clear yes starts step 4.
      table head and the lines above the table where those are missing too, before `## Added`. Delete
      a row that was never answered and whose plugin is not installed, so that a later update offers
      it. Keep an answered row even when its plugin is missing: Test records it as skipped.
+   - Where the new `code-review` row was offered: on a yes, replace the row with the template's,
+     keeping its `Use`; on a no, add `Kept as it is.` to its *When*.
+   - Docs-only paths go in `docs_only` as a list, folders ending in `/`, and their short check, if
+     any, in `docs_gate`. With none, or no gate, `docs_only` is `[]`. Add the line under *This
+     project* where the file has none.
    - Run a gate the person gave once before writing it. Where it fails, show the output and ask:
      keep it, which refuses every commit until it passes, or leave `gate` as `null`.
    - After `init-standards`, `gate` is the gate commands its `CLAUDE.md` block names, joined with
@@ -154,8 +174,21 @@ Then ask: go ahead, change an answer, or cancel. Only a clear yes starts step 4.
    Where the person said yes to fixing the project's glossary, change the layout of those entries
    only, then run the `--check` command again and report any line still unread.
 
-5. Where the person said yes to the hook: `python3 -m pipelines.flow.tools.hook install`, with `--force`
+   The pipeline's line names only the pipeline's words. Where the project's glossary is not
+   `GLOSSARY.md` and no `## Writing` block names it, add its own line above the pipeline's, so that a
+   lookup finds it and reads it first:
+
+   ```markdown
+   - **Glossary:** `<the project's glossary>`
+   ```
+
+5. With a gate, say that a commit is refused while a file outside the pipeline's documents is
+   changed or new and not staged. A file the person keeps untracked on purpose goes in
+   `.gitignore` or `not_stale`, and they decide which. A git worktree inside the project, such as
+   one under `.claude/worktrees/`, blocks every commit until it is ignored: where the project has
+   or may have one, suggest adding its folder to `.gitignore`, and add it on a yes.
+6. Where the person said yes to the hook: `python3 -m pipelines.flow.tools.hook install`, with `--force`
    only where they chose to replace another.
-6. **Report** each file written, each setup run, and anything that failed or was left out.
+7. **Report** each file written, each setup run, and anything that failed or was left out.
 
 Commit only when the person asks: inspect `git status` and stage each file by explicit path.

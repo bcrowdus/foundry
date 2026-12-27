@@ -1,12 +1,20 @@
 """The git pre-commit hook: the drop check, then the project's own gate.
 
-The drop check reads the staged files. The gate runs in the working tree. A stale proof refuses a
-commit only when the commit touches that drop's folder or is on that drop's own branch; otherwise
+The drop check reads the staged files, and the settings are read from them too. The gate runs in
+the working tree, so with a gate set a
+commit is refused while a file that is not one of the pipeline's documents is changed or new and
+not staged.
+
+The gate does not run again on a staged tree it has passed (see `passed.py`). With `docs_only` set,
+a commit that changes only those paths, on top of a tree that passed, runs `docs_gate` instead of
+the gate. `run --full` runs the gate whatever has passed before.
+
+A stale proof refuses a commit only when the commit touches that drop's folder or is on that drop's own branch; otherwise
 it is a warning. `drops check` is always strict.
 
     python3 -m pipelines.flow.tools.hook install [--force]   write .git/hooks/pre-commit
     python3 -m pipelines.flow.tools.hook status              exit 0 when the hook is in place
-    python3 -m pipelines.flow.tools.hook run                 what the hook runs
+    python3 -m pipelines.flow.tools.hook run [--full]        what the hook runs
     python3 -m pipelines.flow.tools.hook commit -m MSG       commit what is staged, checked either way
 
 The gate is the `gate` command in `pipelines/flow/flow.json`; with none, only the drop check runs.
@@ -24,7 +32,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import config, drops, git
+from . import config, drops, git, passed
 
 ROOT = Path(__file__).resolve().parents[3]
 MARKER = "# change pipeline hook"
@@ -89,13 +97,110 @@ def run_gate(root: Path, gate: str) -> int:
         return subprocess.run(["/bin/sh", "-c", gate], cwd=root, env=env, check=False).returncode
 
 
-def run(root: Path) -> int:
+def committed_config(root: Path) -> config.Config:
+    """The settings as they are being committed, so that an edit or a deletion that is not staged
+    cannot turn the gate off. Where the commit holds none, the last commit's are used, and only
+    where neither does, the file on disk."""
+    name = config.SETTINGS.as_posix()
+    for rev in ("", "HEAD"):  # `:path` is the index
+        res = git.run(root, "show", f"{rev}:./{name}")
+        if res.returncode == 0:
+            return config.parse(res.stdout)
+    return config.load(root)
+
+
+def warn_without_settings(root: Path) -> None:
+    flow = config.FLOW.as_posix()
+    if (git.paths(root, "ls-files", "-z", "--", flow)
+            and not git.paths(root, "ls-files", "-z", "--", config.SETTINGS.as_posix())):
+        print(f"hook: warning: {config.SETTINGS.as_posix()} is not in this commit, so later commits "
+              "have no gate", file=sys.stderr)
+
+
+def unstaged(root: Path, cfg: config.Config) -> list[str]:
+    """Files the gate could read that differ from what is being committed."""
+    changed = git.paths(root, "diff", "--name-only", "--no-renames", "-z",
+                        "--ignore-submodules=untracked")
+    new = git.paths(root, "ls-files", "-z", "--others", "--exclude-standard")
+    return sorted({p for p in [*changed, *new] if "__pycache__" not in p.split("/")
+                   and not drops.exempt(p, cfg) and not is_doc(p, cfg)})
+
+
+def is_doc(path: str, cfg: config.Config) -> bool:
+    """Whether `path` is under `docs_only`. The pipeline's own files never are, drops apart."""
+    if path.startswith(config.FLOW.as_posix() + "/") and not path.startswith(
+            config.DROPS.as_posix() + "/"):
+        return False
+    return any(entry.strip("./") and (path == entry or path.startswith(entry.rstrip("/") + "/"))
+               for entry in cfg.docs_only)
+
+
+def run_checks(root: Path, cfg: config.Config, full: bool) -> int:
+    """The gate, unless what is staged has passed it or differs from what passed only in docs."""
+    settings = passed.settings_key(cfg)
+    try:
+        key = passed.staged(root)
+        passes = [p for p in passed.read(root) if p.settings == settings]
+    except git.GitError:  # no commit yet: nothing can have passed
+        key, passes = None, []
+    if key and not full:
+        found = [p for p in passes if (p.head, p.tree) == key]
+        if found:
+            print(f"hook: gate not run again: it passed on this staged tree at {found[-1].time}")
+            return 0
+        base = git.out(root, "rev-parse", "HEAD^{tree}").strip()
+        changed = git.paths(root, "diff", "--cached", "--name-only", "--no-renames", "-z", "HEAD")
+        if base in {p.tree for p in passes} and changed and all(is_doc(p, cfg) for p in changed):
+            return docs_run(root, cfg, settings, key)
+    before = passed.snapshot(root) if key else None
+    code = run_gate(root, cfg.gate)
+    try:
+        if code:
+            if key:
+                passed.forget(root, key[1])
+        elif before and passed.snapshot(root) == before:
+            passed.add(root, before, settings)
+    except (git.GitError, OSError) as exc:
+        print(f"hook: note: the pass was not recorded: {exc}", file=sys.stderr)
+    return code
+
+
+def docs_run(root: Path, cfg: config.Config, settings: str, key: tuple[str, str]) -> int:
+    """A commit of only docs on top of a tree that passed."""
+    print("hook: only docs changed since a pass: the gate is not run"
+          + (", docs_gate is" if cfg.docs_gate else ""))
+    record = True
+    if cfg.docs_gate:
+        record = passed.snapshot(root) == key
+        code = run_gate(root, cfg.docs_gate)
+        if code:
+            return code
+        record = record and passed.snapshot(root) == key
+    if record:
+        try:
+            passed.add(root, key, settings)
+        except (git.GitError, OSError) as exc:
+            print(f"hook: note: the pass was not recorded: {exc}", file=sys.stderr)
+    return 0
+
+
+def run(root: Path, full: bool = False) -> int:
     try:
         code = check_staged(root)
         if code:
             return code
-        gate = config.load(root).gate
-        return run_gate(root, gate) if gate else 0
+        warn_without_settings(root)
+        cfg = committed_config(root)
+        if not cfg.gate:
+            return 0
+        loose = unstaged(root, cfg)
+        if loose:
+            for path in loose:
+                print(f"hook: not staged: {path}", file=sys.stderr)
+            print("hook: refused: the gate would test these, and the commit does not hold them; "
+                  "stage them or set them aside", file=sys.stderr)
+            return 1
+        return run_checks(root, cfg, full)
     except (config.ConfigError, git.GitError, OSError) as exc:
         print(f"hook: {exc}", file=sys.stderr)
         return 2
@@ -128,14 +233,14 @@ def keep(path: Path) -> Path:
 
 def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     args = sys.argv[1:] if argv is None else argv
-    if args == ["run"]:
-        return run(root)
+    if args in (["run"], ["run", "--full"]):
+        return run(root, full=len(args) == 2)
     if args[:1] == ["commit"] and len(args) > 1 and len(args) % 2 == 1 and all(
             flag == "-m" for flag in args[1::2]):
         return commit(root, args[2::2])
     if args not in (["status"], ["install"], ["install", "--force"]):
-        print("usage: python3 -m pipelines.flow.tools.hook install [--force] | status | run | "
-              "commit -m MSG", file=sys.stderr)
+        print("usage: python3 -m pipelines.flow.tools.hook install [--force] | status | "
+              "run [--full] | commit -m MSG", file=sys.stderr)
         return 2
     try:
         path = hook_path(root)

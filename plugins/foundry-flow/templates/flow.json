@@ -4,5 +4,7 @@
   "decision_records": "docs/adr",
   "glossary": "GLOSSARY.md",
   "knowledge": null,
-  "not_stale": []
+  "not_stale": [],
+  "docs_only": [],
+  "docs_gate": null
 }

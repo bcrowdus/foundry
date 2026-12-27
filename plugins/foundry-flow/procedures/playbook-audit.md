@@ -27,4 +27,6 @@ Read [RULES.md](../RULES.md) first.
 2. Show the verdict, the findings and the decisions for the person. Wait.
 3. Fix only the findings they name. A fix that changes a decision of theirs sends the drop back
    instead: see *Going back* in `pipelines/flow/CONTEXT.md`. Record each fix under
-   `## Fixes applied`.
+   `## Fixes applied`. Where a fix
+   adds a rule under `## Valid input` in `intent.md`, carry it in the same fix into the spec, the
+   plan and the tests the plan names, and rewrite their plain copies.

@@ -7,9 +7,13 @@ One job: review the committed build, fix what is observed, and prove every `## D
 - This drop: its commits since its branch left the main branch, `intent.md`, `spec.md` if any.
 - Every drop: `references/test.md`, `../../CONTEXT.md`, `../../FLOW-RULES.md`.
 
+Not the plain copies: the reviews and the proof work from the originals.
+
 ## Process
 
-1. `status: Testing`; copy `references/test.md` to the drop as `test.md`.
+1. `status: Testing`; copy `references/test.md` to the drop as `test.md`. Where the drop already
+   has one, because it went back, keep it: add this pass's rounds under `## Reviews`, below the
+   earlier ones and above `## Proof`, with the date in each heading.
 2. **Round 1**, over the whole change, on the committed build. Run one review by a reviewer in a
    fresh context, one that did not build it, against the spec (or intent) and the project's rules.
    It always runs and needs no plugin. Run with it each review that `FLOW-RULES.md`
@@ -18,16 +22,42 @@ One job: review the committed build, fix what is observed, and prove every `## D
 3. Under `## Reviews`, list each review with its effort level and its result. A listed review
    whose plugin is not there is `skipped, plugin not installed`, and the drop carries on. One
    whose *When* does not hold is `skipped`, with the reason.
-4. **Triage** every finding (below) into the round's one table, then fix every Observed bug, each
-   with a test that fails first and in its own commit.
-5. **Round 2**, only when round 1's fixes changed code or contracts: the same reviews, over the fix
-   commits only. **There is no round 3.** A real bug found in round 2 stops Test, and the person
-   chooses: fix it and finish, or send the drop back to Build (or to Spec or Plan, when the design
-   is wrong).
-6. **The proof, last.** Commit everything, then run `python3 -m pipelines.flow.tools.proof drop-NNN`. A
+4. **Triage** every finding (below) into the round's one table, then fix every Observed bug, and
+   any Plausible or Choice one the person chooses, each with a test that fails first and in its own
+   commit, its message starting `drop-NNN fix:`.
+5. **Round 2**, only when round 1's fixes changed code or contracts (tests alone do not count): the
+   same reviews, over the fix commits only. Triage into the round's own table. An Observed bug
+   found here stops Test: show the person the counts, and they choose to fix and go on, or to send
+   the drop back to Build (or to Spec or Plan, when the design is wrong). *The same rule twice*
+   (below) takes that choice away. On "fix", fix the Observed findings and the Plausible and Choice
+   ones the person chooses, and any Untested one that is cheap or that a rubric rule needs.
+6. **Round 3, only on the person's yes.** Offer it only when round 2 found Observed bugs and fixing
+   them changed code. Show what round 2 found, by class, say whether you recommend another look and
+   why, and ask. Never start it without a yes, and **there is no round 4**.
+   - It covers only the code that round 2's fixes changed, not the drop's documents.
+   - It runs only Claude Code's `code-review`, at `low`, and `mattpocock-skills:code-review`, each
+     where `FLOW-RULES.md` *Reviews at Test* marks it `yes` and its plugin is there. List a missing
+     one as in the other rounds. Where neither can run, say so and do not offer the round.
+   - Fix only the Observed findings and any Untested one that is cheap or that a rubric rule needs. A blocker, or a finding that shows
+     the design is wrong, is not fixed here: tell the person, and send the drop back to Build, Spec
+     or Plan. *The same rule twice* (below) holds here too.
+   - Every finding left unfixed stays in its table in `test.md`, with the reason.
+7. **The proof, last.** Commit everything, then run `python3 -m pipelines.flow.tools.proof drop-NNN`. A
    person fills each `manual:` box's `result:` line. Commit it. A later change outside the drop's
    documents makes the proof stale.
-7. `status: Tested`; run the check.
+8. `status: Tested`; run the check.
+
+**The same rule twice.** Where round 2 or 3 finds an Observed bug, or a Choice finding that the
+person wants fixed, in a rule of behaviour that an earlier round's fix was for, written down or not,
+such as what an input may be or what happens after a failure, do not patch it again. Tell the person, and send the drop back to Spec (`../../CONTEXT.md` *Going back*)
+so that the rule is defined there, and in `intent.md` under `## Valid input` where it is about
+input. Prefer a rule for what is allowed to a list of what is refused. A drop that skipped Spec
+gets one now.
+
+**A fix that changes behaviour.** Where a fix changes what `intent.md` or `spec.md` says the
+change does, or adds behaviour neither states (a new refusal, say), update both to match, with the
+plain copies, and tell the person what changed. Where it would change a decision they made, ask
+before fixing.
 
 A hard bug that shows up here is diagnosed with the skill `FLOW-RULES.md` lists for it, where there
 is one. Where the cause changes the plan, the drop goes back to Plan (`../../CONTEXT.md`
@@ -39,14 +69,19 @@ other reviews.
 
 ## Triage: a bug is observed, not imagined
 
-Every finding gets one class, and the class decides what happens to it.
+Every finding gets one class, and the class decides what happens to it. **A promise** is something
+`intent.md`, `spec.md` or a rule says. A crash, lost data or a write to a live system under correct
+use breaks a promise whether or not one is written, and so does a silent write to a live system or
+lost data under misuse.
 
 | Class | Means | What happens |
 | --- | --- | --- |
-| Observed | Reproduced: a failing test, or a command on a real path, gives a wrong result or a crash under correct use. | Fixed in this round, with a test that fails first. |
-| Plausible | A concrete path through correct use, not yet reproduced. | Try to reproduce it with a test. The test fails: it is Observed. It passes, or none can be written: the person decides. |
-| Theoretical | Needs misuse, an input the controls already reject, or an environment this code does not run in. Controls are such things as types, lint, tests, argument validation, the gate and the hook. | Not a bug. One row naming the control that stops it, and no fix. |
-| Note | Style, naming or advice; nothing is wrong. | Fixed when it is one line in a file the drop already touches. Otherwise dropped. |
+| Observed | Breaks a promise, and is shown: a failing test, or a command on a real path, gives a wrong result or a crash. A failed rubric rule is Observed, shown by the audit's Fail, unless it fails only for a missing test. | Fixed in this round, with a test that fails first. Where no test can show a failed rubric rule, run that audit again instead. |
+| Plausible | A concrete path through correct use to a broken promise, not yet reproduced. | Try to reproduce it with a test. The test fails: it is Observed. It passes, or none can be written: the person decides. |
+| Choice | Behaviour that could be better, where no promise is broken. | The person decides. A fix is a change of behaviour (above). One left unfixed stays in the table. |
+| Untested | The code is right, but a behaviour has no test, or a test can fail while the code is right. | Not a bug. Fixed when cheap (one short test, no change to the code); it need not fail first. A rubric rule that fails only because a test is missing is Untested, and must still be fixed. |
+| Theoretical | Needs misuse (and neither silently writes to a live system nor loses data), an input the controls already reject, or an environment this code does not run in. Controls are such things as types, lint, tests, argument validation, the gate and the hook. | Not a bug. One row naming the control that stops it, and no fix. |
+| Note | Style, naming or advice; nothing is wrong and no rule is broken. | In round 1, fixed when it is one line in a file the drop already touches. Otherwise dropped. |
 
 **Misuse** is use the docs do not allow: arguments outside the usage line, editing generated text
 such as `## Proof` by hand, or skipping the hook. A misuse that is refused cleanly is working as
@@ -54,11 +89,17 @@ designed. Anything that silently writes to a live system or loses data is a bug 
 
 **Levels:** blocker (a wrong result, data loss or a broken safety rail under correct use); major (a
 wrong result on a reachable edge, or a check that misses what it should catch); minor (wording,
-messages or a cosmetic gap).
+messages, a cosmetic gap, or a broken rule that gives no wrong result).
+
+**Set aside is still listed.** Anything a review reports but sets aside, because the spec allows
+it, say, still gets a row in that round's table, as a Choice where no other class fits, and is named
+in the summary the person reads. This holds in every round, and covers only what a review reported:
+do not look for more.
 
 A finding that two reviews report is one row naming both. A finding the person raised names them.
 Rows are ordered by class, then level.
 
 ## Human check
 
-The person reads the reviews and the proof. The drop waits at Tested for Deploy.
+Sum up the reviews for the person, naming what a review set aside. The person reads the reviews and
+the proof. The drop waits at Tested for Deploy.

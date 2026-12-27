@@ -56,7 +56,8 @@ Adapted from `mattpocock/skills` `wait-what` 1.3.1, MIT licence, copyright (c) 2
    python3 <the framework>/tools/glossary_terms.py {path} [--glossary <file>]...
    ```
 
-   `<the framework>` is this plugin's install location. With no path, pipe the text to it on stdin.
+   `<the framework>` is this plugin's install location. Where a project holds its own copy of this
+   file, it is the folder that holds this file. With no path, pipe the text to it on stdin.
    Read only what the script prints: the glossary entries whose term the text uses. Where two
    glossaries define a term, it prints the first one's meaning, so the project's own holds. Never
    read a glossary whole. Where the script cannot run, search the glossaries in the same order for

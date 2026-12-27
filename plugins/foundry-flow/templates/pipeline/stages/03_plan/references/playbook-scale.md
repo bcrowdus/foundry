@@ -1,7 +1,8 @@
 # Playbook audit scale
 
 The handoff tests an audit scores, after the AI-native SDLC Playbook. Results: `Pass`, `Partly`,
-`Fail`, or `no spec` where Spec was skipped. Row 7 is two counts, never a pass or fail.
+`Fail`, `no spec` where Spec was skipped, or `no input` for row 9. Row 7 is two counts, never a pass
+or fail. Row 9 is this pipeline's own, not the Playbook's.
 
 | # | Handoff | Test |
 | --- | --- | --- |
@@ -13,6 +14,7 @@ The handoff tests an audit scores, after the AI-native SDLC Playbook. Results: `
 | 6 | An outsider can build it | An engineer who never saw the conversation could build from these documents |
 | 7 | Rework | Commits that change the body of `intent.md` after the first spec commit; commits to `spec.md` after the first plan commit |
 | 8 | Claims about the code | Every function, line and behaviour the documents state about existing code is opened and true |
+| 9 | Valid input | For each input a person types or a file supplies, the documents say what is valid, and settle whether each example tried is accepted |
 
 ## Verdict
 

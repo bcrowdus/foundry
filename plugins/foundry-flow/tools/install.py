@@ -40,6 +40,8 @@ OLD_HOOK = "flow_pipeline.hook"
 HOOK = "# change pipeline hook"
 # The row earlier versions wrote; a project's rules are never rewritten, so the plan offers the new.
 OLD_DIAGNOSING = "| Build | `mattpocock-skills:diagnosing-bugs` | Agent runs | `type: defect` drops. |"
+# The review row as earlier versions wrote it, whatever its *Use*: it rules out a round 3 at `low`.
+OLD_REVIEW = ("| `code-review` at `medium` |", "| Every change. Always name `medium`. |")
 OLD_WORDING = "delete the row where it is absent."
 
 
@@ -51,6 +53,11 @@ def shipped(plugin: Path = PLUGIN) -> dict[str, bytes]:
         files[(FLOW / path.relative_to(pipeline)).as_posix()] = path.read_bytes()
     for path in sorted((plugin / "tools" / "flow_pipeline").glob("*.py")):
         files[(TOOLS / path.name).as_posix()] = path.read_bytes()
+    # The plain-words steps and their glossary lookup, so a stage needs no plugin to write one.
+    files[(FLOW / "in-laymans-terms.md").as_posix()] = (
+        plugin / "procedures" / "in-laymans-terms.md").read_bytes()
+    files[(TOOLS / "glossary_terms.py").as_posix()] = (
+        plugin / "tools" / "glossary_terms.py").read_bytes()
     # Python's cache would otherwise count as uncommitted work and make the proof refuse.
     files[(TOOLS / ".gitignore").as_posix()] = b"__pycache__/\n"
     return files
@@ -120,11 +127,29 @@ def to_ask(root: Path, plugin: Path = PLUGIN) -> list[str]:
     return [name for name in offered if name not in have or "{" in have[name]]
 
 
+def old_glossary_label(root: Path) -> bool:
+    """Whether the rules still call the project's glossary `Glossary`, as earlier versions did."""
+    path = root / FLOW / "FLOW-RULES.md"
+    lines = path.read_text("utf-8", errors="replace").splitlines() if path.is_file() else []
+    return any(line.startswith("- **Glossary:**") and not line.endswith("Kept as it is.")
+               for line in lines)
+
+
+def unasked_docs_only(root: Path) -> bool:
+    """Whether a project set up earlier was never asked which paths its gate does not read."""
+    path = root / FLOW / "FLOW-RULES.md"
+    return path.is_file() and "**Docs-only paths:**" not in path.read_text("utf-8",
+                                                                          errors="replace")
+
+
 def outdated_rows(root: Path) -> list[str]:
     """Skills whose row in the project's rules is still an earlier version's."""
     path = root / FLOW / "FLOW-RULES.md"
     lines = path.read_text("utf-8", errors="replace").splitlines() if path.is_file() else []
-    return ["mattpocock-skills:diagnosing-bugs"] if OLD_DIAGNOSING in lines else []
+    found = ["mattpocock-skills:diagnosing-bugs"] if OLD_DIAGNOSING in lines else []
+    if any(line.startswith(OLD_REVIEW[0]) and line.endswith(OLD_REVIEW[1]) for line in lines):
+        found.append("code-review")
+    return found
 
 
 def drop_empty_folders(root: Path, removed: list[str]) -> None:
@@ -205,8 +230,12 @@ def main(argv: list[str] | None = None, plugin: Path = PLUGIN) -> int:
             print(f"{'update' if record_file.is_file() else 'create'} {RECORD.as_posix()}")
         for name in to_ask(root, plugin):
             print(f"ask about {name}")
+        if unasked_docs_only(root):
+            print("ask about docs-only paths")
         for name in outdated_rows(root):
             print(f"offer the new row for {name}")
+        if old_glossary_label(root):
+            print("offer the new label for the project glossary line")
         if outdated_wording(root):
             print("offer the new wording above the skills table")
         return 0
