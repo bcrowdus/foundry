@@ -257,6 +257,19 @@ the parameters do not read well in the generated test name.
 
 ---
 
+## Prove a Test Can Fail
+
+A passing test shows the code did not trip it, not that it would catch a mistake. For a behaviour
+that matters, break the code in a copy, run the test, and see it fail.
+
+- **Lists:** where behaviour depends on a list, such as refused characters or allowed types, remove
+  one entry at a time. A test that samples two of ten leaves eight free to disappear.
+- **Ranges:** move each end by one. Test the last value inside and the first value outside.
+- **Setup:** check that the step the test relies on worked. A test that saves a name, then expects
+  a second save to be refused or allowed, should first assert that the first save succeeded.
+
+---
+
 ## Exception Testing
 
 ```python

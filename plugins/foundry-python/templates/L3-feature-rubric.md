@@ -32,6 +32,10 @@ where they are most likely to break. This is a pointer list, not a copy.
 
 **L3-[slug]-02 — [Title].** [Requirement.]
 
+*Where a lasting record, such as a decision record, already defines a rule, prefer to point to it
+("names match by the rule in decision record NNNN") over restating it. A restated copy can drift,
+and an audit then fails correct code. The record's wording must still be Pass/Fail decidable.*
+
 ---
 
 ## Required test cases

@@ -362,12 +362,22 @@ Three things to notice:
 - **`if ctx.obj is not None: return`** is the seam for tests. A test passes its own `Services`
   holding fakes, and the callback leaves it alone.
 
-**Declare the synchronous I/O.** L1-25 requires `async def` for I/O unless a documented reason says
+**Declare the exceptions.** L1-25 requires `async def` for I/O unless a documented reason says
 otherwise, and a command-line tool is one of the reasons it names. Record it once in the project's
 `## Python Standards` scope table rather than at each function:
 
 ```markdown
-| CLI | [`src/ops/`] | [L0, L1, L2] | [L1-25 — a synchronous command-line tool; one process per run, so async gains nothing] |
+| CLI | [`src/ops/`] | [L0, L1, L2] | [L1-25: a synchronous command-line tool; one process per run, so async gains nothing] |
+```
+
+A small tool may also need an exception to L0-07, which asks for a log line at the start, end and
+failure of each operation. It can make sense where one person runs the tool and sees the result at
+once. A tool that runs unattended, on a schedule or for an agent, should keep its logs. The
+exception covers the log lines only: keeping secrets and personal data out of logs still applies.
+Add it to the same cell, with its reason:
+
+```markdown
+| CLI | [`src/ops/`] | [L0, L1, L2] | [L1-25: a synchronous command-line tool; one process per run, so async gains nothing. L0-07, log lines only: one person runs it and sees the result at once] |
 ```
 
 ---
@@ -415,20 +425,22 @@ tool has to store that token somewhere between runs.
 | Store the token in the user's config directory, never the project directory | A token inside a repository is one careless commit away from its history |
 | Create the file with permissions `0600` — owner read and write only | Other accounts on the machine cannot read it |
 | Write a refreshed token to a temporary file, then rename it into place | A crash halfway through a write cannot leave a corrupt token |
+| Give each write its own temporary file | With a shared name, two saves at once can leave an empty token file |
 | `ops auth status` reports whether a token exists and which account it is for — never the token | The status command is safe to paste into a bug report |
 | Ask for the narrowest scope the commands need | A read-only scope unless a command writes (L0-17) |
 | A missing or revoked token raises `AuthRequiredError` | The caller gets exit code 4 and knows to run `ops auth login` |
 
 ```python
 # src/ops/auth/store.py
+import contextlib
 import json
 import os
+import tempfile
 from pathlib import Path
 
 from platformdirs import user_config_path
 
 APP_NAME = "ops"
-TOKEN_FILE_MODE = 0o600
 
 
 class FileTokenStore:
@@ -444,20 +456,59 @@ class FileTokenStore:
 
     def save(self, token: dict[str, str]) -> None:
         self._path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = self._path.with_suffix(".tmp")
-        temporary.unlink(missing_ok=True)    # a leftover from a crash keeps its old permissions
-        descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, TOKEN_FILE_MODE)
-        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
-            json.dump(token, handle)
-        temporary.replace(self._path)
+        # A new file with a name nobody else is using, readable only by its owner (0600).
+        descriptor, name = tempfile.mkstemp(
+            dir=self._path.parent, prefix=f"{self._path.name}.", suffix=".tmp"
+        )
+        temporary = Path(name)
+        try:
+            with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+                json.dump(token, handle)
+                handle.flush()
+                os.fsync(handle.fileno())    # on a Mac, see "Saving a File Safely"
+            temporary.replace(self._path)
+        finally:
+            # Gone already after a rename. An error here must not hide the one that got us here.
+            with contextlib.suppress(OSError):
+                temporary.unlink()
 ```
 
-`os.open` with a mode creates the file with restricted permissions from the start. Writing it first
-and calling `chmod` afterwards leaves a moment where anyone could read it.
+`tempfile.mkstemp` creates the file with owner-only permissions from the start. Writing it first and
+calling `chmod` afterwards leaves a moment where anyone could read it.
 
 **Escalate to the operating system's keychain** (the `keyring` package) when more than one person
 signs in on the same machine account, or a security policy requires it. Put the store behind a
 `TokenStore` Protocol from the start, so that change touches the composition root and nothing else.
+
+---
+
+## Saving a File Safely
+
+This applies to any file the tool rewrites, not only a token. Write a temporary file in the same
+folder, then rename it over the real one, and check these:
+
+- **Give each save its own temporary name** (`tempfile.mkstemp`). Two runs sharing `data.json.tmp`
+  write into each other's file.
+- **Wait for the disk before the rename:** `flush()`, then `os.fsync()`. On macOS, `fsync` hands the
+  data to the drive, which may still hold it in its own memory. The call that waits for the drive is
+  `fcntl.F_FULLFSYNC`:
+
+  ```python
+  def wait_for_disk(descriptor: int) -> None:
+      os.fsync(descriptor)
+      if sys.platform == "darwin":    # import `fcntl` under the same test: Windows has none
+          fcntl.fcntl(descriptor, fcntl.F_FULLFSYNC)
+  ```
+
+  A drive that does not support the call raises `OSError`. Decide whether that fails the save.
+- **Keep what the person set.** The rename puts a new file in place, so copy the old file's
+  permissions onto the temporary one (`shutil.copymode`), and `resolve()` the path first so that a
+  symbolic link stays a link. A token file is the exception on permissions: it stays owner-only.
+- **Do not let a cleanup error hide the first one.** Removing the temporary file after a failure can
+  fail too. Suppress that error, so the caller sees why the save failed.
+
+A unique name stops two saves from corrupting the file. It does not stop the later one from
+discarding the earlier one's change. If that matters, lock the file around the read and the write.
 
 ---
 
@@ -569,6 +620,7 @@ Each named exit code gets a test that produces it (L0-18).
 | A secret as a command-line option | Visible in the process list and saved in shell history |
 | An OAuth token stored in the project directory | One careless commit away from the repository history |
 | Writing the token file, then `chmod` | A moment where the token is readable by anyone |
+| One fixed temporary file name | Two saves at once write into the same file |
 | Business logic inside the command function | Reachable only through the command line; tested only through `CliRunner` |
 | A new `httpx.Client` per command call | No connection reuse — see [13-http-clients.md](13-http-clients.md) |
 | A list command with no limit | Hangs, or floods the caller's context |

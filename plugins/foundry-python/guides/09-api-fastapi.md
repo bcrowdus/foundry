@@ -145,6 +145,31 @@ orm_mode = True`; if you see that in a v2 project it is silently doing nothing.
 **Reject unknown fields on requests** with `model_config = {"extra": "forbid"}` when a typo'd field
 name should be an error rather than silently ignored.
 
+**A `date` field also accepts numbers and date-times.** By default Pydantic reads `1812672000`,
+`"1812672000"` and `"2027-06-12T00:00:00"` as dates. Where only `YYYY-MM-DD` should pass, check the
+value before Pydantic converts it:
+
+```python
+import re
+from datetime import date
+from typing import Annotated
+from pydantic import BeforeValidator
+
+ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)
+
+
+def _require_iso_date(value: object) -> object:
+    if type(value) is date or (isinstance(value, str) and ISO_DATE.fullmatch(value)):
+        return value
+    raise ValueError("must be a date written as YYYY-MM-DD")
+
+
+IsoDate = Annotated[date, BeforeValidator(_require_iso_date)]
+```
+
+`Field(strict=True)` is not the fix for a request body: FastAPI then refuses the `YYYY-MM-DD` text
+too.
+
 **`from_attributes` reads attributes**, which means it can trigger a lazy load on an unloaded
 relationship. Eager-load what the response needs, or the serialization step raises in async code.
 
