@@ -1,8 +1,8 @@
 # Verified Claude Code mechanics — foundry-brain
 
 Measured behavior that this plugin's skills depend on. Every row was tested, not assumed, and
-carries the date and build it was measured against. The repository's `FOUNDRY.md` holds the full
-record across all three plugins and the method behind it; this file carries only the rows
+carries the date and build it was measured against. The repository's
+`docs/claude-code-mechanics.md` holds the full record; this file carries only the rows
 `foundry-brain`'s own skills cite, because a plugin cannot read the repository root.
 
 **Rephrase a row only with a new measurement.** A claim here is load-bearing: `query-brain` chooses

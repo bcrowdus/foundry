@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # Shipped scripts use only the Python standard library

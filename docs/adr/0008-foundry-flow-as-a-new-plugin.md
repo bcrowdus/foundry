@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # The staged change pipeline is a new plugin, not a rewrite of foundry-sdlc

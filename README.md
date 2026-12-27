@@ -130,7 +130,9 @@ they are.
 
 ## Documentation
 
-- [FOUNDRY.md](FOUNDRY.md) — how the pieces fit together, and the measured Claude Code mechanics
+- [FOUNDRY.md](FOUNDRY.md) — how the pieces fit together
+- [docs/claude-code-mechanics.md](docs/claude-code-mechanics.md) — how Claude Code behaved when tested
+- [docs/adr/](docs/adr/) — why the larger choices were made
 - [shared/PRECEDENCE.md](shared/PRECEDENCE.md) — precedence and ownership boundaries, copied into each plugin
 - [docs/getting-started.md](docs/getting-started.md) — first project, start to finish
 - [foundry-brain](plugins/foundry-brain/README.md) · [foundry-python](plugins/foundry-python/README.md) · [foundry-productivity](plugins/foundry-productivity/README.md) · [foundry-flow](plugins/foundry-flow/README.md) — per plugin
@@ -144,7 +146,7 @@ One repository, four independently versioned plugins. A plugin's rules belong in
 a plugin's copy — edit the source in `shared/` and re-copy, which `scripts/validate_repo.py`
 checks. The rules for changing the repository are in [AGENTS.md](AGENTS.md).
 
-Run both gates before pushing:
+Run these checks before pushing:
 
 ```bash
 python3 scripts/validate_repo.py
@@ -152,4 +154,13 @@ python3 -m unittest discover -s tests
 for t in . plugins/*; do claude plugin validate "$t" --strict; done
 ```
 
-MIT.
+---
+
+## License
+
+[MIT](LICENSE). You may use, copy, change and share Foundry, free of charge. It comes with no
+warranty.
+
+Parts of it build on other people's work. The plain-words steps are adapted from Matt Pocock's
+`wait-what` skill and keep that MIT notice. [foundry-flow's credits](plugins/foundry-flow/README.md#credits)
+list its sources.
