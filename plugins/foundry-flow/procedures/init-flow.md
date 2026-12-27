@@ -21,7 +21,12 @@ Read [RULES.md](../RULES.md) first.
    it one and starts again, or stops here. Never run `git init`.
 2. Read what the project already has: `CLAUDE.md` and what it declares (`<brain-root>`,
    `## Python Standards`, `## Writing`), a test or check command, a decision records folder, a
-   glossary, release notes, a knowledge folder, and whether it has a pre-commit hook.
+   glossary, release notes, a knowledge folder, and whether it has a pre-commit hook. The glossary
+   is the file the `## Writing` block names, on an update `flow.json`'s `glossary`, or else
+   `GLOSSARY.md`. Where it exists, check that its entries can be looked up:
+   `python3 <the framework>/tools/glossary_terms.py --check --glossary <the glossary>`. It prints
+   each line that looks like an entry the lookup cannot read. It judges by shape, so open those
+   lines and leave out any that is not an entry.
 3. See which of these setup procedures are available in this session: `init-brain`
    (foundry-brain), `init-standards` (foundry-python), `init-writing` (foundry-productivity). For
    each `ask about` or `offer the new row for` line of the `--plan` run, and each row under *Skills
@@ -33,7 +38,8 @@ Read [RULES.md](../RULES.md) first.
    *This project* in `FLOW-RULES.md` that is filled in is an answer, with its value in `flow.json`.
    A line that is missing or still holds `{...}` was never answered, so ask and fill it in. The
    exception is a setting `flow.json` holds with a value other than the installer's default. Also ask about a setting the person wants to change. Where the pipeline is
-   current, every line is filled, the `CLAUDE.md` block is there, no `ask about` or
+   current, every line is filled, the `CLAUDE.md` block is there with its glossary line, the
+   glossary check found no unread entry, no `ask about` or
    `offer the new row for` line names a review or skill whose plugin is installed, the run offers no
    new wording, and nothing is to change, say so and stop.
 
@@ -67,6 +73,11 @@ as yes, and it runs at `medium`. Say that one review by a fresh reviewer runs wh
 and that the Python reviews run only where `CLAUDE.md` has a `## Python Standards` block. Offer
 nothing whose plugin is not installed, and do not ask again about a row already marked `yes` or `no`.
 
+**Entries the lookup cannot read.** Where step 1 found any, show them by line, say that plain-words
+lookups miss them, and ask whether to fix their layout. A fix changes the layout only: the term on
+its own line as `**Term**:`, its meaning on the lines below, a blank line between entries. It never
+changes, adds or drops a word of a term or its meaning. On a no, leave the file as it is.
+
 For each pipeline file edited in the project, ask: move the edit into `FLOW-RULES.md`, or overwrite
 it.
 
@@ -76,9 +87,11 @@ Show, together:
 
 - any warning from step 1, first: the person may cancel over it;
 - every file and folder the pipeline will create, change or remove, from the `--plan` run, plus the
-  `CLAUDE.md` block and the hook. The pipeline's scripts go in `pipelines/flow/tools/`;
+  `CLAUDE.md` block and the hook. A `GLOSSARY.md` of the pipeline's own words goes in
+  `pipelines/flow/`, apart from the project's glossary. The pipeline's scripts go in `pipelines/flow/tools/`;
   `pipelines/__init__.py` is made only where there is none;
 - each setting and its value;
+- each glossary entry whose layout will change, as it is and as it will be;
 - each review and optional skill, marked yes or no, and each stage skill row added or changed;
 - each other setup that will run, in order, and what it creates:
   `init-brain` (`raw/`, `wiki/`, `archive/` with a `.gitkeep` in each, `.gitignore`, a `CLAUDE.md`
@@ -126,13 +139,20 @@ Then ask: go ahead, change an answer, or cancel. Only a clear yes starts step 4.
      missing, since a gate that fails would block every commit.
    - With a brain, `knowledge` is the brain's folder. Where the brain is the project's top folder,
      `knowledge` is `raw` and `not_stale` gets `wiki` and `archive`.
-4. Add this block to the project's `CLAUDE.md`, once:
+4. Add this block to the project's `CLAUDE.md`, once. Where the block is there without its
+   glossary line, add the line:
 
    ```markdown
    ## Change pipeline
 
    Changes go through `pipelines/flow/CONTEXT.md`.
+
+   - **Glossary:** `pipelines/flow/GLOSSARY.md`
    ```
+
+   A lookup reads the project's own glossary first, so its meaning holds for a word both define.
+   Where the person said yes to fixing the project's glossary, change the layout of those entries
+   only, then run the `--check` command again and report any line still unread.
 
 5. Where the person said yes to the hook: `python3 -m pipelines.flow.tools.hook install`, with `--force`
    only where they chose to replace another.

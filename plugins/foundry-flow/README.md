@@ -25,6 +25,7 @@ in the project's `FLOW-RULES.md`, with the optional planning skills.
 | Path | Holds | Updated by the plugin |
 |---|---|---|
 | `pipelines/flow/CONTEXT.md`, `stages/` | The contracts and templates | Yes |
+| `pipelines/flow/GLOSSARY.md` | The pipeline's own words | Yes |
 | `pipelines/flow/tools/` | Board, check, proof runner, commit hook | Yes |
 | `pipelines/__init__.py` | Lets Python find the scripts ahead of any installed package named `pipelines` | No |
 | `pipelines/flow/FLOW-RULES.md`, `flow.json` | The project's rules and settings | No |
@@ -33,6 +34,14 @@ in the project's `FLOW-RULES.md`, with the optional planning skills.
 The scripts need Python 3.10 or later and git, and no packages. The commit hook runs them without
 Claude. Without the
 hook, `python3 -m pipelines.flow.tools.hook commit -m "..."` runs the same checks. The proof runner and hook run commands with `/bin/sh`.
+
+## Glossaries
+
+The pipeline's words are in `pipelines/flow/GLOSSARY.md`, and the project's words stay in the
+project's glossary. Setup names the pipeline's file in `CLAUDE.md`, so `foundry-productivity`'s
+`in-laymans-terms`, where installed, reads both. The project's meaning holds where both define a
+word. Setup also checks that the project's glossary entries can be looked up, and fixes only their
+layout, only on a yes.
 
 ## Settings, `pipelines/flow/flow.json`
 

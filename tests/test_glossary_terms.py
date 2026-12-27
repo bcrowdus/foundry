@@ -50,6 +50,44 @@ class Layouts(unittest.TestCase):
         out = self.run_on("a lock", "**Lock** \u2014 one holder.\n**Note**: released on exit.\n")
         self.assertIn("one holder. **Note**: released on exit.", out)
 
+    def run_args(self, books: list[str], *args: str, text: str = "") -> tuple[int, str]:
+        with tempfile.TemporaryDirectory() as tmp:
+            flags = []
+            for n, entries in enumerate(books):
+                path = Path(tmp) / f"{n}.md"
+                path.write_text(entries, "utf-8")
+                flags += ["--glossary", str(path)]
+            done = subprocess.run([sys.executable, str(SCRIPT), *flags, *args], input=text,
+                                  capture_output=True, text=True, check=False)
+            return done.returncode, done.stdout
+
+    def test_the_first_glossary_to_define_a_term_wins(self) -> None:
+        mine = "**Gate**:\nMy own gate.\n"
+        theirs = "**gate**:\nTheirs.\n\n**Drop**:\nA change.\n"
+        _, out = self.run_args([mine, theirs], text="the gate of a drop")
+        self.assertIn("My own gate.", out)
+        self.assertNotIn("Theirs.", out)
+        self.assertIn("A change.", out)
+
+    def test_an_exact_name_is_not_hidden_by_a_plain_word(self) -> None:
+        _, out = self.run_args(["**done**:\nFinished.\n", "**`Done`**:\nA status.\n"],
+                               text="done, then Done")
+        self.assertIn("A status.", out)
+
+    def test_check_names_entries_it_cannot_read(self) -> None:
+        for entry in ("**Term:** colon inside.", "- **Term**: in a list.", "- Term: bare.",
+                      "Term: plain.", "**Term** - hyphen.", "### Term\n\nA heading entry.",
+                      "**Term**:\n\nMeaning after a gap."):
+            with self.subTest(entry=entry):
+                code, out = self.run_args([f"# Glossary\n\n{entry}\n"], "--check")
+                self.assertEqual(code, 1, out)
+                self.assertIn("Term", out)
+
+    def test_check_passes_the_layouts_it_reads(self) -> None:
+        self.assertEqual(self.run_args([GLOSSARY], "--check"), (0, ""))
+        shipped = SCRIPT.parents[2] / "foundry-flow" / "templates" / "pipeline" / "GLOSSARY.md"
+        self.assertEqual(self.run_args([shipped.read_text("utf-8")], "--check"), (0, ""))
+
     def test_table_rows_still_read(self) -> None:
         self.assertIn("A promise.", self.run_on("our SLA"))
 

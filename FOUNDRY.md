@@ -130,6 +130,7 @@ document two plugins need is copied into each:
 | `plain-language.md` | `foundry-sdlc` |
 | `writing-rules.md` | `foundry-sdlc` |
 | `humanizer.md` | `foundry-sdlc` |
+| `tools/glossary_terms.py` | `foundry-productivity`, `foundry-flow` |
 
 The source in `shared/` is the only one edited; `validate_repo.py` holds this table and fails when a
 copy is missing or differs by a single byte.

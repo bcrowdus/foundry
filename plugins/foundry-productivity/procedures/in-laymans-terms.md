@@ -43,18 +43,24 @@ Adapted from `mattpocock/skills` `wait-what` 1.3.1, MIT licence, copyright (c) 2
 
 ## Steps
 
-1. **Terms.** Skip this step when the project has no glossary. Otherwise run, from the project
-   root, with Python 3:
+1. **Terms.** Find the project's glossaries, in this order:
+   - the project's own: the file the `## Writing` block in its `CLAUDE.md` names, or `GLOSSARY.md`
+     at the project root where the block names none;
+   - then each file named by another `**Glossary:**` line in `CLAUDE.md`, such as one a plugin's
+     setup added.
+
+   Skip this step when none of them exists. Otherwise run, from the project root, with Python 3,
+   naming each that exists in that order:
 
    ```text
-   python3 <the framework>/tools/glossary_terms.py {path} [--glossary <the project's glossary>]
+   python3 <the framework>/tools/glossary_terms.py {path} [--glossary <file>]...
    ```
 
    `<the framework>` is this plugin's install location. With no path, pipe the text to it on stdin.
-   The `## Writing` block in the project's `CLAUDE.md` names the glossary; without one it is
-   `GLOSSARY.md` at the project root. Read only what the script prints: the glossary entries whose
-   term the text uses. Never read the glossary whole. Where the script cannot run, search the
-   glossary for the text's terms and read only those entries.
+   Read only what the script prints: the glossary entries whose term the text uses. Where two
+   glossaries define a term, it prints the first one's meaning, so the project's own holds. Never
+   read a glossary whole. Where the script cannot run, search the glossaries in the same order for
+   the text's terms, read only those entries, and take the first meaning found.
 2. **Plain copy.** Re-pitch the text: give a little bit of context, talk in ASD-STE100 Simplified
    Technical English, and use the ubiquitous language of the printed entries, in the meaning each
    entry gives. Keep every point of the text. This is the `none` copy.
