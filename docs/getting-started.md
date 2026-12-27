@@ -33,15 +33,18 @@ It reads the project first, asks one question at a time, and writes nothing unti
 its plan. It asks about:
 
 - the gate, which is the command that must pass before a commit;
+- which paths the gate never reads;
 - where decision records, the glossary and lasting knowledge go;
+- which release notes, if any, must name each deployed drop;
 - whether to install the commit hook;
 - which optional reviews and skills to use.
 
 Where `foundry-python`, `foundry-brain` or `foundry-productivity` is installed, it can run that
 plugin's setup for you.
 
-The pipeline lands in `pipelines/flow/`, and your `CLAUDE.md` gains a short block that points to
-it. Commit these files when you are ready.
+The pipeline lands in `pipelines/flow/`, with `pipelines/__init__.py` and `pipelines/.gitignore`
+beside it, and your `CLAUDE.md` gains a short block that points to it. Commit these files when you
+are ready.
 
 ## 3. Make a change
 
@@ -90,7 +93,8 @@ Each of these also works in a project without `foundry-flow`.
 /foundry-productivity:session-handoff-resume  # after /clear
 ```
 
-Nothing loads by itself after `/clear`, so run the resume command.
+Session handoff works only in a named session, and asks you to name one that has no name. Nothing
+loads by itself after `/clear`, so run the resume command.
 
 ## 5. Add your own rules
 

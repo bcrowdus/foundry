@@ -15,7 +15,7 @@ A change outside `plugins/`, such as to this file or the README, needs no new ve
 | Change | Bump |
 |---|---|
 | Wording, a doc fix, a check with no change in behaviour | Patch |
-| A new skill, rubric item or verify mode, or a new block a project is expected to write | Minor |
+| A new skill or rubric item, a new or changed verify mode, or a new block a project is expected to write | Minor |
 | Anything that makes an existing project wrong until it is edited, including a new plugin name | Major |
 
 **Shared documents.** A change to a file in `shared/` is a release of every plugin that carries it.
