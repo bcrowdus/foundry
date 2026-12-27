@@ -29,7 +29,8 @@ knowledge moved out, folders deleted.
    words (`../../CONTEXT.md` *Plain words*), as the two tables under *What the person is shown*.
 6. **Done.** On their yes: `status: Done`, run the check while the folders exist, then per drop
    move other lasting content out (rules, knowledge notes; where `CLAUDE.md` declares a brain,
-   capture the knowledge there), add its Done-log line, and delete its folder.
+   capture the knowledge there), put each *left behind* row marked as kept where it says, add its
+   Done-log line, and delete its folder.
 7. Commit once, on the main branch, as `../../CONTEXT.md` *Commits* says.
 8. **Brain digest.** Where `CLAUDE.md` declares a brain, run the digest that `FLOW-RULES.md`
    lists under Deploy, once for the batch, after the Deploy commit. It makes its own commit of
@@ -85,4 +86,5 @@ that commit: the Deploy is not finished until it has passed.
 
 ## Human check
 
-The person reads what moves out of each drop and says yes, and reads what a digest wrote.
+The person reads what moves out of each drop and what is left behind, and says yes, and reads what a
+digest wrote.

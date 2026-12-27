@@ -91,9 +91,15 @@ designed. Anything that silently writes to a live system or loses data is a bug 
 wrong result on a reachable edge, or a check that misses what it should catch); minor (wording,
 messages, a cosmetic gap, or a broken rule that gives no wrong result).
 
+**Set aside is still listed.** Anything a review reports but sets aside, because the spec allows
+it, say, still gets a row in that round's table, as a Choice where no other class fits, and is named
+in the summary the person reads. This holds in every round, and covers only what a review reported:
+do not look for more.
+
 A finding that two reviews report is one row naming both. A finding the person raised names them.
 Rows are ordered by class, then level.
 
 ## Human check
 
-The person reads the reviews and the proof. The drop waits at Tested for Deploy.
+Sum up the reviews for the person, naming what a review set aside. The person reads the reviews and
+the proof. The drop waits at Tested for Deploy.
