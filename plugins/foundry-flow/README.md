@@ -18,7 +18,8 @@ Each stage writes one thing, and the person reads it before the next begins.
 Ideas and bugs wait in `pipelines/flow/post-office/`, one file each. Say "add this to the post
 office" at any time. You or Claude can add an entry, and only you accept or decline one. An
 accepted entry becomes a drop, with its text filled into the intent. A declined one stays, with the
-reason. The board lists what is waiting, `next` before `later`, including entries added on another
+reason, in `declined/`, and `accepted/` holds a line for each that became a drop, so that a merge
+never brings one back to the list. The board lists what is waiting, `next` before `later`, including entries added on another
 branch. Only what is missing, or what happens, has to be written.
 
 A project set up earlier gets it by running `init-flow` again.

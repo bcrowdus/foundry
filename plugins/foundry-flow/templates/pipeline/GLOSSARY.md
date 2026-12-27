@@ -62,10 +62,11 @@ idea is anything else; it becomes a `feature` drop.
 An entry's priority.
 
 **Accept**:
-The person's choice to work on an entry. A drop is started from it and the entry is deleted.
+The person's choice to work on an entry. A drop is started from it, the entry is deleted and a line
+in `accepted/` records it.
 
 **Decline**:
-The person's choice not to work on an entry. It stays in the post office with the reason.
+The person's choice not to work on an entry. It moves to `declined/`, with the reason.
 
 ## Scripts and settings
 

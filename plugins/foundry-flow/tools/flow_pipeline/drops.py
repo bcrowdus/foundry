@@ -6,8 +6,8 @@ Usage, from the project root:
     python3 -m pipelines.flow.tools.drops check           check every drop; exit 1 on any problem
     python3 -m pipelines.flow.tools.drops new SLUG [--type feature|defect] [--from NAME]
 
-`--from` accepts a post office entry (see `post.py`): its text fills the intent, and the entry is
-deleted. The board lists what is waiting there, and the check warns of an entry it cannot read.
+`--from` accepts a post office entry (see `post.py`): its text fills the intent, the entry is
+deleted and `post-office/accepted/` records it. The board lists what is waiting there, and the check warns of an entry it cannot read.
 
 A drop is a folder `pipelines/flow/drops/drop-NNN-slug/`. A `card-NNN-slug` folder is read the same
 way, so work begun under that name keeps its number.
@@ -314,8 +314,6 @@ def new_drop(root: Path, slug: str, kind: str | None = None, source: str | None 
     template = (root / TEMPLATE).read_text("utf-8")
     entry = post.find(root, source) if source else None
     if entry:
-        if entry.status == "declined":
-            raise ValueError(f"{source} was declined; raise it again as a new entry")
         if not entry.part("Problem"):
             raise ValueError(f"nothing is written under `## Problem` in {source}")
         template = post.fill(template, entry)
@@ -325,7 +323,7 @@ def new_drop(root: Path, slug: str, kind: str | None = None, source: str | None 
     text = re.sub(r"^type:.*$", f"type: {kind or 'feature'}", template, count=1, flags=re.M)
     (folder / "intent.md").write_text(text, "utf-8")
     if entry:
-        (root / config.POST / f"{entry.name}.md").unlink()
+        post.accept(root, entry.name, folder.name)
     return folder
 
 
@@ -387,18 +385,17 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
         drops = check_all(root)
         if not args:
             print(board(drops + elsewhere(root, drops)), end="")
-            waiting = post.listing(post.everywhere(root))
+            waiting = post.listing(post.everywhere(root)[0])
             if waiting:
                 print(f"\n{waiting}")
             return 0
-        entries = post.local(root)
+        warnings = post.warnings(root)
     except (config.ConfigError, ValueError, OSError) as exc:
         print(f"drops: {exc}", file=sys.stderr)
         return 2
     code = report(drops)
-    for entry in entries:  # a note that is not filled in never stops a commit
-        for problem in entry.problems():
-            print(f"post office {entry.name}: warning: {problem}", file=sys.stderr)
+    for warning in warnings:  # a note that is not filled in never stops a commit
+        print(warning, file=sys.stderr)
     return code
 
 

@@ -1,7 +1,6 @@
 ---
 kind: bug
 priority: later
-status: waiting
 raised_by:
 date:
 ---

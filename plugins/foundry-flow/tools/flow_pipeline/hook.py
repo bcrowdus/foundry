@@ -77,9 +77,8 @@ def check_staged(root: Path) -> int:
         cfg = config.load(snapshot)
         export(*(p for p in (cfg.decision_records, cfg.release_notes) if p))
         code = drops.report(drops.check_all(snapshot, repo=root, staged=True))
-        for entry in post.local(snapshot):
-            for problem in entry.problems():
-                print(f"post office {entry.name}: warning: {problem}", file=sys.stderr)
+        for warning in post.warnings(snapshot):
+            print(warning, file=sys.stderr)
         return code
 
 
@@ -131,10 +130,7 @@ def unstaged(root: Path, cfg: config.Config) -> list[str]:
 
 
 def is_doc(path: str, cfg: config.Config) -> bool:
-    """Whether `path` is under `docs_only`. The pipeline's own files never are, drops apart. A post
-    office entry is never read by a gate, so it counts wherever the project has docs-only paths."""
-    if post.is_entry(path):
-        return bool(cfg.docs_only)
+    """Whether `path` is under `docs_only`. The pipeline's own files never are, drops apart."""
     if path.startswith(config.FLOW.as_posix() + "/") and not path.startswith(
             config.DROPS.as_posix() + "/"):
         return False

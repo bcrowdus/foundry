@@ -1,6 +1,7 @@
 # post-office: what is waiting
 
-Ideas and bugs that are not being worked on yet, one file each in this folder. Nothing here is
+Ideas and bugs that are not being worked on yet, one file each in this folder. `declined/` holds the
+turned down ones, and `accepted/` one line for each that became a drop. Nothing here is
 agreed work until the person accepts it. Read `../CONTEXT.md` and `../FLOW-RULES.md` first.
 
 ## Add an entry
@@ -18,8 +19,7 @@ the drop it is working on, and says that it did.
    Delete each section there is nothing for. Write in plain words (`../CONTEXT.md` *Plain words*),
    for a reader who was not there.
 4. `priority:` stays `later` unless the person says `next`.
-5. Commit the entry by itself, with a message such as `post office: add NAME`. Where other files are
-   staged or changed, leave it and include it in the next commit. An entry is never part of a drop.
+5. Commit it as *Commits* below says.
 
 ## Read what is waiting
 
@@ -28,15 +28,28 @@ lists the waiting ones. `~` marks one that is only on another branch.
 
 ## Accept or decline
 
-**Only the person does either.** The agent may recommend one, and waits for the answer.
+**Only the person does either.** The agent may recommend one, and waits for the answer. Both work on
+an entry marked `~` too: there is no need to bring its file over.
 
 **Accept** starts a drop from the entry. Choose a slug, then follow
 `../stages/01_intent/CONTEXT.md`, starting the drop with
 `python3 -m pipelines.flow.tools.drops new SLUG --from NAME`. That fills the intent with what the
-entry says and deletes the entry. Commit the deletion with the drop's intent. The intent stage still
-checks every part with the person.
+entry says, deletes the entry and writes `accepted/NAME.md`. The intent stage still checks every
+part with the person.
 
 **Decline** keeps the entry, with the reason:
-`python3 -m pipelines.flow.tools.post decline NAME "the reason"`. Commit it as an added one is.
+`python3 -m pipelines.flow.tools.post decline NAME "the reason"`. That moves it to
+`declined/NAME.md`.
 
-For an entry marked `~`, the command says how to bring it to this branch first.
+Do not delete an entry by hand to be rid of it: a branch that still holds it would go on listing it.
+Where the check says an entry is back from a merge, delete that file.
+
+## Commits
+
+| What changed | Where it is committed |
+| --- | --- |
+| A new or edited entry, or a declined one | A commit of its own, such as `post office: add NAME`. Never in a drop's commit |
+| An accepted one: the deleted entry and `accepted/NAME.md` | With that drop's intent: the drop owns them |
+
+Commit an entry when nothing else is staged or changed. During a drop, that is often just after one
+of the drop's commits. Until then leave it uncommitted: it stops no commit and makes no proof stale.

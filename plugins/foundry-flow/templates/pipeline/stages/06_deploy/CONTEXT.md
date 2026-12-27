@@ -12,7 +12,7 @@ knowledge moved out, folders deleted.
 
 ## Process
 
-1. With a clean tree, bring each drop's branch to the main branch by fast-forward, rebasing a
+1. With a clean tree (a new post office entry is committed by itself first), bring each drop's branch to the main branch by fast-forward, rebasing a
    branch that is behind. Then, with all of them merged, run
    `python3 -m pipelines.flow.tools.proof drop-NNN` for each, so every proof is of the code being
    deployed. Commit the proofs together. Where a proof fails or a fix is needed, set every merged
@@ -33,7 +33,9 @@ knowledge moved out, folders deleted.
    move other lasting content out (rules, knowledge notes; where `CLAUDE.md` declares a brain,
    capture the knowledge there), put each *left behind* row marked as kept where it says, add its
    Done-log line, and delete its folder.
-7. Commit once, on the main branch, as `../../CONTEXT.md` *Commits* says.
+7. Commit once, on the main branch, as `../../CONTEXT.md` *Commits* says. Post office entries added
+   at step 6 are not part of it: commit them straight after (`../../post-office/CONTEXT.md`
+   *Commits*).
 8. **Brain digest.** Where `CLAUDE.md` declares a brain, run the digest that `FLOW-RULES.md`
    lists under Deploy, once for the batch, after the Deploy commit. It makes its own commit of
    what it writes. Show the person what it wrote and wait until they have read it. Where no digest
@@ -70,7 +72,7 @@ and thing left undone.
 | 2 | Declined: a progress bar | Lost when the folder is deleted |
 
 Something to be worked on later is best kept in the post office (`../../post-office/CONTEXT.md`):
-add the entry at step 6, on their yes, and commit it with the Deploy commit. A fact to remember
+add the entry at step 6, on their yes, and commit it by itself after the Deploy commit. A fact to remember
 goes in the lasting notes.
 
 With nothing to list, write `None.` in place of the table. Their yes at step 6 lets go of each row

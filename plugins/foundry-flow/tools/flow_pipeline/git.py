@@ -23,6 +23,13 @@ def out(root: Path, *args: str) -> str:
     return res.stdout
 
 
+def blob(root: Path, name: str) -> str:
+    """A file's content as git holds it. A byte that is not UTF-8 is replaced, not raised."""
+    res = subprocess.run(["git", "-C", str(root), "cat-file", "blob", name], capture_output=True,
+                         check=False, timeout=60)
+    return res.stdout.decode("utf-8", errors="replace")
+
+
 def paths(root: Path, *args: str) -> list[str]:
     """The NUL-separated paths a git listing prints."""
     return [p for p in out(root, *args).split("\0") if p]

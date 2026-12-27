@@ -1,7 +1,6 @@
 ---
 kind: idea
 priority: later
-status: waiting
 raised_by:
 date:
 ---
