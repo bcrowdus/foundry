@@ -602,6 +602,11 @@ class Gate(Project):
         self.assertEqual(self.hook().returncode, 1)
         self.assertEqual(self.ran(), 1)  # refused first, then run and failed
 
+    def test_a_commit_without_the_settings_file_is_warned_about(self) -> None:
+        self.assertNotIn("is not in this commit", self.hook().stderr)
+        self.git("rm", "-q", "pipelines/flow/flow.json")
+        self.assertIn("is not in this commit", self.hook().stderr)
+
     def test_unstaged_or_new_files_are_refused(self) -> None:
         self.stage("code.txt", "bad\n")
         self.write("code.txt", "good\n")  # the fix is not staged

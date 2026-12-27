@@ -10,6 +10,11 @@ it changes a rule it wins, except a locked one (*Never* below).
 you need it. Where the project's glossary defines the same word, the project's meaning holds. Deploy
 adds terms to the project's glossary, never to this one.
 
+This pipeline is Brinn Crowdus's own work in `foundry-flow`, not an Anthropic product. It is based
+on Anthropic's [AI-Native SDLC Playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook) by Louis Claxton (stages and audit),
+[Interpretable Context Methodology](https://arxiv.org/abs/2603.16021) by Jake Van Clief and David McDermott (numbered stage
+folders) and [Matt Pocock's skills](https://github.com/mattpocock/skills) (grilling, test-first, review).
+
 ## Where a drop stands
 
 From the project root:

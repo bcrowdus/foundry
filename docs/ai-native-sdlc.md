@@ -15,8 +15,9 @@ rules, shared copies, and `foundry-productivity` for the writing tools.
 **Companion:** the build is a staged run like the reorganization's (in git history, under
 `docs/reorganization-run/`). This file is the argument.
 
-**Sources.** The playbook PDF is at [AI-Native-SDLC-Playbook.pdf](AI-Native-SDLC-Playbook.pdf);
-page numbers below refer to it. The web article carries the same six stages; the PDF adds the
+**Sources.** *The AI-Native SDLC Playbook* by Louis Claxton, Anthropic:
+[article](https://claude.com/resources/articles/the-ai-native-sdlc-playbook), [PDF](https://assets.claude.com/5f640b0ae71b855ddd9989d43952da707f62866f.pdf);
+page numbers below refer to the PDF. The web article carries the same six stages; the PDF adds the
 templates, the hook and eval examples, the managed-settings example, the dependency graph between
 plays, and a leading and lagging measure for every play. The web article mentions recurring
 security scans in Maintain; the PDF does not. Where they differ, this plan follows the PDF.

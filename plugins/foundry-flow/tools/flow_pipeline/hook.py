@@ -109,6 +109,14 @@ def committed_config(root: Path) -> config.Config:
     return config.load(root)
 
 
+def warn_without_settings(root: Path) -> None:
+    flow = config.FLOW.as_posix()
+    if (git.paths(root, "ls-files", "-z", "--", flow)
+            and not git.paths(root, "ls-files", "-z", "--", config.SETTINGS.as_posix())):
+        print(f"hook: warning: {config.SETTINGS.as_posix()} is not in this commit, so later commits "
+              "have no gate", file=sys.stderr)
+
+
 def unstaged(root: Path, cfg: config.Config) -> list[str]:
     """Files the gate could read that differ from what is being committed."""
     changed = git.paths(root, "diff", "--name-only", "--no-renames", "-z",
@@ -181,6 +189,7 @@ def run(root: Path, full: bool = False) -> int:
         code = check_staged(root)
         if code:
             return code
+        warn_without_settings(root)
         cfg = committed_config(root)
         if not cfg.gate:
             return 0

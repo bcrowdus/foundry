@@ -187,7 +187,7 @@ An optional check of a drop's documents before Build. It asks whether the intent
 and are complete. It runs only when the person says yes.
 
 **Playbook**:
-The AI-native SDLC Playbook, a published way of building software with AI agents. The Playbook
+Anthropic's AI-Native SDLC Playbook, a published way of building software with AI agents. The Playbook
 audit's questions come from it.
 
 **Handoff**:

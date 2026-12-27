@@ -27,7 +27,9 @@ fresh.
 
 Ask the person, word for word, and wait for the answer:
 
-> Do you want a Playbook audit before Build? (yes / no)
+> Do you want a second check of this plan before Build? A fresh Claude compares the intent, spec and
+> plan with the handoff tests in Anthropic's AI-Native SDLC Playbook, and reports any gaps. It's
+> worth it for a big or risky change, and you can skip it for a small one. (yes / no)
 
 Never skip the question, answer it, or start the audit without a yes. Record the answer in `audit:`.
 On a yes, ask the person to start the audit (the `playbook-audit` procedure) and wait; they read its

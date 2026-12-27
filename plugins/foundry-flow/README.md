@@ -71,3 +71,17 @@ layout, only on a yes.
 | `docs_gate` | Command run in the gate's place for a commit of only `docs_only` paths, or `null` |
 
 Rules are in [RULES.md](RULES.md), procedures in [PROCEDURES.md](PROCEDURES.md).
+
+## Credits
+
+`foundry-flow` is Brinn Crowdus's own work, based on the sources below. It is not an Anthropic
+product, and none of these authors has endorsed it.
+
+| Source | What `foundry-flow` takes from it | Terms |
+|---|---|---|
+| Anthropic, [*The AI-Native SDLC Playbook*](https://claude.com/resources/articles/the-ai-native-sdlc-playbook) by Louis Claxton, 2026 ([PDF](https://assets.claude.com/5f640b0ae71b855ddd9989d43952da707f62866f.pdf)) | The stages and their handoffs, and the Playbook audit | © 2026 Anthropic PBC |
+| Jake Van Clief and David McDermott, [*Interpretable Context Methodology: Folder Structure as Agentic Architecture*](https://arxiv.org/abs/2603.16021), 2026 | Numbered stage folders, each with its own contract | Paper: CC BY 4.0 |
+| [Matt Pocock's skills](https://github.com/mattpocock/skills) | The grilling, test-first and review steps it names, and the `wait-what` skill the plain-words steps are adapted from | MIT, copyright (c) 2026 Matt Pocock |
+
+The plain-words steps carry the MIT notice in full:
+[procedures/in-laymans-terms.md](procedures/in-laymans-terms.md).
