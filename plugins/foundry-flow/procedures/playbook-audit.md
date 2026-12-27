@@ -25,8 +25,12 @@ Read [RULES.md](../RULES.md) first.
 
 1. Commit the report and `intent.md`: inspect `git status` and stage each file by explicit path.
 2. Show the verdict, the findings and the decisions for the person. Wait.
-3. Fix only the findings they name. A fix that changes a decision of theirs sends the drop back
-   instead: see *Going back* in `pipelines/flow/CONTEXT.md`. Record each fix under
-   `## Fixes applied`. Where a fix
+3. Fix only the findings they name. A fix that changes a decision of theirs, and adding an
+   exception to one does, is not patched in. It sends the drop back to Spec, or to Capturing where
+   the problem or outcome changes (*Going back* in `pipelines/flow/CONTEXT.md`), and a drop that
+   skipped Spec gets one now. Note under `## Terms and decisions` in `intent.md` that the audit sent
+   it back, which rule is in question, and that `spec.md` is to state that rule, once: the intent,
+   plan, decision records and feature rubric point there and do not restate it. Commit the note.
+   Record each other fix under `## Fixes applied`. Where a fix
    adds a rule under `## Valid input` in `intent.md`, carry it in the same fix into the spec, the
    plan and the tests the plan names, and rewrite their plain copies.

@@ -20,6 +20,7 @@ or fail. Row 9 is this pipeline's own, not the Playbook's.
 
 The first line that holds wins:
 
-1. `Back to grilling`: fixing a finding would change a decision the person made.
+1. `Back to grilling`: fixing a finding would change a decision the person made. Adding an exception
+   to a decision changes it.
 2. `Fix first`: any other correctness or design finding.
 3. `Ready for Build`: only style findings, or none.
