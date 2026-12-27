@@ -102,7 +102,7 @@ Copyable config, not documentation:
 
 ## Adding to a Project
 
-### As part of Foundry — recommended
+### Install the plugin
 
 The Python standards are their own plugin, `foundry-python`, and need no other Foundry plugin.
 
@@ -205,4 +205,4 @@ Changes here propagate to every consuming project, so:
   overwriting destroys the record of why anyone believed the old version.
 - **Prefer adding a threshold over adding a mandate.** These guides describe when to reach for
   something, not what is forbidden.
-- Tag a release when the standards change materially, so projects can pin and upgrade deliberately.
+- Tag a release when the standards change materially, so people can see what changed before they update.
