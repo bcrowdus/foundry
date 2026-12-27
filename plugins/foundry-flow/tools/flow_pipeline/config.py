@@ -32,7 +32,15 @@ def load(root: Path) -> Config:
     if not path.is_file():
         return Config()
     try:
-        data = json.loads(path.read_text("utf-8"))
+        text = path.read_text("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ConfigError(f"{SETTINGS.as_posix()}: {exc}") from exc
+    return parse(text)
+
+
+def parse(text: str) -> Config:
+    try:
+        data = json.loads(text)
         if not isinstance(data, dict):
             raise ConfigError(f"{SETTINGS.as_posix()}: not a JSON object")
         unknown = set(data) - set(Config.__dataclass_fields__)
@@ -46,6 +54,6 @@ def load(root: Path) -> Config:
             elif not (isinstance(value, str) or (value is None and key in
                       ("gate", "docs_gate", "release_notes", "knowledge", "glossary"))):
                 raise ConfigError(f"{SETTINGS.as_posix()}: {key} is a string")
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+    except json.JSONDecodeError as exc:
         raise ConfigError(f"{SETTINGS.as_posix()}: {exc}") from exc
     return Config(**data)

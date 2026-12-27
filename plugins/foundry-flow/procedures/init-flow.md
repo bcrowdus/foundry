@@ -38,7 +38,7 @@ Read [RULES.md](../RULES.md) first.
    *This project* in `FLOW-RULES.md` that is filled in is an answer, with its value in `flow.json`.
    A line that is missing or still holds `{...}` was never answered, so ask and fill it in. The
    exception is a setting `flow.json` holds with a value other than the installer's default. Also ask about a setting the person wants to change. Where the pipeline is
-   current, every line is filled, the `CLAUDE.md` block is there with its glossary line, the
+   current, every line is filled, the `CLAUDE.md` block is there with its glossary lines, the
    glossary check found no unread entry, no `ask about` or
    `offer the new row for` line names a review or skill whose plugin is installed, the run offers no
    new wording, and nothing is to change, say so and stop.
@@ -163,9 +163,19 @@ Then ask: go ahead, change an answer, or cancel. Only a clear yes starts step 4.
    Where the person said yes to fixing the project's glossary, change the layout of those entries
    only, then run the `--check` command again and report any line still unread.
 
+   The pipeline's line names only the pipeline's words. Where the project's glossary is not
+   `GLOSSARY.md` and no `## Writing` block names it, add its own line above the pipeline's, so that a
+   lookup finds it and reads it first:
+
+   ```markdown
+   - **Glossary:** `<the project's glossary>`
+   ```
+
 5. With a gate, say that a commit is refused while a file outside the pipeline's documents is
    changed or new and not staged. A file the person keeps untracked on purpose goes in
-   `.gitignore` or `not_stale`, and they decide which.
+   `.gitignore` or `not_stale`, and they decide which. A git worktree inside the project, such as
+   one under `.claude/worktrees/`, blocks every commit until it is ignored: where the project has
+   or may have one, suggest adding its folder to `.gitignore`, and add it on a yes.
 6. Where the person said yes to the hook: `python3 -m pipelines.flow.tools.hook install`, with `--force`
    only where they chose to replace another.
 7. **Report** each file written, each setup run, and anything that failed or was left out.

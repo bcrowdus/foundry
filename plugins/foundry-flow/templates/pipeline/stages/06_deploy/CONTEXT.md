@@ -30,11 +30,12 @@ knowledge moved out, folders deleted.
 6. **Done.** On their yes: `status: Done`, run the check while the folders exist, then per drop
    move other lasting content out (rules, knowledge notes; where `CLAUDE.md` declares a brain,
    capture the knowledge there), add its Done-log line, and delete its folder.
-7. **Brain digest.** Where `CLAUDE.md` declares a brain, run the digest that `FLOW-RULES.md`
-   lists under Deploy, once for the batch, before the commit. The person reads what it wrote. Where
-   no digest is listed, or its plugin is not there, say so and go on.
-8. Commit once, on the main branch, as `../../CONTEXT.md` *Commits* says.
-9. **Retro, optional.** After the commit, offer the retro that `FLOW-RULES.md` lists under Deploy.
+7. Commit once, on the main branch, as `../../CONTEXT.md` *Commits* says.
+8. **Brain digest.** Where `CLAUDE.md` declares a brain, run the digest that `FLOW-RULES.md`
+   lists under Deploy, once for the batch, after the Deploy commit. It makes its own commit of
+   what it writes. Show the person what it wrote and wait until they have read it. Where no digest
+   is listed, or its plugin is not there, say so and go on.
+9. **Retro, optional.** After that, offer the retro that `FLOW-RULES.md` lists under Deploy.
    The person types it or skips it. What it finds is something to start a drop for, or a lasting
    note: change nothing for it in this pass.
 
@@ -42,9 +43,11 @@ knowledge moved out, folders deleted.
 
 ## Definition of done
 
-Every drop meets all of these before `status: Done`, each on a result read after the last edit:
+Every drop meets all of these, each on a result read after the last edit. Items 1 to 4 hold before
+`status: Done`, except the gate, which runs at the Deploy commit. Item 5, and the gate, are met by
+that commit: the Deploy is not finished until it has passed.
 
-1. **The checks pass:** the proof at step 1, the drop check, and the gate at the commit.
+1. **The checks pass:** the proof at step 1, the drop check, and the gate at the Deploy commit.
 2. **The documents match the change.** Every decision record, rule, contract, guide and glossary
    entry the drop touches says what is now true.
 3. **The release note is written**, where the project keeps release notes.

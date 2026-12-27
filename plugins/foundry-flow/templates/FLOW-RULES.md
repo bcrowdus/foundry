@@ -26,7 +26,7 @@ which command is due and waits. `Off` under *Who* means the person turned the sk
 | Intent, Spec | `/mattpocock-skills:grill-me` | Person types | Open questions. It writes no files. |
 | Build | `mattpocock-skills:tdd` | Agent runs | Test-first steps. |
 | Intent, Build, Test | `mattpocock-skills:diagnosing-bugs` | Agent runs | At Intent, a `type: defect` drop whose cause is not known. At Build and Test, only a hard bug that shows up along the way. |
-| Deploy | `/foundry-brain:digest-brain` | Person types | `CLAUDE.md` declares a brain. Once for the batch, before the commit. |
+| Deploy | `/foundry-brain:digest-brain` | Person types | `CLAUDE.md` declares a brain. Once for the batch, after the Deploy commit. It commits what it writes. |
 | Deploy | `/mattpocock-skills:retro` | Person types | Optional, after the commit. |
 
 ## Reviews at Test

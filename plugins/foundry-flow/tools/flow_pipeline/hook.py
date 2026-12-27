@@ -1,6 +1,7 @@
 """The git pre-commit hook: the drop check, then the project's own gate.
 
-The drop check reads the staged files. The gate runs in the working tree, so with a gate set a
+The drop check reads the staged files, and the settings are read from them too. The gate runs in
+the working tree, so with a gate set a
 commit is refused while a file that is not one of the pipeline's documents is changed or new and
 not staged.
 
@@ -96,6 +97,18 @@ def run_gate(root: Path, gate: str) -> int:
         return subprocess.run(["/bin/sh", "-c", gate], cwd=root, env=env, check=False).returncode
 
 
+def committed_config(root: Path) -> config.Config:
+    """The settings as they are being committed, so that an edit or a deletion that is not staged
+    cannot turn the gate off. Where the commit holds none, the last commit's are used, and only
+    where neither does, the file on disk."""
+    name = config.SETTINGS.as_posix()
+    for rev in ("", "HEAD"):  # `:path` is the index
+        res = git.run(root, "show", f"{rev}:./{name}")
+        if res.returncode == 0:
+            return config.parse(res.stdout)
+    return config.load(root)
+
+
 def unstaged(root: Path, cfg: config.Config) -> list[str]:
     """Files the gate could read that differ from what is being committed."""
     changed = git.paths(root, "diff", "--name-only", "--no-renames", "-z",
@@ -168,7 +181,7 @@ def run(root: Path, full: bool = False) -> int:
         code = check_staged(root)
         if code:
             return code
-        cfg = config.load(root)
+        cfg = committed_config(root)
         if not cfg.gate:
             return 0
         loose = unstaged(root, cfg)

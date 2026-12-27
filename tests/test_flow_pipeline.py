@@ -584,7 +584,23 @@ class Gate(Project):
         self.git("checkout", "-q", "pipelines/flow/flow.json")
         self.git("update-index", "--assume-unchanged", "pipelines/flow/flow.json")
         self.settings(gate="false")
+        done = self.hook()  # what is committed still holds the gate that passed
+        self.assertEqual((done.returncode, self.ran()), (0, 1))
+
+    def test_an_unstaged_settings_edit_cannot_turn_the_gate_off(self) -> None:
+        self.stage("code.txt", "bad\n")
+        self.settings(gate=None)
+        done = self.hook()
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("not staged: pipelines/flow/flow.json", done.stderr)
+
+    def test_a_deleted_settings_file_cannot_turn_the_gate_off(self) -> None:
+        self.stage("code.txt", "bad\n")
+        (self.root / "pipelines/flow/flow.json").unlink()
         self.assertEqual(self.hook().returncode, 1)
+        self.git("rm", "-q", "--cached", "pipelines/flow/flow.json")
+        self.assertEqual(self.hook().returncode, 1)
+        self.assertEqual(self.ran(), 1)  # refused first, then run and failed
 
     def test_unstaged_or_new_files_are_refused(self) -> None:
         self.stage("code.txt", "bad\n")
