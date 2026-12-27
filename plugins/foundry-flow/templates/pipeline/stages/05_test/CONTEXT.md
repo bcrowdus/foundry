@@ -28,8 +28,8 @@ Not the plain copies: the reviews and the proof work from the originals.
    checked as *Lists and ranges* in `stages/04_build` says.
 5. **Round 2**, only when round 1's fixes changed code or contracts (tests alone do not count): the
    same reviews, over the fix commits only. A rubric audit's Fail is run again either way (below).
-   Triage into the round's own table. An Observed bug found here stops Test: show the person the counts, and they choose to fix and go on, or to send
-   the drop back to Build (or to Spec or Plan, when the design is wrong). *The same rule twice*
+   Triage into the round's own table. An Observed bug found here stops Test: show the person the
+   counts, and they choose to fix and go on, or to send the drop back to Build (or to Spec or Plan, when the design is wrong). *The same rule twice*
    (below) takes that choice away. On "fix", fix the Observed findings and the Plausible and Choice
    ones the person chooses, and any Untested one that is cheap or that a rubric rule needs.
 6. **Round 3, only on the person's yes.** Offer it only when round 2 found Observed bugs and fixing
@@ -59,8 +59,8 @@ fix it or to send the drop back.
 person wants fixed, in a rule of behaviour that an earlier round's fix was for, written down or not,
 or an audit run again finds one in a rule its Fail's fix was for, such as what an input may be or
 what happens after a failure, do not patch it again. Tell the person, and send the drop back to Spec
-(`../../CONTEXT.md` *Going back*) so that the rule is defined there, once. Where it is about input, `## Valid input` in `intent.md`
-points to the spec and does not restate it. Prefer a rule for what is allowed to a list of what is
+(`../../CONTEXT.md` *Going back*) so that the rule is defined there, once. Where it is about input, `## Valid input` in
+`intent.md` points to the spec and does not restate it. Prefer a rule for what is allowed to a list of what is
 refused. A drop that skipped Spec gets one now.
 
 **A fix that changes behaviour.** Where a fix changes what `intent.md` or `spec.md` says the
