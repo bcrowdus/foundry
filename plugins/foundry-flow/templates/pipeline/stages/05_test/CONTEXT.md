@@ -20,16 +20,28 @@ Not the plain copies: the reviews and the proof work from the originals.
 3. Under `## Reviews`, list each review with its effort level and its result. A listed review
    whose plugin is not there is `skipped, plugin not installed`, and the drop carries on. One
    whose *When* does not hold is `skipped`, with the reason.
-4. **Triage** every finding (below) into the round's one table, then fix every Observed bug, each
-   with a test that fails first and in its own commit, its message starting `drop-NNN fix:`.
+4. **Triage** every finding (below) into the round's one table, then fix every Observed bug, and
+   any Plausible one the person chooses, each with a test that fails first and in its own commit, its
+   message starting `drop-NNN fix:`.
 5. **Round 2**, only when round 1's fixes changed code or contracts: the same reviews, over the fix
-   commits only. **There is no round 3.** A real bug found in round 2 stops Test, and the person
-   chooses: fix it and finish, or send the drop back to Build (or to Spec or Plan, when the design
-   is wrong).
-6. **The proof, last.** Commit everything, then run `python3 -m pipelines.flow.tools.proof drop-NNN`. A
+   commits only. Triage into the round's own table. A real bug found here stops Test: show the
+   person the counts, and they choose to fix and go on, or to send the drop back to Build (or to
+   Spec or Plan, when the design is wrong). On "fix", fix the Observed findings and the Plausible
+   ones the person chooses, and nothing else.
+6. **Round 3, only on the person's yes.** Offer it only when round 2 found Observed bugs and fixing
+   them changed code. Show what round 2 found, by class, say whether you recommend another look and
+   why, and ask. Never start it without a yes, and **there is no round 4**.
+   - It covers only the code that round 2's fixes changed, not the drop's documents.
+   - It runs only Claude Code's `code-review`, at `low`, and `mattpocock-skills:code-review`, each
+     where `FLOW-RULES.md` *Reviews at Test* marks it `yes` and its plugin is there. List a missing
+     one as in the other rounds. Where neither can run, say so and do not offer the round.
+   - Fix only the Observed findings. A blocker, or a finding that shows the design is wrong, is not
+     fixed here: tell the person, and send the drop back to Build, Spec or Plan.
+   - Every finding left unfixed stays in its table in `test.md`, with the reason.
+7. **The proof, last.** Commit everything, then run `python3 -m pipelines.flow.tools.proof drop-NNN`. A
    person fills each `manual:` box's `result:` line. Commit it. A later change outside the drop's
    documents makes the proof stale.
-7. `status: Tested`; run the check.
+8. `status: Tested`; run the check.
 
 A hard bug that shows up here is diagnosed with the skill `FLOW-RULES.md` lists for it, where there
 is one. Where the cause changes the plan, the drop goes back to Plan (`../../CONTEXT.md`
@@ -48,7 +60,7 @@ Every finding gets one class, and the class decides what happens to it.
 | Observed | Reproduced: a failing test, or a command on a real path, gives a wrong result or a crash under correct use. | Fixed in this round, with a test that fails first. |
 | Plausible | A concrete path through correct use, not yet reproduced. | Try to reproduce it with a test. The test fails: it is Observed. It passes, or none can be written: the person decides. |
 | Theoretical | Needs misuse, an input the controls already reject, or an environment this code does not run in. Controls are such things as types, lint, tests, argument validation, the gate and the hook. | Not a bug. One row naming the control that stops it, and no fix. |
-| Note | Style, naming or advice; nothing is wrong. | Fixed when it is one line in a file the drop already touches. Otherwise dropped. |
+| Note | Style, naming or advice; nothing is wrong. | In round 1, fixed when it is one line in a file the drop already touches. Otherwise dropped. |
 
 **Misuse** is use the docs do not allow: arguments outside the usage line, editing generated text
 such as `## Proof` by hand, or skipping the hook. A misuse that is refused cleanly is working as

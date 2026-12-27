@@ -2,7 +2,8 @@
 
 ## Reviews
 
-At most two rounds. Findings are ordered by class, then level (blocker, major, minor).
+Two rounds, and a third only on the person's yes. Their answer is written here: `Round 3: yes`,
+`no` or `not offered`. Findings are ordered by class, then level (blocker, major, minor).
 
 ### Round 1
 

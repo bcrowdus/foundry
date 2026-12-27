@@ -14,6 +14,10 @@ Each stage writes one thing, and the person reads it before the next begins.
 
 ## Reviews at Test
 
+Test has two rounds: the whole change, then the fixes. Where the second finds real bugs, you are
+asked whether to run a third over the fixes to them, with `code-review` at `low` and the
+`mattpocock-skills` `code-review`, where chosen. There is no fourth.
+
 One review by a reviewer that did not build the change always runs, and needs no plugin. Setup also
 offers, where each is available: Claude Code's `code-review` (suggested, at `medium`), the
 `mattpocock-skills` `code-review`, and the `foundry-python` `review-python` and `rubric-audit`. Each

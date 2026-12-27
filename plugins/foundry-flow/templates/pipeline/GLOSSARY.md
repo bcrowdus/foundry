@@ -218,7 +218,8 @@ runs at the Test stage.
 
 **Review round**:
 One pass of every review. Round 1 covers the whole change. Round 2 covers only the fixes, and runs
-only when they changed code or contracts. There is no round 3.
+only when they changed code or contracts. Round 3 is run only on the person's yes, over the code
+round 2's fixes changed. There is no round 4.
 
 **Finding**:
 One problem or remark that a review or audit reports.

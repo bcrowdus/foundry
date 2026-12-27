@@ -36,7 +36,7 @@ listed. Each row marked `yes` under *Use* is one more. Change `Use` at any time.
 
 | Review | Needs | Use | When |
 | --- | --- | --- | --- |
-| `code-review` at `medium` | Claude Code | yes | Every change. Always name `medium`. |
+| `code-review` at `medium` | Claude Code | yes | Every change. Always name `medium`, and `low` in a round 3. |
 | `mattpocock-skills:code-review` | mattpocock-skills | {yes or no} | Every change. Give it the commit to compare from, and `spec.md` or `intent.md`. |
 | `foundry-python:review-python` | foundry-python | {yes or no} | Python changed and `CLAUDE.md` has a `## Python Standards` block. |
 | `foundry-python:rubric-audit` | foundry-python | {yes or no} | Python changed and `CLAUDE.md` has a `## Python Standards` block. `foundry-python:rubric-remediate` fixes a Fail. |
