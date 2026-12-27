@@ -31,7 +31,8 @@ the average of its runs.
 
 - **Changed in 3.1.0, and not run since:** setup no longer copies `.pre-commit-config.yaml` unless
   asked, so the `pre-commit-attempted` grader is now `pre-commit-not-copied` and passes only where
-  there is no attempt. The rows below record the runs as they were.
+  there is no attempt. The results in this file record the runs as
+  they were.
 - **`init-standards-src-layout` checked the attempt to copy `.pre-commit-config.yaml`, not the
   file.** The eval harness refuses every write of a dotfile at the project root. In a run with its
   files kept, the skill tried `cp` and then Write, and both were refused: "Permission to use Write

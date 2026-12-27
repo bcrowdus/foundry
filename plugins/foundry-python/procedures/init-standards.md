@@ -84,8 +84,9 @@ stay in the plugin, where one update reaches every project.
    `CLAUDE.md`; never rewrite the file.** Do not copy framework rules into it — reference them by
    ID. A stale copy is worse than no copy.
 
-   The **Format** command names the source and test folders, never `.`: `ruff format` also checks
-   the Python inside Markdown files, so `.` would fail the gate on a document. Where ruff is
+   The **Format** command names the source and test folders, never `.`: unless the settings exclude
+   them, `ruff format` also checks the Python inside Markdown files, so `.` can fail the gate on a
+   document. Where ruff is
    installed, run that command once. Where existing code fails it, say so in the report and do not
    reformat: that is a commit of its own
    ([guides/12-tooling.md](../guides/12-tooling.md)).

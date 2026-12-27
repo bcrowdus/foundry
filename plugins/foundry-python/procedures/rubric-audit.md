@@ -113,6 +113,7 @@ assumed. Never stop to ask when a sensible default exists.
 | Check | Command | Result |
 |---|---|---|
 | Lint | ruff check . | PASS |
+| Format | ruff format --check src tests | PASS |
 | Coverage | pytest --cov ... | PASS (84%, floor 80) |
 | Lockfile | git ls-files --error-unmatch uv.lock | PASS (tracked) |
 

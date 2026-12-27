@@ -225,6 +225,7 @@ repos:
       - id: ruff-check
         args: [--fix]
       - id: ruff-format
+        types_or: [python, pyi, jupyter] # not Markdown
 ```
 
 ```bash
@@ -254,7 +255,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e ".[dev]"
-      - run: ruff format --check .
+      - run: ruff format --check src tests # your source and test folders
       - run: ruff check .
       - run: pyright
       - run: pytest -m "not integration"
