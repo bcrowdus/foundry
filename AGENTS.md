@@ -101,5 +101,4 @@ for target in . plugins/*; do claude plugin validate "$target" --strict; done
 Both gates, and both matter. Validating the repository root checks the **marketplace** manifest only —
 it opens no `plugin.json` — so each plugin is validated separately; CI does the same with a matrix.
 
-Confirm every `${CLAUDE_PLUGIN_ROOT}` reference resolves inside its own plugin, and that no `{% %}`
-template markers survive into generated output.
+Confirm every `${CLAUDE_PLUGIN_ROOT}` reference resolves inside its own plugin.
