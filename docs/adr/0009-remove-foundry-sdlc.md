@@ -4,7 +4,7 @@ status: proposed
 
 # foundry-sdlc is removed
 
-**Date.** Decided 2026-12-26. Written 2026-12-26.
+**Date.** Decided 2026-12-25. Written 2026-12-26.
 
 **Context.** `foundry-sdlc` was kept as a second choice beside `foundry-flow`. The playbook had since been built into a real repository.
 
