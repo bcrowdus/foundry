@@ -42,9 +42,8 @@ stay in the plugin, where one update reaches every project.
 
 3. **Vendor the gate config.** Merge
    [templates/pyproject-tooling.toml](../templates/pyproject-tooling.toml)
-   into the project's `pyproject.toml`, and copy
-   [templates/.pre-commit-config.yaml](../templates/.pre-commit-config.yaml)
-   to the project root.
+   into the project's `pyproject.toml`. Do not copy the pre-commit config here; it is under
+   *Optional, only when asked*.
 
    **Merge, never replace.** Where the project already configures a tool, keep its settings and
    report each difference from the template rather than silently overwriting — an existing `ruff`
@@ -85,6 +84,12 @@ stay in the plugin, where one update reaches every project.
    `CLAUDE.md`; never rewrite the file.** Do not copy framework rules into it — reference them by
    ID. A stale copy is worse than no copy.
 
+   The **Format** command names the source and test folders, never `.`: `ruff format` also checks
+   the Python inside Markdown files, so `.` would fail the gate on a document. Where ruff is
+   installed, run that command once. Where existing code fails it, say so in the report and do not
+   reformat: that is a commit of its own
+   ([guides/12-tooling.md](../guides/12-tooling.md)).
+
 6. **Do not `git init`, and do not commit.** If the project is already a repository, leave the new
    files unstaged for the human to review.
 
@@ -118,6 +123,11 @@ stay in the plugin, where one update reaches every project.
   file's pointer line: the plugin-root path in it is not filled in inside a project's agent folder,
   so the copy would point at nothing. The
   plugin's own agent works without this; a project defines its own when it has something to add.
+- **A pre-commit config.** Only for a person who wants to use pre-commit: copy
+  [templates/.pre-commit-config.yaml](../templates/.pre-commit-config.yaml) to the project root.
+  Where the project already has one, keep its settings and report each difference. Where the
+  repository already has a commit hook, say so before they run `pre-commit install`, and do not
+  run it for them.
 - **A CI workflow.** Generate one running the same gate commands the declaration names, so the gate
   a human runs and the gate CI runs cannot drift.
 

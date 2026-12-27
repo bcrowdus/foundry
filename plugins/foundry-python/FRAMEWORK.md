@@ -56,8 +56,8 @@ Without it the skills fall back to L0 + L1 and say so. With it they know:
 
 ### 2. Vendored gate config — required
 
-`pyproject.toml` `[tool.*]` sections and `.pre-commit-config.yaml`, merged from the templates.
-Merged, not replaced: an existing `ruff` select list is a decision someone made, and `init-standards`
+`pyproject.toml` `[tool.*]` sections, merged from the template. `.pre-commit-config.yaml` is copied
+only for a project that wants pre-commit. Merged, not replaced: an existing `ruff` select list is a decision someone made, and `init-standards`
 reports every difference rather than overwriting it.
 
 Required because nine rubric items are `verify: gate` — L0-08, L0-11, L1-01, L1-02, L1-14, L1-16,

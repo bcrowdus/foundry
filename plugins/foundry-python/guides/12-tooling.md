@@ -220,9 +220,9 @@ Switch `typeCheckingMode = "strict"` only once those pass cleanly.
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.6.9          # pin; bump deliberately
+    rev: v0.17.8          # pin; bump deliberately
     hooks:
-      - id: ruff
+      - id: ruff-check
         args: [--fix]
       - id: ruff-format
 ```
