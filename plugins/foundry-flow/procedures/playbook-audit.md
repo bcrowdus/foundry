@@ -34,6 +34,7 @@ Read [RULES.md](../RULES.md) first.
    it. Since going back deletes the report, keep in the note the edge cases it tried and each
    finding not yet fixed. Commit the note.
    Record each other fix under `## Fixes applied`. Where a fix
-   adds an input rule, under `## Valid input` in `intent.md` or in the spec where that section
-   points there, carry it in the same fix into the spec, the plan and the tests the plan names, and
-   rewrite their plain copies.
+   adds a rule under `## Valid input` in `intent.md`, carry it in the same fix into the spec, the
+   plan and the tests the plan names, and rewrite their plain copies. Where that section only points
+   to the spec, write the rule in the spec alone, update the tests the plan names, leave the plan
+   pointing to the spec, and rewrite the plain copies of what changed.

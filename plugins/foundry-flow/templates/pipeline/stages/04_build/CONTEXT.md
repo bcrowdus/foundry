@@ -20,8 +20,10 @@ One job: build the change, one commit per step of the accepted `plan.md`, each p
    **Lists and ranges.** Where a step's behaviour depends on a list or a range written in the code,
    such as a set of characters or file types, check before its commit that each part is tested: in
    a copy of the code, one change at a time, remove each entry and move each end of each range in by
-   one, and see a test fail. Add the test where none does. Where none can, because something else
-   covers that part, tell the person at the human check.
+   one, and see a test fail. Script it, and run only that list's tests for each change. Add the test
+   where none does. Where none can, because something else covers that part, record the part and why
+   under `## Not watched by a test` in `plan.md`, rewrite `plan-plain.md`, commit both with the
+   step, and tell the person at the human check.
 3. Commit each step as `../../CONTEXT.md` *Commits* says, one commit for each step, with a message
    that starts with the drop and the step's number:
    `python3 -m pipelines.flow.tools.hook commit -m "drop-001 step 2: add the export button"`.

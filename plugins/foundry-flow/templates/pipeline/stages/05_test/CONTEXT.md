@@ -48,12 +48,14 @@ Not the plain copies: the reviews and the proof work from the originals.
    documents makes the proof stale.
 8. `status: Tested`; run the check.
 
-**A rubric audit that said Fail runs again after the fix**, even where only tests changed. Where
-round 2 or a later pass is about to run it, that run counts. Otherwise, once the fixes are committed
-and before the proof, run that audit alone, on the files it failed, and list the result in the
-round's review table. This is not a new round. Triage what it finds into the same round's table.
-Where it still fails after that, do not patch on: show the person what is left, and they choose to
-fix it or to send the drop back.
+**A rubric audit that said Fail runs again after the fix**, even where only tests changed. Every
+such run is by a reviewer that did not make the fix, and grades each failed item again as well as
+the fixes. Where round 2 or a later pass is about to run the audit, that run counts: give it the
+failed items. Otherwise, once the fixes are committed and before the proof, run that audit alone and
+list the result in the round's review table. This is not a new round. Triage what it finds into the
+same round's table. Where it still fails, do not patch on: show the person what is left, and they
+choose to fix it or to send the drop back. *The same rule twice* (below) can take the first choice
+away. A fix they choose is followed by the same run again.
 
 **The same rule twice.** Where round 2 or 3 finds an Observed bug, or a Choice finding that the
 person wants fixed, in a rule of behaviour that an earlier round's fix was for, written down or not,
@@ -110,5 +112,6 @@ Rows are ordered by class, then level.
 
 ## Human check
 
-Sum up the reviews for the person, naming what a review set aside. The person reads the reviews and
+Sum up the reviews for the person, naming what a review set aside, and any part of a list or range
+that `plan.md` lists under `## Not watched by a test`. The person reads the reviews and
 the proof. The drop waits at Tested for Deploy.
