@@ -12,7 +12,7 @@ knowledge moved out, folders deleted.
 
 ## Process
 
-1. With a clean tree, bring each drop's branch to the main branch by fast-forward, rebasing a
+1. With a clean tree (a new post office entry is committed by itself first), bring each drop's branch to the main branch by fast-forward, rebasing a
    branch that is behind. Then, with all of them merged, run
    `python3 -m pipelines.flow.tools.proof drop-NNN` for each, so every proof is of the code being
    deployed. Commit the proofs together. Where a proof fails or a fix is needed, set every merged
@@ -33,13 +33,15 @@ knowledge moved out, folders deleted.
    move other lasting content out (rules, knowledge notes; where `CLAUDE.md` declares a brain,
    capture the knowledge there), put each *left behind* row marked as kept where it says, add its
    Done-log line, and delete its folder.
-7. Commit once, on the main branch, as `../../CONTEXT.md` *Commits* says.
+7. Commit once, on the main branch, as `../../CONTEXT.md` *Commits* says. Post office entries added
+   at step 6 are not part of it: commit them straight after (`../../post-office/CONTEXT.md`
+   *Commits*).
 8. **Brain digest.** Where `CLAUDE.md` declares a brain, run the digest that `FLOW-RULES.md`
    lists under Deploy, once for the batch, after the Deploy commit. It makes its own commit of
    what it writes. Show the person what it wrote and wait until they have read it. Where no digest
    is listed, or its plugin is not there, say so and go on.
 9. **Retro, optional.** After that, offer the retro that `FLOW-RULES.md` lists under Deploy.
-   The person types it or skips it. What it finds is something to start a drop for, or a lasting
+   The person types it or skips it. What it finds is something for the post office, or a lasting
    note: change nothing for it in this pass.
 
 `Deploying` and `Deployed` are never committed.
@@ -66,8 +68,12 @@ and thing left undone.
 
 | # | What | Where it is kept |
 | --- | --- | --- |
-| 1 | An export over 1 GB has not been tried | The project's knowledge folder |
+| 1 | An export over 1 GB has not been tried | The post office, as a bug |
 | 2 | Declined: a progress bar | Lost when the folder is deleted |
+
+Something to be worked on later is best kept in the post office (`../../post-office/CONTEXT.md`):
+add the entry at step 6, on their yes, and commit it by itself after the Deploy commit. A fact to remember
+goes in the lasting notes.
 
 With nothing to list, write `None.` in place of the table. Their yes at step 6 lets go of each row
 that says it will be lost.
@@ -83,7 +89,7 @@ that commit: the Deploy is not finished until it has passed.
    entry the drop touches says what is now true.
 3. **The release note is written**, where the project keeps release notes.
 4. **Nothing open is lost.** Each open question, declined finding and thing left undone is in the
-   lasting notes, or the person has said to let it go.
+   post office or the lasting notes, or the person has said to let it go.
 5. **It is committed**, on the main branch.
 
 ## Human check

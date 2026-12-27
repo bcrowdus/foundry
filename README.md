@@ -31,9 +31,9 @@ Install any of them, or all five. A project that only wants a brain installs `fo
 | **foundry-python** | Python/FastAPI standards, guides, layered rubrics | `init-standards`, `architect-feature`, `rubric-audit`, `rubric-remediate`, `promote-finding`, `review-python` |
 | **foundry-sdlc** | Delivery flow, roles, work-item contract, High-risk gates | `architect`, `developer`, `code-reviewer`, `qa`, `story-editor`, `re-explain`, `create-agent`, `init-tracker`, `init-foundry`, `foundry-doctor` |
 | **foundry-productivity** | Plain words, session handoff | `in-laymans-terms`, `session-handoff`, `session-handoff-resume`, `init-writing` |
-| **foundry-flow** | Drops, stages, the drop check and proof | `init-flow`, `start-drop`, `work-drop`, `playbook-audit` |
+| **foundry-flow** | Drops, stages, the drop check and proof | `init-flow`, `start-drop`, `work-drop`, `playbook-audit`, `post-office` |
 
-Thirty-four skills and one agent (`python-auditor`), across five installs. The plugins compose; none
+Thirty-five skills and one agent (`python-auditor`), across five installs. The plugins compose; none
 depends on another. A missing plugin degrades to a skipped section and a warning, never an error.
 
 ---

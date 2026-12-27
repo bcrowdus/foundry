@@ -45,6 +45,29 @@ yes.
 A step that waits for the person's decision: a live effect outside a recorded procedure, sensitive
 access, a new dependency, a real security or cost trade-off, or anything that cannot be recovered.
 
+## Post office
+
+**Post office**:
+The folder `pipelines/flow/post-office/`, where ideas and bugs wait until the person accepts or
+declines them. Also called the backlog.
+
+**Entry**:
+One file in the post office, about one idea or bug.
+
+**`idea`** and **`bug`**:
+The two kinds of entry. A bug is something that is causing a problem; it becomes a `defect` drop. An
+idea is anything else; it becomes a `feature` drop.
+
+**`next`** and **`later`**:
+An entry's priority.
+
+**Accept**:
+The person's choice to work on an entry. A drop is started from it, the entry is deleted and a line
+in `accepted/` records it.
+
+**Decline**:
+The person's choice not to work on an entry. It moves to `declined/`, with the reason.
+
 ## Scripts and settings
 
 **Drop check**:

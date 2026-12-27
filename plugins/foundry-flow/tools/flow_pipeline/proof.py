@@ -2,8 +2,8 @@
 
 Usage, from the project root: `python3 -m pipelines.flow.tools.proof drop-NNN`
 
-It refuses (exit 2) while anything outside `pipelines/flow/drops/` is uncommitted, so the commit it
-records is the code that ran. A `manual:` box is not run; its `result:` line is kept while the box
+It refuses (exit 2) while anything outside `pipelines/flow/drops/` is uncommitted, post office
+entries apart, so the commit it records is the code that ran. A `manual:` box is not run; its `result:` line is kept while the box
 text is unchanged. Exit 0 when every other box has a command that passed, else 1.
 """
 
@@ -17,7 +17,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import config, git, intent
+from . import config, git, intent, post
 
 ROOT = Path(__file__).resolve().parents[3]
 TIMEOUT_SECONDS = 600
@@ -66,7 +66,8 @@ def write(root: Path, drop: str) -> list[str]:
     """Run the boxes, rewrite `## Proof`, and return one verdict per box."""
     folder = find_drop(root, drop)
     documents = config.DROPS.as_posix() + "/"
-    loose = sorted(p for p in set(git.uncommitted(root)) if not p.startswith(documents))
+    loose = sorted(p for p in set(git.uncommitted(root))
+                   if not p.startswith(documents) and not post.is_entry(p))
     if loose:
         raise Refused("uncommitted outside the drops' documents: " + ", ".join(loose))
     test_file = folder / "test.md"

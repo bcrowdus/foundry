@@ -801,5 +801,201 @@ class PlainCopies(Project):
         self.assertIn("Drop", done.stdout)
 
 
+class PostOffice(Project):
+    OFFICE = "pipelines/flow/post-office"
+
+    def post(self, *args: str) -> subprocess.CompletedProcess[str]:
+        return self.run_module("post", *args)
+
+    def entry(self, name: str, problem: str = "Exports are slow.", kind: str = "idea",
+              **parts: str) -> str:
+        done = self.post("add", name, "--kind", kind)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        path = done.stdout.strip()
+        text = (self.root / path).read_text()
+        head = text.split("## Problem")[0].replace("raised_by:", "raised_by: Sam")
+        body = "".join(f"## {key.replace('_', ' ')}\n\n{value}\n\n" for key, value in parts.items())
+        self.write(path, f"{head}## Problem\n\n{problem}\n\n{body}")
+        return path
+
+    def board(self) -> str:
+        return self.run_module("drops").stdout
+
+    def test_setup_puts_it_in_and_it_starts_empty(self) -> None:
+        for name in ("CONTEXT.md", "references/idea.md", "references/bug.md"):
+            self.assertTrue((self.root / self.OFFICE / name).is_file(), name)
+        self.assertIn("empty", self.post().stdout)
+        self.assertNotIn("Post office", self.board())
+
+    def test_an_update_adds_it_and_leaves_entries_alone(self) -> None:
+        record = self.root / "pipelines/flow/factory.json"
+        known = json.loads(record.read_text())
+        known["files"] = {n: d for n, d in known["files"].items() if "post-office" not in n}
+        record.write_text(json.dumps(known))
+        shutil.rmtree(self.root / self.OFFICE)
+        self.assertIn(f"create {self.OFFICE}/CONTEXT.md", self.install("--plan").stdout)
+        self.assertEqual(self.install().returncode, 0)
+        path = self.entry("streams")
+        before = (self.root / path).read_text()
+        self.assertEqual(self.install().returncode, 0)
+        self.assertEqual((self.root / path).read_text(), before)
+
+    def test_the_board_lists_what_is_waiting_next_first(self) -> None:
+        self.entry("alpha")
+        later = self.entry("beta", kind="bug")
+        path = self.root / later
+        path.write_text(path.read_text().replace("priority: later", "priority: next"))
+        board = self.board()
+        self.assertIn("Post office: 2 waiting", board)
+        self.assertLess(board.index("beta"), board.index("alpha"))
+
+    def test_a_name_is_never_used_twice(self) -> None:
+        self.entry("streams")
+        self.assertTrue(self.entry("streams").endswith("streams-2.md"))
+        self.assertEqual(self.post("decline", "streams", "No.").returncode, 0)
+        self.commit("decided")
+        self.assertTrue(self.entry("streams").endswith("streams-3.md"))
+
+    def test_an_unfilled_entry_is_warned_about_and_stops_nothing(self) -> None:
+        self.assertEqual(self.post("add", "empty").returncode, 0)
+        done = self.check()
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("post office empty: warning: nothing is written under `## Problem`",
+                      done.stderr)
+        self.git("add", "-A")
+        self.assertEqual(self.run_module("hook", "commit", "-m", "empty").returncode, 0)
+
+    def test_accepting_fills_the_intent_and_removes_the_entry(self) -> None:
+        path = self.entry("slow-export", "Exports are slow.", "bug",
+                          Why_it_matters="People give up.", Outcome="Exports are quick.",
+                          Done_when="- `test -f quick.txt`\n- manual: someone tries it")
+        self.commit("noted")
+        done = self.run_module("drops", "new", "speed-up", "--from", "slow-export")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        intent = (self.root / done.stdout.strip() / "intent.md").read_text()
+        for wanted in ("type: defect", "# Slow export", "Exports are slow.",
+                       "Why it matters: People give up.", "raised by Sam on ", "Exports are quick.",
+                       "- [ ] `test -f quick.txt`\n- [ ] manual: someone tries it"):
+            self.assertIn(wanted, intent)
+        self.assertNotIn("{one result", intent)
+        self.assertIn("{Files, folders", intent)  # nothing said, so the question stays
+        self.assertFalse((self.root / path).exists())
+        self.assertNotIn("slow-export", self.board())  # decided and not yet committed
+        self.commit("drop-001: intent")
+        self.assertNotIn("Post office", self.board())
+
+    def accept(self, name: str, slug: str = "x") -> subprocess.CompletedProcess[str]:
+        return self.run_module("drops", "new", slug, "--from", name)
+
+    def test_declining_keeps_the_entry_and_its_reason(self) -> None:
+        path = self.entry("streams")
+        self.assertEqual(self.post("decline", "streams", "Not wanted yet.").returncode, 0)
+        self.assertFalse((self.root / path).exists())
+        kept = (self.root / self.OFFICE / "declined/streams.md").read_text()
+        self.assertIn("Exports are slow.", kept)
+        self.assertIn("Not wanted yet.", kept)
+        self.assertNotIn("streams", self.board())
+        self.assertIn("Declined: 1", self.post().stdout)
+        refused = self.accept("streams")
+        self.assertEqual(refused.returncode, 2)
+        self.assertIn("declined", refused.stderr)
+        self.assertNotIn("post office", self.check().stderr)
+
+    def on_another_branch(self) -> str:
+        self.git("switch", "-q", "-c", "drop-001-other")
+        path = self.entry("streams")
+        self.commit("post office: add streams")
+        self.git("switch", "-q", "main")
+        self.assertIn("streams: Streams ~ drop-001-other", self.board())
+        return path
+
+    def merge_other(self, path: str) -> None:
+        self.git("merge", "-q", "--no-edit", "drop-001-other")
+        self.assertTrue((self.root / path).is_file())  # git brings the file back
+        self.assertNotIn("streams:", self.board())
+        self.assertIn("if a merge brought this file back", self.check().stderr)
+        self.assertIn("delete accepted/streams.md instead", self.check().stderr)
+        self.assertIn("already been accepted", self.accept("streams", "again").stderr)
+        self.git("branch", "-q", "-d", "drop-001-other")
+        self.assertNotIn("streams:", self.board())
+
+    def test_an_entry_accepted_from_another_branch_stays_accepted_after_the_merge(self) -> None:
+        path = self.on_another_branch()
+        self.assertEqual(self.accept("streams").returncode, 0)
+        self.commit("accepted")
+        self.merge_other(path)
+
+    def test_an_entry_copied_over_and_accepted_stays_accepted_after_the_merge(self) -> None:
+        path = self.on_another_branch()
+        self.git("checkout", "drop-001-other", "--", path)
+        self.commit("bring it here")
+        self.assertEqual(self.accept("streams").returncode, 0)
+        self.commit("accepted")
+        self.merge_other(path)
+
+    def test_an_entry_declined_from_another_branch_merges_cleanly(self) -> None:
+        self.on_another_branch()
+        self.assertEqual(self.post("decline", "streams", "No.").returncode, 0)
+        self.commit("decline")
+        self.git("merge", "-q", "--no-edit", "drop-001-other")
+        self.assertNotIn("streams:", self.board())
+
+    def test_a_decision_on_another_branch_holds(self) -> None:
+        self.entry("streams")
+        self.commit("add")
+        self.git("switch", "-q", "-c", "other")
+        self.post("decline", "streams", "No.")
+        self.commit("decline")
+        self.git("switch", "-q", "main")  # which still holds the entry
+        self.assertNotIn("streams:", self.board())
+
+    def test_a_reverted_acceptance_brings_the_entry_back(self) -> None:
+        self.entry("streams")
+        self.commit("add")
+        self.assertEqual(self.accept("streams").returncode, 0)
+        self.commit("accepted")
+        self.git("revert", "--no-edit", "HEAD")
+        self.assertIn("streams:", self.board())
+
+    def test_accepting_keeps_text_under_any_heading(self) -> None:
+        path = self.root / self.entry("notes", Notes="Ask Sam.", Problem="Said twice.")
+        path.write_text(path.read_text().replace("## Problem", "Before the headings.\n\n## Problem", 1)
+                        + '## Example\n\n{"a": 1}\n')
+        done = self.accept("notes")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        intent = (self.root / done.stdout.strip() / "intent.md").read_text()
+        for wanted in ("Exports are slow.", "Said twice.", "Before the headings.", "### Notes",
+                       "Ask Sam.", '{"a": 1}'):
+            self.assertIn(wanted, intent)
+
+    def test_an_entry_that_is_not_utf8_stops_nothing_else(self) -> None:
+        self.git("switch", "-q", "-c", "other")
+        (self.root / self.OFFICE / "latin.md").write_bytes(
+            b"---\nkind: idea\npriority: later\n---\n# Caf\xe9\n\n## Problem\n\nx\n")
+        self.commit("latin-1")
+        self.git("switch", "-q", "main")
+        self.assertIn("latin:", self.board())
+        self.entry("streams")
+        self.assertEqual(self.accept("streams").returncode, 0)
+        refused = self.accept("latin", "y")
+        self.assertIn("not saved as UTF-8", refused.stderr)
+        self.git("switch", "-q", "other")
+        self.assertIn("not saved as UTF-8", self.check().stderr)
+
+    def test_an_entry_does_not_disturb_a_proof_or_the_gate(self) -> None:
+        folder = self.ready_drop("export", 1)
+        self.entry("later-thing")
+        self.assertNotIn("stale", self.check().stderr)
+        self.set_field(folder, "status", "Testing")
+        self.commit_path(folder)
+        self.assertEqual(self.run_module("proof", "drop-001").returncode, 0)
+
+    def commit_path(self, path: str) -> None:
+        self.git("add", path)
+        self.git("commit", "-q", "-m", "path")
+
+    ready_drop = Pipeline.ready_drop
+    prove = Pipeline.prove
+
 if __name__ == "__main__":
     unittest.main()

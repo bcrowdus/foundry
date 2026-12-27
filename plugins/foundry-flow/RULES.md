@@ -22,6 +22,8 @@ The ruleset for this plugin's procedures. A project extends it in `pipelines/flo
    where `flow.json` says. No procedure moves them.
 8. **The repository holds what it needs.** The contracts and scripts are copied into the project, so
    the pipeline can be followed and its commits checked without this plugin.
+9. **The person accepts or declines.** Anyone may add to the post office. Only the person says
+   which entries become drops and which are turned down.
 
 ## Locked rules
 
@@ -35,3 +37,4 @@ apply it, and says so.
 | 2 | 2 | Without it, an agent can take an irreversible step with nobody deciding |
 | 3 | 3 | Without it, the builder clears its own work |
 | 4 | 4 | Without it, work goes on past output nobody has read |
+| 5 | 9 | Without it, an agent starts or drops work nobody asked for |

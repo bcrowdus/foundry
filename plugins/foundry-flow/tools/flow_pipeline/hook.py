@@ -32,7 +32,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import config, drops, git, passed
+from . import config, drops, git, passed, post
 
 ROOT = Path(__file__).resolve().parents[3]
 MARKER = "# change pipeline hook"
@@ -76,7 +76,10 @@ def check_staged(root: Path) -> int:
         export(config.FLOW.as_posix())
         cfg = config.load(snapshot)
         export(*(p for p in (cfg.decision_records, cfg.release_notes) if p))
-        return drops.report(drops.check_all(snapshot, repo=root, staged=True))
+        code = drops.report(drops.check_all(snapshot, repo=root, staged=True))
+        for warning in post.warnings(snapshot):
+            print(warning, file=sys.stderr)
+        return code
 
 
 def run_gate(root: Path, gate: str) -> int:

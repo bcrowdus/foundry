@@ -52,6 +52,7 @@ are ready.
 /foundry-flow:start-drop <what you want changed or fixed>
 /foundry-flow:work-drop <drop number>      # run the next stage
 /foundry-flow:work-drop                    # show the board
+/foundry-flow:post-office <idea or bug>    # note it for later
 ```
 
 A change is called a **drop**. It moves through Intent, Spec (optional), Plan, Build, Test and
