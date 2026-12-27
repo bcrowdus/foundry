@@ -15,6 +15,11 @@ audit:
 
 {What is true when this change is done.}
 
+## Valid input
+
+{Only where the change takes input that a person types or a file supplies: for each one, what is
+valid, as a rule for what is allowed where one can be written. Otherwise delete this section.}
+
 ## Affected
 
 {Files, folders, commands, other systems.}

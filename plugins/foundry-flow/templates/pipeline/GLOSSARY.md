@@ -225,15 +225,24 @@ round 2's fixes changed. There is no round 4.
 One problem or remark that a review or audit reports.
 
 **Triage**:
-Sorting each review finding into one of four classes: Observed, Plausible, Theoretical or Note. The
-class decides what happens to it.
+Sorting each review finding into one of six classes: Observed, Plausible, Choice, Untested,
+Theoretical or Note. The class decides what happens to it.
 
 **`Observed`**:
-The finding class for a bug reproduced under correct use. It is fixed, with a test that fails first.
+The finding class for a bug shown under correct use that breaks a promise of the intent, the spec or
+a rule. It is fixed, with a test that fails first where a test can show it.
 
 **`Plausible`**:
 The finding class for a bug that could happen under correct use but has not been reproduced yet. The
 next step is to try to reproduce it with a test.
+
+**`Choice`**:
+The finding class for behaviour that could be better, where no promise is broken. The person decides
+whether to change it.
+
+**`Untested`**:
+The finding class for a missing or unreliable test where the code is right. It is not a bug, and is
+fixed when cheap.
 
 **`Theoretical`**:
 The finding class for a problem that needs misuse, that a control already stops, or that needs a

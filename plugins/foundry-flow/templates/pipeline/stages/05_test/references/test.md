@@ -13,7 +13,7 @@ Two rounds, and a third only on the person's yes. Their answer is written here: 
 
 | # | Finding | What is wrong | Class | Level | Reproduced | Impact | Decision | Reviewer | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | {short label} | {one sentence} | {Observed, Plausible, Theoretical or Note} | {blocker, major or minor} | {test name or command, or `no`} | {what it costs if left} | {Fixed in `abc1234`, your call, or not a bug: {control}} | {review and its effort} | {`file:line`} |
+| 1 | {short label} | {one sentence} | {Observed, Plausible, Choice, Untested, Theoretical or Note} | {blocker, major or minor} | {test name or command, or `no`} | {what it costs if left} | {Fixed in `abc1234`, your call, or not a bug: {control}} | {review and its effort} | {`file:line`} |
 
 ## Proof
 

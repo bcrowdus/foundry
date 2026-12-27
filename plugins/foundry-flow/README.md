@@ -18,6 +18,9 @@ Test has two rounds: the whole change, then the fixes. Where the second finds re
 asked whether to run a third over the fixes to them, with `code-review` at `low` and the
 `mattpocock-skills` `code-review`, where chosen. There is no fourth.
 
+A finding counts as a bug only where it breaks something the intent, spec or a rule promised. Where
+a later round finds another bug in the same rule, the drop goes back to Spec to define the rule.
+
 One review by a reviewer that did not build the change always runs, and needs no plugin. Setup also
 offers, where each is available: Claude Code's `code-review` (suggested, at `medium`), the
 `mattpocock-skills` `code-review`, and the `foundry-python` `review-python` and `rubric-audit`. Each
