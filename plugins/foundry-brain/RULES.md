@@ -1,4 +1,4 @@
-# RULES.md — brain-kernel
+# RULES.md — foundry-brain
 
 The generic ruleset for any project using this brain pattern. A consuming project's own
 `<brain-root>/BRAIN-RULES.md`, or its `CLAUDE.md`, may add project-specific rules on top of these (a
@@ -303,7 +303,7 @@ the plugin — see `PRECEDENCE.md`, Version Management. Bump it here and add a
     to describe one flow differently.
 
     Each value is the system page's **filename stem**, optionally followed by `/` and a free-text
-    location inside that system: `monday-com/REO Reimbursements`. **What follows the slash is
+    location inside that system: `monday-com/Expense reports`. **What follows the slash is
     deliberately not a link and never gets a page of its own** — curating a page per board, per
     table, or per queue is the brain mirroring exactly what this rule says the system owns. Only the
     stem is resolved and checked; the rest is in the owner's words (rule 21).
