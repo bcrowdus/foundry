@@ -17,9 +17,6 @@ spec, plan, build, test and deploy.
 Install any of them, or all four. A project that only wants a brain installs `foundry-brain`, runs
 `/foundry-brain:init-brain`, and never sees the other plugins' commands.
 
-> **Did you use `foundry-sdlc` or Foundry 1.x?** `foundry-sdlc` is gone. See
-> [Moving off foundry-sdlc](#moving-off-foundry-sdlc).
-
 ---
 
 ## What is in it
@@ -101,33 +98,6 @@ this, and also proves each shared document's copies are byte-identical to the so
 `PROCEDURES.md` index; a skill or agent file holds only its settings and one line pointing at its
 procedure. The procedures name actions, not Claude Code tools, so another agent tool can follow
 them.
-
----
-
-## Moving off foundry-sdlc
-
-`foundry-sdlc` ran your work through roles and agents. It is gone, and `foundry-flow` replaces it.
-
-**The plugin.** When your copy of the marketplace updates, Claude Code takes `foundry-sdlc` out of
-your settings. It shows `Removed from the "foundry-marketplace" marketplace`, and the commands stop.
-If your organization manages your settings, an administrator has to edit them.
-
-**If you still have the old `foundry` 1.x plugin,** it goes too. It also held the brain and Python
-commands, so you lose those until you install `foundry-brain` and `foundry-python`. Their commands
-start with the new plugin name: `/foundry:query-brain` is now `/foundry-brain:query-brain`.
-
-**Your project keeps its files.** Nothing deletes them for you:
-
-| In your project | What to do |
-|---|---|
-| Files in `.claude/agents/` that list `foundry-sdlc:<role>` or `foundry:<role>` under `skills:` | Delete them. They can no longer load their steps |
-| `SDLC-RULES.md` | Move the rules you still want to `pipelines/flow/FLOW-RULES.md` or `CLAUDE.md`. Then delete it |
-| The `## Foundry Configuration` block in `CLAUDE.md`, and any tracker mapping there | Delete them |
-| `.github/ISSUE_TEMPLATE/work-item.yml` | If you still use it, remove the mentions of the Architect. If not, delete it |
-
-Then run `/plugin install foundry-flow` and `/foundry-flow:init-flow`. Work items in a tracker do not
-move over, so start a drop for each one you still want. Your Python standards and brain files stay as
-they are.
 
 ---
 

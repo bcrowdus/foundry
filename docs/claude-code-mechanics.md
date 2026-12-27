@@ -1,7 +1,6 @@
 # Verified Claude Code mechanics
 
-This file records how Claude Code behaved when tested. It came from `foundry-sdlc`, which has been
-removed. No plugin reads it. The test transcripts and method are in git history, as
+This file records how Claude Code behaved when tested. No plugin reads it. The test transcripts and method are in git history, as
 `docs/smoke-test-results.md`.
 
 **Rephrase a row only with a new measurement.**
@@ -49,7 +48,7 @@ These were first written down on the dates shown. The Claude Code version was no
   `claude plugin validate --strict` (2026-08-16).
 - `skills` adds to the default `skills/` scan. `agents` replaces the default (2026-08-16; the plugins
   reference says the same).
-- A plugin's agent loads under the plugin's name, such as `foundry:python-auditor` under 1.x (2026-08-17).
+- A plugin's agent loads under the plugin's name, such as `foundry-python:python-auditor` (2026-08-17).
 
 ## Reporting gaps that are not failures
 
@@ -71,5 +70,5 @@ the agent.
 | Date | Change |
 |---|---|
 | 2026-12-27 | `FOUNDRY.md` was shortened. The facts about installed plugins and `plugin.json` moved here from it, and the link back for the test method was replaced. No row changed. |
-| 2026-12-27 | Moved from `plugins/foundry-sdlc/MECHANICS.md` to `docs/` when `foundry-sdlc` was removed. The sections on generated role agents were cut to what holds for any agent. |
-| 2026-09-12 | Created when Foundry split into three plugins. These rows previously lived only in the repository root's `FOUNDRY.md`, which `create-agent` read through `${CLAUDE_PLUGIN_ROOT}/FOUNDRY.md` — a path that resolved while Foundry was one plugin and resolves to nothing now that each plugin installs in isolation. The full `FOUNDRY.md` was deliberately not copied: its value is that its claims are dated and measured, and three shipped copies would be three things able to drift. |
+| 2026-12-27 | Moved to `docs/`. The sections on generated role agents were cut to what holds for any agent. |
+| 2026-09-12 | Created. These rows previously lived only in `FOUNDRY.md`. |

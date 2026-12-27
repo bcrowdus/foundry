@@ -196,10 +196,6 @@ replace them. `validate-brain` reports a `## Changed` entry that names one.
 The brain is its own plugin, `foundry-brain`. It installs, versions, and works on its own — no other
 Foundry plugin is required, and nothing here reads them.
 
-> **Changed 2026-09-12.** The brain shipped inside the single `foundry` plugin until 2.0.0, when
-> Foundry split into three plugins. The commands moved with it: `/foundry:query-brain` is now
-> `/foundry-brain:query-brain`. Skill names did not change.
-
 ```
 /plugin marketplace add https://github.com/bcrowdus/foundry.git
 /plugin install foundry-brain

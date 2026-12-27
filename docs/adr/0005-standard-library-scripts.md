@@ -12,8 +12,8 @@ status: accepted
 
 **Why.** Found in AGENTS.md and the commit messages: a script runs under any agent tool, and a plugin has no install step that could fetch a package.
 
-**Turned down.** Shipping Jinja2, for the agent templates in `foundry-sdlc`. It applied only to that plugin, which has since been removed (record 9).
+**Turned down.** Shipping Jinja2, to render agent templates.
 
-**Consequences.** `foundry-sdlc` kept a small purpose-built renderer in place of the library, and it was removed with the plugin.
+**Consequences.** A small purpose-built renderer was written in place of the library. It has since been removed with the templates it rendered.
 
 **Sources.** [b8d1bed](https://github.com/bcrowdus/foundry/commit/b8d1bed); [cecc868](https://github.com/bcrowdus/foundry/commit/cecc868); AGENTS.md.

@@ -86,7 +86,7 @@ installed plugin keeps the notice. The same script checks those copies.
 
 | File | What it does |
 |---|---|
-| `.claude-plugin/marketplace.json` | Claude Code reads this. It lists the four plugins by their folder, and its `renames` map moves an old plugin name to a new one, or marks it removed |
+| `.claude-plugin/marketplace.json` | Claude Code reads this. It lists the four plugins by their folder |
 | `plugins/<plugin>/.claude-plugin/plugin.json` | Gives the plugin's name and version, and where its skills and agents are |
 | `.claude-plugin/manifest.json` | A list for maintainers. Claude Code does not read it |
 

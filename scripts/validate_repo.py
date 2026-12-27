@@ -50,10 +50,9 @@ CONVERTED_PLUGINS: tuple[str, ...] = (
 )
 
 # marketplace.json accepts these at the top level; anything else is ignored at load time and
-# is reported as a warning by `claude plugin validate --strict`. `renames` redirects an old plugin
-# name to its current one — it is what carries a pre-2.0.0 `foundry` install forward.
+# is reported as a warning by `claude plugin validate --strict`.
 MARKETPLACE_TOP_LEVEL = {
-    "name", "description", "version", "owner", "plugins", "metadata", "renames", "$schema",
+    "name", "description", "version", "owner", "plugins", "metadata", "$schema",
 }
 
 
@@ -107,18 +106,6 @@ def check_manifests() -> None:
         fail(f"marketplace.json: does not list plugin '{missing}', which exists in plugins/")
     for extra in sorted(set(listed) - set(PLUGIN_NAMES)):
         fail(f"marketplace.json: lists plugin '{extra}', which is not in PLUGIN_NAMES")
-
-    # A rename chain must end at a published plugin, or at null for a removed one. Anything else
-    # redirects a user on the old name into nothing.
-    renames = marketplace.get("renames") or {}
-    for old in renames:
-        seen, name = {old}, renames[old]
-        while name not in listed and name in renames and name not in seen:
-            seen.add(name)
-            name = renames[name]
-        if name is not None and name not in listed:
-            fail(f"marketplace.json: renames '{old}' leads to '{name}', which is neither a "
-                 "published plugin nor null")
 
     for name in PLUGIN_NAMES:
         path = plugin_json(name)

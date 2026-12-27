@@ -23,8 +23,7 @@ Edit the source, copy it to each of those plugins, and bump each one. `SHARED_CO
 `scripts/validate_repo.py` lists who carries what, and the check fails when a copy differs.
 
 **The marketplace's own version**, in `.claude-plugin/marketplace.json`, changes only when a plugin
-is added, removed or renamed. Keep the old entries under `renames`: they are how an install under
-an old name finds its way forward.
+is added, removed or renamed.
 
 ## Steps
 

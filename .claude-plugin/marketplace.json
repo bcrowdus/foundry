@@ -6,10 +6,6 @@
     "name": "Brinn Crowdus",
     "email": "brinn@crowdus.com"
   },
-  "renames": {
-    "foundry": "foundry-sdlc",
-    "foundry-sdlc": null
-  },
   "plugins": [
     {
       "name": "foundry-python",
