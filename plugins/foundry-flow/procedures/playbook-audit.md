@@ -35,4 +35,6 @@ Read [RULES.md](../RULES.md) first.
    finding not yet fixed. Commit the note.
    Record each other fix under `## Fixes applied`. Where a fix
    adds a rule under `## Valid input` in `intent.md`, carry it in the same fix into the spec, the
-   plan and the tests the plan names, and rewrite their plain copies.
+   plan and the tests the plan names, and rewrite their plain copies. Where that section only points
+   to the spec, write the rule in the spec alone, update the tests the plan names, leave the plan
+   pointing to the spec, and rewrite the plain copies of what changed.

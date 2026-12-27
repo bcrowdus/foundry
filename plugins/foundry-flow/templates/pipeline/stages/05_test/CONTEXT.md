@@ -24,11 +24,12 @@ Not the plain copies: the reviews and the proof work from the originals.
    whose *When* does not hold is `skipped`, with the reason.
 4. **Triage** every finding (below) into the round's one table, then fix every Observed bug, and
    any Plausible or Choice one the person chooses, each with a test that fails first and in its own
-   commit, its message starting `drop-NNN fix:`.
+   commit, its message starting `drop-NNN fix:`. A fix that adds or changes a list or range is
+   checked as *Lists and ranges* in `stages/04_build` says.
 5. **Round 2**, only when round 1's fixes changed code or contracts (tests alone do not count): the
-   same reviews, over the fix commits only. Triage into the round's own table. An Observed bug
-   found here stops Test: show the person the counts, and they choose to fix and go on, or to send
-   the drop back to Build (or to Spec or Plan, when the design is wrong). *The same rule twice*
+   same reviews, over the fix commits only. A rubric audit's Fail is run again either way (below).
+   Triage into the round's own table. An Observed bug found here stops Test: show the person the
+   counts, and they choose to fix and go on, or to send the drop back to Build (or to Spec or Plan, when the design is wrong). *The same rule twice*
    (below) takes that choice away. On "fix", fix the Observed findings and the Plausible and Choice
    ones the person chooses, and any Untested one that is cheap or that a rubric rule needs.
 6. **Round 3, only on the person's yes.** Offer it only when round 2 found Observed bugs and fixing
@@ -47,11 +48,21 @@ Not the plain copies: the reviews and the proof work from the originals.
    documents makes the proof stale.
 8. `status: Tested`; run the check.
 
+**A rubric audit that said Fail runs again after the fix**, even where only tests changed. Every
+such run is by a reviewer that did not make the fix, and grades each failed item again as well as
+the fixes. Where round 2 or a later pass is about to run the audit, that run counts: give it the
+failed items. Otherwise, once the fixes are committed and before the proof, run that audit alone and
+list the result in the round's review table. This is not a new round. Triage what it finds into the
+same round's table. Where it still fails, do not patch on: show the person what is left, and they
+choose to fix it or to send the drop back. *The same rule twice* (below) can take the first choice
+away. A fix they choose is followed by the same run again.
+
 **The same rule twice.** Where round 2 or 3 finds an Observed bug, or a Choice finding that the
 person wants fixed, in a rule of behaviour that an earlier round's fix was for, written down or not,
-such as what an input may be or what happens after a failure, do not patch it again. Tell the person, and send the drop back to Spec (`../../CONTEXT.md` *Going back*)
-so that the rule is defined there, once. Where it is about input, `## Valid input` in `intent.md`
-points to the spec and does not restate it. Prefer a rule for what is allowed to a list of what is
+or an audit run again finds one in a rule its Fail's fix was for, such as what an input may be or
+what happens after a failure, do not patch it again. Tell the person, and send the drop back to Spec
+(`../../CONTEXT.md` *Going back*) so that the rule is defined there, once. Where it is about input, `## Valid input` in
+`intent.md` points to the spec and does not restate it. Prefer a rule for what is allowed to a list of what is
 refused. A drop that skipped Spec gets one now.
 
 **A fix that changes behaviour.** Where a fix changes what `intent.md` or `spec.md` says the
@@ -101,5 +112,6 @@ Rows are ordered by class, then level.
 
 ## Human check
 
-Sum up the reviews for the person, naming what a review set aside. The person reads the reviews and
+Sum up the reviews for the person, naming what a review set aside, and any part of a list or range
+that `plan.md` lists under `## Not watched by a test`. The person reads the reviews and
 the proof. The drop waits at Tested for Deploy.
