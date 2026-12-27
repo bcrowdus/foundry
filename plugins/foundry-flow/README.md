@@ -14,17 +14,39 @@ Each stage writes one thing, and the person reads it before the next begins.
 
 ## Reviews at Test
 
+Test has two rounds: the whole change, then the fixes. Where the second finds real bugs, you are
+asked whether to run a third over the fixes to them, with `code-review` at `low` and the
+`mattpocock-skills` `code-review`, where chosen. There is no fourth.
+
+A finding counts as a bug only where it breaks something the intent, spec or a rule promised; a
+crash, lost data or a write to a live system counts even where nothing is written. Where
+a later round finds another bug in the same rule, the drop goes back to Spec to define the rule.
+
 One review by a reviewer that did not build the change always runs, and needs no plugin. Setup also
 offers, where each is available: Claude Code's `code-review` (suggested, at `medium`), the
 `mattpocock-skills` `code-review`, and the `foundry-python` `review-python` and `rubric-audit`. Each
 can be turned down, and a chosen one that is missing later is recorded as skipped. The choices are
 in the project's `FLOW-RULES.md`, with the optional planning skills.
 
+## Plain copies
+
+`intent.md`, `spec.md` and `plan.md` each get a plain copy beside them for the person, ending in
+`-plain.md`. The agent writes it with the steps in `pipelines/flow/in-laymans-terms.md`, which the
+project holds, so no other plugin is needed. The board and the check warn when one is missing.
+
+## Commits
+
+With a gate set, a commit is refused while a file that is not one of the pipeline's documents is
+changed or new and not staged. The gate does not run again on staged content it has passed, and
+with `docs_only` set, a commit of only those paths runs `docs_gate` in its place.
+`python3 -m pipelines.flow.tools.hook run --full` runs the whole gate.
+
 ## What the project holds
 
 | Path | Holds | Updated by the plugin |
 |---|---|---|
 | `pipelines/flow/CONTEXT.md`, `stages/` | The contracts and templates | Yes |
+| `pipelines/flow/in-laymans-terms.md` | How to write a plain copy | Yes |
 | `pipelines/flow/GLOSSARY.md` | The pipeline's own words | Yes |
 | `pipelines/flow/tools/` | Board, check, proof runner, commit hook | Yes |
 | `pipelines/__init__.py` | Lets Python find the scripts ahead of any installed package named `pipelines` | No |
@@ -53,5 +75,22 @@ layout, only on a yes.
 | `release_notes` | File that must name each deployed drop as `card: drop-NNN`, or `null` |
 | `knowledge` | Folder of knowledge notes, or `null` |
 | `not_stale` | Other paths whose changes do not make a proof stale |
+| `docs_only` | Paths the gate never reads, default none |
+| `docs_gate` | Command run in the gate's place for a commit of only `docs_only` paths, or `null` |
 
 Rules are in [RULES.md](RULES.md), procedures in [PROCEDURES.md](PROCEDURES.md).
+
+## Credits
+
+`foundry-flow` is Brinn Crowdus's own work, based on the sources below. It is not an Anthropic
+product, and none of these authors has endorsed it.
+
+| Source | What `foundry-flow` takes from it | Terms |
+|---|---|---|
+| Anthropic, [*The AI-Native SDLC Playbook*](https://claude.com/resources/articles/the-ai-native-sdlc-playbook) by Louis Claxton, 2026 ([PDF](https://assets.claude.com/5f640b0ae71b855ddd9989d43952da707f62866f.pdf)) | The stages and their handoffs, and the Playbook audit | © 2026 Anthropic PBC |
+| Jake Van Clief and David McDermott, [*Interpretable Context Methodology: Folder Structure as Agentic Architecture*](https://arxiv.org/abs/2603.16021), 2026 | Numbered stage folders, each with its own contract | Paper: CC BY 4.0 |
+| Jake Van Clief, [`icm-architect`](https://github.com/RinDig/icm-architect) skill | The checks the pipeline's layout was reviewed against | MIT |
+| [Matt Pocock's skills](https://github.com/mattpocock/skills) | The grilling, test-first and review steps it names, and the `wait-what` skill the plain-words steps are adapted from | MIT, copyright (c) 2026 Matt Pocock |
+
+The plain-words steps carry the MIT notice in full:
+[procedures/in-laymans-terms.md](procedures/in-laymans-terms.md).

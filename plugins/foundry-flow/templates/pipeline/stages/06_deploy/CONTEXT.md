@@ -25,14 +25,66 @@ knowledge moved out, folders deleted.
    built. A decision made during Build or Test gets its record now, and its number in `adr:`.
 4. **Glossary.** Where the project keeps one, add the terms under `## Terms and decisions` to it: one plain meaning
    per term, in the layout the file already uses.
-5. **Deployed.** `status: Deployed`. Show the person everything that will move, at once.
+5. **Deployed.** `status: Deployed`. Show the person everything that will move, at once, in plain
+   words (`../../CONTEXT.md` *Plain words*), as the two tables under *What the person is shown*.
 6. **Done.** On their yes: `status: Done`, run the check while the folders exist, then per drop
    move other lasting content out (rules, knowledge notes; where `CLAUDE.md` declares a brain,
-   capture the knowledge there), add its Done-log line, and delete its folder.
+   capture the knowledge there), put each *left behind* row marked as kept where it says, add its
+   Done-log line, and delete its folder.
 7. Commit once, on the main branch, as `../../CONTEXT.md` *Commits* says.
+8. **Brain digest.** Where `CLAUDE.md` declares a brain, run the digest that `FLOW-RULES.md`
+   lists under Deploy, once for the batch, after the Deploy commit. It makes its own commit of
+   what it writes. Show the person what it wrote and wait until they have read it. Where no digest
+   is listed, or its plugin is not there, say so and go on.
+9. **Retro, optional.** After that, offer the retro that `FLOW-RULES.md` lists under Deploy.
+   The person types it or skips it. What it finds is something to start a drop for, or a lasting
+   note: change nothing for it in this pass.
 
 `Deploying` and `Deployed` are never committed.
 
+## What the person is shown
+
+For each drop, two tables. The first has a row for every release note, decision record, glossary
+term, rule and knowledge note, written already or still to move.
+
+**What moves out of drop-NNN**
+
+| # | What | Where it goes | State | Source |
+| --- | --- | --- | --- | --- |
+| 1 | Release note for the export button | `CHANGELOG.md` | Written | `CHANGELOG.md` |
+| 2 | Record 0007, exports are plain CSV | Accepted; now says why other formats were left out | Written | 0007 |
+| 3 | A note on how large files are written | The project's knowledge folder | Drafted at `{path}` | none |
+
+*State* is `Written`, `Drafted at {path}` or `Ready; added with the final commit`.
+
+The second has a row for everything left behind: each known gap, declined finding, open question
+and thing left undone.
+
+**What is left behind**
+
+| # | What | Where it is kept |
+| --- | --- | --- |
+| 1 | An export over 1 GB has not been tried | The project's knowledge folder |
+| 2 | Declined: a progress bar | Lost when the folder is deleted |
+
+With nothing to list, write `None.` in place of the table. Their yes at step 6 lets go of each row
+that says it will be lost.
+
+## Definition of done
+
+Every drop meets all of these, each on a result read after the last edit. Items 1 to 4 hold before
+`status: Done`, except the gate, which runs at the Deploy commit. Item 5, and the gate, are met by
+that commit: the Deploy is not finished until it has passed.
+
+1. **The checks pass:** the proof at step 1, the drop check, and the gate at the Deploy commit.
+2. **The documents match the change.** Every decision record, rule, contract, guide and glossary
+   entry the drop touches says what is now true.
+3. **The release note is written**, where the project keeps release notes.
+4. **Nothing open is lost.** Each open question, declined finding and thing left undone is in the
+   lasting notes, or the person has said to let it go.
+5. **It is committed**, on the main branch.
+
 ## Human check
 
-The person reads what moves out of each drop and says yes.
+The person reads what moves out of each drop and what is left behind, and says yes, and reads what a
+digest wrote.

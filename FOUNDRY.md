@@ -131,6 +131,7 @@ document two plugins need is copied into each:
 | `writing-rules.md` | `foundry-sdlc` |
 | `humanizer.md` | `foundry-sdlc` |
 | `tools/glossary_terms.py` | `foundry-productivity`, `foundry-flow` |
+| `procedures/in-laymans-terms.md` | `foundry-productivity`, `foundry-flow` |
 
 The source in `shared/` is the only one edited; `validate_repo.py` holds this table and fails when a
 copy is missing or differs by a single byte.
@@ -271,7 +272,7 @@ Still unmeasured, recorded rather than assumed:
 ## How Foundry is written
 
 Every document this repository publishes — plugin rulesets, skill instructions, templates,
-migrations, guides, and the design documents under `docs/` — follows one vocabulary standard:
+migrations, guides, and the documents under `docs/` — follows one vocabulary standard:
 [shared/plain-language.md](shared/plain-language.md).
 
 It rules out words that name parts of a document from an editor's point of view — `prose`, `copy`,

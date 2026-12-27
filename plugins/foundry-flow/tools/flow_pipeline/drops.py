@@ -50,6 +50,8 @@ FOLDER = re.compile(r"^((?:drop|card)-(\d{3}))-[a-z0-9]+(?:-[a-z0-9]+)*$")
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 TEMPLATE = config.FLOW / "stages" / "01_intent" / "references" / "intent.md"
 INDEX = config.DROPS / "index.md"
+# Each document the person reads, and the status from which its plain copy is due.
+PLAIN = (("intent", "Captured"), ("spec", "Specified"), ("plan", "Planned"))
 
 
 @dataclass
@@ -60,6 +62,8 @@ class Drop:
     problems: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)  # reported, never a failure
     elsewhere: bool = False  # read from the drop's own branch, not from this checkout
+    branch: str = ""  # that branch's name, as `git switch` takes it
+    unplain: list[str] = field(default_factory=list)  # documents with no plain copy
 
     @property
     def id(self) -> str:
@@ -135,7 +139,8 @@ def _changed_since(repo: Path, inside: str, commit: str, staged: bool) -> list[s
     return changed
 
 
-def _exempt(path: str, cfg: config.Config) -> bool:
+def exempt(path: str, cfg: config.Config) -> bool:
+    """A document of the pipeline: a change to it says nothing about the code."""
     folders = [config.DROPS.as_posix(), cfg.decision_records, cfg.knowledge, *cfg.not_stale]
     files = [cfg.release_notes, cfg.glossary, *cfg.not_stale]
     return path in files or any(f and path.startswith(f.rstrip("/") + "/") for f in folders)
@@ -172,7 +177,7 @@ def _proof_problems(drop: Drop, folder: Path, root: Path, repo: Path, staged: bo
         outdated = f"proof commit {proof.commit} is not in this repository"
     else:
         stale = sorted({p for p in _changed_since(repo, inside, proof.commit, staged)
-                        if not _exempt(p, cfg)})
+                        if not exempt(p, cfg)})
         if not stale:
             return problems
         outdated = f"stale proof, changed since: {', '.join(stale)}"
@@ -214,6 +219,12 @@ def check_drop(folder: Path, root: Path, cfg: config.Config, repo: Path,
             box.text.startswith(("{", "manual: {")) for box in found):
         drop.problems.append("a `## Done when` box still holds the template's text")
     drop.problems += _audit_problems(status, folder, fields.get("audit", ""))
+    for name, floor in PLAIN:
+        if (reached(status, floor) and (folder / f"{name}.md").is_file()
+                and not (_read(folder / f"{name}-plain.md") or "").strip()):
+            drop.unplain.append(name)
+            drop.warnings.append(f"no {name}-plain.md: write the plain copy of {name}.md "
+                                 "(pipelines/flow/in-laymans-terms.md)")
     if status == "Specified" and not (folder / "spec.md").is_file():
         drop.problems.append("status Specified with no spec.md")
     if reached(status, "Planned") and not (folder / "plan.md").is_file():
@@ -287,6 +298,8 @@ def elsewhere(root: Path, local: list[Drop]) -> list[Drop]:
             seen.add(name)
             fields = intent.front_matter(text)
             drop.status, drop.type = fields.get("status", "?"), fields.get("type", "?")
+            # `refs/heads/x` is `x`; `refs/remotes/origin/x` is `x`, which switch then tracks
+            drop.branch = ref.split("/", 2 if ref.startswith("refs/heads/") else 3)[-1]
             found.append(drop)
     return found
 
@@ -327,7 +340,11 @@ def board(drops: list[Drop]) -> str:
         legend += "   ~ on its own branch"
     if bad:
         legend += f"   {bad} with problems: python3 -m pipelines.flow.tools.drops check"
-    return "\n".join([*lines, *other, "", legend]) + "\n"
+    notes = [f"{d.id}: no plain copy of {', '.join(f'{n}.md' for n in d.unplain)}"
+             for d in drops if d.unplain]
+    notes += [f"{d.id} is on its own branch; open it with: git switch {d.branch}"
+              for d in drops if d.elsewhere]
+    return "\n".join([*lines, *other, *notes, "", legend]) + "\n"
 
 
 def main(argv: list[str] | None = None, root: Path = ROOT) -> int:

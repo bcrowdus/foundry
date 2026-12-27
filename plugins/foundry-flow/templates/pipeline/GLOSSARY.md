@@ -127,6 +127,21 @@ options turned down.
 **`test.md`**:
 The drop's record of its reviews, their findings and the proof.
 
+**Plain copy**:
+The plain-words file beside `intent.md`, `spec.md` or `plan.md`, ending in `-plain.md`, written for
+the person. The agent works from the original.
+
+**Docs-only commit**:
+A commit that changes only the paths in `docs_only`, on top of content the gate passed. It runs
+`docs_gate` in the gate's place.
+
+**Pass record**:
+The list, kept inside the git folder, of staged content the gate has passed, so that the gate does
+not run on it again.
+
+**Definition of done**:
+What a drop meets before Deploy sets it to `Done`.
+
 **Done when**:
 The list in `intent.md` of results that must hold before the drop is finished.
 
@@ -169,10 +184,10 @@ An accepted decision record that a later one has replaced. Its status names the 
 
 **Playbook audit**:
 An optional check of a drop's documents before Build. It asks whether the intent, spec and plan agree
-and are complete. It runs only when the person says yes.
+and are complete, and say what input is valid. It runs only when the person says yes.
 
 **Playbook**:
-The AI-native SDLC Playbook, a published way of building software with AI agents. The Playbook
+Anthropic's AI-Native SDLC Playbook, a published way of building software with AI agents. The Playbook
 audit's questions come from it.
 
 **Handoff**:
@@ -203,25 +218,38 @@ runs at the Test stage.
 
 **Review round**:
 One pass of every review. Round 1 covers the whole change. Round 2 covers only the fixes, and runs
-only when they changed code or contracts. There is no round 3.
+only when they changed code or contracts. Round 3 is run only on the person's yes, over the code
+round 2's fixes changed. There is no round 4.
 
 **Finding**:
 One problem or remark that a review or audit reports.
 
 **Triage**:
-Sorting each review finding into one of four classes: Observed, Plausible, Theoretical or Note. The
-class decides what happens to it.
+Sorting each review finding into one of six classes: Observed, Plausible, Choice, Untested,
+Theoretical or Note. The class decides what happens to it.
 
 **`Observed`**:
-The finding class for a bug reproduced under correct use. It is fixed, with a test that fails first.
+The finding class for a shown bug that breaks a promise of the intent, the spec or a rule. A crash,
+lost data or a write to a live system under correct use counts even where nothing is written, and so
+does a silent write or lost data under misuse. It is fixed, with a test that fails first where a test
+can show it.
 
 **`Plausible`**:
 The finding class for a bug that could happen under correct use but has not been reproduced yet. The
 next step is to try to reproduce it with a test.
 
+**`Choice`**:
+The finding class for behaviour that could be better, where no promise is broken. The person decides
+whether to change it.
+
+**`Untested`**:
+The finding class for a missing or unreliable test where the code is right. It is not a bug, and is
+fixed when cheap, or in any case where a rubric rule fails for want of the test.
+
 **`Theoretical`**:
 The finding class for a problem that needs misuse, that a control already stops, or that needs a
-setting the code does not run in. It is not treated as a bug.
+setting the code does not run in. It is not treated as a bug. A silent write to a live system or
+lost data is never Theoretical for needing misuse.
 
 **`Note`**:
 The finding class for advice on style or naming, where nothing is wrong.
