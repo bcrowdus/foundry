@@ -14,6 +14,6 @@ status: proposed
 
 **Turned down.** Keeping it as a second choice.
 
-**Consequences.** One delivery flow remains. Nothing depends on the removed plugin. A project using it would need to move.
+**Consequences.** One delivery flow remains. Nothing depends on the removed plugin. A project using it would need to move. `marketplace.json` still redirects old `foundry` installs to `foundry-sdlc`, which the removal has to handle.
 
 **Sources.** Brinn's answer, 2026-12-26.

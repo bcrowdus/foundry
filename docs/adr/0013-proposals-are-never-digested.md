@@ -12,7 +12,7 @@ status: proposed
 
 **Why.** Found in the commit message: without this the brain turns its own guesses into recorded fact.
 
-**Turned down.** Not recorded.
+**Turned down.** Putting suggestions in `raw/`, where the next digest would fold them into the wiki as if a person had said them. A proposals section on the wiki page, where unchecked inference could be quoted as current.
 
 **Consequences.** What the person said in a session is captured separately, and has to read on its own.
 

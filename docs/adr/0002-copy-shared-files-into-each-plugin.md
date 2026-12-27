@@ -16,4 +16,4 @@ status: proposed
 
 **Consequences.** A change to a shared file is a release of every plugin that carries it.
 
-**Sources.** [520dc37](https://github.com/bcrowdus/foundry/commit/520dc37); [PR 9](https://github.com/bcrowdus/foundry/pull/9); FOUNDRY.md, "Procedures, extension files and shared copies".
+**Sources.** [678123b](https://github.com/bcrowdus/foundry/commit/678123b); [520dc37](https://github.com/bcrowdus/foundry/commit/520dc37); [PR 9](https://github.com/bcrowdus/foundry/pull/9); FOUNDRY.md, "Procedures, extension files and shared copies".
