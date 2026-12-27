@@ -46,6 +46,7 @@ on failure and print machine-readable output.*
 | Check | Command |
 |---|---|
 | Lint | `[ruff check .]` |
+| Format | `[ruff format --check src tests]` |
 | Types | `[pyright]` |
 | Tests | `[pytest -q]` |
 | Coverage | `[pytest --cov=src --cov-report=term-missing --cov-fail-under=80]` |

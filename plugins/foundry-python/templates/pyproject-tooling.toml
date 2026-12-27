@@ -87,6 +87,7 @@ ban-relative-imports = "all"
 known-first-party = ["app"]             # PATH: your package name, not its folder
 
 [tool.ruff.format]
+exclude = ["*.md"]                         # keep the formatter out of documents
 docstring-code-format = true
 
 # ---------------------------------------------------------------------------

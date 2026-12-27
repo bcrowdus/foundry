@@ -8,11 +8,12 @@
 
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.6.9 # pin; bump deliberately
+    rev: v0.17.8 # pin; bump deliberately
     hooks:
-      - id: ruff
+      - id: ruff-check
         args: [--fix]
       - id: ruff-format
+        types_or: [python, pyi, jupyter] # not Markdown
 
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0

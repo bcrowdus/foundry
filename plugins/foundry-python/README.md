@@ -92,7 +92,7 @@ Copyable config, not documentation:
 | File | Use |
 |---|---|
 | [templates/pyproject-tooling.toml](templates/pyproject-tooling.toml) | `[tool.*]` sections — merge into your `pyproject.toml` |
-| [templates/.pre-commit-config.yaml](templates/.pre-commit-config.yaml) | Copy to the project root |
+| [templates/.pre-commit-config.yaml](templates/.pre-commit-config.yaml) | Copy to the project root, if you use pre-commit |
 | [templates/consuming-CLAUDE.md](templates/consuming-CLAUDE.md) | The `## Python Standards` declaration block |
 | [templates/PYTHON-RULES.md](templates/PYTHON-RULES.md) | The project's own additions to the rules, and its replacements — copy to the project root |
 | [templates/L2-integration-rubric.md](templates/L2-integration-rubric.md) | A new integration rubric |

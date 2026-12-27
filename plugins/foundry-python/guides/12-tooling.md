@@ -220,11 +220,12 @@ Switch `typeCheckingMode = "strict"` only once those pass cleanly.
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.6.9          # pin; bump deliberately
+    rev: v0.17.8          # pin; bump deliberately
     hooks:
-      - id: ruff
+      - id: ruff-check
         args: [--fix]
       - id: ruff-format
+        types_or: [python, pyi, jupyter] # not Markdown
 ```
 
 ```bash
@@ -254,7 +255,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e ".[dev]"
-      - run: ruff format --check .
+      - run: ruff format --check src tests # your source and test folders
       - run: ruff check .
       - run: pyright
       - run: pytest -m "not integration"
