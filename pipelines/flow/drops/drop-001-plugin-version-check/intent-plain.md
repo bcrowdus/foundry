@@ -43,20 +43,15 @@ This work changes no file in `plugins/`, so no plugin needs a release for it.
 
 ## Constraints
 
-- **What counts as a change:** any file in `plugins/<plugin>/` that is different from the point where
-  the branch left `main`. This includes work that is not committed yet. It does not include files that
-  git ignores. A branch that is only behind `main` has changed nothing. A file that is the same as on
-  `main` is not a change either. So when you merge `main` into a branch, the plugins that `main` changed
-  do not count as changed by the branch. While a merge is not committed, the check already treats the
-  commit that you merge as part of the branch.
+- **What counts as a changed plugin, and as a removed one:** `spec.md` defines this, under *The rule*.
 - **What the version is compared with:** the newest `main` that was fetched, not the `main` that the
   branch started from. This is how the check finds a version that another branch has already used.
 - **No file is exempt.** Copies of the files in `shared/` count too (`docs/releasing.md`).
 - **New and removed plugins:** a plugin that is not on `main` yet passes, because there is no earlier
   version to compare with. A removed plugin is not checked.
 - **When `main` cannot be read:** the automated checks (CI) fail and never pass silently. On a person's
-  machine, a note says that versions were not compared, and the other checks still count. A run is in CI
-  when the environment variable `CI` has any value except `false`.
+  machine, a note says that versions were not compared, and the other checks still count. `spec.md` says
+  when a run is in CI, under *The rule*.
 - **Standard library only:** the script uses only what comes with Python
   (`docs/adr/0005-standard-library-scripts.md`). It does not use the network. It reads what git has
   already fetched.
@@ -75,6 +70,8 @@ This work changes no file in `plugins/`, so no plugin needs a release for it.
   record, a short file that says what was decided and why.
 - Decided: the setting also applies to the repository's owner. If it did not, the owner could bypass
   it.
+- The second round of reviews sent the drop back to the Spec stage. The rule for what counts as a change
+  needed a second fix, so `spec.md` now defines it one time.
 - Decided: the check runs at each commit and on each pull request. The first commit that changes a
   plugin also raises its version.
 

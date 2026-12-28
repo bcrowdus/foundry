@@ -1,5 +1,5 @@
 ---
-status: Specifying
+status: Specified
 type: feature
 adr: 0015
 audit:
@@ -43,19 +43,15 @@ No file in `plugins/` changes, so no plugin needs a release for this drop.
 
 ## Constraints
 
-- What counts as changed: any file in `plugins/<plugin>/` that differs from where the branch left
-  `main`, uncommitted work included, files git ignores excluded. A branch that is only behind `main`
-  has changed nothing. A file that is the same as on `main` is not a change either, so merging `main`
-  into a branch does not count as changing the plugins that `main` changed. While a merge is not
-  committed, the commit being merged already counts as part of the branch.
+- What counts as a changed plugin and as a removed one is defined in `spec.md`, *The rule*.
 - The version is compared with the newest `main` that has been fetched, not with where the branch
   started. This is what catches a version another branch has already used.
 - No file is exempt, copies of `shared/` files included (`docs/releasing.md`).
 - A plugin that is not on `main` yet has nothing to be higher than and passes. A removed plugin is
   not checked.
 - In CI, not being able to read `main` is a failure, never a silent pass. On a person's machine it
-  prints a note that versions were not compared, and the other checks still count. A run is in CI when
-  the environment variable `CI` is set to anything but `false`.
+  prints a note that versions were not compared, and the other checks still count. `spec.md`, *The rule*,
+  says when a run is in CI.
 - Standard library only (`docs/adr/0005-standard-library-scripts.md`). The check does not use the
   network itself: it reads what git has already fetched.
 - The check uses plain git and nothing that belongs to one hosting service, so it also works where the
@@ -71,6 +67,8 @@ No file in `plugins/` changes, so no plugin needs a release for this drop.
   requires the check to pass and the branch to be up to date. Turned down: running the check on `main`
   after each merge, which finds the problem only once it is released. Possible decision record.
 - Decided: the setting also binds the repository's owner, who could otherwise bypass it.
+- Review round 2 sent the drop back to Spec: the rule for what counts as a change needed a second fix, so
+  `spec.md` now defines it once.
 - Decided: the check runs at each commit and on each pull request. The first commit that changes a
   plugin also raises its version.
 
