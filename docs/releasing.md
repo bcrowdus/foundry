@@ -25,9 +25,30 @@ Edit the source, copy it to each of those plugins, and bump each one. `SHARED_CO
 **The marketplace's own version**, in `.claude-plugin/marketplace.json`, changes only when a plugin
 is added, removed or renamed.
 
+## The version check
+
+`scripts/validate_repo.py` fails when a branch changes a plugin and its version is not higher than the
+one on `main`. It runs in the commit gate and on every pull request. So **the first commit that changes a
+plugin also raises its version**. Later commits on the branch need no further bump.
+
+It compares with the `origin/main` you last fetched, so run `git fetch origin` first. A version is three
+whole numbers, such as `1.10.0`. The check does not judge whether the step should be patch, minor or
+major.
+
+**When another branch has released your version.** Merge `main` into your branch and raise the version
+above the one now on `main`. Git reports no conflict on the version, because both branches made the same
+edit. The check is what finds it.
+
+**The GitHub setting.** A check's result is not run again when `main` changes, so an old pass could still
+be merged. Branch protection on `main` prevents that. A pull request merges only when the
+`Repository structure` check has passed and the branch is up to date with `main`, for the repository's
+owner too. The setting is stored on GitHub and not in this repository: a copy hosted elsewhere needs the
+same setting on that host. The reasons are in
+[decision record 0015](adr/0015-a-changed-plugin-needs-a-higher-version.md).
+
 ## Steps
 
-1. **Bump the version** in the branch that carries the change.
+1. **Bump the version** in the first commit that changes the plugin.
 2. **Run the checks** under *Before pushing* in [AGENTS.md](../AGENTS.md).
 3. **Open a pull request.** Someone who did not write it audits it with
    [the audit procedure](../procedures/audit-pr.md). Merge when the audit passes and the checks are
