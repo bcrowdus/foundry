@@ -25,12 +25,10 @@ links and executable bits the same way as in a commit, with no special case in t
 1. **Staged:** what a plain `git commit` would hold now.
 2. **On disk:** what a commit would hold if every change on disk were staged first, new files included and
    files git ignores left out. A file that git was told not to look at (`assume-unchanged` or
-   `skip-worktree`) is taken as git has it, as a commit would. So
-   is a folder that git cannot open, and what is in it: git warns, goes on, and a commit leaves it out too.
+   `skip-worktree`) is taken as git has it, as a commit would.
 
 **Changed.** A file is changed when, in the same picture, it differs from **every** point. It differs when
 its content, its executable bit or its kind (file or link) is different, or when only one side has it. A
-submodule counts too, also where git is told to ignore it. A
 plugin is changed when at least one file in it is changed.
 
 **Conflicts.** While a merge conflict in a file is not resolved and staged, that file is changed: both sides
@@ -90,8 +88,7 @@ asked for English messages, because the script looks for these words. Where no g
 | 4 | Case 3 or case 1, and another plugin's version is `1.9` | Both are reported |
 | 5 | An empty git repository inside a plugin | A failure that names it |
 | 6 | A file name outside ASCII | No effect: it is compared like any other |
-| 7 | A folder in a plugin cannot be opened, and git goes on without it | No effect: what is in it is taken as git has it. CI reads every file |
-| 8 | A `plugin.json`, or its folder, cannot be opened, also with no `origin/main` | A failure that names it, and the other plugins' versions are still checked |
+| 7 | A `plugin.json` cannot be opened | A failure that names it, and the other plugins' versions are still checked |
 
 Cases 1 to 4 and 6 were tried with a second prototype on 2026-12-28, and case 5 is a test that exists. The
 37 tests that exist passed with it too.
@@ -109,8 +106,6 @@ Cases 1 to 4 and 6 were tried with a second prototype on 2026-12-28, and case 5 
     own. `check_plugin_versions()` catches `GitError` and `OSError` from it.
   - A version number of any length is compared, and a `plugin.json` that cannot be opened, is not UTF-8
     text or is not a JSON object is reported by name. The second is in `load_json()`, which other checks use too.
-  - A `plugin.json` counts as missing only where the system says that nothing is there. A broken link, or a
-    folder that cannot be opened, is reported once, by `load_json()`.
   - `git()` picks the reason as above, and reads git's output as UTF-8 on every system.
   - The line in `alternates` is written as bytes, with `/` between folders and `\n` at its end, so that git
     on Windows can read it.
@@ -126,6 +121,8 @@ Cases 1 to 4 and 6 were tried with a second prototype on 2026-12-28, and case 5 
   covers it, and so does the commit hook, except for a file git was told not to look at.
 - Other checks that stop on a file they cannot open. An unreadable `RULES.md` stops `check_relative_links()`
   before the version check runs, as it did before this drop.
+- Submodules, and folders that cannot be opened. This repository has no submodules, and CI makes a fresh
+  checkout and reads every file. Neither gets code or a test of its own.
 - Running the script on Windows. Nobody has tried it there; only the known fault above is fixed.
 - Findings 8 and 9 of review round 1: an empty version that is reported twice, and test helpers that look
   alike.
@@ -156,3 +153,9 @@ None.
 - 2026-12-28, after round 2 of the third pass: row 7 turned round. The check no longer looks for a folder git could
   not open. Doing so meant reading git's messages, and that gave a wrong pass, a wrong refusal and a wrong
   reason. *On disk* now says the same as for a file git was told not to look at.
+- 2026-12-28, later the same day: the person had the spec cut back to what can happen in this repository. The rules
+  for submodules and for folders that cannot be opened moved to *Out of scope*, so the two entries above no
+  longer hold for them. The code and tests that were added for them are removed. Old row 8 is now row 7, and
+  covers only a `plugin.json` that cannot be opened. In the reviews that follow, a finding is fixed only if it can
+  happen in this repository as it is really used, or if it lets a changed plugin through without a new version in
+  normal use. Any other finding gets one line in `test.md` and no fix.
