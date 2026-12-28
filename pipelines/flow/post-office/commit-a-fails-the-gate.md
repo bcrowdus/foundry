@@ -21,6 +21,11 @@ To see it, run the tests with `GIT_INDEX_FILE` set to a copy of `.git/index`.
 The failures name the tests and not the cause, so they look like a broken change. The way round is
 `git add` for each file, then a plain `git commit`, which is what the pipeline asks for anyway.
 
+There is a smaller problem in the same place. The hook gives the gate a copy of the index, and the copy has
+a newer time than the original. Git uses that time to know which files it must read again, so a gate that
+asks git what changed on disk could miss an edit made in the same second. This is from reading the code and was not
+reproduced in the hook. `shutil.copy2` keeps the time.
+
 ## Affected
 
 - `tests/test_flow_pipeline.py`: its git helper keeps git's variables. `tests/test_plugin_versions.py`
