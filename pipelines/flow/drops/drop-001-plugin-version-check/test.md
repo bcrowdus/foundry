@@ -210,7 +210,7 @@ the check refused it.
 
 ## Proof
 
-Written by the proof runner for `drop-001` at commit `ef808f7c1edaa13f1159384ffbe014fa1f79ba25`, 2026-12-28T19:37Z.
+Written by the proof runner for `drop-001` at commit `5335df7957b3d1e365dd77f19099ef34bc382e0a`, 2026-12-28T19:39Z.
 Generated: edit only the `result:` line of a `manual:` box.
 
 ### 1. A changed plugin with the same version as `main` fails: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_changed_without_new_version_fails`
@@ -220,7 +220,7 @@ Generated: edit only the `result:` line of a `manual:` box.
 ```text
 .
 ----------------------------------------------------------------------
-Ran 1 test in 0.409s
+Ran 1 test in 0.402s
 
 OK
 ```
@@ -232,7 +232,7 @@ OK
 ```text
 .
 ----------------------------------------------------------------------
-Ran 1 test in 0.402s
+Ran 1 test in 0.385s
 
 OK
 ```
@@ -244,7 +244,7 @@ OK
 ```text
 .
 ----------------------------------------------------------------------
-Ran 1 test in 0.864s
+Ran 1 test in 0.876s
 
 OK
 ```
@@ -256,7 +256,7 @@ OK
 ```text
 .
 ----------------------------------------------------------------------
-Ran 1 test in 0.852s
+Ran 1 test in 0.853s
 
 OK
 ```
@@ -268,7 +268,7 @@ OK
 ```text
 .
 ----------------------------------------------------------------------
-Ran 1 test in 0.420s
+Ran 1 test in 0.432s
 
 OK
 ```
@@ -280,7 +280,7 @@ OK
 ```text
 .
 ----------------------------------------------------------------------
-Ran 1 test in 0.710s
+Ran 1 test in 0.693s
 
 OK
 ```
@@ -292,7 +292,7 @@ OK
 ```text
 .
 ----------------------------------------------------------------------
-Ran 1 test in 0.730s
+Ran 1 test in 0.716s
 
 OK
 ```
@@ -304,7 +304,7 @@ OK
 ```text
 .
 ----------------------------------------------------------------------
-Ran 1 test in 0.975s
+Ran 1 test in 1.012s
 
 OK
 ```
@@ -316,7 +316,7 @@ OK
 ```text
 .
 ----------------------------------------------------------------------
-Ran 1 test in 1.933s
+Ran 1 test in 2.046s
 
 OK
 ```
@@ -328,7 +328,7 @@ OK
 ```text
 .
 ----------------------------------------------------------------------
-Ran 1 test in 0.546s
+Ran 1 test in 0.524s
 
 OK
 ```
@@ -347,7 +347,7 @@ OK
 ```text
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 7.574s
+Ran 12 tests in 7.615s
 
 OK
 ```
@@ -359,7 +359,7 @@ OK
 ```text
 ............
 ----------------------------------------------------------------------
-Ran 12 tests in 6.173s
+Ran 12 tests in 6.091s
 
 OK
 ```
@@ -380,7 +380,7 @@ plugin versions compared with origin/main at 6df93cf
 ✔ repository structure checks passed
 .....................................................................................................................................
 ----------------------------------------------------------------------
-Ran 133 tests in 86.362s
+Ran 133 tests in 89.378s
 
 OK
 ```
