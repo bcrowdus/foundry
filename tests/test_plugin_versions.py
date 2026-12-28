@@ -308,9 +308,12 @@ class PluginVersions(unittest.TestCase):
         def inside_git() -> dict[Path, bytes]:
             return {path: path.read_bytes() for path in (self.root / ".git").rglob("*") if path.is_file()}
 
-        before = inside_git()
-        self.assertEqual(len(self.check()[0]), 1)
-        self.assertEqual(inside_git(), before)
+        for split in ("false", "true"):  # a split index keeps a second file in `.git`
+            with self.subTest(split_index=split):
+                self.git("config", "core.splitIndex", split)
+                before = inside_git()
+                self.assertEqual(len(self.check()[0]), 1)
+                self.assertEqual(inside_git(), before)
 
     def test_ignored_file_is_not_a_change(self) -> None:
         self.write("plugins/alpha/__pycache__/a.pyc", "")

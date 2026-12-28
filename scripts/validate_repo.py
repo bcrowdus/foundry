@@ -885,7 +885,7 @@ def changed_plugin_files(points: list[str]) -> set[str]:
         shutil.copyfile(ROOT / git("rev-parse", "--git-path", "index").strip(), index)
         on_disk = {**os.environ, "GIT_INDEX_FILE": str(index),
                    "GIT_OBJECT_DIRECTORY": str(new_objects)}
-        git("add", "--all", "--", "plugins", env=on_disk)
+        git("-c", "core.splitIndex=false", "add", "--all", "--", "plugins", env=on_disk)
         for env in (None, on_disk):  # None is the index as it is: what is staged
             differs = [git("diff", "--cached", "--name-only", "--no-renames", "-z", point,
                            "--", "plugins", env=env).split("\0") for point in points]
