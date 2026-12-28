@@ -39,15 +39,22 @@ A crash, lost data or a silent write to a live system stays a bug as the triage 
 
 ## Affected
 
-In `plugins/foundry-flow/templates/pipeline/`:
+In `plugins/foundry-flow/templates/pipeline/`. The rule is written once, in `CONTEXT.md`, which every stage reads,
+and the other places point to it:
 
+- `CONTEXT.md`: the rule itself.
 - `stages/05_test/CONTEXT.md`, *Triage: a bug is observed, not imagined*: the classes Observed and Theoretical.
+  Every finding goes through triage, so this also covers review skills that come from other plugins.
 - `stages/02_spec/CONTEXT.md`: promise only what the project needs.
 - `stages/03_plan/references/audit-steps.md`: the plan audit asks for rules on cases too.
 - `GLOSSARY.md`: the finding classes.
 
+The rule holds only for work that goes through the pipeline. For skills used outside it, each person puts it in their own
+`CLAUDE.md`.
+
 ## Done when
 
+- The rule is written in one place, and Spec, the plan audit and Test point to it.
 - The triage rules send a finding that cannot happen in the project to one line in the record, also where the
   spec's wording covers it.
 - The Spec stage and the plan audit ask whether a case can happen before a rule is written for it.
