@@ -107,6 +107,33 @@ are of `ef8f148`.
 | 13 | A removed plugin still fails other checks | They use the script's fixed list of plugins. | Note | minor | Yes, by the reviewer | None: the list is changed when a plugin is removed | Nothing to do | `mattpocock-skills:code-review` (set aside) | `scripts/validate_repo.py:25` |
 | 14 | Set aside as correct or settled before | Record 0015's status, sources and reasons, public tool names, the word "copy", the fetch in three documents, staging everything in a temporary index, short names, the comment on `for env`, two fixes in `75e40c1`, a list in `plugin.json`, a badly written version on `main`, a very long version, what the spec leaves out of scope, and the post office entry. | Note | minor | By reading | None | Nothing to do | `mattpocock-skills:code-review` (set aside) | `scripts/validate_repo.py:884`, `docs/adr/0015-a-changed-plugin-needs-a-higher-version.md:2` |
 
+### Second pass, round 2, 2026-12-28
+
+All three reviewed the fixes, `ef8f148...bdc3eef`. Line numbers are of `bdc3eef`.
+
+| Review | Effort | Result |
+| --- | --- | --- |
+| Fresh-context review | none | 3 findings |
+| `code-review` | medium | 2 findings |
+| `mattpocock-skills:code-review` | none | 11 findings, 2 of them the same, and 10 set aside |
+
+Findings 1 to 4 are in the rule for what happens after a failure, which round 1's fix was for. So it is not
+patched again, and the drop goes back to Spec, where that rule is defined once. Round 3: not offered.
+
+| # | Finding | What is wrong | Class | Level | Reproduced | Impact | Decision | Reviewer | Source |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | No index file, no results | Where git's index is missing or cannot be read, the script stops with a traceback. | Observed | minor | `rm .git/index`, then the script: `FileNotFoundError` | The problems already found are not printed. New in round 1's fixes | Sent back to Spec | `code-review`, medium; `mattpocock-skills:code-review` (twice); Fresh-context review | `scripts/validate_repo.py:886` |
+| 2 | The wrong line of git's message | Only the first line is shown, and that can be a harmless warning or half a sentence. | Observed | minor | `core.autocrlf=input`, a file with Windows line endings and an unreadable file | The person looks at the wrong file | Sent back to Spec | `mattpocock-skills:code-review` (twice); Fresh-context review | `scripts/validate_repo.py:842` |
+| 3 | A git failure hides a badly written version | The form of the versions is checked after git is asked, so a git failure leaves it out. | Observed | minor | `beta` at `1.9` and an unreadable new file in `alpha`: only the git message | A second run is needed to see it | Sent back to Spec | `mattpocock-skills:code-review` | `scripts/validate_repo.py:935` |
+| 4 | The spec promises too much | It says the other checks still report where a file cannot be opened, but an older check stops first on an unreadable `RULES.md`. | Observed | minor | `chmod 000` on `RULES.md`, then the script | The spec is untrue; the older check is as it was | Sent back to Spec | `mattpocock-skills:code-review` | `pipelines/flow/drops/drop-001-plugin-version-check/spec.md:38` |
+| 5 | Windows line endings | On Windows, Python would end the line in `alternates` with a character that git takes as part of the path. | Plausible | major | Imitated on a Mac: git refuses the path. Not run on Windows | The check would always fail there | Fix in Build | `code-review`, medium | `scripts/validate_repo.py:883` |
+| 6 | Files git was told not to look at | An edit to a file marked `assume-unchanged` or `skip-worktree` is no longer seen. | Choice | minor | `git update-index --assume-unchanged`, an edit, then the script | None in a commit: git leaves the edit out of it | Settled in `spec.md`: such a file counts as git has it | Fresh-context review; `mattpocock-skills:code-review` (set aside) | `scripts/validate_repo.py:886` |
+| 7 | Changes to the spec had no date | *When git fails*, row 8 and the copy of the index were not listed under *Decisions at the spec read*. | Choice | minor | By reading | The person cannot see what changed since they accepted it | Listed in `spec.md` | `mattpocock-skills:code-review` | `pipelines/flow/drops/drop-001-plugin-version-check/spec.md:96` |
+| 8 | Repeated path calls, a missing docstring, a hidden starting value | Three calls look alike, `compare_plugin_versions()` has no docstring, and a test helper sets its clock on first use. | Choice | minor | By reading | None today | The docstring and the clock in Build; the calls are left | `mattpocock-skills:code-review` | `scripts/validate_repo.py:878`, `scripts/validate_repo.py:933`, `tests/test_plugin_versions.py:49` |
+| 9 | No plugins at all | With every plugin deleted and that staged, git finds no `plugins` and the check fails. | Theoretical | minor | Yes, by the reviewer | None | Not a bug: `check_manifests()` fails such a repository anyway | `mattpocock-skills:code-review`; Fresh-context review | `scripts/validate_repo.py:889` |
+| 10 | Older limits of a sparse checkout | A changed plugin that is not on disk passes, and with no plugin on disk the check fails. | Theoretical | minor | Yes, by the reviewers | None in CI, which has every file | Not a bug: CI checks the full checkout | Fresh-context review; `mattpocock-skills:code-review` (set aside) | `scripts/validate_repo.py:866` |
+| 11 | Set aside as correct | `shutil` is standard library, the word "copy", the spec's two files, commit names, the release guide, the wrapper function, git's own file monitor, row 8, and the added tests. | Note | minor | By reading | None | Nothing to do | `mattpocock-skills:code-review` (set aside) | `scripts/validate_repo.py:926` |
+
 ## Proof
 
 Written by the proof runner.
