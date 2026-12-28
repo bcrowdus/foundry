@@ -108,6 +108,7 @@ There are two sets of `foundry-flow` files here:
 ## Before pushing
 
 ```bash
+git fetch origin
 python3 scripts/validate_repo.py
 python3 -m unittest discover -s tests
 for target in . plugins/*; do claude plugin validate "$target" --strict; done
@@ -115,5 +116,9 @@ for target in . plugins/*; do claude plugin validate "$target" --strict; done
 
 Both gates, and both matter. Validating the repository root checks the **marketplace** manifest only —
 it opens no `plugin.json` — so each plugin is validated separately; CI does the same with a matrix.
+
+Fetch first, because `validate_repo.py` compares each changed plugin's version with the `origin/main` you
+last fetched, and fails when it is not higher. [docs/releasing.md](docs/releasing.md) says when to raise
+it.
 
 Confirm every `${CLAUDE_PLUGIN_ROOT}` reference resolves inside its own plugin.

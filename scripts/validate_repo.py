@@ -11,8 +11,12 @@ Run:  python3 scripts/validate_repo.py
 from __future__ import annotations
 
 import json
+import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -70,10 +74,15 @@ def fail(message: str) -> None:
 
 def load_json(path: Path) -> dict | None:
     try:
-        return json.loads(path.read_text())
+        content = json.loads(path.read_text("utf-8"))
+        if isinstance(content, dict):
+            return content
+        fail(f"{path.relative_to(ROOT)}: not a JSON object")
     except FileNotFoundError:
         fail(f"{path.relative_to(ROOT)}: missing")
-    except json.JSONDecodeError as exc:
+    except OSError as exc:
+        fail(f"{path.relative_to(ROOT)}: cannot be read — {exc.strerror}")
+    except ValueError as exc:  # not JSON, not UTF-8, or a number too long for Python to read
         fail(f"{path.relative_to(ROOT)}: invalid JSON — {exc}")
     return None
 
@@ -817,6 +826,165 @@ def check_locked_rules() -> None:
                 fail(f"{rel}: '{LOCKED_HEADING}' names '{rule}', which is not a rule in this file")
 
 
+# Three whole numbers. `[0-9]` and not `\d`, which also matches the digits of other alphabets.
+NUMBER = r"(0|[1-9][0-9]*)"
+VERSION_RE = re.compile(rf"{NUMBER}\.{NUMBER}\.{NUMBER}")
+MAIN = "origin/main"
+
+
+class GitError(Exception):
+    """git could not answer. The message is the reason, and can always be printed."""
+
+
+def git(*args: str, env: dict[str, str] | None = None) -> str:
+    """What git prints for a command run in this repository; `env` replaces the environment."""
+    env = {**(os.environ if env is None else env), "LC_ALL": "C"}  # messages in English, to read them
+    try:
+        # `surrogateescape` keeps a byte that is not UTF-8, so a path that has one still works.
+        res = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, encoding="utf-8",
+                             errors="surrogateescape", check=False, env=env)
+    except (OSError, ValueError) as exc:  # git is not installed, or an argument has a zero byte in it
+        raise GitError(str(exc)) from exc
+    if res.returncode != 0:
+        lines = res.stderr.strip().splitlines()
+        # git can print warnings first, and they are not the reason.
+        reason = "; ".join([line for line in lines if line.startswith(("error:", "fatal:"))] or lines)
+        # Python cannot print a kept byte, so it is shown as "?".
+        raise GitError(reason.encode("utf-8", "replace").decode("utf-8") or "no message")
+    return res.stdout
+
+
+def version_numbers(version: object) -> tuple[tuple[int, str], ...] | None:
+    """((1, "1"), (2, "10"), (1, "0")) for "1.10.0"; None for anything that is not a version.
+
+    Python compares two of these from left to right. Each number is its count of digits and then the
+    digits, which puts them in the right order because none has a leading zero. They stay text because
+    Python does not turn more than 4,300 digits into a number.
+    """
+    match = VERSION_RE.fullmatch(version) if isinstance(version, str) else None
+    return tuple((len(number), number) for number in match.groups()) if match else None
+
+
+def version_at(commit: str, path: str) -> object:
+    """The version in a `plugin.json` as `commit` has it; None where it has no readable one."""
+    if not git("ls-tree", "--name-only", commit, "--", path):
+        return None
+    try:
+        plugin = json.loads(git("show", f"{commit}:{path}"))
+    except ValueError:  # as in `load_json`, but what is on `main` is not this branch's to fix
+        return None
+    return plugin.get("version") if isinstance(plugin, dict) else None
+
+
+def plugin_files(name: str) -> set[str]:
+    """The files a plugin has on disk, committed or not, without the ones git ignores."""
+    listed = git("ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", f"plugins/{name}")
+    return {path for path in listed.split("\0") if path and os.path.lexists(ROOT / path)}
+
+
+def changed_plugin_files(points: list[str]) -> set[str]:
+    """The files in `plugins/` that differ from every one of `points`, staged or on disk.
+
+    Git compares two pictures of the folder with each point: what is staged, and what a commit would
+    hold if everything on disk were staged. The second is built in a copy of the index and a temporary
+    object folder, so nothing is written in `.git` and what is staged stays as it is. It starts from
+    what is staged because the index holds what the disk cannot show, such as an ignored file that is
+    tracked.
+    """
+    changed: set[str] = set()
+    objects = (ROOT / git("rev-parse", "--git-path", "objects").strip()).resolve()
+    with tempfile.TemporaryDirectory() as tmp:
+        new_objects = Path(tmp) / "objects"
+        # Where git also looks for objects. The variable for this splits a path that has a colon in it.
+        # Written as bytes because Python would end the line with `\r\n` on Windows.
+        (new_objects / "info").mkdir(parents=True)
+        (new_objects / "info" / "alternates").write_bytes(os.fsencode(f"{objects.as_posix()}\n"))
+        index = Path(tmp) / "index"
+        # `copy2` keeps the time of the index. Git needs it to know which files it must read again.
+        shutil.copy2(ROOT / git("rev-parse", "--git-path", "index").strip(), index)
+        on_disk = {**os.environ, "GIT_INDEX_FILE": str(index),
+                   "GIT_OBJECT_DIRECTORY": str(new_objects)}
+        git("-c", "core.splitIndex=false", "add", "--all", "--", "plugins", env=on_disk)
+        for env in (None, on_disk):  # None is the index as it is: what is staged
+            differs = [git("diff", "--cached", "--name-only", "--no-renames", "-z", point,
+                           "--", "plugins", env=env).split("\0") for point in points]
+            changed |= set(differs[0]).intersection(*differs[1:])
+    return changed - {""}
+
+
+def comparison_points() -> list[str] | None:
+    """The newest fetched `main`, then each commit where this branch left it.
+
+    While a merge is not committed, the commits being merged count as part of the branch, as they
+    will once it is committed. There is more than one place where the branch left `main` only when
+    each was merged into the other. None where git cannot say. That is a failure in CI, where nobody
+    would read a note.
+    """
+    try:
+        main_commit = git("rev-parse", "--verify", f"refs/remotes/{MAIN}").strip()
+        # Read as a file: it has a line for each commit being merged, and `rev-parse` gives the first.
+        merge_head = ROOT / git("rev-parse", "--git-path", "MERGE_HEAD").strip()
+        merging = merge_head.read_text("utf-8", "surrogateescape").split() if merge_head.is_file() else []
+        return [main_commit, *git("merge-base", "--all", main_commit, "HEAD", *merging).split()]
+    except GitError as exc:
+        problem = f"cannot find where this branch left {MAIN} ({exc})"
+        if os.environ.get("CI", "").lower() not in ("", "false"):
+            fail(f"plugin versions: {problem} — the checkout needs {MAIN} and the full history")
+        else:
+            print(f"note: plugin versions were not compared: {problem}")
+        return None
+
+
+def check_plugin_versions() -> None:
+    """A plugin that this branch changes has a higher version than the one on `main`.
+
+    An installed plugin is updated by its version, so a change released without a new one may never
+    reach an installed copy. The version is compared with the newest `main`, not with where the
+    branch started, because another branch may have released the same version since.
+    """
+    # First and without git, so that a badly written version is reported whatever git does.
+    versions: dict[str, str] = {}
+    for name in PLUGIN_NAMES:
+        path = plugin_json(name)
+        plugin = load_json(path) if os.path.lexists(path) else None  # only git can say if it was removed
+        if plugin is None:
+            continue
+        version = plugin.get("version")
+        if version_numbers(version):
+            versions[name] = version
+        else:
+            fail(f"{path.relative_to(ROOT).as_posix()}: version {version!r} is not three whole numbers, "
+                 "such as 1.10.0")
+    try:
+        compare_with_main(versions)
+    except (GitError, OSError) as exc:  # the other checks still report what they found
+        fail(f"plugin versions: could not compare the plugins with {MAIN} — {exc}")
+
+
+def compare_with_main(versions: dict[str, str]) -> None:
+    """Report each changed plugin whose version in `versions` is not higher than the one on `main`.
+
+    Also report a plugin that has files but no `plugin.json`. One with no files at all was removed.
+    """
+    points = comparison_points()
+    if points is None:
+        return
+    changed = changed_plugin_files(points)
+    for name in PLUGIN_NAMES:
+        path = plugin_json(name)
+        rel = path.relative_to(ROOT).as_posix()
+        if not os.path.lexists(path) and plugin_files(name):
+            fail(f"{rel}: missing")
+        if name not in versions or not any(file.startswith(f"plugins/{name}/") for file in changed):
+            continue
+        released = version_at(points[0], rel)
+        released_numbers = version_numbers(released)
+        if released_numbers and version_numbers(versions[name]) <= released_numbers:
+            fail(f"{rel}: plugin '{name}' has changed, and its version {versions[name]} is not higher "
+                 f"than {released} on {MAIN} — an installed copy may never get the change")
+    print(f"plugin versions compared with {MAIN} at {points[0][:7]}")
+
+
 def main() -> int:
     check_manifests()
     check_skills()
@@ -831,6 +999,7 @@ def main() -> int:
     check_adapters()
     check_licenses()
     check_locked_rules()
+    check_plugin_versions()
     check_brain_invariants()
     if errors:
         print(f"✘ {len(errors)} problem(s):\n")

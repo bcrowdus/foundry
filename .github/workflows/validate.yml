@@ -8,10 +8,15 @@ on:
 
 jobs:
   structure:
+    # The GitHub setting that protects `main` requires this check by this name. Change the two
+    # together: with the name changed here alone, no pull request can merge.
     name: Repository structure
     runs-on: ubuntu-latest
     steps:
+      # The whole history, `main` included: the version check compares each plugin with `main`.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
