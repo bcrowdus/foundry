@@ -190,4 +190,21 @@ A fix to `intent.md` or `plan.md` also needs its plain copy rewritten.
 
 ## Fixes applied
 
-None yet.
+The person said to fix all five, with the GitHub setting applying to the owner too. The old and new
+wording of each is under its finding above, as **Before** and **After**; only a difference from that is
+described here.
+
+- 2026-12-27, finding 1, `intent.md` *Done when*: Before became After. In *Terms and decisions*,
+  "Proposed in `plan.md`: the setting also binds the repository's owner" became "Decided: the setting
+  also binds the repository's owner".
+- 2026-12-27, finding 2, `plan.md` *How the check decides* 1 and 4, and *Tests that prove it*: After
+  was added.
+- 2026-12-27, finding 3, `intent.md` *Valid input*: Before became After. In `plan.md` *How the check
+  decides* 1, "must match three whole numbers with no leading zeros" became "must match `## Valid input`
+  in `intent.md`", with the pattern `[0-9]`. *Tests that prove it* lists the refused examples.
+- 2026-12-27, finding 4, `plan.md` *How the check decides* 3: After was added. *Tests that prove it*
+  says that its test leaves an ignored file behind, and that a plugin that lost only its `plugin.json`
+  still fails.
+- 2026-12-27, finding 5, `plan.md` *Files*: Before became After.
+
+`intent-plain.md` and `plan-plain.md` were changed to match.

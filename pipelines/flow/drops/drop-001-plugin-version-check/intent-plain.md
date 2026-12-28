@@ -23,8 +23,9 @@ branches cannot both release the same version.
 ## Valid input
 
 The input is the `version` in each `plugins/<plugin>/.claude-plugin/plugin.json`. It must be three
-whole numbers with dots between them, such as `1.10.0`. A number must not start with an extra zero, and
-nothing may come before or after the three numbers. The check compares them as numbers, so 1.10.0 is
+whole numbers with dots between them, such as `1.10.0`. Only the digits 0 to 9 are allowed, not digits
+from other alphabets. A number must not start with an extra zero, but a single 0 is fine. Nothing may
+come before or after the three numbers. The check compares them as numbers, so 1.10.0 is
 higher than 1.9.1. Any other form fails, and the message names the file.
 
 ## Affected
@@ -70,8 +71,8 @@ This work changes no file in `plugins/`, so no plugin needs a release for it.
   used. It requires the check to pass and the branch to be up to date. Turned down: running the check on
   `main` after each merge, because it finds the problem only after the release. This may get a decision
   record, a short file that says what was decided and why.
-- Proposed in `plan.md`: the setting also applies to the repository's owner. If it did not, the owner
-  could bypass it.
+- Decided: the setting also applies to the repository's owner. If it did not, the owner could bypass
+  it.
 - Decided: the check runs at each commit and on each pull request. The first commit that changes a
   plugin also raises its version.
 
@@ -93,7 +94,7 @@ Each of these must be true. A command in `intent.md` proves each one, except the
 - A new plugin passes, and a removed one is not checked.
 - A version that is not three whole numbers fails.
 - When `main` cannot be read, CI fails, and a person's machine prints a note.
-- GitHub requires the check and an up-to-date branch on `main`.
+- GitHub requires the check and an up-to-date branch on `main`, for the owner too.
 - The whole gate passes.
 - Checked by hand: on this drop's pull request, the agent reads the `Repository structure` log and sees
   that versions were compared with `main`.

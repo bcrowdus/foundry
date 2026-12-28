@@ -4,13 +4,15 @@
 
 - `.github/workflows/validate.yml`: the `structure` job downloads the full history
   (`fetch-depth: 0`), so that it has `origin/main` and its history. `origin/main` is git's local record
-  of `main` on the server. The `plugin-manifest` job does not change.
+  of `main` on the server. A comment beside the job's name says that the GitHub setting depends on it.
+  The `plugin-manifest` job does not change.
 - `scripts/validate_repo.py`: gets a new function, `check_plugin_versions()`, which `main()` calls. Small
   helper functions run git and read a version. There is no new file here and no new dependency.
 - `tests/test_plugin_versions.py`: a new file. It loads the script, points it at a temporary repository
   that has its own `origin`, and runs the new check there.
 - `docs/releasing.md`: describes the check, what to do when another branch has taken the version, and
-  the GitHub setting. It also says that another host needs the same setting.
+  the GitHub setting. It says that the first commit that changes a plugin also raises its version, and
+  that another host needs the same setting.
 - `AGENTS.md`: *Before pushing* will say that the check compares with the last `main` you fetched, so
   you fetch first.
 - `docs/adr/0015-a-changed-plugin-needs-a-higher-version.md`: the decision record. It stays `proposed`
@@ -18,8 +20,9 @@
 
 ## How the check decides
 
-1. The version of every plugin, changed or not, must be three whole numbers with no extra zero at the
-   start of a number.
+1. The version of every plugin, changed or not, must follow *Valid input* in `intent.md`. The pattern
+   uses `[0-9]`. Python's usual digit pattern, `\d`, also accepts digits from other alphabets. When a
+   version does not follow the rule, the message names its `plugin.json`.
 2. The check reads `origin/main` and finds the point where the branch left it
    (`git merge-base HEAD origin/main`). If it cannot read one of them, it fails when the environment
    variable `CI` is `true`. If not, it prints a note. GitHub sets that variable, and so do other
@@ -28,8 +31,10 @@
    difference from the first alone is not enough. While a merge of `main` is not committed, the files
    that `main` changed are also different from that point. This was tried in a temporary repository on
    2026-12-27. The check looks at the files on disk, and includes new files that git does not ignore.
-4. A changed plugin fails when its version is not higher than on `origin/main`. If there is no version
-   there, or the version there is not valid, there is nothing to compare with, and the plugin passes.
+   A plugin with no files left was removed, and is not checked. Files that git ignores do not count.
+4. A changed plugin fails when its version is not higher than on `origin/main`. The message names the
+   plugin, the two versions and its `plugin.json`. If there is no version on `origin/main`, or the
+   version there is not valid, there is nothing to compare with, and the plugin passes.
 5. The check prints one line with the `origin/main` commit that it compared the versions with.
 
 ## Order
@@ -55,6 +60,13 @@ done. It is made before the proof, because the proof reads it. The agent shows t
 
 - Step 1: `grep -q "fetch-depth: 0" .github/workflows/validate.yml`, and the log of the pull request.
 - Step 2: the ten tests that `intent.md` names. A test covers each part of the version pattern.
+  - `test_lower_version_fails` makes sure that the message names the plugin, the two versions and the
+    file. The two versions are different in this test, so it can see if one is missing.
+  - `test_malformed_version_fails` makes sure that the message names the file. It refuses `1.9.1٢` (an
+    Arabic digit), `01.9.2`, `1.9`, `v1.9.2`, `1.9.2-rc1`, an empty value, and `1.9.2` with a line break
+    after it.
+  - `test_new_and_removed_plugins` leaves an ignored file in the folder of the removed plugin. It also
+    makes sure that a plugin that lost only its `plugin.json` still fails.
 - Step 3: `python3 scripts/validate_repo.py`, which checks the links.
 - The setting: its command in `intent.md`.
 

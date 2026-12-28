@@ -3,28 +3,34 @@
 ## Files
 
 - `.github/workflows/validate.yml`: the `structure` job checks out with `fetch-depth: 0`, so that
-  `origin/main` and its history are there. The `plugin-manifest` job does not change.
+  `origin/main` and its history are there. A comment beside the job's name says that the GitHub setting
+  depends on it. The `plugin-manifest` job does not change.
 - `scripts/validate_repo.py`: a new `check_plugin_versions()`, called from `main()`, with small helpers
   to run git and to read a version. No new file and no new dependency.
 - `tests/test_plugin_versions.py`: new. Loads the script, points its folder settings at a throwaway
   repository with its own `origin`, and runs the new check there.
-- `docs/releasing.md`: the check, what to do when another branch has taken the version, and the GitHub
-  setting with the same setting on another host.
+- `docs/releasing.md`: the check, that the first commit that changes a plugin also raises its version,
+  what to do when another branch has taken the version, and the GitHub setting with the same setting on
+  another host.
 - `AGENTS.md`: under *Before pushing*, that the check compares with the last fetched `main`, so fetch
   first.
 - `docs/adr/0015-a-changed-plugin-needs-a-higher-version.md`: the decision, `proposed` until Deploy.
 
 ## How the check decides
 
-1. Every plugin's version, changed or not, must match three whole numbers with no leading zeros.
+1. Every plugin's version, changed or not, must match `## Valid input` in `intent.md`. The pattern uses
+   `[0-9]`, not `\d`, which also accepts digits from other alphabets. The message for one that does not
+   match names its `plugin.json`.
 2. Read `origin/main` and the point where the branch left it (`git merge-base HEAD origin/main`). Where
    either cannot be read: fail when the environment variable `CI` is `true`, otherwise print a note.
    GitHub sets that variable, and so do other CI runners.
 3. A plugin is changed when a file in it differs from **both** that point and `origin/main`. Differing
    from the first alone is not enough: while a merge of `main` is not committed, the files `main`
    changed differ from it too. Tried in a throwaway repository on 2026-12-27. The working tree is
-   compared, with new files that git does not ignore.
-4. A changed plugin whose version is not higher than on `origin/main` fails. With no version there, or
+   compared, with new files that git does not ignore. A plugin with no files left, not counting files
+   git ignores, was removed and is not checked.
+4. A changed plugin whose version is not higher than on `origin/main` fails, with a message that names
+   the plugin, both versions and its `plugin.json`. With no version there, or
    one that is not valid, there is nothing to compare with and it passes.
 5. Print one line naming the `origin/main` commit the versions were compared with.
 
@@ -51,6 +57,11 @@ which reads it. The agent shows this first:
 
 - Step 1: `grep -q "fetch-depth: 0" .github/workflows/validate.yml`, and the pull request's log.
 - Step 2: the ten tests named in `intent.md`. Each part of the version pattern is watched by a test.
+  `test_lower_version_fails` checks that the message names all four, because the two versions differ
+  there. `test_malformed_version_fails` checks that the message names the file, and refuses `1.9.1٢`
+  (an Arabic digit), `01.9.2`, `1.9`, `v1.9.2`, `1.9.2-rc1`, an empty value and `1.9.2` with a line
+  break after it. `test_new_and_removed_plugins` leaves an ignored file in the removed plugin's folder,
+  and checks that a plugin that lost only its `plugin.json` still fails.
 - Step 3: `python3 scripts/validate_repo.py`, which checks the links.
 - The setting: its command in `intent.md`.
 

@@ -27,8 +27,8 @@ on a branch that is up to date with `main`, so two branches cannot both release 
 ## Valid input
 
 The `version` in each `plugins/<plugin>/.claude-plugin/plugin.json`: three whole numbers joined by
-dots, with no leading zeros and nothing before or after, such as `1.10.0`. Compared as numbers, so
-1.10.0 is higher than 1.9.1. Anything else fails with a message that names the file.
+dots, written only with the digits 0 to 9, with no leading zeros (a single 0 is fine) and nothing before
+or after, such as `1.10.0`. Compared as numbers, so 1.10.0 is higher than 1.9.1. Anything else fails with a message that names the file.
 
 ## Affected
 
@@ -68,7 +68,7 @@ No file in `plugins/` changes, so no plugin needs a release for this drop.
 - Decided: a GitHub setting on `main` stops a second branch from releasing a version already used. It
   requires the check to pass and the branch to be up to date. Turned down: running the check on `main`
   after each merge, which finds the problem only once it is released. Possible decision record.
-- Proposed in `plan.md`: the setting also binds the repository's owner, who could otherwise bypass it.
+- Decided: the setting also binds the repository's owner, who could otherwise bypass it.
 - Decided: the check runs at each commit and on each pull request. The first commit that changes a
   plugin also raises its version.
 
@@ -88,6 +88,6 @@ None.
 - [ ] A new plugin passes and a removed one is not checked: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_new_and_removed_plugins`
 - [ ] A version that is not three whole numbers fails: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_malformed_version_fails`
 - [ ] When `main` cannot be read, CI fails and a person's machine prints a note: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_main_cannot_be_read`
-- [ ] GitHub requires the check and an up-to-date branch on `main`: `gh api repos/bcrowdus/foundry/branches/main/protection/required_status_checks --jq '.strict and (.contexts | index("Repository structure") != null)' | grep -qx true`
+- [ ] GitHub requires the check and an up-to-date branch on `main`, for the owner too: `gh api repos/bcrowdus/foundry/branches/main/protection --jq '.required_status_checks.strict and (.required_status_checks.contexts | index("Repository structure") != null) and .enforce_admins.enabled' | grep -qx true`
 - [ ] The whole gate passes: `python3 scripts/validate_repo.py && python3 -m unittest discover -s tests`
 - [ ] manual: on this drop's pull request, the agent reads the `Repository structure` log and sees that versions were compared with `main`
