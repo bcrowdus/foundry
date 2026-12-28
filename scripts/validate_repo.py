@@ -922,6 +922,13 @@ def check_plugin_versions() -> None:
     reach an installed copy. The version is compared with the newest `main`, not with where the
     branch started, because another branch may have released the same version since.
     """
+    try:
+        compare_plugin_versions()
+    except GitError as exc:  # the other checks still report what they found
+        fail(f"plugin versions: git could not compare the plugins with {MAIN} — {exc}")
+
+
+def compare_plugin_versions() -> None:
     points = comparison_points()
     changed = changed_plugin_files(points) if points else set()
     for name in PLUGIN_NAMES:

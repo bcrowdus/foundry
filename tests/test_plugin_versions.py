@@ -348,6 +348,15 @@ class PluginVersions(unittest.TestCase):
         self.set_version("beta", "1.9")  # the form of every version is still checked
         self.assertEqual(len(self.check()[0]), 1)
 
+    def test_a_git_failure_is_reported_and_does_not_stop_the_script(self) -> None:
+        nested = self.root / "plugins/alpha/nested"
+        nested.mkdir()
+        self.git("init", "-q", at=nested)  # `git add` refuses a repository with no commit
+        errors, printed = self.check()
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("nested", errors[0])
+        self.assertNotIn("compared with", printed)
+
     def test_what_counts_as_ci(self) -> None:
         self.git("update-ref", "-d", "refs/remotes/origin/main")
         for value, failures in (("true", 1), ("1", 1), ("woodpecker", 1),

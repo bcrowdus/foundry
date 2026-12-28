@@ -37,6 +37,10 @@ because both sides edited it.
 **Removed.** A plugin with no file in the picture on disk was removed, and is not checked. It makes no
 difference if you have staged the removal.
 
+**When git fails.** Git may find the points, but then be unable to make a picture or read a version. One
+example is a file that it may not open. The check then fails and shows git's message, in CI or not. The
+other checks still show their results.
+
 **Which version.** The check compares the version in the `plugin.json` on disk. The commit hook refuses a
 commit when its files are different from the files on disk. So at a commit, the two versions are the same.
 
