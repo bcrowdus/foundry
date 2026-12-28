@@ -9,7 +9,7 @@ date: 2026-12-28
 
 ## Problem
 
-When `scripts/validate_repo.py` cannot open a file, such as a plugin's `RULES.md`, it stops with a Python
+When `scripts/validate_repo.py` cannot open a file or a folder, such as a plugin's `RULES.md`, it stops with a Python
 error. The problems it had already found are not printed, and the checks that come later do not run.
 
 To see it, take away your own permission to read one plugin's `RULES.md`, then run the script. It stops in
@@ -27,5 +27,5 @@ problems. It is rare: git and CI make files that can be read.
 
 ## Done when
 
-- With an unreadable `RULES.md`, the script names that file in its list of problems, and the other checks
-  still run.
+- With an unreadable `RULES.md`, or a folder in a plugin that cannot be opened, the script names it
+  in its list of problems, and the other checks still run.
