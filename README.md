@@ -122,6 +122,7 @@ checks. The rules for changing the repository are in [AGENTS.md](AGENTS.md).
 Run these checks before pushing:
 
 ```bash
+git fetch origin   # plugin versions are compared with origin/main
 python3 scripts/validate_repo.py
 python3 -m unittest discover -s tests
 for t in . plugins/*; do claude plugin validate "$t" --strict; done

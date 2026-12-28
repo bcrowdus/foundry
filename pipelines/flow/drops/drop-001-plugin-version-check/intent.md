@@ -34,7 +34,7 @@ or after, such as `1.10.0`. Compared as numbers, so 1.10.0 is higher than 1.9.1.
 
 - `scripts/validate_repo.py`, and new tests in `tests/`
 - `.github/workflows/`: the checkout does not fetch `main` or its history today
-- `docs/releasing.md`, and `AGENTS.md` where it describes the checks
+- `docs/releasing.md`, and `AGENTS.md` and `README.md` where they describe the checks
 - The commit gate in `pipelines/flow/flow.json` runs the same script, so it checks commits
   as well as pull requests
 - The branch settings of `main` on GitHub, which has no protection today
@@ -54,7 +54,8 @@ No file in `plugins/` changes, so no plugin needs a release for this drop.
 - A plugin that is not on `main` yet has nothing to be higher than and passes. A removed plugin is
   not checked.
 - In CI, not being able to read `main` is a failure, never a silent pass. On a person's machine it
-  prints a note that versions were not compared, and the other checks still count.
+  prints a note that versions were not compared, and the other checks still count. A run is in CI when
+  the environment variable `CI` is set to anything but `false`.
 - Standard library only (`docs/adr/0005-standard-library-scripts.md`). The check does not use the
   network itself: it reads what git has already fetched.
 - The check uses plain git and nothing that belongs to one hosting service, so it also works where the

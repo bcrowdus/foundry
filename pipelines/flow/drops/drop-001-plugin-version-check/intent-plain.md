@@ -33,7 +33,7 @@ higher than 1.9.1. Any other form fails, and the message names the file.
 - `scripts/validate_repo.py`, and new tests in `tests/`.
 - `.github/workflows/`, the automated checks on GitHub. Today they do not download `main` or its
   history, and the new check needs both.
-- `docs/releasing.md`, and the part of `AGENTS.md` that describes the checks.
+- `docs/releasing.md`, and the parts of `AGENTS.md` and `README.md` that describe the checks.
 - Commits. The gate, which is the command that must succeed before a commit, is set in
   `pipelines/flow/flow.json` and runs the same script. So the check applies to commits as well as pull
   requests.
@@ -55,7 +55,8 @@ This work changes no file in `plugins/`, so no plugin needs a release for it.
 - **New and removed plugins:** a plugin that is not on `main` yet passes, because there is no earlier
   version to compare with. A removed plugin is not checked.
 - **When `main` cannot be read:** the automated checks (CI) fail and never pass silently. On a person's
-  machine, a note says that versions were not compared, and the other checks still count.
+  machine, a note says that versions were not compared, and the other checks still count. A run is in CI
+  when the environment variable `CI` has any value except `false`.
 - **Standard library only:** the script uses only what comes with Python
   (`docs/adr/0005-standard-library-scripts.md`). It does not use the network. It reads what git has
   already fetched.

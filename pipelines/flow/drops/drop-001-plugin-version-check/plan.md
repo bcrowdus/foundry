@@ -14,6 +14,7 @@
   another host.
 - `AGENTS.md`: under *Before pushing*, that the check compares with the last fetched `main`, so fetch
   first.
+- `README.md`: the same step in its list of checks.
 - `docs/adr/0015-a-changed-plugin-needs-a-higher-version.md`: the decision, `proposed` until Deploy.
 
 ## How the check decides
@@ -22,8 +23,9 @@
    `[0-9]`, not `\d`, which also accepts digits from other alphabets. The message for one that does not
    match names its `plugin.json`.
 2. Read `origin/main` and the point where the branch left it (`git merge-base origin/main HEAD`,
-   with `MERGE_HEAD` added while a merge is not committed). Where either cannot be read: fail when the environment variable `CI` is `true`, otherwise print a note.
-   GitHub sets that variable, and so do other CI runners.
+   with `MERGE_HEAD` added while a merge is not committed). Where either cannot be read:
+   fail when the environment variable `CI` is set to anything but `false`,
+   otherwise print a note. GitHub sets it to `true`, and other CI runners set it too.
 3. A plugin is changed when a file in it differs from **both** that point and `origin/main`. A file that
    is the same as on `main` releases nothing new. The working tree is
    compared, with new files that git does not ignore. A plugin with no files left, not counting files

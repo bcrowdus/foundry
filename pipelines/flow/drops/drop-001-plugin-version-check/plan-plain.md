@@ -15,6 +15,7 @@
   that another host needs the same setting.
 - `AGENTS.md`: *Before pushing* will say that the check compares with the last `main` you fetched, so
   you fetch first.
+- `README.md`: gets the same step in its list of checks.
 - `docs/adr/0015-a-changed-plugin-needs-a-higher-version.md`: the decision record. It stays `proposed`
   until Deploy.
 
@@ -26,10 +27,11 @@
 2. The check reads `origin/main` and finds the point where the branch left it
    (`git merge-base origin/main HEAD`). While a merge is not committed, the commit that is being merged
    (`MERGE_HEAD`) counts as part of the branch. If it cannot read one of them, it fails when the environment
-   variable `CI` is `true`. If not, it prints a note. GitHub sets that variable, and so do other
-   programs that run automated checks.
+   variable `CI` has any value except `false`. If not, it prints a note. GitHub sets it to `true`, and
+   other programs that run automated checks set it too.
 3. A plugin is changed when a file in it is different from **both** that point and `origin/main`. A
-   file that is the same as on `main` releases nothing new. The check looks at the files on disk, and includes new files that git does not ignore.
+   file that is the same as on `main` releases nothing new. The check looks at the files on disk, and
+   includes new files that git does not ignore.
    A plugin with no files left was removed, and is not checked. Files that git ignores do not count.
 4. A changed plugin fails when its version is not higher than on `origin/main`. The message names the
    plugin, the two versions and its `plugin.json`. If there is no version on `origin/main`, or the

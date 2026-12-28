@@ -221,6 +221,13 @@ class PluginVersions(unittest.TestCase):
         self.set_version("beta", "1.9")  # the form of every version is still checked
         self.assertEqual(len(self.check()[0]), 1)
 
+    def test_what_counts_as_ci(self) -> None:
+        self.git("update-ref", "-d", "refs/remotes/origin/main")
+        for value, failures in (("true", 1), ("1", 1), ("woodpecker", 1),
+                                ("", 0), ("false", 0), ("False", 0)):
+            with self.subTest(value):
+                self.assertEqual(len(self.check(ci=value)[0]), failures)
+
     def test_git_is_not_installed(self) -> None:
         with mock.patch.dict(os.environ, {"PATH": self.tmp.name}):
             self.cannot_read_main()

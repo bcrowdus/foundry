@@ -885,7 +885,8 @@ def main_and_base() -> tuple[str, str] | None:
     """The newest fetched `main`, and the commit where this branch left it.
 
     While a merge is not committed, the commit being merged counts as part of the branch, as it will
-    once the merge is committed. None where git cannot say. That is a failure in CI, where nobody would read a note.
+    once the merge is committed. None where git cannot say. That is a failure in CI, where nobody
+    would read a note.
     """
     try:
         main_commit = git("rev-parse", "--verify", f"refs/remotes/{MAIN}").strip()
@@ -893,7 +894,7 @@ def main_and_base() -> tuple[str, str] | None:
         return main_commit, git("merge-base", main_commit, "HEAD", *merging).strip()
     except GitError as exc:
         problem = f"cannot find where this branch left {MAIN} ({exc})"
-        if os.environ.get("CI") == "true":
+        if os.environ.get("CI", "").lower() not in ("", "false"):
             fail(f"plugin versions: {problem} — the checkout needs {MAIN} and the full history")
         else:
             print(f"note: plugin versions were not compared: {problem}")
