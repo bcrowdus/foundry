@@ -183,6 +183,31 @@ again, and the drop goes back to Spec. Round 3: not offered.
 | 8 | A rule for one command in `git()`, and repeated test setup | The `plugins/` match is only for `git add`, and a test sets up its false git twice. | Note | minor | By reading | None today | The first goes away with the new rule; the second is left | `mattpocock-skills:code-review` | `scripts/validate_repo.py:851`, `tests/test_plugin_versions.py:551` |
 | 9 | Set aside as correct or not this drop's | A closed `.gitignore` outside `plugins/`, one file reported by several checks, other git versions, `intent-plain.md`, three tests in one commit, and Windows. | Note | minor | By reading | None | Nothing to do | Fresh-context review (set aside); `mattpocock-skills:code-review` (set aside) | `scripts/validate_repo.py:837` |
 
+### Fourth pass, round 1, 2026-12-28
+
+After the spec was cut back and step 7 was built. All three reviewed the whole change, `6df93cf...4b0f6ed`, and
+judged each finding by the rule in `spec.md`, *Decisions at the spec read*. Line numbers are of `4b0f6ed`.
+
+| Review | Effort | Result |
+| --- | --- | --- |
+| Fresh-context review | none | No findings, and 3 set aside |
+| `code-review` | medium | No findings |
+| `mattpocock-skills:code-review` | none | No findings, and 7 set aside |
+| `foundry-python:review-python` | none | skipped, turned off in `FLOW-RULES.md` |
+| `foundry-python:rubric-audit` | none | skipped, turned off in `FLOW-RULES.md` |
+
+Nothing was fixed, so there is no round 2. Round 3: not offered. The fresh reviewer broke the script in 12 ways,
+one at a time, and the tests failed each time. All three tried an edit to a real plugin with no new version, and
+the check refused it.
+
+| # | Finding | What is wrong | Class | Level | Reproduced | Impact | Decision | Reviewer | Source |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Very long version numbers, and a `MERGE_HEAD` damaged by a power cut | The code handles both, and neither happens in normal use. | Choice | minor | By reading | A few lines more to read | Left: it is correct and tested, and the spec asks for the first | `mattpocock-skills:code-review` (set aside) | `scripts/validate_repo.py:857`, `scripts/validate_repo.py:846` |
+| 2 | A missing `plugin.json` is reported several times | Each check that reads the file reports it, seven times for one plugin. | Choice | minor | Yes, by the reviewer | A longer list; the script fails as it should | Left | `mattpocock-skills:code-review` (set aside) | `scripts/validate_repo.py:75` |
+| 3 | An old fetch at a commit | The hook does not run the gate again on content it has passed, so a commit can pass against an old `main`. | Note | minor | By reading | CI and the GitHub setting cover it | Known: `plan.md`, *Risks* | Fresh-context review (set aside) | `pipelines/flow/drops/drop-001-plugin-version-check/plan.md:148` |
+| 4 | Two older faults outside this change | `git commit` with `-a` fails the gate, and an unreadable `RULES.md` stops the script. | Note | minor | Before, in earlier rounds | None for this change | Each has a post office entry | Fresh-context review (set aside); `mattpocock-skills:code-review` (set aside) | `pipelines/flow/post-office/commit-a-fails-the-gate.md:1`, `pipelines/flow/post-office/a-file-that-cannot-be-opened-stops-the-check.md:1` |
+| 5 | Set aside as fine | The time the gate takes, the special first item in a list, a test helper's name, and a post office entry in an earlier drop commit. | Note | minor | By reading | None | Nothing to do | Fresh-context review (set aside); `mattpocock-skills:code-review` (set aside) | `scripts/validate_repo.py:915`, `tests/test_plugin_versions.py:434` |
+
 ## Proof
 
 Written by the proof runner.
