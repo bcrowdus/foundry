@@ -296,6 +296,12 @@ class PluginVersions(unittest.TestCase):
         self.set_version("alpha", "1.9.3")
         self.assertEqual(self.check()[0], [])
 
+    def test_a_folder_name_with_a_colon(self) -> None:
+        self.root = self.root.rename(self.root.with_name("wo:rk"))
+        self.assertEqual(self.check()[0], [])
+        self.write("plugins/alpha/RULES.md", "new rules\n")
+        self.assertEqual(len(self.check()[0]), 1)
+
     def test_nothing_is_written_in_git(self) -> None:
         self.write("plugins/alpha/RULES.md", "text git has not seen\n")
 

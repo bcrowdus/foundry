@@ -878,12 +878,13 @@ def changed_plugin_files(points: list[str]) -> set[str]:
     objects = (ROOT / git("rev-parse", "--git-path", "objects").strip()).resolve()
     with tempfile.TemporaryDirectory() as tmp:
         new_objects = Path(tmp) / "objects"
-        new_objects.mkdir()
+        # Where git also looks for objects. The variable for this splits a path that has a colon in it.
+        (new_objects / "info").mkdir(parents=True)
+        (new_objects / "info" / "alternates").write_text(f"{objects}\n", "utf-8")
         index = Path(tmp) / "index"
         shutil.copyfile(ROOT / git("rev-parse", "--git-path", "index").strip(), index)
         on_disk = {**os.environ, "GIT_INDEX_FILE": str(index),
-                   "GIT_OBJECT_DIRECTORY": str(new_objects),
-                   "GIT_ALTERNATE_OBJECT_DIRECTORIES": str(objects)}
+                   "GIT_OBJECT_DIRECTORY": str(new_objects)}
         git("add", "--all", "--", "plugins", env=on_disk)
         for env in (None, on_disk):  # None is the index as it is: what is staged
             differs = [git("diff", "--cached", "--name-only", "--no-renames", "-z", point,
