@@ -73,6 +73,8 @@ This work changes no file in `plugins/`, so no plugin needs a release for it.
   it.
 - The second round of reviews sent the drop back to the Spec stage. The rule for what counts as a change
   needed a second fix, so `spec.md` now defines it one time.
+- The second round of the third set of reviews sent the drop back to the Spec stage again. The rule for a
+  folder that git cannot open needed a second fix. `spec.md` now treats such a folder as a commit does.
 - Decided: the check runs at each commit and on each pull request. The first commit that changes a
   plugin also raises its version.
 

@@ -158,6 +158,31 @@ numbers are of `67b14f9`.
 | 7 | No post office entry | An unreadable `RULES.md` stops the script in an older check. The spec names it as out of scope, and nothing else keeps it. | Note | minor | `chmod 0` on a `RULES.md`, then the script | It would be forgotten when this folder is removed | Entry added: `a-file-that-cannot-be-opened-stops-the-check` | `mattpocock-skills:code-review` | `pipelines/flow/drops/drop-001-plugin-version-check/spec.md:119` |
 | 8 | Set aside as correct or settled before | An unreadable `MERGE_HEAD` is a failure and not a note, a broken `plugin.json` is reported by several checks, two places that read JSON, the script's own `git()`, nested tuples, sparse checkouts, every plugin deleted, files git was told not to look at, git's file monitor, record 0015's status, no version raised, and Windows. | Note | minor | By reading | None | Nothing to do | Fresh-context review (set aside); `mattpocock-skills:code-review` (set aside) | `scripts/validate_repo.py:837` |
 
+### Third pass, round 2, 2026-12-28
+
+All three reviewed the fixes, `67b14f9...d92a236`. Line numbers are of `d92a236`.
+
+| Review | Effort | Result |
+| --- | --- | --- |
+| Fresh-context review | none | 3 findings, and 9 set aside |
+| `code-review` | medium | 1 finding |
+| `mattpocock-skills:code-review` | none | 4 findings, and 7 set aside |
+
+Findings 1 to 4 are in the rule for what cannot be read, which round 1's fixes were for. So it is not patched
+again, and the drop goes back to Spec. Round 3: not offered.
+
+| # | Finding | What is wrong | Class | Level | Reproduced | Impact | Decision | Reviewer | Source |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | A closed submodule folder still passes | Git says nothing at all there, so the script cannot see it. | Observed | minor | Yes, by the reviewer: `chmod 0` on a submodule with a new commit | A wrong pass on that machine. This repository has no submodule | Sent back to Spec | Fresh-context review | `scripts/validate_repo.py:851` |
+| 2 | A harmless message fails the check | A program that git runs, such as a clean filter, can print a line that starts with `plugins/`. The script took it for a file git could not open. | Observed | minor | Yes, by the reviewer: a filter made for the test | A correct change is refused. This repository has no such filter | Sent back to Spec | `code-review`, medium | `scripts/validate_repo.py:851` |
+| 3 | The reason names something else | With an `error:` line that git recovered from and a closed folder, only the `error:` line is shown. | Observed | minor | Yes, by the reviewer | The person looks in the wrong place | Sent back to Spec | Fresh-context review | `scripts/validate_repo.py:854` |
+| 4 | A closed `.claude-plugin` folder and no `main` | The version check alone prints only its note, and row 8 of the spec promises a failure. | Observed | minor | Yes, by both reviewers | None in the whole script: `check_manifests()` reports the file | Sent back to Spec | Fresh-context review (set aside); `mattpocock-skills:code-review` (set aside) | `scripts/validate_repo.py:953` |
+| 5 | One changed line has no test | Nothing fails when the test for a missing `plugin.json` goes back to `is_file()`. | Untested | minor | Yes, by both reviewers | A second, untrue message could come back | A test in Build | Fresh-context review; `mattpocock-skills:code-review` | `scripts/validate_repo.py:980` |
+| 6 | A post office entry in a drop's commit | `post-office/CONTEXT.md` asks for a commit of its own. | Note | minor | `git show --stat d92a236` | History only | Left: the history is not rewritten. Later ones get their own commit | `mattpocock-skills:code-review` | `pipelines/flow/post-office/a-file-that-cannot-be-opened-stops-the-check.md:1` |
+| 7 | The post office entry says file, not folder | A closed folder stops the script too. | Note | minor | Yes, by the reviewer | The entry is not complete | Added to the entry | `mattpocock-skills:code-review` (set aside) | `scripts/validate_repo.py:534` |
+| 8 | A rule for one command in `git()`, and repeated test setup | The `plugins/` match is only for `git add`, and a test sets up its false git twice. | Note | minor | By reading | None today | The first goes away with the new rule; the second is left | `mattpocock-skills:code-review` | `scripts/validate_repo.py:851`, `tests/test_plugin_versions.py:551` |
+| 9 | Set aside as correct or not this drop's | A closed `.gitignore` outside `plugins/`, one file reported by several checks, other git versions, `intent-plain.md`, three tests in one commit, and Windows. | Note | minor | By reading | None | Nothing to do | Fresh-context review (set aside); `mattpocock-skills:code-review` (set aside) | `scripts/validate_repo.py:837` |
+
 ## Proof
 
 Written by the proof runner.

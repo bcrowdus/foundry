@@ -1,8 +1,8 @@
 ---
-status: Testing
+status: Specified
 type: feature
 adr: 0015
-audit: yes
+audit:
 ---
 
 # The repository check requires a new version for a changed plugin
@@ -69,6 +69,8 @@ No file in `plugins/` changes, so no plugin needs a release for this drop.
 - Decided: the setting also binds the repository's owner, who could otherwise bypass it.
 - Review round 2 sent the drop back to Spec: the rule for what counts as a change needed a second fix, so
   `spec.md` now defines it once.
+- Round 2 of the third pass sent the drop back to Spec: the rule for a folder that git cannot open needed a second
+  fix, so `spec.md` now treats it as a commit does.
 - Decided: the check runs at each commit and on each pull request. The first commit that changes a
   plugin also raises its version.
 
