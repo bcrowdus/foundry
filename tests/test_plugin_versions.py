@@ -200,6 +200,10 @@ class PluginVersions(unittest.TestCase):
         self.set_version("alpha", "1.9")  # the form of a version is still checked
         self.assertEqual(len(self.check()[0]), 1)
 
+    def test_git_is_not_installed(self) -> None:
+        with mock.patch.dict(os.environ, {"PATH": self.tmp.name}):
+            self.cannot_read_main()
+
     def test_main_cannot_be_read(self) -> None:
         with self.subTest("no origin/main"):
             self.git("update-ref", "-d", "refs/remotes/origin/main")

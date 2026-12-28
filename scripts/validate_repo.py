@@ -831,7 +831,11 @@ class GitError(Exception):
 
 def git(*args: str) -> str:
     """What git prints for a command run in this repository."""
-    res = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, check=False)
+    try:
+        res = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True,
+                             check=False)
+    except OSError as exc:  # git is not installed
+        raise GitError(str(exc)) from exc
     if res.returncode != 0:
         raise GitError((res.stderr.strip().splitlines() or ["no message"])[0])
     return res.stdout
