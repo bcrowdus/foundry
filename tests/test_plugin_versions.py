@@ -159,6 +159,14 @@ class PluginVersions(unittest.TestCase):
         self.write("plugins/beta/new.md", "new, not staged\n")
         self.assertEqual(len(self.check()[0]), 2)
 
+    def test_new_file_that_is_already_on_main_is_not_a_change(self) -> None:
+        self.write("plugins/alpha/extra.md", "same text\n", at=self.origin)
+        self.release_on_main("alpha", "1.9.2")
+        self.write("plugins/alpha/extra.md", "same text\n")
+        self.assertEqual(self.check()[0], [])
+        self.write("plugins/alpha/extra.md", "other text\n")
+        self.assertEqual(len(self.check()[0]), 1)
+
     def test_ignored_file_is_not_a_change(self) -> None:
         self.write("plugins/alpha/__pycache__/a.pyc", "")
         self.assertEqual(self.check()[0], [])

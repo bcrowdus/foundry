@@ -863,12 +863,22 @@ def plugin_files(name: str) -> set[str]:
     return {path for path in listed.split("\0") if path and os.path.lexists(ROOT / path)}
 
 
+def same_as_in(commit: str, path: str) -> bool:
+    """Whether a file on disk holds what `commit` holds at that path."""
+    try:
+        return git("rev-parse", "--verify", f"{commit}:{path}") == git("hash-object", "--", path)
+    except GitError:  # `commit` has no such file
+        return False
+
+
 def files_changed_since(commit: str, name: str) -> set[str]:
     """A plugin's files that differ from `commit` now, committed or not."""
     folder = f"plugins/{name}"
-    changed = git("diff", "--name-only", "--no-renames", "-z", commit, "--", folder)
-    new = git("ls-files", "-z", "--others", "--exclude-standard", "--", folder)
-    return {path for path in (changed + new).split("\0") if path}
+    changed = git("diff", "--name-only", "--no-renames", "-z", commit, "--", folder).split("\0")
+    # `git diff` does not read a new file until it is staged, so those are compared here.
+    new = git("ls-files", "-z", "--others", "--exclude-standard", "--", folder).split("\0")
+    same = {path for path in new if path and same_as_in(commit, path)}
+    return {path for path in changed + new if path} - same
 
 
 def main_and_base() -> tuple[str, str] | None:
