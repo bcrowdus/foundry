@@ -1,5 +1,5 @@
 ---
-status: Building
+status: Built
 type: feature
 adr: 0015
 audit: yes
