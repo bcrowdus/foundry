@@ -882,7 +882,8 @@ def changed_plugin_files(points: list[str]) -> set[str]:
         (new_objects / "info").mkdir(parents=True)
         (new_objects / "info" / "alternates").write_text(f"{objects}\n", "utf-8")
         index = Path(tmp) / "index"
-        shutil.copyfile(ROOT / git("rev-parse", "--git-path", "index").strip(), index)
+        # `copy2` keeps the time of the index. Git needs it to know which files it must read again.
+        shutil.copy2(ROOT / git("rev-parse", "--git-path", "index").strip(), index)
         on_disk = {**os.environ, "GIT_INDEX_FILE": str(index),
                    "GIT_OBJECT_DIRECTORY": str(new_objects)}
         git("-c", "core.splitIndex=false", "add", "--all", "--", "plugins", env=on_disk)

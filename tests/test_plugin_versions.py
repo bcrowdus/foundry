@@ -315,6 +315,19 @@ class PluginVersions(unittest.TestCase):
                 self.assertEqual(len(self.check()[0]), 1)
                 self.assertEqual(inside_git(), before)
 
+    def test_edit_that_only_the_content_shows(self) -> None:
+        """Git trusts a file's size and time, unless the index is as old as the file."""
+        self.git("config", "core.trustctime", "false")
+        self.git("config", "core.checkStat", "minimal")
+        rules, index = self.root / "plugins/alpha/RULES.md", self.root / ".git/index"
+        old = (1_000_000_000, 1_000_000_000)
+        os.utime(rules, old)
+        self.git("add", "plugins/alpha/RULES.md")
+        os.utime(index, old)
+        self.write("plugins/alpha/RULES.md", rules.read_text().replace("1.9.1", "1.9.7"))
+        os.utime(rules, old)
+        self.assertEqual(len(self.check()[0]), 1)
+
     def test_ignored_file_is_not_a_change(self) -> None:
         self.write("plugins/alpha/__pycache__/a.pyc", "")
         self.assertEqual(self.check()[0], [])
