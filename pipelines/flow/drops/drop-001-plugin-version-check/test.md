@@ -17,11 +17,6 @@ All three reviewed `6df93cf...1a8d3ab`. Line numbers are of that commit.
 | `foundry-python:review-python` | none | skipped, turned off in `FLOW-RULES.md` |
 | `foundry-python:rubric-audit` | none | skipped, turned off in `FLOW-RULES.md` |
 
-Set aside by `mattpocock-skills:code-review` as correct or expected, with nothing to decide: record 0015
-is `proposed` until Deploy (named twice), this file was still the empty template, `docs/releasing.md` says "copy" for a
-hosted copy, Gitea is a public tool, the script's docstring is true, and the workflow and the GitHub
-setting wait for the pull request.
-
 Outside this drop: `git commit -a` cannot pass this repository's gate, and could not before. It goes to
 the post office.
 
@@ -31,8 +26,8 @@ the post office.
 | 2 | No git, no results | Where git is not installed, the script stopped with a traceback instead of the promised note. | Observed | minor | `test_git_is_not_installed` | The other checks' results are lost | Fixed in `2c89eb5` | `code-review`, medium; `mattpocock-skills:code-review`; Fresh-context review | `scripts/validate_repo.py:834` |
 | 3 | New file already on `main` | A new, unstaged file that is the same as on `main` counted as a change. | Observed | minor | `test_new_file_that_is_already_on_main_is_not_a_change` | A branch behind `main` is refused until the file is staged | Fixed in `6187ba0` | `mattpocock-skills:code-review` | `scripts/validate_repo.py:866` |
 | 4 | An open merge that undoes `main` | Putting a plugin file back during an uncommitted merge passed, and failed only once committed. | Choice | minor | `test_merge_that_undoes_main_fails` | The gate misses it once; CI catches it | Fixed in `d5931d0`: the fix for finding 1 settles it too | Fresh-context review; `mattpocock-skills:code-review` (set aside) | `scripts/validate_repo.py:911` |
-| 5 | How CI is recognised | Only `CI=true` counts as CI. Another value, such as `1`, prints the note and passes. | Choice | minor | `CI=1` with `origin/main` deleted | On a CI system that sets another value, a missing `main` passes with a note | The person said yes: any value but empty or `false`. Fixed in the commit after `7791c62` | `mattpocock-skills:code-review` | `scripts/validate_repo.py:880` |
-| 6 | README steps | `README.md` lists the steps before pushing without `git fetch origin`. | Choice | minor | By reading | A reader can pass locally against an old `main` and fail in CI | The person said yes. Fixed in the commit after `7791c62` | Fresh-context review | `README.md:122` |
+| 5 | How CI is recognised | Only `CI=true` counts as CI. Another value, such as `1`, prints the note and passes. | Choice | minor | `CI=1` with `origin/main` deleted | On a CI system that sets another value, a missing `main` passes with a note | The person said yes: any value but empty or `false`. Fixed in `75e40c1` | `mattpocock-skills:code-review` | `scripts/validate_repo.py:880` |
+| 6 | README steps | `README.md` lists the steps before pushing without `git fetch origin`. | Choice | minor | By reading | A reader can pass locally against an old `main` and fail in CI | The person said yes. Fixed in `75e40c1` | Fresh-context review | `README.md:122` |
 | 7 | One loop, two jobs | `check_plugin_versions()` checks the form of every version and compares the changed plugins. | Choice | minor | By reading | The next change to it is a little harder to read | Left: splitting it adds a function and changes nothing else | `mattpocock-skills:code-review` | `scripts/validate_repo.py:887` |
 | 8 | Empty version reported twice | `check_manifests()` and the new check both report an empty version. | Choice | minor | Yes, by the reviewer | One extra line in a failure | Left | `mattpocock-skills:code-review` | `scripts/validate_repo.py:118` |
 | 9 | Similar test helpers | Two test files each have their own small git helpers. | Choice | minor | By reading | Some repeated lines | Left, as the reviewer says is reasonable | `mattpocock-skills:code-review` | `tests/test_plugin_versions.py:42` |
@@ -46,6 +41,41 @@ the post office.
 | 17 | Release guide ahead of the setting | `docs/releasing.md` describes the GitHub setting, which is not on yet. | Note | minor | By reading | None once the setting is made, before the merge | Left: the proof reads the setting | `mattpocock-skills:code-review` (set aside) | `docs/releasing.md:43` |
 | 18 | Record 0015 | It has no Sources line and does not say what would change the decision. | Note | minor | By reading | None: the template asks for no sources, and another accepted record omits the second | Dropped | `mattpocock-skills:code-review` (set aside) | `docs/adr/0015-a-changed-plugin-needs-a-higher-version.md:16` |
 | 19 | Long lines, and two similar git calls | Three lines are over 100 characters, and two `git ls-files` calls look alike. | Note | minor | By reading | None: no rule sets a length | Dropped | `mattpocock-skills:code-review` (set aside) | `scripts/validate_repo.py:858` |
+| 20 | Record 0015 is `proposed` | It is not accepted yet. | Note | minor | By reading | None | As planned until Deploy | `mattpocock-skills:code-review` (set aside) | `docs/adr/0015-a-changed-plugin-needs-a-higher-version.md:2` |
+| 21 | This file was empty | It still had the template's placeholders. | Note | minor | By reading | None | Filled by this round | `mattpocock-skills:code-review` (set aside) | `pipelines/flow/drops/drop-001-plugin-version-check/test.md:1` |
+| 22 | The word "copy" | `docs/releasing.md` uses it for a hosted copy. | Note | minor | By reading | None | Allowed: not the ruled-out meaning | `mattpocock-skills:code-review` (set aside) | `docs/releasing.md:45` |
+| 23 | Gitea is named | Record 0015 names another tool. | Note | minor | By reading | None | Allowed: a public tool | `mattpocock-skills:code-review` (set aside) | `docs/adr/0015-a-changed-plugin-needs-a-higher-version.md:16` |
+| 24 | The script's docstring | It says every failure checked here has happened. | Note | minor | By reading | None | True, as the reviewer found in the history | `mattpocock-skills:code-review` (set aside) | `scripts/validate_repo.py:5` |
+| 25 | Not yet seen on GitHub | The full-history checkout and the setting wait for the pull request. | Note | minor | By reading | None | Expected: a manual box and the proof cover them | `mattpocock-skills:code-review` (set aside) | `.github/workflows/validate.yml:19` |
+
+### Round 2, 2026-12-27
+
+All three reviewed the fixes, `1a8d3ab...75e40c1`. Line numbers are of `75e40c1`.
+
+| Review | Effort | Result |
+| --- | --- | --- |
+| Fresh-context review | none | 4 findings |
+| `code-review` | medium | 1 finding |
+| `mattpocock-skills:code-review` | none | 8 findings, 2 of them the same, and 11 set aside |
+
+Findings 1 and 2 are in rules that round 1's fixes were for: what counts as a change, and what an open
+merge counts as. So they are not patched again. The drop goes back to Spec, where the rule is defined once.
+Round 3: not offered.
+
+| # | Finding | What is wrong | Class | Level | Reproduced | Impact | Decision | Reviewer | Source |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Removed from git, kept on disk | After `git rm --cached` on a plugin file that stays on disk, the check no longer counts a change. | Observed | minor | `git rm --cached plugins/foundry-brain/RULES.md`, then the script: exit 0 | A wrong pass on that machine; a clean checkout fails | Sent back to Spec | `code-review`, medium; Fresh-context review | `scripts/validate_repo.py:881` |
+| 2 | Merging several branches at once | While such a merge is open, only the first merged commit counts, so a plugin the branch never touched can be refused. | Observed | minor | A merge of two branches and `main`, not committed, with a newer `main` fetched | A wrong refusal, in a rare kind of merge | Sent back to Spec | `mattpocock-skills:code-review`; Fresh-context review | `scripts/validate_repo.py:893` |
+| 3 | README command fails in zsh | Pasted into zsh, the comment after `git fetch origin` is read as arguments and the fetch fails. | Observed | minor | The line piped into `zsh -f -i`: `couldn't find remote ref #` | The check then runs against an old `main` | Fix in Build | `mattpocock-skills:code-review` | `README.md:125` |
+| 4 | The empty value of `CI` | The documents say anything but `false`; the code also treats an empty value as not CI, in any letter case. | Observed | minor | `test_what_counts_as_ci` | A reader expects the wrong result | Wording fixed in `spec.md` | Fresh-context review; `mattpocock-skills:code-review` | `pipelines/flow/drops/drop-001-plugin-version-check/intent.md:58` |
+| 5 | Findings 7 to 9 of round 1 say "Left" | No answer from the person was recorded. | Choice | minor | By reading | The record claims more than was said | The person was told on 2026-12-27 that they are left unless they ask. No answer yet | `mattpocock-skills:code-review` | `pipelines/flow/drops/drop-001-plugin-version-check/test.md:36` |
+| 6 | Repeated splitting of git's output | Two functions split and filter the same way. | Choice | minor | By reading | A few repeated lines | Goes away with the new rule | `mattpocock-skills:code-review` | `scripts/validate_repo.py:874` |
+| 7 | Main and the branch merged into each other | With more than one point where the branch left `main`, a plugin can be wrongly refused. | Choice | minor | Yes, by the reviewer | A wrong refusal, rare; older than the fixes | Settled in `spec.md` | `mattpocock-skills:code-review` (set aside) | `scripts/validate_repo.py:894` |
+| 8 | Executable bit and links | A new, unstaged file with the same text as on `main` but a different executable bit passes until it is staged. A link with the same target is refused until then. | Choice | minor | Yes, by the reviewers | A late failure or a wrong refusal | Settled in `spec.md` | Fresh-context review; `mattpocock-skills:code-review` (set aside) | `scripts/validate_repo.py:866` |
+| 9 | One wrong merge rule passes the tests | `MERGE_HEAD` in place of `HEAD`, not beside it, fails no test. | Untested | minor | Yes, by the reviewer | A later mistake could go unseen | A test in Build | Fresh-context review | `tests/test_plugin_versions.py` |
+| 10 | Two fixes in one commit | `75e40c1` holds both of the person's choices. | Note | minor | By reading | None: the history is not rewritten | Left | `mattpocock-skills:code-review` | `75e40c1` |
+| 11 | Set-aside items had no row | Round 1 listed some of them in a paragraph only. | Note | minor | By reading | None | Fixed: rows 20 to 25 of round 1 | `mattpocock-skills:code-review` | `pipelines/flow/drops/drop-001-plugin-version-check/test.md:20` |
+| 12 | Set aside as correct | Three tests in one commit, one fix for two findings, a commit named by the one before it, `woodpecker` in a test, the post office entry, the cleared git variables and the README step. | Note | minor | By reading | None | Nothing to do | `mattpocock-skills:code-review` (set aside) | `476474c`, `d5931d0`, `75e40c1` |
 
 ## Proof
 

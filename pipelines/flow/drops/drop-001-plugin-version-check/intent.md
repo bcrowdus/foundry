@@ -1,8 +1,8 @@
 ---
-status: Testing
+status: Specifying
 type: feature
 adr: 0015
-audit: yes
+audit:
 ---
 
 # The repository check requires a new version for a changed plugin
