@@ -56,7 +56,7 @@ letters make no difference.
 | 5 | The same, and a newer `main` is fetched while the merge is open | No |
 | 6 | The same, and several branches are merged at once | No |
 | 7 | While a merge is open, the person undoes the change that `main` made to the plugin | Yes |
-| 8 | `main` is merged as a squash, committed or not | No |
+| 8 | `main` is merged as a squash, committed or not. If `main` then releases the plugin again, merge `main`: git does not record that a squash came from `main` | No |
 | 9 | The branch is only behind `main`, also when each was merged into the other | No |
 | 10 | A new file or link is not staged, and is the same as on `main` | No |
 | 11 | The same file, but its executable bit is different | Yes |

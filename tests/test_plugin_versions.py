@@ -45,7 +45,10 @@ class PluginVersions(unittest.TestCase):
         self.git("switch", "-q", "-c", "topic")
 
     def git(self, *args: str, at: Path | None = None) -> None:
-        subprocess.run(["git", "-C", str(at or self.root), *args], capture_output=True, check=True)
+        # Each command is a minute after the last, because git orders commits by their time.
+        self.clock = getattr(self, "clock", 1_700_000_000) + 60
+        subprocess.run(["git", "-C", str(at or self.root), *args], capture_output=True, check=True,
+                       env={**os.environ, "GIT_COMMITTER_DATE": f"{self.clock} +0000"})
 
     def identify(self, at: Path) -> None:
         self.git("config", "user.email", "t@example.com", at=at)
@@ -216,6 +219,25 @@ class PluginVersions(unittest.TestCase):
         self.commit()
         self.assertEqual(len(self.check()[0]), 1)
 
+    def test_file_moved_to_another_plugin_changes_both(self) -> None:
+        rules = self.root / "plugins/alpha/RULES.md"
+        rules.rename(self.root / "plugins/beta/MOVED.md")
+        self.set_version("beta", "2.0.1")
+        errors, _ = self.check()
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("'alpha'", errors[0])
+
+    def test_in_a_linked_worktree(self) -> None:
+        worktree = Path(self.tmp.name) / "linked"
+        self.git("worktree", "add", "-q", "-b", "linked", str(worktree))
+        self.root = worktree
+        self.release_on_main("alpha", "1.9.2")
+        self.git("merge", "-q", "--no-commit", "--no-ff", "origin/main")
+        self.release_on_main("alpha", "1.9.3")
+        self.assertEqual(self.check()[0], [])
+        self.write("plugins/beta/RULES.md", "new rules\n")
+        self.assertEqual(len(self.check()[0]), 1)
+
     def test_removed_from_git_but_kept_on_disk(self) -> None:
         self.git("rm", "-q", "--cached", "plugins/alpha/RULES.md")
         self.assertEqual(len(self.check()[0]), 1)
@@ -253,9 +275,9 @@ class PluginVersions(unittest.TestCase):
         self.assertEqual(self.check()[0], [])
 
     def test_main_and_branch_merged_into_each_other(self) -> None:
-        self.release("beta", "2.0.1")
-        self.commit()
         self.release_on_main("alpha", "1.9.2")
+        self.release("beta", "2.0.1")
+        self.commit()  # the later one, so git names it first: the check has to ask for both
         self.git("fetch", "-q", str(self.root), "topic:topic", at=self.origin)
         self.git("merge", "-q", "origin/main")
         self.git("merge", "-q", "--no-ff", "topic", at=self.origin)
@@ -308,9 +330,11 @@ class PluginVersions(unittest.TestCase):
         def inside_git() -> dict[Path, bytes]:
             return {path: path.read_bytes() for path in (self.root / ".git").rglob("*") if path.is_file()}
 
-        for split in ("false", "true"):  # a split index keeps a second file in `.git`
-            with self.subTest(split_index=split):
-                self.git("config", "core.splitIndex", split)
+        # A split index keeps a second file in `.git`: not set, set but not yet split, and split.
+        for command in (["status"], ["config", "core.splitIndex", "true"],
+                        ["update-index", "--split-index"]):
+            with self.subTest(command):
+                self.git(*command)
                 before = inside_git()
                 self.assertEqual(len(self.check()[0]), 1)
                 self.assertEqual(inside_git(), before)

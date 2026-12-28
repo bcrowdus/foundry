@@ -53,7 +53,7 @@ letter case.
 | 5 | The same, with a newer `main` fetched while the merge is open | No |
 | 6 | The same, merging several branches at once | No |
 | 7 | An open merge in which the person undoes `main`'s change to the plugin | Yes |
-| 8 | A squash of `main`, open or committed | No |
+| 8 | A squash of `main`, open or committed, until `main` releases the plugin again. Git does not record that a squash came from `main`, so then merge `main` | No |
 | 9 | A branch that is only behind `main`, also where each was merged into the other | No |
 | 10 | A new file or link, not staged, that is the same as on `main` | No |
 | 11 | The same file with a different executable bit | Yes |
