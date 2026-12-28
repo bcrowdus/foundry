@@ -134,6 +134,30 @@ patched again, and the drop goes back to Spec, where that rule is defined once. 
 | 10 | Older limits of a sparse checkout | A changed plugin that is not on disk passes, and with no plugin on disk the check fails. | Theoretical | minor | Yes, by the reviewers | None in CI, which has every file | Not a bug: CI checks the full checkout | Fresh-context review; `mattpocock-skills:code-review` (set aside) | `scripts/validate_repo.py:866` |
 | 11 | Set aside as correct | `shutil` is standard library, the word "copy", the spec's two files, commit names, the release guide, the wrapper function, git's own file monitor, row 8, and the added tests. | Note | minor | By reading | None | Nothing to do | `mattpocock-skills:code-review` (set aside) | `scripts/validate_repo.py:926` |
 
+### Third pass, round 1, 2026-12-28
+
+After the drop came back from Spec a second time. All three reviewed the whole change, `6df93cf...67b14f9`. Line
+numbers are of `67b14f9`.
+
+| Review | Effort | Result |
+| --- | --- | --- |
+| Fresh-context review | none | 3 findings, and 9 set aside |
+| `code-review` | medium | 1 finding |
+| `mattpocock-skills:code-review` | none | 3 findings, and 13 set aside |
+| `foundry-python:review-python` | none | skipped, turned off in `FLOW-RULES.md` |
+| `foundry-python:rubric-audit` | none | skipped, turned off in `FLOW-RULES.md` |
+
+| # | Finding | What is wrong | Class | Level | Reproduced | Impact | Decision | Reviewer | Source |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | A closed folder gives a pass | Git only warns about a folder it cannot open, or a file in one, and reports success. The check then passed without looking there. | Observed | minor | `test_folder_that_cannot_be_opened` | A wrong pass on that machine; CI reads every file | Fixed in `fecbce9`. The files in a folder that can be listed but not entered are the builder's addition | `mattpocock-skills:code-review` | `scripts/validate_repo.py:904` |
+| 2 | A submodule can be hidden | Where `.gitmodules` or a person's git settings say to ignore a submodule, a new one in a plugin did not count as a change. | Observed | minor | `test_submodule_that_git_is_told_to_ignore_is_a_change` | A wrong pass, in CI too. This repository has no submodule today | Fixed in `8e292a0` | Fresh-context review | `scripts/validate_repo.py:906` |
+| 3 | A `plugin.json` that cannot be opened | The version check stopped with a traceback and reported nothing, not even another plugin's bad version. | Observed | minor | `test_version_file_that_cannot_be_opened` | `check_manifests()` stopped on the same file first, so the whole script did too | Fixed in `d5e8f70`, in `load_json()`, so both checks now report it | Fresh-context review; `mattpocock-skills:code-review` | `scripts/validate_repo.py:946` |
+| 4 | Behaviour with no test | A new plugin that is not staged and has no `plugin.json`, a plugin whose name starts with another's, and a name outside ASCII in a message. | Untested | minor | Yes, by the reviewer | A later mistake could go unseen | Fixed in `df03df6` | Fresh-context review | `scripts/validate_repo.py:878`, `scripts/validate_repo.py:975`, `scripts/validate_repo.py:841` |
+| 5 | JSON nested about 200,000 levels deep | Python stops with a `RecursionError`. | Theoretical | minor | Yes, by the reviewers | None in use | Not a bug: nobody writes such a file, and the failure stops the merge | Fresh-context review (set aside); `mattpocock-skills:code-review` (set aside) | `scripts/validate_repo.py:857` |
+| 6 | The GitHub setting is described before it is on | `docs/releasing.md`, the workflow's comment and record 0015 say it is in force. Until it is, two pull requests can release the same version. | Note | major | By the reviewer, for the part without GitHub | None once it is made, before the merge | As planned: the proof reads it | `code-review`, medium; `mattpocock-skills:code-review` (set aside); Fresh-context review (set aside) | `docs/releasing.md:42` |
+| 7 | No post office entry | An unreadable `RULES.md` stops the script in an older check. The spec names it as out of scope, and nothing else keeps it. | Note | minor | `chmod 0` on a `RULES.md`, then the script | It would be forgotten when this folder is removed | Entry added: `a-file-that-cannot-be-opened-stops-the-check` | `mattpocock-skills:code-review` | `pipelines/flow/drops/drop-001-plugin-version-check/spec.md:119` |
+| 8 | Set aside as correct or settled before | An unreadable `MERGE_HEAD` is a failure and not a note, a broken `plugin.json` is reported by several checks, two places that read JSON, the script's own `git()`, nested tuples, sparse checkouts, every plugin deleted, files git was told not to look at, git's file monitor, record 0015's status, no version raised, and Windows. | Note | minor | By reading | None | Nothing to do | Fresh-context review (set aside); `mattpocock-skills:code-review` (set aside) | `scripts/validate_repo.py:837` |
+
 ## Proof
 
 Written by the proof runner.

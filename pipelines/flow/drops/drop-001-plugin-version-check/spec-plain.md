@@ -31,6 +31,8 @@ files, links and executable bits in the same way as in a commit. The script need
 **Changed.** A file is changed when, in the same picture, it is different from **every** point. It is
 different when its content, its executable bit or its kind (file or link) is different, or when only one
 side has the file. A plugin is changed when one or more of its files are changed.
+A submodule, which is another git repository linked inside this one, counts as a file. It counts also when git
+is told to ignore it.
 
 **Conflicts.** While a merge conflict in a file is not resolved and staged, that file counts as changed,
 because both sides edited it.
@@ -77,10 +79,13 @@ The version check never ends the script. These rules apply in this order:
 3. **If anything fails after that**, the check fails, in CI or not. This can be a git command, or reading or
    writing a file. The check reports one problem, gives the reason, and does not say that it compared
    versions.
+   This includes a folder, or a file in it, that git cannot open. There, git only prints a warning, goes on
+   without it and reports success.
 4. The checks that come before and after it run and report in the same way as without it.
 
 **The reason shown** is every line of git's error output that starts with `error:` or `fatal:`. If there is no
-such line, it is all of that output. If no git command failed, it is the message from the operating system.
+such line, it is each line that names what git went on without. If there are none of those, it is all of that
+output. The script asks git for messages in English, because it looks for these words. If no git command failed, it is the message from the operating system.
 
 | # | Case | Result |
 | --- | --- | --- |
@@ -90,6 +95,8 @@ such line, it is all of that output. If no git command failed, it is the message
 | 4 | Case 3 or case 1, and the version of another plugin is `1.9` | Both are reported |
 | 5 | There is an empty git repository inside a plugin | A failure that names it |
 | 6 | A file name has letters outside ASCII, such as `é` | No effect: the file is compared like any other |
+| 7 | A folder in a plugin cannot be opened, or it shows its names but not its files | A failure that names it. No effect if git ignores the folder |
+| 8 | A `plugin.json`, or the folder it is in, cannot be opened | A failure that names it. The versions of the other plugins are still checked |
 
 Cases 1 to 4 and 6 were tried with a second prototype on 2026-12-28. Case 5 has a test already. The 37
 tests that exist passed with this prototype too.
@@ -106,7 +113,7 @@ tests that exist passed with this prototype too.
   - `plugin_files()` keeps its meaning: the files in the picture on disk.
   - The form of the versions is checked before git is used. The comparison moves to its own function.
     `check_plugin_versions()` catches `GitError` and `OSError` from that function.
-  - The check can compare a version number of any length. If a `plugin.json` is not UTF-8 text, or does not
+  - The check can compare a version number of any length. If a `plugin.json` cannot be opened, is not UTF-8 text, or does not
     hold named fields (a JSON object), the script reports the file by name. That change is in `load_json()`,
     which other checks use too.
   - `git()` chooses the reason as described above. It reads git's output as UTF-8 on every system.
@@ -151,3 +158,6 @@ None.
 - 2026-12-28, after the third audit: a plugin with no `plugin.json` on disk is left to the comparison. The two
   sentences about the commit hook were corrected. They said that it finds every version that is different.
   Long numbers and unusable files were added to *What changes*. Finding 7 was removed from *Out of scope*.
+- 2026-12-28, after the first review round of the third pass: submodules were added to *Changed*. Rows 7 and 8
+  were added to the second table, with what git does there. The code did not yet do what the spec promised in
+  these cases.

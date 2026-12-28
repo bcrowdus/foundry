@@ -122,6 +122,8 @@ done. It is made before the proof, because the proof reads it. The agent shows t
   | 4 * | `test_bad_version_is_reported_with_a_git_failure`: with a damaged index, and with no `main` in CI |
   | 5 | A test that exists: `test_a_git_failure_is_reported_and_does_not_stop_the_script` |
   | 6 | `test_file_name_outside_ascii` |
+  | 7 | `test_folder_that_cannot_be_opened`, added at Test |
+  | 8 | `test_version_file_that_cannot_be_opened`, added at Test |
 
   There are six more. `test_very_long_version` * compares versions with a number of 5,000 digits.
   `test_unusable_file_on_disk_is_reported` * makes sure that the message names the file. It tries `[]`, a byte

@@ -113,6 +113,8 @@ which reads it. The agent shows this first:
   | 4 * | `test_bad_version_is_reported_with_a_git_failure`: with a damaged index, and with no `main` in CI |
   | 5 | A test that exists: `test_a_git_failure_is_reported_and_does_not_stop_the_script` |
   | 6 | `test_file_name_outside_ascii` |
+  | 7 | `test_folder_that_cannot_be_opened`, added at Test |
+  | 8 | `test_version_file_that_cannot_be_opened`, added at Test |
 
   Also `test_reason_with_a_byte_that_is_not_text` * (a damaged `MERGE_HEAD`),
   `test_which_lines_are_the_reason` *, `test_file_git_was_told_not_to_look_at`,
