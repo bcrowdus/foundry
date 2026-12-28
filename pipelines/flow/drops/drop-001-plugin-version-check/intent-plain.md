@@ -47,7 +47,8 @@ This work changes no file in `plugins/`, so no plugin needs a release for it.
   the branch left `main`. This includes work that is not committed yet. It does not include files that
   git ignores. A branch that is only behind `main` has changed nothing. A file that is the same as on
   `main` is not a change either. So when you merge `main` into a branch, the plugins that `main` changed
-  do not count as changed by the branch.
+  do not count as changed by the branch. While a merge is not committed, the check already treats the
+  commit that you merge as part of the branch.
 - **What the version is compared with:** the newest `main` that was fetched, not the `main` that the
   branch started from. This is how the check finds a version that another branch has already used.
 - **No file is exempt.** Copies of the files in `shared/` count too (`docs/releasing.md`).

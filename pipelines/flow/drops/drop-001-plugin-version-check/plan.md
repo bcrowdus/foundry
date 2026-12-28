@@ -21,12 +21,11 @@
 1. Every plugin's version, changed or not, must match `## Valid input` in `intent.md`. The pattern uses
    `[0-9]`, not `\d`, which also accepts digits from other alphabets. The message for one that does not
    match names its `plugin.json`.
-2. Read `origin/main` and the point where the branch left it (`git merge-base HEAD origin/main`). Where
-   either cannot be read: fail when the environment variable `CI` is `true`, otherwise print a note.
+2. Read `origin/main` and the point where the branch left it (`git merge-base origin/main HEAD`,
+   with `MERGE_HEAD` added while a merge is not committed). Where either cannot be read: fail when the environment variable `CI` is `true`, otherwise print a note.
    GitHub sets that variable, and so do other CI runners.
-3. A plugin is changed when a file in it differs from **both** that point and `origin/main`. Differing
-   from the first alone is not enough: while a merge of `main` is not committed, the files `main`
-   changed differ from it too. Tried in a throwaway repository on 2026-12-27. The working tree is
+3. A plugin is changed when a file in it differs from **both** that point and `origin/main`. A file that
+   is the same as on `main` releases nothing new. The working tree is
    compared, with new files that git does not ignore. A plugin with no files left, not counting files
    git ignores, was removed and is not checked.
 4. A changed plugin whose version is not higher than on `origin/main` fails, with a message that names

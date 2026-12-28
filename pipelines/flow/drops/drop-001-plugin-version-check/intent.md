@@ -46,7 +46,8 @@ No file in `plugins/` changes, so no plugin needs a release for this drop.
 - What counts as changed: any file in `plugins/<plugin>/` that differs from where the branch left
   `main`, uncommitted work included, files git ignores excluded. A branch that is only behind `main`
   has changed nothing. A file that is the same as on `main` is not a change either, so merging `main`
-  into a branch does not count as changing the plugins that `main` changed.
+  into a branch does not count as changing the plugins that `main` changed. While a merge is not
+  committed, the commit being merged already counts as part of the branch.
 - The version is compared with the newest `main` that has been fetched, not with where the branch
   started. This is what catches a version another branch has already used.
 - No file is exempt, copies of `shared/` files included (`docs/releasing.md`).

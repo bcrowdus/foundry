@@ -24,13 +24,12 @@
    uses `[0-9]`. Python's usual digit pattern, `\d`, also accepts digits from other alphabets. When a
    version does not follow the rule, the message names its `plugin.json`.
 2. The check reads `origin/main` and finds the point where the branch left it
-   (`git merge-base HEAD origin/main`). If it cannot read one of them, it fails when the environment
+   (`git merge-base origin/main HEAD`). While a merge is not committed, the commit that is being merged
+   (`MERGE_HEAD`) counts as part of the branch. If it cannot read one of them, it fails when the environment
    variable `CI` is `true`. If not, it prints a note. GitHub sets that variable, and so do other
    programs that run automated checks.
 3. A plugin is changed when a file in it is different from **both** that point and `origin/main`. A
-   difference from the first alone is not enough. While a merge of `main` is not committed, the files
-   that `main` changed are also different from that point. This was tried in a temporary repository on
-   2026-12-27. The check looks at the files on disk, and includes new files that git does not ignore.
+   file that is the same as on `main` releases nothing new. The check looks at the files on disk, and includes new files that git does not ignore.
    A plugin with no files left was removed, and is not checked. Files that git ignores do not count.
 4. A changed plugin fails when its version is not higher than on `origin/main`. The message names the
    plugin, the two versions and its `plugin.json`. If there is no version on `origin/main`, or the

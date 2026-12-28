@@ -870,11 +870,13 @@ def files_changed_since(commit: str, name: str) -> set[str]:
 def main_and_base() -> tuple[str, str] | None:
     """The newest fetched `main`, and the commit where this branch left it.
 
-    None where git cannot say. That is a failure in CI, where nobody would read a note.
+    While a merge is not committed, the commit being merged counts as part of the branch, as it will
+    once the merge is committed. None where git cannot say. That is a failure in CI, where nobody would read a note.
     """
     try:
         main_commit = git("rev-parse", "--verify", f"refs/remotes/{MAIN}").strip()
-        return main_commit, git("merge-base", "HEAD", main_commit).strip()
+        merging = git("rev-parse", "--revs-only", "MERGE_HEAD").split()  # empty with no merge open
+        return main_commit, git("merge-base", main_commit, "HEAD", *merging).strip()
     except GitError as exc:
         problem = f"cannot find where this branch left {MAIN} ({exc})"
         if os.environ.get("CI") == "true":
@@ -908,8 +910,7 @@ def check_plugin_versions() -> None:
         if points is None:
             continue
         main_commit, base = points
-        # A file must differ from both. While a merge of `main` is not committed, the files that
-        # `main` changed differ from the base too, and they are not this branch's work.
+        # A file must differ from both: one that is the same as on `main` releases nothing new.
         if not files_changed_since(base, name) & files_changed_since(main_commit, name):
             continue
         released = version_at(main_commit, rel)

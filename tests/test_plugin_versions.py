@@ -135,6 +135,22 @@ class PluginVersions(unittest.TestCase):
         self.commit()
         self.assertEqual(self.check()[0], [])
 
+    def test_merging_main_passes_when_main_has_moved_again(self) -> None:
+        self.release_on_main("alpha", "1.9.2")
+        self.git("merge", "-q", "--no-commit", "--no-ff", "origin/main")
+        self.release_on_main("alpha", "1.9.3")
+        self.assertEqual(self.check()[0], [])
+        self.commit()
+        self.assertEqual(self.check()[0], [])
+
+    def test_merge_that_undoes_main_fails(self) -> None:
+        self.release_on_main("alpha", "1.9.2")
+        self.git("merge", "-q", "--no-commit", "--no-ff", "origin/main")
+        self.write("plugins/alpha/RULES.md", "alpha rules at 1.9.1\n")
+        self.assertEqual(len(self.check()[0]), 1)
+        self.commit()
+        self.assertEqual(len(self.check()[0]), 1)
+
     def test_uncommitted_change_is_seen(self) -> None:
         self.write("plugins/alpha/RULES.md", "edited, not staged\n")
         self.assertEqual(len(self.check()[0]), 1)
