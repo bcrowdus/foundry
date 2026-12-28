@@ -1,5 +1,5 @@
 ---
-status: Planned
+status: Building
 type: feature
 adr: 0015
 audit: yes
