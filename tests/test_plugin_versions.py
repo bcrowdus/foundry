@@ -481,6 +481,32 @@ class PluginVersions(unittest.TestCase):
             self.assertIn("Permission denied", self.could_not_compare())
 
     @unittest.skipIf(IS_ROOT, "root can open every file")
+    def test_folder_that_cannot_be_opened(self) -> None:
+        """Git only warns about one, and goes on as if nothing in it had changed."""
+        self.write("plugins/alpha/docs/a.txt", "on main\n", at=self.origin)
+        self.commit(at=self.origin)
+        self.git("pull", "-q", "origin", "main")
+        self.release("alpha", "1.9.2")
+        self.git("config", "core.autocrlf", "input")
+        (self.root / "plugins/alpha/a.txt").write_bytes(b"git warns about this line ending\r\n")
+        self.write("plugins/alpha/docs/a.txt", "edited\n")
+        self.write("plugins/alpha/new/a.txt", "new\n")
+        self.write("plugins/alpha/__pycache__/a.pyc", "")
+        # 0o444 shows the names in a folder and does not let anyone open what is in it.
+        for name, mode in (("docs", 0), ("docs", 0o444), ("new", 0), ("__pycache__", 0)):
+            with self.subTest(name, mode=oct(mode)):
+                folder = self.root / "plugins/alpha" / name
+                self.addCleanup(folder.chmod, 0o755)
+                folder.chmod(mode)
+                if name == "__pycache__":  # git ignores it
+                    self.assertEqual(self.check()[0], [])
+                else:
+                    reason = self.could_not_compare()
+                    self.assertIn(f"plugins/alpha/{name}/", reason)
+                    self.assertNotIn("CRLF", reason)
+                folder.chmod(0o755)
+
+    @unittest.skipIf(IS_ROOT, "root can open every file")
     def test_reason_is_the_error_and_not_a_warning(self) -> None:
         self.git("config", "core.autocrlf", "input")
         (self.root / "plugins/alpha/a.txt").write_bytes(b"git warns about this line ending\r\n")
@@ -501,6 +527,11 @@ class PluginVersions(unittest.TestCase):
                 (folder / "git").chmod(0o755)
                 with mock.patch.dict(os.environ, {"PATH": f"{folder}{os.pathsep}{os.environ['PATH']}"}):
                     self.assertIn(f"({reason})", self.check(ci="true")[0][0])
+        with self.subTest("git is asked for English, which is what the script looks for"):
+            (folder / "git").write_text('#!/bin/sh\necho "fatal: $LC_ALL" >&2\nexit 1\n')
+            path = f"{folder}{os.pathsep}{os.environ['PATH']}"
+            with mock.patch.dict(os.environ, {"PATH": path, "LC_ALL": "de_DE.UTF-8"}):
+                self.assertIn("(fatal: C)", self.check(ci="true")[0][0])
 
     def test_bad_version_is_reported_with_a_git_failure(self) -> None:
         self.set_version("beta", "1.9")

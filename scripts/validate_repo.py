@@ -836,16 +836,21 @@ class GitError(Exception):
 
 def git(*args: str, env: dict[str, str] | None = None) -> str:
     """What git prints for a command run in this repository; `env` replaces the environment."""
+    env = {**(os.environ if env is None else env), "LC_ALL": "C"}  # messages in English, to read them
     try:
         # `surrogateescape` keeps a byte that is not UTF-8, so a path that has one still works.
         res = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, encoding="utf-8",
                              errors="surrogateescape", check=False, env=env)
     except (OSError, ValueError) as exc:  # git is not installed, or an argument has a zero byte in it
         raise GitError(str(exc)) from exc
-    if res.returncode != 0:
-        lines = res.stderr.strip().splitlines()
-        # git can print warnings first, and they are not the reason.
-        reason = "; ".join([line for line in lines if line.startswith(("error:", "fatal:"))] or lines)
+    lines = res.stderr.strip().splitlines()
+    # git goes on without a folder or a file that it cannot open, and its answer leaves that out. It
+    # names a folder in a warning, and starts the line with the path for a file.
+    closed = [line for line in lines if line.startswith(("warning: could not open directory", "plugins/"))]
+    if res.returncode != 0 or closed:
+        # Other warnings are not the reason.
+        reasons = [line for line in lines if line.startswith(("error:", "fatal:"))] or closed or lines
+        reason = "; ".join(reasons)
         # Python cannot print a kept byte, so it is shown as "?".
         raise GitError(reason.encode("utf-8", "replace").decode("utf-8") or "no message")
     return res.stdout
