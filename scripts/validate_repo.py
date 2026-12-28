@@ -74,10 +74,13 @@ def fail(message: str) -> None:
 
 def load_json(path: Path) -> dict | None:
     try:
-        return json.loads(path.read_text())
+        content = json.loads(path.read_text("utf-8"))
+        if isinstance(content, dict):
+            return content
+        fail(f"{path.relative_to(ROOT)}: not a JSON object")
     except FileNotFoundError:
         fail(f"{path.relative_to(ROOT)}: missing")
-    except json.JSONDecodeError as exc:
+    except ValueError as exc:  # not JSON, not UTF-8, or a number too long for Python to read
         fail(f"{path.relative_to(ROOT)}: invalid JSON — {exc}")
     return None
 
@@ -828,25 +831,35 @@ MAIN = "origin/main"
 
 
 class GitError(Exception):
-    """git could not answer; the message is its first line of error output."""
+    """git could not answer. The message is the reason, and can always be printed."""
 
 
 def git(*args: str, env: dict[str, str] | None = None) -> str:
     """What git prints for a command run in this repository; `env` replaces the environment."""
     try:
-        res = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True,
-                             check=False, env=env)
-    except OSError as exc:  # git is not installed
+        # `surrogateescape` keeps a byte that is not UTF-8, so a path that has one still works.
+        res = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, encoding="utf-8",
+                             errors="surrogateescape", check=False, env=env)
+    except (OSError, ValueError) as exc:  # git is not installed, or an argument has a zero byte in it
         raise GitError(str(exc)) from exc
     if res.returncode != 0:
-        raise GitError((res.stderr.strip().splitlines() or ["no message"])[0])
+        lines = res.stderr.strip().splitlines()
+        # git can print warnings first, and they are not the reason.
+        reason = "; ".join([line for line in lines if line.startswith(("error:", "fatal:"))] or lines)
+        # Python cannot print a kept byte, so it is shown as "?".
+        raise GitError(reason.encode("utf-8", "replace").decode("utf-8") or "no message")
     return res.stdout
 
 
-def version_numbers(version: object) -> tuple[int, ...] | None:
-    """(1, 10, 0) for "1.10.0", which Python compares number by number; None for anything else."""
+def version_numbers(version: object) -> tuple[tuple[int, str], ...] | None:
+    """((1, "1"), (2, "10"), (1, "0")) for "1.10.0"; None for anything that is not a version.
+
+    Python compares two of these from left to right. Each number is its count of digits and then the
+    digits, which puts them in the right order because none has a leading zero. They stay text because
+    Python does not turn more than 4,300 digits into a number.
+    """
     match = VERSION_RE.fullmatch(version) if isinstance(version, str) else None
-    return tuple(int(number) for number in match.groups()) if match else None
+    return tuple((len(number), number) for number in match.groups()) if match else None
 
 
 def version_at(commit: str, path: str) -> object:
@@ -854,9 +867,10 @@ def version_at(commit: str, path: str) -> object:
     if not git("ls-tree", "--name-only", commit, "--", path):
         return None
     try:
-        return json.loads(git("show", f"{commit}:{path}")).get("version")
-    except json.JSONDecodeError:
+        plugin = json.loads(git("show", f"{commit}:{path}"))
+    except ValueError:  # as in `load_json`, but what is on `main` is not this branch's to fix
         return None
+    return plugin.get("version") if isinstance(plugin, dict) else None
 
 
 def plugin_files(name: str) -> set[str]:
@@ -879,8 +893,9 @@ def changed_plugin_files(points: list[str]) -> set[str]:
     with tempfile.TemporaryDirectory() as tmp:
         new_objects = Path(tmp) / "objects"
         # Where git also looks for objects. The variable for this splits a path that has a colon in it.
+        # Written as bytes because Python would end the line with `\r\n` on Windows.
         (new_objects / "info").mkdir(parents=True)
-        (new_objects / "info" / "alternates").write_text(f"{objects}\n", "utf-8")
+        (new_objects / "info" / "alternates").write_bytes(os.fsencode(f"{objects.as_posix()}\n"))
         index = Path(tmp) / "index"
         # `copy2` keeps the time of the index. Git needs it to know which files it must read again.
         shutil.copy2(ROOT / git("rev-parse", "--git-path", "index").strip(), index)
@@ -906,7 +921,7 @@ def comparison_points() -> list[str] | None:
         main_commit = git("rev-parse", "--verify", f"refs/remotes/{MAIN}").strip()
         # Read as a file: it has a line for each commit being merged, and `rev-parse` gives the first.
         merge_head = ROOT / git("rev-parse", "--git-path", "MERGE_HEAD").strip()
-        merging = merge_head.read_text().split() if merge_head.is_file() else []
+        merging = merge_head.read_text("utf-8", "surrogateescape").split() if merge_head.is_file() else []
         return [main_commit, *git("merge-base", "--all", main_commit, "HEAD", *merging).split()]
     except GitError as exc:
         problem = f"cannot find where this branch left {MAIN} ({exc})"
@@ -924,37 +939,47 @@ def check_plugin_versions() -> None:
     reach an installed copy. The version is compared with the newest `main`, not with where the
     branch started, because another branch may have released the same version since.
     """
-    try:
-        compare_plugin_versions()
-    except GitError as exc:  # the other checks still report what they found
-        fail(f"plugin versions: git could not compare the plugins with {MAIN} — {exc}")
-
-
-def compare_plugin_versions() -> None:
-    points = comparison_points()
-    changed = changed_plugin_files(points) if points else set()
+    # First and without git, so that a badly written version is reported whatever git does.
+    versions: dict[str, str] = {}
     for name in PLUGIN_NAMES:
-        if points and not plugin_files(name):
-            continue  # removed
         path = plugin_json(name)
-        rel = path.relative_to(ROOT).as_posix()
-        plugin = load_json(path)
+        plugin = load_json(path) if path.is_file() else None  # only git can say if it was removed
         if plugin is None:
             continue
         version = plugin.get("version")
-        numbers = version_numbers(version)
-        if numbers is None:
-            fail(f"{rel}: version {version!r} is not three whole numbers, such as 1.10.0")
-            continue
-        if not any(file.startswith(f"plugins/{name}/") for file in changed):
+        if version_numbers(version):
+            versions[name] = version
+        else:
+            fail(f"{path.relative_to(ROOT).as_posix()}: version {version!r} is not three whole numbers, "
+                 "such as 1.10.0")
+    try:
+        compare_with_main(versions)
+    except (GitError, OSError) as exc:  # the other checks still report what they found
+        fail(f"plugin versions: could not compare the plugins with {MAIN} — {exc}")
+
+
+def compare_with_main(versions: dict[str, str]) -> None:
+    """Report each changed plugin whose version in `versions` is not higher than the one on `main`.
+
+    Also report a plugin that has files but no `plugin.json`. One with no files at all was removed.
+    """
+    points = comparison_points()
+    if points is None:
+        return
+    changed = changed_plugin_files(points)
+    for name in PLUGIN_NAMES:
+        path = plugin_json(name)
+        rel = path.relative_to(ROOT).as_posix()
+        if not path.is_file() and plugin_files(name):
+            fail(f"{rel}: missing")
+        if name not in versions or not any(file.startswith(f"plugins/{name}/") for file in changed):
             continue
         released = version_at(points[0], rel)
         released_numbers = version_numbers(released)
-        if released_numbers and numbers <= released_numbers:
-            fail(f"{rel}: plugin '{name}' has changed, and its version {version} is not higher than "
-                 f"{released} on {MAIN} — an installed copy may never get the change")
-    if points:
-        print(f"plugin versions compared with {MAIN} at {points[0][:7]}")
+        if released_numbers and version_numbers(versions[name]) <= released_numbers:
+            fail(f"{rel}: plugin '{name}' has changed, and its version {versions[name]} is not higher "
+                 f"than {released} on {MAIN} — an installed copy may never get the change")
+    print(f"plugin versions compared with {MAIN} at {points[0][:7]}")
 
 
 def main() -> int:

@@ -52,11 +52,14 @@
      reported the same way.
    - `version_numbers()` compares each number by how many digits it has, then by the digits themselves, and
      never turns it into a Python number, which has a limit of 4,300 digits.
+   - `MERGE_HEAD` is read the same way as git's output, and an argument that git cannot be given, such as one
+     with a zero byte, is a `GitError`. So a damaged `MERGE_HEAD` counts as git not finding the points. Build
+     added this: the test for a byte that is not text found it.
    - The line in `alternates` is written as bytes.
    - The comparison function gets a docstring, the one on `GitError` is corrected, and the clock in the
      tests is set in `setUp()`.
 
-Steps 1 to 5 are built. Steps 4 and 5 were added on 2026-12-27, after review round 2, and step 6 on
+Steps 1 to 6 are built. Steps 4 and 5 were added on 2026-12-27, after review round 2, and step 6 on
 2026-12-28, after round 2 of the second pass.
 
 ## The GitHub setting
@@ -111,7 +114,8 @@ which reads it. The agent shows this first:
   | 5 | A test that exists: `test_a_git_failure_is_reported_and_does_not_stop_the_script` |
   | 6 | `test_file_name_outside_ascii` |
 
-  Also `test_reason_with_a_byte_that_is_not_text` *, `test_file_git_was_told_not_to_look_at`,
+  Also `test_reason_with_a_byte_that_is_not_text` * (a damaged `MERGE_HEAD`),
+  `test_which_lines_are_the_reason` *, `test_file_git_was_told_not_to_look_at`,
   `test_very_long_version` *, `test_unusable_file_on_disk_is_reported` * (`[]`, a byte that is not UTF-8,
   and a bare number of 5,000 digits), and `[]` * and the same bare number * on `main` in
   `test_unusable_version_on_main_passes`. The parts that close a file to its reader are skipped when the
@@ -121,7 +125,7 @@ which reads it. The agent shows this first:
 
 **Riskiest step: 4**, now built. A wrong idea of "changed" refuses honest commits, in this pipeline's gate
 too. The rule was tried with a prototype on every row of the table, and the tests that exist stay as they
-are. Of what is left, step 6 carries the risk: a failure that is caught but not reported would be a silent
+are. Step 6 carries the next risk: a failure that is caught but not reported would be a silent
 pass, so each test of a failure counts what is reported and checks that no comparison is claimed.
 
 ## Risks

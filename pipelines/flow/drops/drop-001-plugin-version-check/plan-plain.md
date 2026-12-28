@@ -56,12 +56,15 @@
      returns `None`, Python's word for "nothing", as it does today for invalid JSON.
    - Python refuses to turn more than 4,300 digits into a number. So `version_numbers()` leaves the digits as
      text. The number with more digits is higher. If both have the same count, it compares the digits.
+   - While a merge is open, git keeps a file named `MERGE_HEAD`. If that file is damaged, the check now treats
+     it as git not finding the points to compare with. Before, it ended the script. This was added during
+     Build, because the test for a byte that is not text found it.
    - The line in `alternates`, a file that tells git where else to look for its data, is written as bytes.
      Python then cannot change its line ending on Windows.
    - Small repairs: the comparing function gets a description, the description of `GitError` is corrected,
      and the tests set their clock in `setUp()`, which runs before each test.
 
-Steps 1 to 5 are built. Steps 4 and 5 were added on 2026-12-27, after the second round of reviews. Step 6
+Steps 1 to 6 are built. Steps 4 and 5 were added on 2026-12-27, after the second round of reviews. Step 6
 was added on 2026-12-28, after the second round of the second set of reviews.
 
 ## The GitHub setting
@@ -120,9 +123,12 @@ done. It is made before the proof, because the proof reads it. The agent shows t
   | 5 | A test that exists: `test_a_git_failure_is_reported_and_does_not_stop_the_script` |
   | 6 | `test_file_name_outside_ascii` |
 
-  There are five more. `test_very_long_version` * compares versions with a number of 5,000 digits.
+  There are six more. `test_very_long_version` * compares versions with a number of 5,000 digits.
   `test_unusable_file_on_disk_is_reported` * makes sure that the message names the file. It tries `[]`, a byte
-  that is not UTF-8, and a plain number of 5,000 digits. `test_reason_with_a_byte_that_is_not_text` *
+  that is not UTF-8, and a plain number of 5,000 digits. `test_which_lines_are_the_reason` *
+  makes sure that the right lines of git's output are shown, and all of them when no line is marked as an
+  error.
+  `test_reason_with_a_byte_that_is_not_text` *
   makes sure that such a message can be printed. `test_file_git_was_told_not_to_look_at` makes sure that
   the check does not count an edit in such a file. `test_unusable_version_on_main_passes` exists, and also
   gets a `[]` * and the plain number * on `main`.
@@ -137,7 +143,7 @@ done. It is made before the proof, because the proof reads it. The agent shows t
 correct commits, also in this pipeline's gate. The rule was tried with a prototype on every row of the
 table. The tests that exist now stay as they are.
 
-Of the work that is left, step 6 has the risk. If the check caught a failure and did not report it, a wrong
+Step 6 has the next risk. If the check caught a failure and did not report it, a wrong
 version could pass and nobody would know. So each test of a failure counts what is reported, and makes
 sure that the check does not say it compared the versions.
 

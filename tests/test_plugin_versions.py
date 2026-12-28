@@ -19,6 +19,8 @@ SPEC = importlib.util.spec_from_file_location("validate_repo", SCRIPT)
 validate_repo = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(validate_repo)
 
+IS_ROOT = hasattr(os, "geteuid") and os.geteuid() == 0  # Windows has no `geteuid`
+
 
 class PluginVersions(unittest.TestCase):
     """`alpha` is at 1.9.1 and `beta` at 2.0.0 on `main`. Each test starts on a new branch."""
@@ -33,6 +35,7 @@ class PluginVersions(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.origin = Path(self.tmp.name) / "origin"
         self.root = Path(self.tmp.name) / "work"
+        self.clock = 1_700_000_000
         self.origin.mkdir()
         self.git("init", "-q", "-b", "main", at=self.origin)
         self.identify(self.origin)
@@ -46,7 +49,7 @@ class PluginVersions(unittest.TestCase):
 
     def git(self, *args: str, at: Path | None = None) -> None:
         # Each command is a minute after the last, because git orders commits by their time.
-        self.clock = getattr(self, "clock", 1_700_000_000) + 60
+        self.clock += 60
         subprocess.run(["git", "-C", str(at or self.root), *args], capture_output=True, check=True,
                        env={**os.environ, "GIT_COMMITTER_DATE": f"{self.clock} +0000"})
 
@@ -123,6 +126,28 @@ class PluginVersions(unittest.TestCase):
                         "1.9.2-rc1", "", "1.9.2\n", "1x9x2", 2, None):
             with self.subTest(repr(version)):
                 self.set_version("alpha", version)
+                errors, _ = self.check()
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn("plugins/alpha/.claude-plugin/plugin.json", errors[0])
+
+    def test_very_long_version(self) -> None:
+        """Python does not turn text of more than 4,300 digits into a number."""
+        long = f"1.9.{'9' * 5000}"
+        self.write("plugins/alpha/RULES.md", "new rules\n")
+        self.set_version("alpha", long)
+        self.assertEqual(self.check()[0], [])
+        self.release_on_main("alpha", long)
+        for version, failures in ((long, 1), ("1.9.2", 1), ("1.10.0", 0)):
+            with self.subTest(version[:9]):
+                self.set_version("alpha", version)
+                self.assertEqual(len(self.check()[0]), failures)
+
+    def test_unusable_file_on_disk_is_reported(self) -> None:
+        path = self.root / "plugins/alpha/.claude-plugin/plugin.json"
+        for content in (b"[]", b'{"version": "1.9.2", "name": "\xff"}',
+                        b'{"version": ' + b"9" * 5000 + b"}"):
+            with self.subTest(content[:30]):
+                path.write_bytes(content)
                 errors, _ = self.check()
                 self.assertEqual(len(errors), 1, errors)
                 self.assertIn("plugins/alpha/.claude-plugin/plugin.json", errors[0])
@@ -352,6 +377,22 @@ class PluginVersions(unittest.TestCase):
         os.utime(rules, old)
         self.assertEqual(len(self.check()[0]), 1)
 
+    def test_file_name_outside_ascii(self) -> None:
+        self.write("plugins/alpha/\u00e9.md", "new\n")
+        errors, printed = self.check()
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("not higher", errors[0])
+        self.assertIn("compared with", printed)
+
+    def test_file_git_was_told_not_to_look_at(self) -> None:
+        for name, option in (("RULES.md", "--assume-unchanged"),
+                             (".claude-plugin/plugin.json", "--skip-worktree")):
+            with self.subTest(option):
+                path = f"plugins/alpha/{name}"
+                self.git("update-index", option, path)
+                self.write(path, (self.root / path).read_text() + "\n")
+                self.assertEqual(self.check()[0], [])
+
     def test_ignored_file_is_not_a_change(self) -> None:
         self.write("plugins/alpha/__pycache__/a.pyc", "")
         self.assertEqual(self.check()[0], [])
@@ -376,10 +417,12 @@ class PluginVersions(unittest.TestCase):
         self.release_on_main("alpha", "1.9")
         self.release("alpha", "1.9.2")
         self.assertEqual(self.check()[0], [])
-        self.write("plugins/alpha/.claude-plugin/plugin.json", "not JSON", at=self.origin)
-        self.commit(at=self.origin)
-        self.git("fetch", "-q")
-        self.assertEqual(self.check()[0], [])
+        for content in ("not JSON", "[]", f'{{"version": {"9" * 5000}}}'):
+            with self.subTest(content[:30]):
+                self.write("plugins/alpha/.claude-plugin/plugin.json", content, at=self.origin)
+                self.commit(at=self.origin)
+                self.git("fetch", "-q")
+                self.assertEqual(self.check()[0], [])
 
     def cannot_read_main(self) -> None:
         self.set_version("beta", "2.0.0")
@@ -402,6 +445,73 @@ class PluginVersions(unittest.TestCase):
         self.assertEqual(len(errors), 1, errors)
         self.assertIn("nested", errors[0])
         self.assertNotIn("compared with", printed)
+
+    def could_not_compare(self) -> str:
+        """The one failure the check reports, where it does not say that it compared anything."""
+        errors, printed = self.check()
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("could not compare", errors[0])
+        self.assertNotIn("compared with", printed)
+        return errors[0]
+
+    def test_index_cannot_be_read(self) -> None:
+        index = self.root / ".git/index"
+        content = index.read_bytes()
+        index.unlink()
+        with self.subTest("missing"):
+            self.assertIn("No such file", self.could_not_compare())
+        index.write_bytes(b"not an index")
+        with self.subTest("damaged"):
+            self.assertIn("index file", self.could_not_compare())
+        index.write_bytes(content)
+        index.chmod(0)
+        with self.subTest("closed to the reader"):
+            if IS_ROOT:
+                self.skipTest("root can open every file")
+            self.assertIn("Permission denied", self.could_not_compare())
+
+    @unittest.skipIf(IS_ROOT, "root can open every file")
+    def test_reason_is_the_error_and_not_a_warning(self) -> None:
+        self.git("config", "core.autocrlf", "input")
+        (self.root / "plugins/alpha/a.txt").write_bytes(b"git warns about this line ending\r\n")
+        self.write("plugins/alpha/z.txt", "closed\n")
+        (self.root / "plugins/alpha/z.txt").chmod(0)
+        reason = self.could_not_compare()
+        self.assertIn("z.txt", reason)
+        self.assertNotIn("warning", reason)
+
+    def test_which_lines_are_the_reason(self) -> None:
+        folder = Path(self.tmp.name) / "bin"
+        folder.mkdir()
+        for output, reason in (("warning: w\nerror: e\nfatal: f\n", "error: e; fatal: f"),
+                               ("one\ntwo\n", "one; two"), ("", "no message"),
+                               ("fatal: \\377\n", "fatal: ?")):  # the byte 0xff is not UTF-8
+            with self.subTest(output):
+                (folder / "git").write_text(f"#!/bin/sh\nprintf '{output}' >&2\nexit 1\n")
+                (folder / "git").chmod(0o755)
+                with mock.patch.dict(os.environ, {"PATH": f"{folder}{os.pathsep}{os.environ['PATH']}"}):
+                    self.assertIn(f"({reason})", self.check(ci="true")[0][0])
+
+    def test_bad_version_is_reported_with_a_git_failure(self) -> None:
+        self.set_version("beta", "1.9")
+        for break_git in (lambda: (self.root / ".git/index").write_bytes(b"not an index"),
+                          lambda: self.git("update-ref", "-d", "refs/remotes/origin/main")):
+            break_git()
+            errors, printed = self.check(ci="true")
+            self.assertEqual(len(errors), 2, errors)
+            self.assertIn("plugins/beta/.claude-plugin/plugin.json", errors[0])
+            self.assertIn("origin/main", errors[1])
+            self.assertNotIn("compared with", printed)
+
+    def test_reason_with_a_byte_that_is_not_text(self) -> None:
+        """`MERGE_HEAD` is where a test can put one: not every system allows it in a file name."""
+        for content in (b"\xff\n", b"\0" * 41):  # zeros are what a power cut can leave
+            with self.subTest(content[:2]):
+                (self.root / ".git/MERGE_HEAD").write_bytes(content)
+                errors, _ = self.check(ci="true")
+                self.assertEqual(len(errors), 1, errors)
+                errors[0].encode("utf-8")  # what printing it does; raises where it cannot be printed
+                self.assertIn("note: plugin versions were not compared", self.check()[1])
 
     def test_what_counts_as_ci(self) -> None:
         self.git("update-ref", "-d", "refs/remotes/origin/main")
