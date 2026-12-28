@@ -903,8 +903,8 @@ def changed_plugin_files(points: list[str]) -> set[str]:
                    "GIT_OBJECT_DIRECTORY": str(new_objects)}
         git("-c", "core.splitIndex=false", "add", "--all", "--", "plugins", env=on_disk)
         for env in (None, on_disk):  # None is the index as it is: what is staged
-            differs = [git("diff", "--cached", "--name-only", "--no-renames", "-z", point,
-                           "--", "plugins", env=env).split("\0") for point in points]
+            differs = [git("diff", "--cached", "--name-only", "--no-renames", "--ignore-submodules=none",
+                           "-z", point, "--", "plugins", env=env).split("\0") for point in points]
             changed |= set(differs[0]).intersection(*differs[1:])
     return changed - {""}
 

@@ -393,6 +393,16 @@ class PluginVersions(unittest.TestCase):
                 self.write(path, (self.root / path).read_text() + "\n")
                 self.assertEqual(self.check()[0], [])
 
+    def test_submodule_that_git_is_told_to_ignore_is_a_change(self) -> None:
+        nested = self.root / "plugins/alpha/nested"
+        nested.mkdir()
+        self.git("init", "-q", at=nested)
+        self.identify(nested)
+        self.git("commit", "-q", "--allow-empty", "-m", "first", at=nested)
+        self.commit()
+        self.git("config", "diff.ignoreSubmodules", "all")
+        self.assertEqual(len(self.check()[0]), 1)
+
     def test_ignored_file_is_not_a_change(self) -> None:
         self.write("plugins/alpha/__pycache__/a.pyc", "")
         self.assertEqual(self.check()[0], [])
