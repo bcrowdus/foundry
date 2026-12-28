@@ -25,7 +25,8 @@ files, links and executable bits in the same way as in a commit. The script need
 
 1. **Staged:** what a plain `git commit` would contain now.
 2. **On disk:** what a commit would contain if you staged every change on disk first. New files are
-   included. Files that git ignores are not.
+   included. Files that git ignores are not. You can tell git not to look at a file (`assume-unchanged` or
+   `skip-worktree`). The check then uses the file as git has it, and a commit does the same.
 
 **Changed.** A file is changed when, in the same picture, it is different from **every** point. It is
 different when its content, its executable bit or its kind (file or link) is different, or when only one
@@ -36,10 +37,6 @@ because both sides edited it.
 
 **Removed.** A plugin with no file in the picture on disk was removed, and is not checked. It makes no
 difference if you have staged the removal.
-
-**When git fails.** Git may find the points, but then be unable to make a picture or read a version. One
-example is a file that it may not open. The check then fails and shows git's message, in CI or not. The
-other checks still show their results.
 
 **Which version.** The check compares the version in the `plugin.json` on disk. The commit hook refuses a
 commit when its files are different from the files on disk. So at a commit, the two versions are the same.
@@ -66,6 +63,34 @@ letters make no difference.
 Each case was tried with a prototype, which is code written only to try an idea, in a temporary repository
 on 2026-12-27. Each gave the answer above. The 18 tests that exist today passed with it too.
 
+## When something cannot be read
+
+The version check never ends the script. These rules apply in this order:
+
+1. **The check first looks at the form of every version.** It reads the files on disk and does not use git.
+   So it reports a badly written version, whatever happens next.
+2. **If git cannot give the points to compare with**, the check fails in CI. Elsewhere it prints a note that
+   versions were not compared.
+3. **If anything fails after that**, the check fails, in CI or not. This can be a git command, or reading or
+   writing a file. The check reports one problem, gives the reason, and does not say that it compared
+   versions.
+4. The checks that come before and after it run and report in the same way as without it.
+
+**The reason shown** is every line of git's error output that starts with `error:` or `fatal:`. If there is no
+such line, it is all of that output. If no git command failed, it is the message from the operating system.
+
+| # | Case | Result |
+| --- | --- | --- |
+| 1 | git is not installed, or there is no `origin/main` | A failure in CI, a note elsewhere |
+| 2 | The index, which is git's list of what is staged, is missing or damaged or cannot be opened | A failure with the reason |
+| 3 | A file in a plugin cannot be opened, and git also prints a warning | A failure that names that file, not the warning |
+| 4 | Case 3 or case 1, and the version of another plugin is `1.9` | Both are reported |
+| 5 | There is an empty git repository inside a plugin | A failure that names it |
+| 6 | A file name has letters outside ASCII, such as `é` | No effect: the file is compared like any other |
+
+Cases 1 to 4 and 6 were tried with a second prototype on 2026-12-28. Case 5 has a test already. The 37
+tests that exist passed with this prototype too.
+
 ## What changes
 
 - `scripts/validate_repo.py`:
@@ -76,7 +101,12 @@ on 2026-12-27. Each gave the answer above. The 18 tests that exist today passed 
     nothing in `.git` and does not touch what you have staged.
   - `comparison_points()` replaces `main_and_base()`. It returns every point, and reads every line of `MERGE_HEAD`.
   - `plugin_files()` keeps its meaning: the files in the picture on disk.
-- `tests/test_plugin_versions.py`: gets a test for each row of the table that has none. It also gets a test
+  - The form of the versions is checked before git is used. The comparison moves to its own function.
+    `check_plugin_versions()` catches `GitError` and `OSError` from that function.
+  - `git()` chooses the reason as described above. It reads git's output as UTF-8 on every system.
+  - The line in `alternates`, a file that tells git where else to find its data, is written so that git on
+    Windows can read it.
+- `tests/test_plugin_versions.py`: gets a test for each row of the two tables that has none. It also gets a test
   that nothing is written in `.git`, and two tests on open merges. The first makes sure that the branch's
   own change is still found. The second makes sure that `MERGE_HEAD` is added to `HEAD` and does not
   replace it.
@@ -88,6 +118,9 @@ on 2026-12-27. Each gave the answer above. The 18 tests that exist today passed 
 
 - A version that is staged but is different from the one on disk, when you run the script by hand. The
   commit hook and CI both cover this.
+- Other checks that stop on a file that they cannot open. An unreadable `RULES.md` stops
+  `check_relative_links()` before the version check runs. It did this before this drop too.
+- Running the script on Windows. Nobody has tried it there. Only the known fault above is fixed.
 - Findings 7 to 9 of the first review round: splitting `check_plugin_versions()` into two, an empty
   version that is reported two times, and test helpers that look alike.
 
@@ -104,3 +137,8 @@ None.
 - 2026-12-27: accepted as written.
 - 2026-12-27, after the audit: *Removed* corrected to the picture on disk, which is what the code does.
   *Conflicts* and row 13 added.
+- 2026-12-28, during the Test stage: the picture on disk starts from a copy of what is staged. Row 8 says
+  what happens when `main` releases the plugin again.
+- 2026-12-28, after the second review round of the second pass: *When something cannot be read* added. It
+  replaces a shorter rule that was added during Test and was not true in every case. Files that git was
+  told not to look at were added to *The rule*.

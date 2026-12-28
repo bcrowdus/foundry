@@ -51,7 +51,8 @@ This work changes no file in `plugins/`, so no plugin needs a release for it.
   version to compare with. A removed plugin is not checked.
 - **When `main` cannot be read:** the automated checks (CI) fail and never pass silently. On a person's
   machine, a note says that versions were not compared, and the other checks still count. `spec.md` says
-  when a run is in CI, under *The rule*.
+  when a run is in CI, under *The rule*, and what happens for any other failure, under *When something
+  cannot be read*.
 - **Standard library only:** the script uses only what comes with Python
   (`docs/adr/0005-standard-library-scripts.md`). It does not use the network. It reads what git has
   already fetched.

@@ -1,5 +1,5 @@
 ---
-status: Specifying
+status: Specified
 type: feature
 adr: 0015
 audit:
@@ -50,8 +50,8 @@ No file in `plugins/` changes, so no plugin needs a release for this drop.
 - A plugin that is not on `main` yet has nothing to be higher than and passes. A removed plugin is
   not checked.
 - In CI, not being able to read `main` is a failure, never a silent pass. On a person's machine it
-  prints a note that versions were not compared, and the other checks still count. `spec.md`, *The rule*,
-  says when a run is in CI.
+  prints a note that versions were not compared, and the other checks still count. `spec.md` says when a
+  run is in CI (*The rule*), and what happens for any other failure (*When something cannot be read*).
 - Standard library only (`docs/adr/0005-standard-library-scripts.md`). The check does not use the
   network itself: it reads what git has already fetched.
 - The check uses plain git and nothing that belongs to one hosting service, so it also works where the
