@@ -141,4 +141,4 @@ None.
   what happens when `main` releases the plugin again.
 - 2026-12-28, after the second review round of the second pass: *When something cannot be read* added. It
   replaces a shorter rule that was added during Test and was not true in every case. Files that git was
-  told not to look at were added to *The rule*.
+  told not to look at were added to *The rule*. Accepted the same day.

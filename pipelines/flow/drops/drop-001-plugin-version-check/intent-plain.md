@@ -95,9 +95,11 @@ Each of these must be true. A command in `intent.md` proves each one, except the
 - A version that is not three whole numbers fails.
 - When `main` cannot be read, CI fails, and a person's machine prints a note.
 - GitHub requires the check and an up-to-date branch on `main`, for the owner too.
-- Each case in the table in `spec.md` that had no test gives the answer in that table. The check writes
+- Each case in the first table in `spec.md` that had no test gives the answer in that table. The check writes
   nothing in `.git`. An open merge does not hide the branch's own change, and does not count a change from
   `main` as the branch's.
+- When something cannot be read, the check reports it as the second table in `spec.md` says. It does not
+  end the script.
 - The fetch line in `README.md` has nothing after it.
 - The whole gate passes.
 - Checked by hand: on this drop's pull request, the agent reads the `Repository structure` log and sees

@@ -135,4 +135,4 @@ None.
   when `main` releases the plugin again.
 - 2026-12-28, after review round 2 of the second pass: *When something cannot be read* added, in place of a
   shorter rule that Test had added and that was not true in every case. Files git was told not to look at
-  added to *The rule*.
+  added to *The rule*. Accepted the same day.
