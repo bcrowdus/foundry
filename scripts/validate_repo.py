@@ -80,6 +80,8 @@ def load_json(path: Path) -> dict | None:
         fail(f"{path.relative_to(ROOT)}: not a JSON object")
     except FileNotFoundError:
         fail(f"{path.relative_to(ROOT)}: missing")
+    except OSError as exc:
+        fail(f"{path.relative_to(ROOT)}: cannot be read — {exc.strerror}")
     except ValueError as exc:  # not JSON, not UTF-8, or a number too long for Python to read
         fail(f"{path.relative_to(ROOT)}: invalid JSON — {exc}")
     return None
@@ -948,7 +950,7 @@ def check_plugin_versions() -> None:
     versions: dict[str, str] = {}
     for name in PLUGIN_NAMES:
         path = plugin_json(name)
-        plugin = load_json(path) if path.is_file() else None  # only git can say if it was removed
+        plugin = load_json(path) if os.path.lexists(path) else None  # only git can say if it was removed
         if plugin is None:
             continue
         version = plugin.get("version")
@@ -975,7 +977,7 @@ def compare_with_main(versions: dict[str, str]) -> None:
     for name in PLUGIN_NAMES:
         path = plugin_json(name)
         rel = path.relative_to(ROOT).as_posix()
-        if not path.is_file() and plugin_files(name):
+        if not os.path.lexists(path) and plugin_files(name):
             fail(f"{rel}: missing")
         if name not in versions or not any(file.startswith(f"plugins/{name}/") for file in changed):
             continue

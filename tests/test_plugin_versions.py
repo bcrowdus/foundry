@@ -507,6 +507,19 @@ class PluginVersions(unittest.TestCase):
                 folder.chmod(0o755)
 
     @unittest.skipIf(IS_ROOT, "root can open every file")
+    def test_version_file_that_cannot_be_opened(self) -> None:
+        self.set_version("beta", "1.9")
+        for name in ("plugin.json", ""):
+            with self.subTest(name or "its folder"):
+                path = self.root / "plugins/alpha/.claude-plugin" / name
+                path.chmod(0)
+                self.addCleanup(path.chmod, 0o755)
+                errors, printed = self.check()
+                self.assertTrue(any("plugins/alpha/.claude-plugin" in error for error in errors), errors)
+                self.assertTrue(any("plugins/beta/" in error for error in errors), errors)
+                self.assertNotIn("compared with", printed)
+
+    @unittest.skipIf(IS_ROOT, "root can open every file")
     def test_reason_is_the_error_and_not_a_warning(self) -> None:
         self.git("config", "core.autocrlf", "input")
         (self.root / "plugins/alpha/a.txt").write_bytes(b"git warns about this line ending\r\n")
