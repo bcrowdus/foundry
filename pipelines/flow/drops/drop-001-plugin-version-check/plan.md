@@ -65,7 +65,7 @@
    - `test_submodule_that_git_is_told_to_ignore_is_a_change` and `test_folder_that_cannot_be_opened` go.
      `test_version_file_that_cannot_be_opened` keeps the file and loses the part that closes its folder.
 
-Steps 1 to 6 are built. Steps 4 and 5 were added on 2026-12-27, after review round 2, step 6 on
+Steps 1 to 7 are built. Steps 4 and 5 were added on 2026-12-27, after review round 2, step 6 on
 2026-12-28, after round 2 of the second pass, and step 7 the same day, after round 2 of the third.
 
 ## The GitHub setting

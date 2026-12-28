@@ -72,7 +72,7 @@
      `test_folder_that_cannot_be_opened`. `test_version_file_that_cannot_be_opened` still closes the file, but no
      longer closes its folder.
 
-Steps 1 to 6 are built. Steps 4 and 5 were added on 2026-12-27, after the second round of reviews. Step 6
+Steps 1 to 7 are built. Steps 4 and 5 were added on 2026-12-27, after the second round of reviews. Step 6
 was added on 2026-12-28, after the second round of the second set of reviews. Step 7 was added on the same
 day, after the second round of the third set.
 
