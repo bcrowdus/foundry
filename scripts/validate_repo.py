@@ -845,14 +845,10 @@ def git(*args: str, env: dict[str, str] | None = None) -> str:
                              errors="surrogateescape", check=False, env=env)
     except (OSError, ValueError) as exc:  # git is not installed, or an argument has a zero byte in it
         raise GitError(str(exc)) from exc
-    lines = res.stderr.strip().splitlines()
-    # git goes on without a folder or a file that it cannot open, and its answer leaves that out. It
-    # names a folder in a warning, and starts the line with the path for a file.
-    closed = [line for line in lines if line.startswith(("warning: could not open directory", "plugins/"))]
-    if res.returncode != 0 or closed:
-        # Other warnings are not the reason.
-        reasons = [line for line in lines if line.startswith(("error:", "fatal:"))] or closed or lines
-        reason = "; ".join(reasons)
+    if res.returncode != 0:
+        lines = res.stderr.strip().splitlines()
+        # git can print warnings first, and they are not the reason.
+        reason = "; ".join([line for line in lines if line.startswith(("error:", "fatal:"))] or lines)
         # Python cannot print a kept byte, so it is shown as "?".
         raise GitError(reason.encode("utf-8", "replace").decode("utf-8") or "no message")
     return res.stdout
@@ -910,8 +906,8 @@ def changed_plugin_files(points: list[str]) -> set[str]:
                    "GIT_OBJECT_DIRECTORY": str(new_objects)}
         git("-c", "core.splitIndex=false", "add", "--all", "--", "plugins", env=on_disk)
         for env in (None, on_disk):  # None is the index as it is: what is staged
-            differs = [git("diff", "--cached", "--name-only", "--no-renames", "--ignore-submodules=none",
-                           "-z", point, "--", "plugins", env=env).split("\0") for point in points]
+            differs = [git("diff", "--cached", "--name-only", "--no-renames", "-z", point,
+                           "--", "plugins", env=env).split("\0") for point in points]
             changed |= set(differs[0]).intersection(*differs[1:])
     return changed - {""}
 

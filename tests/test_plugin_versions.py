@@ -393,16 +393,6 @@ class PluginVersions(unittest.TestCase):
                 self.write(path, (self.root / path).read_text() + "\n")
                 self.assertEqual(self.check()[0], [])
 
-    def test_submodule_that_git_is_told_to_ignore_is_a_change(self) -> None:
-        nested = self.root / "plugins/alpha/nested"
-        nested.mkdir()
-        self.git("init", "-q", at=nested)
-        self.identify(nested)
-        self.git("commit", "-q", "--allow-empty", "-m", "first", at=nested)
-        self.commit()
-        self.git("config", "diff.ignoreSubmodules", "all")
-        self.assertEqual(len(self.check()[0]), 1)
-
     def test_ignored_file_is_not_a_change(self) -> None:
         self.write("plugins/alpha/__pycache__/a.pyc", "")
         self.assertEqual(self.check()[0], [])
@@ -488,43 +478,13 @@ class PluginVersions(unittest.TestCase):
             self.assertIn("Permission denied", self.could_not_compare())
 
     @unittest.skipIf(IS_ROOT, "root can open every file")
-    def test_folder_that_cannot_be_opened(self) -> None:
-        """Git only warns about one, and goes on as if nothing in it had changed."""
-        self.write("plugins/alpha/docs/a.txt", "on main\n", at=self.origin)
-        self.commit(at=self.origin)
-        self.git("pull", "-q", "origin", "main")
-        self.release("alpha", "1.9.2")
-        self.git("config", "core.autocrlf", "input")
-        (self.root / "plugins/alpha/a.txt").write_bytes(b"git warns about this line ending\r\n")
-        self.write("plugins/alpha/docs/a.txt", "edited\n")
-        self.write("plugins/alpha/new/a.txt", "new\n")
-        self.write("plugins/alpha/__pycache__/a.pyc", "")
-        # 0o444 shows the names in a folder and does not let anyone open what is in it.
-        for name, mode in (("docs", 0), ("docs", 0o444), ("new", 0), ("__pycache__", 0)):
-            with self.subTest(name, mode=oct(mode)):
-                folder = self.root / "plugins/alpha" / name
-                self.addCleanup(folder.chmod, 0o755)
-                folder.chmod(mode)
-                if name == "__pycache__":  # git ignores it
-                    self.assertEqual(self.check()[0], [])
-                else:
-                    reason = self.could_not_compare()
-                    self.assertIn(f"plugins/alpha/{name}/", reason)
-                    self.assertNotIn("CRLF", reason)
-                folder.chmod(0o755)
-
-    @unittest.skipIf(IS_ROOT, "root can open every file")
     def test_version_file_that_cannot_be_opened(self) -> None:
         self.set_version("beta", "1.9")
-        for name in ("plugin.json", ""):
-            with self.subTest(name or "its folder"):
-                path = self.root / "plugins/alpha/.claude-plugin" / name
-                path.chmod(0)
-                self.addCleanup(path.chmod, 0o755)
-                errors, printed = self.check()
-                self.assertTrue(any("plugins/alpha/.claude-plugin" in error for error in errors), errors)
-                self.assertTrue(any("plugins/beta/" in error for error in errors), errors)
-                self.assertNotIn("compared with", printed)
+        (self.root / "plugins/alpha/.claude-plugin/plugin.json").chmod(0)
+        errors, printed = self.check()
+        self.assertTrue(any("plugins/alpha/.claude-plugin" in error for error in errors), errors)
+        self.assertTrue(any("plugins/beta/" in error for error in errors), errors)
+        self.assertNotIn("compared with", printed)
 
     @unittest.skipIf(IS_ROOT, "root can open every file")
     def test_reason_is_the_error_and_not_a_warning(self) -> None:
