@@ -69,7 +69,7 @@ on 2026-12-27. Each gave the answer above. The 18 tests that exist today passed 
     `same_as_in()` and `files_changed_since()`.
   - The picture of what is on disk is made in temporary folders outside the repository. The check writes
     nothing in `.git` and does not touch what you have staged.
-  - `main_and_base()` returns every point, and reads every line of `MERGE_HEAD`.
+  - `comparison_points()` replaces `main_and_base()`. It returns every point, and reads every line of `MERGE_HEAD`.
   - `plugin_files()` keeps its meaning: the files in the picture on disk.
 - `tests/test_plugin_versions.py`: gets a test for each row of the table that has none. It also gets a test
   that nothing is written in `.git`, and a test that `MERGE_HEAD` is added to `HEAD` and does not replace

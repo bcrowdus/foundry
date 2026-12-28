@@ -15,6 +15,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -829,11 +830,11 @@ class GitError(Exception):
     """git could not answer; the message is its first line of error output."""
 
 
-def git(*args: str) -> str:
-    """What git prints for a command run in this repository."""
+def git(*args: str, env: dict[str, str] | None = None) -> str:
+    """What git prints for a command run in this repository; `env` replaces the environment."""
     try:
         res = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True,
-                             check=False)
+                             check=False, env=env)
     except OSError as exc:  # git is not installed
         raise GitError(str(exc)) from exc
     if res.returncode != 0:
@@ -858,40 +859,49 @@ def version_at(commit: str, path: str) -> object:
 
 
 def plugin_files(name: str) -> set[str]:
-    """The files a plugin holds now, committed or not, without the ones git ignores."""
+    """The files a plugin has on disk, committed or not, without the ones git ignores."""
     listed = git("ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", f"plugins/{name}")
     return {path for path in listed.split("\0") if path and os.path.lexists(ROOT / path)}
 
 
-def same_as_in(commit: str, path: str) -> bool:
-    """Whether a file on disk holds what `commit` holds at that path."""
-    try:
-        return git("rev-parse", "--verify", f"{commit}:{path}") == git("hash-object", "--", path)
-    except GitError:  # `commit` has no such file
-        return False
+def changed_plugin_files(points: list[str]) -> set[str]:
+    """The files in `plugins/` that differ from every one of `points`, staged or on disk.
+
+    Git compares two pictures of the folder with each point: what is staged, and what a commit would
+    hold if everything on disk were staged. The second is built in a temporary index and a temporary
+    object folder, so nothing is written in `.git` and what is staged stays as it is.
+    """
+    changed: set[str] = set()
+    objects = (ROOT / git("rev-parse", "--git-path", "objects").strip()).resolve()
+    with tempfile.TemporaryDirectory() as tmp:
+        new_objects = Path(tmp) / "objects"
+        new_objects.mkdir()
+        on_disk = {**os.environ, "GIT_INDEX_FILE": str(Path(tmp) / "index"),
+                   "GIT_OBJECT_DIRECTORY": str(new_objects),
+                   "GIT_ALTERNATE_OBJECT_DIRECTORIES": str(objects)}
+        git("read-tree", "HEAD", env=on_disk)
+        git("add", "--all", "--", "plugins", env=on_disk)
+        for env in (None, on_disk):  # None is the index as it is: what is staged
+            differs = [git("diff", "--cached", "--name-only", "--no-renames", "-z", point,
+                           "--", "plugins", env=env).split("\0") for point in points]
+            changed |= set(differs[0]).intersection(*differs[1:])
+    return changed - {""}
 
 
-def files_changed_since(commit: str, name: str) -> set[str]:
-    """A plugin's files that differ from `commit` now, committed or not."""
-    folder = f"plugins/{name}"
-    changed = git("diff", "--name-only", "--no-renames", "-z", commit, "--", folder).split("\0")
-    # `git diff` does not read a new file until it is staged, so those are compared here.
-    new = git("ls-files", "-z", "--others", "--exclude-standard", "--", folder).split("\0")
-    same = {path for path in new if path and same_as_in(commit, path)}
-    return {path for path in changed + new if path} - same
+def comparison_points() -> list[str] | None:
+    """The newest fetched `main`, then each commit where this branch left it.
 
-
-def main_and_base() -> tuple[str, str] | None:
-    """The newest fetched `main`, and the commit where this branch left it.
-
-    While a merge is not committed, the commit being merged counts as part of the branch, as it will
-    once the merge is committed. None where git cannot say. That is a failure in CI, where nobody
+    While a merge is not committed, the commits being merged count as part of the branch, as they
+    will once it is committed. There is more than one place where the branch left `main` only when
+    each was merged into the other. None where git cannot say. That is a failure in CI, where nobody
     would read a note.
     """
     try:
         main_commit = git("rev-parse", "--verify", f"refs/remotes/{MAIN}").strip()
-        merging = git("rev-parse", "--revs-only", "MERGE_HEAD").split()  # empty with no merge open
-        return main_commit, git("merge-base", main_commit, "HEAD", *merging).strip()
+        # Read as a file: it has a line for each commit being merged, and `rev-parse` gives the first.
+        merge_head = ROOT / git("rev-parse", "--git-path", "MERGE_HEAD").strip()
+        merging = merge_head.read_text().split() if merge_head.is_file() else []
+        return [main_commit, *git("merge-base", "--all", main_commit, "HEAD", *merging).split()]
     except GitError as exc:
         problem = f"cannot find where this branch left {MAIN} ({exc})"
         if os.environ.get("CI", "").lower() not in ("", "false"):
@@ -908,7 +918,8 @@ def check_plugin_versions() -> None:
     reach an installed copy. The version is compared with the newest `main`, not with where the
     branch started, because another branch may have released the same version since.
     """
-    points = main_and_base()
+    points = comparison_points()
+    changed = changed_plugin_files(points) if points else set()
     for name in PLUGIN_NAMES:
         if points and not plugin_files(name):
             continue  # removed
@@ -922,13 +933,9 @@ def check_plugin_versions() -> None:
         if numbers is None:
             fail(f"{rel}: version {version!r} is not three whole numbers, such as 1.10.0")
             continue
-        if points is None:
+        if not any(file.startswith(f"plugins/{name}/") for file in changed):
             continue
-        main_commit, base = points
-        # A file must differ from both: one that is the same as on `main` releases nothing new.
-        if not files_changed_since(base, name) & files_changed_since(main_commit, name):
-            continue
-        released = version_at(main_commit, rel)
+        released = version_at(points[0], rel)
         released_numbers = version_numbers(released)
         if released_numbers and numbers <= released_numbers:
             fail(f"{rel}: plugin '{name}' has changed, and its version {version} is not higher than "

@@ -179,6 +179,107 @@ class PluginVersions(unittest.TestCase):
         self.write("plugins/alpha/extra.md", "other text\n")
         self.assertEqual(len(self.check()[0]), 1)
 
+    def test_new_link_that_is_already_on_main_is_not_a_change(self) -> None:
+        (self.origin / "plugins/alpha/link.md").symlink_to("RULES.md")
+        self.release_on_main("alpha", "1.9.2")
+        (self.root / "plugins/alpha/link.md").symlink_to("RULES.md")
+        self.assertEqual(self.check()[0], [])
+
+    def test_executable_bit_is_a_change(self) -> None:
+        self.write("plugins/alpha/run.py", "same text\n", at=self.origin)
+        self.release_on_main("alpha", "1.9.2")
+        self.write("plugins/alpha/run.py", "same text\n")
+        (self.root / "plugins/alpha/run.py").chmod(0o755)
+        self.assertEqual(len(self.check()[0]), 1)
+
+    def test_renamed_or_deleted_file_is_a_change(self) -> None:
+        rules = self.root / "plugins/alpha/RULES.md"
+        rules.rename(rules.with_name("RENAMED.md"))
+        self.assertEqual(len(self.check()[0]), 1)
+        rules.with_name("RENAMED.md").unlink()
+        self.assertEqual(len(self.check()[0]), 1)
+        self.commit()
+        self.assertEqual(len(self.check()[0]), 1)
+
+    def test_removed_from_git_but_kept_on_disk(self) -> None:
+        self.git("rm", "-q", "--cached", "plugins/alpha/RULES.md")
+        self.assertEqual(len(self.check()[0]), 1)
+        self.git("commit", "-q", "-m", "change")
+        self.assertEqual(len(self.check()[0]), 1)
+
+    def test_staged_change_put_back_on_disk(self) -> None:
+        before = (self.root / "plugins/alpha/RULES.md").read_text()
+        self.write("plugins/alpha/RULES.md", "new rules\n")
+        self.git("add", "plugins/alpha/RULES.md")
+        self.write("plugins/alpha/RULES.md", before)
+        self.assertEqual(len(self.check()[0]), 1)
+
+    def test_merging_several_branches_passes(self) -> None:
+        self.git("switch", "-q", "-c", "other")
+        self.write("other.md", "other\n")
+        self.commit()
+        self.git("switch", "-q", "topic")
+        self.write("topic.md", "topic\n")
+        self.commit()
+        self.release_on_main("alpha", "1.9.2")
+        self.git("merge", "-q", "--no-commit", "--no-ff", "other", "origin/main")
+        self.release_on_main("alpha", "1.9.3")
+        self.assertEqual(self.check()[0], [])
+        self.commit()
+        self.assertEqual(self.check()[0], [])
+
+    def test_squash_of_main_passes(self) -> None:
+        self.write("topic.md", "topic\n")
+        self.commit()
+        self.release_on_main("alpha", "1.9.2")
+        self.git("merge", "-q", "--squash", "origin/main")
+        self.assertEqual(self.check()[0], [])
+        self.commit()
+        self.assertEqual(self.check()[0], [])
+
+    def test_main_and_branch_merged_into_each_other(self) -> None:
+        self.release("beta", "2.0.1")
+        self.commit()
+        self.release_on_main("alpha", "1.9.2")
+        self.git("fetch", "-q", str(self.root), "topic:topic", at=self.origin)
+        self.git("merge", "-q", "origin/main")
+        self.git("merge", "-q", "--no-ff", "topic", at=self.origin)
+        self.release_on_main("alpha", "1.9.3")
+        self.assertEqual(self.check()[0], [])
+        self.write("plugins/beta/RULES.md", "changed again\n")
+        self.assertEqual(len(self.check()[0]), 1)
+
+    def test_open_merge_keeps_own_change(self) -> None:
+        self.write("plugins/beta/RULES.md", "changed on this branch\n")
+        self.commit()
+        self.release_on_main("alpha", "1.9.2")
+        self.git("merge", "-q", "--no-commit", "--no-ff", "origin/main")
+        errors, _ = self.check()
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("'beta'", errors[0])
+
+    def test_file_in_conflict_is_a_change(self) -> None:
+        self.write("plugins/alpha/RULES.md", "changed on this branch\n")
+        self.write("notes.md", "topic\n")
+        self.commit()
+        self.write("notes.md", "main\n", at=self.origin)
+        self.release_on_main("alpha", "1.9.2")
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.git("merge", "-q", "origin/main")
+        self.assertEqual(len(self.check()[0]), 1)
+        self.set_version("alpha", "1.9.3")
+        self.assertEqual(self.check()[0], [])
+
+    def test_nothing_is_written_in_git(self) -> None:
+        self.write("plugins/alpha/RULES.md", "text git has not seen\n")
+
+        def inside_git() -> dict[Path, bytes]:
+            return {path: path.read_bytes() for path in (self.root / ".git").rglob("*") if path.is_file()}
+
+        before = inside_git()
+        self.assertEqual(len(self.check()[0]), 1)
+        self.assertEqual(inside_git(), before)
+
     def test_ignored_file_is_not_a_change(self) -> None:
         self.write("plugins/alpha/__pycache__/a.pyc", "")
         self.assertEqual(self.check()[0], [])
