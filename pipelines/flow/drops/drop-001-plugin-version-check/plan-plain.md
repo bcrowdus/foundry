@@ -83,9 +83,10 @@ done. It is made before the proof, because the proof reads it. The agent shows t
   | 11 * | `test_executable_bit_is_a_change` |
   | 13 | `test_file_in_conflict_is_a_change` |
 
-  There are two more tests. `test_nothing_is_written_in_git` makes sure that the check writes nothing in
+  There are three more tests. `test_nothing_is_written_in_git` makes sure that the check writes nothing in
   `.git`. `test_open_merge_keeps_own_change` makes sure that an open merge does not hide the branch's own
-  change. It fails when `MERGE_HEAD` replaces `HEAD`.
+  change. `test_open_merge_of_an_older_branch_passes` fails when `MERGE_HEAD` replaces `HEAD`. It was added
+  during Build, because the second test was meant to show that and does not.
 - Step 5: its command in `intent.md`.
 - Step 3: `python3 scripts/validate_repo.py`, which checks the links.
 - The setting: its command in `intent.md`.

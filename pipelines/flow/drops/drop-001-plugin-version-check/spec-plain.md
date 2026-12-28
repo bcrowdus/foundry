@@ -72,8 +72,9 @@ on 2026-12-27. Each gave the answer above. The 18 tests that exist today passed 
   - `comparison_points()` replaces `main_and_base()`. It returns every point, and reads every line of `MERGE_HEAD`.
   - `plugin_files()` keeps its meaning: the files in the picture on disk.
 - `tests/test_plugin_versions.py`: gets a test for each row of the table that has none. It also gets a test
-  that nothing is written in `.git`, and a test that `MERGE_HEAD` is added to `HEAD` and does not replace
-  it.
+  that nothing is written in `.git`, and two tests on open merges. The first makes sure that the branch's
+  own change is still found. The second makes sure that `MERGE_HEAD` is added to `HEAD` and does not
+  replace it.
 - `README.md`: the line `git fetch origin` has no comment after it. When you paste that line into zsh, zsh
   reads the comment as part of the command, and the fetch fails. The reason moves to the sentence above
   the commands.

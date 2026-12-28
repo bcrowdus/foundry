@@ -258,6 +258,17 @@ class PluginVersions(unittest.TestCase):
         self.assertEqual(len(errors), 1, errors)
         self.assertIn("'beta'", errors[0])
 
+    def test_open_merge_of_an_older_branch_passes(self) -> None:
+        self.git("switch", "-q", "-c", "older")
+        self.write("older.md", "older\n")
+        self.commit()
+        self.git("switch", "-q", "topic")
+        self.release_on_main("alpha", "1.9.2")
+        self.git("merge", "-q", "origin/main")
+        self.release_on_main("alpha", "1.9.3")
+        self.git("merge", "-q", "--no-commit", "--no-ff", "older")
+        self.assertEqual(self.check()[0], [])
+
     def test_file_in_conflict_is_a_change(self) -> None:
         self.write("plugins/alpha/RULES.md", "changed on this branch\n")
         self.write("notes.md", "topic\n")

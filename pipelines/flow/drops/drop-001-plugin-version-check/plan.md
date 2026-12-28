@@ -78,8 +78,9 @@ which reads it. The agent shows this first:
   | 11 * | `test_executable_bit_is_a_change` |
   | 13 | `test_file_in_conflict_is_a_change` |
 
-  Two more: `test_nothing_is_written_in_git`, and `test_open_merge_keeps_own_change`, which fails when
-  `MERGE_HEAD` replaces `HEAD`.
+  Three more: `test_nothing_is_written_in_git`, `test_open_merge_keeps_own_change`, and
+  `test_open_merge_of_an_older_branch_passes`, which fails when `MERGE_HEAD` replaces `HEAD`. Build added
+  the last one: the second was meant to show that, and does not.
 - Step 5: its command in `intent.md`.
 - Step 3: `python3 scripts/validate_repo.py`, which checks the links.
 - The setting: its command in `intent.md`.

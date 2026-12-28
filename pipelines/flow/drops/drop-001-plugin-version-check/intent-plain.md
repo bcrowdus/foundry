@@ -95,7 +95,8 @@ Each of these must be true. A command in `intent.md` proves each one, except the
 - When `main` cannot be read, CI fails, and a person's machine prints a note.
 - GitHub requires the check and an up-to-date branch on `main`, for the owner too.
 - Each case in the table in `spec.md` that had no test gives the answer in that table. The check writes
-  nothing in `.git`, and an open merge does not hide the branch's own change.
+  nothing in `.git`. An open merge does not hide the branch's own change, and does not count a change from
+  `main` as the branch's.
 - The fetch line in `README.md` has nothing after it.
 - The whole gate passes.
 - Checked by hand: on this drop's pull request, the agent reads the `Repository structure` log and sees
