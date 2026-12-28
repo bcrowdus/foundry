@@ -24,6 +24,11 @@ class PluginVersions(unittest.TestCase):
     """`alpha` is at 1.9.1 and `beta` at 2.0.0 on `main`. Each test starts on a new branch."""
 
     def setUp(self) -> None:
+        # Run from a git hook, these tests would otherwise act on the repository being committed.
+        outside = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+        environment = mock.patch.dict(os.environ, outside, clear=True)
+        environment.start()
+        self.addCleanup(environment.stop)
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.origin = Path(self.tmp.name) / "origin"
@@ -78,6 +83,13 @@ class PluginVersions(unittest.TestCase):
               mock.patch.dict(os.environ, {"CI": ci}), contextlib.redirect_stdout(printed)):
             validate_repo.check_plugin_versions()
         return errors, printed.getvalue()
+
+    def test_the_script_runs_this_check(self) -> None:
+        with (mock.patch.object(validate_repo, "check_plugin_versions") as check,
+              mock.patch.object(validate_repo, "errors", []),
+              contextlib.redirect_stdout(io.StringIO())):
+            validate_repo.main()
+        check.assert_called_once_with()
 
     def test_changed_without_new_version_fails(self) -> None:
         self.write("plugins/alpha/RULES.md", "new rules\n")
@@ -197,6 +209,7 @@ class PluginVersions(unittest.TestCase):
         self.assertEqual(self.check()[0], [])
 
     def cannot_read_main(self) -> None:
+        self.set_version("beta", "2.0.0")
         self.write("plugins/alpha/RULES.md", "new rules\n")
         errors, printed = self.check(ci="true")
         self.assertEqual(len(errors), 1, errors)
@@ -205,7 +218,7 @@ class PluginVersions(unittest.TestCase):
         errors, printed = self.check()
         self.assertEqual(errors, [])
         self.assertIn("note: plugin versions were not compared", printed)
-        self.set_version("alpha", "1.9")  # the form of a version is still checked
+        self.set_version("beta", "1.9")  # the form of every version is still checked
         self.assertEqual(len(self.check()[0]), 1)
 
     def test_git_is_not_installed(self) -> None:
