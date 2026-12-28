@@ -1,0 +1,206 @@
+"""The version check in validate_repo.py, run on a throwaway repository with its own origin."""
+
+from __future__ import annotations
+
+import contextlib
+import importlib.util
+import io
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "validate_repo.py"
+SPEC = importlib.util.spec_from_file_location("validate_repo", SCRIPT)
+validate_repo = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(validate_repo)
+
+
+class PluginVersions(unittest.TestCase):
+    """`alpha` is at 1.9.1 and `beta` at 2.0.0 on `main`. Each test starts on a new branch."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.origin = Path(self.tmp.name) / "origin"
+        self.root = Path(self.tmp.name) / "work"
+        self.origin.mkdir()
+        self.git("init", "-q", "-b", "main", at=self.origin)
+        self.identify(self.origin)
+        (self.origin / ".gitignore").write_text("__pycache__/\n")
+        self.release("alpha", "1.9.1", at=self.origin)
+        self.release("beta", "2.0.0", at=self.origin)
+        self.commit(at=self.origin)
+        self.git("clone", "-q", str(self.origin), str(self.root), at=self.origin)
+        self.identify(self.root)
+        self.git("switch", "-q", "-c", "topic")
+
+    def git(self, *args: str, at: Path | None = None) -> None:
+        subprocess.run(["git", "-C", str(at or self.root), *args], capture_output=True, check=True)
+
+    def identify(self, at: Path) -> None:
+        self.git("config", "user.email", "t@example.com", at=at)
+        self.git("config", "user.name", "t", at=at)
+
+    def commit(self, at: Path | None = None) -> None:
+        self.git("add", "-A", at=at)  # a throwaway repository: everything in it is this test's
+        self.git("commit", "-q", "-m", "change", at=at)
+
+    def write(self, name: str, text: str, at: Path | None = None) -> None:
+        path = (at or self.root) / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, "utf-8")
+
+    def set_version(self, plugin: str, version: object, at: Path | None = None) -> None:
+        self.write(f"plugins/{plugin}/.claude-plugin/plugin.json",
+                   json.dumps({"name": plugin, "version": version}), at)
+
+    def release(self, plugin: str, version: str, at: Path | None = None) -> None:
+        """New content under a version."""
+        self.set_version(plugin, version, at)
+        self.write(f"plugins/{plugin}/RULES.md", f"{plugin} rules at {version}\n", at)
+
+    def release_on_main(self, plugin: str, version: str) -> None:
+        self.release(plugin, version, at=self.origin)
+        self.commit(at=self.origin)
+        self.git("fetch", "-q")
+
+    def check(self, *plugins: str, ci: str = "") -> tuple[list[str], str]:
+        """What the check reports as failures, and what it prints."""
+        errors: list[str] = []
+        printed = io.StringIO()
+        with (mock.patch.multiple(validate_repo, ROOT=self.root, PLUGINS_DIR=self.root / "plugins",
+                                  PLUGIN_NAMES=plugins or ("alpha", "beta"), errors=errors),
+              mock.patch.dict(os.environ, {"CI": ci}), contextlib.redirect_stdout(printed)):
+            validate_repo.check_plugin_versions()
+        return errors, printed.getvalue()
+
+    def test_changed_without_new_version_fails(self) -> None:
+        self.write("plugins/alpha/RULES.md", "new rules\n")
+        self.commit()
+        errors, printed = self.check()
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("alpha", errors[0])
+        head = subprocess.run(["git", "-C", str(self.origin), "rev-parse", "HEAD"],
+                              capture_output=True, text=True, check=True).stdout
+        self.assertIn(f"compared with origin/main at {head[:7]}", printed)
+
+    def test_lower_version_fails(self) -> None:
+        self.release("alpha", "1.8.7")
+        self.commit()
+        errors, _ = self.check()
+        self.assertEqual(len(errors), 1, errors)
+        for part in ("'alpha'", "1.8.7", "1.9.1", "plugins/alpha/.claude-plugin/plugin.json"):
+            self.assertIn(part, errors[0])
+
+    def test_higher_version_passes(self) -> None:
+        for version in ("1.9.2", "1.9.19", "1.10.0", "2.0.0"):
+            with self.subTest(version):
+                self.release("alpha", version)
+                self.assertEqual(self.check()[0], [])
+
+    def test_malformed_version_fails(self) -> None:
+        for version in ("1.9.1\u0662", "01.9.2", "1.09.2", "1.9.02", "1.9", "1.9.2.1", "v1.9.2",
+                        "1.9.2-rc1", "", "1.9.2\n", "1x9x2", 2, None):
+            with self.subTest(repr(version)):
+                self.set_version("alpha", version)
+                errors, _ = self.check()
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn("plugins/alpha/.claude-plugin/plugin.json", errors[0])
+
+    def test_version_taken_on_main_fails(self) -> None:
+        self.release("alpha", "1.9.2")
+        self.write("plugins/alpha/topic.md", "only on this branch\n")
+        self.commit()
+        self.assertEqual(self.check()[0], [])
+        self.release_on_main("alpha", "1.9.2")
+        self.assertEqual(len(self.check()[0]), 1)
+        self.git("merge", "-q", "origin/main")  # no conflict: both made the same edit
+        self.assertEqual(len(self.check()[0]), 1)
+
+    def test_branch_behind_main_passes(self) -> None:
+        self.release_on_main("alpha", "1.9.2")
+        self.assertEqual(self.check()[0], [])
+
+    def test_merging_main_passes(self) -> None:
+        self.release("beta", "2.0.1")
+        self.commit()
+        self.release_on_main("alpha", "1.9.2")
+        self.git("merge", "-q", "--no-commit", "--no-ff", "origin/main")
+        self.assertEqual(self.check()[0], [])
+        self.commit()
+        self.assertEqual(self.check()[0], [])
+
+    def test_uncommitted_change_is_seen(self) -> None:
+        self.write("plugins/alpha/RULES.md", "edited, not staged\n")
+        self.assertEqual(len(self.check()[0]), 1)
+        self.git("add", "plugins/alpha/RULES.md")
+        self.assertEqual(len(self.check()[0]), 1)
+        self.write("plugins/beta/new.md", "new, not staged\n")
+        self.assertEqual(len(self.check()[0]), 2)
+
+    def test_ignored_file_is_not_a_change(self) -> None:
+        self.write("plugins/alpha/__pycache__/a.pyc", "")
+        self.assertEqual(self.check()[0], [])
+
+    def test_new_and_removed_plugins(self) -> None:
+        self.release("gamma", "0.1.0")
+        self.assertEqual(self.check("alpha", "beta", "gamma")[0], [])
+
+        self.write("plugins/alpha/__pycache__/a.pyc", "")
+        for name in ("RULES.md", ".claude-plugin/plugin.json"):
+            (self.root / "plugins/alpha" / name).unlink()
+        self.assertEqual(self.check()[0], [])
+        self.commit()
+        self.assertEqual(self.check()[0], [])
+
+        (self.root / "plugins/beta/.claude-plugin/plugin.json").unlink()
+        errors, _ = self.check()
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("plugins/beta/.claude-plugin/plugin.json", errors[0])
+
+    def test_unusable_version_on_main_passes(self) -> None:
+        self.release_on_main("alpha", "1.9")
+        self.release("alpha", "1.9.2")
+        self.assertEqual(self.check()[0], [])
+        self.write("plugins/alpha/.claude-plugin/plugin.json", "not JSON", at=self.origin)
+        self.commit(at=self.origin)
+        self.git("fetch", "-q")
+        self.assertEqual(self.check()[0], [])
+
+    def cannot_read_main(self) -> None:
+        self.write("plugins/alpha/RULES.md", "new rules\n")
+        errors, printed = self.check(ci="true")
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("origin/main", errors[0])
+        self.assertNotIn("compared with", printed)
+        errors, printed = self.check()
+        self.assertEqual(errors, [])
+        self.assertIn("note: plugin versions were not compared", printed)
+        self.set_version("alpha", "1.9")  # the form of a version is still checked
+        self.assertEqual(len(self.check()[0]), 1)
+
+    def test_main_cannot_be_read(self) -> None:
+        with self.subTest("no origin/main"):
+            self.git("update-ref", "-d", "refs/remotes/origin/main")
+            self.cannot_read_main()
+        self.git("fetch", "-q")
+        with self.subTest("no commit in common, as in a shallow checkout"):
+            self.commit()
+            self.git("switch", "-q", "--orphan", "other")
+            self.release("alpha", "1.9.1")
+            self.release("beta", "2.0.0")
+            self.commit()
+            self.cannot_read_main()
+        with self.subTest("not a git repository"):
+            self.release("alpha", "1.9.1")
+            shutil.rmtree(self.root / ".git")
+            self.cannot_read_main()
+
+
+if __name__ == "__main__":
+    unittest.main()

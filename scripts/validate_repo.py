@@ -11,7 +11,9 @@ Run:  python3 scripts/validate_repo.py
 from __future__ import annotations
 
 import json
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -817,6 +819,108 @@ def check_locked_rules() -> None:
                 fail(f"{rel}: '{LOCKED_HEADING}' names '{rule}', which is not a rule in this file")
 
 
+# Three whole numbers. `[0-9]` and not `\d`, which also matches the digits of other alphabets.
+NUMBER = r"(0|[1-9][0-9]*)"
+VERSION_RE = re.compile(rf"{NUMBER}\.{NUMBER}\.{NUMBER}")
+MAIN = "origin/main"
+
+
+class GitError(Exception):
+    """git could not answer; the message is its first line of error output."""
+
+
+def git(*args: str) -> str:
+    """What git prints for a command run in this repository."""
+    res = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, check=False)
+    if res.returncode != 0:
+        raise GitError((res.stderr.strip().splitlines() or ["no message"])[0])
+    return res.stdout
+
+
+def version_numbers(version: object) -> tuple[int, ...] | None:
+    """(1, 10, 0) for "1.10.0", which Python compares number by number; None for anything else."""
+    match = VERSION_RE.fullmatch(version) if isinstance(version, str) else None
+    return tuple(int(number) for number in match.groups()) if match else None
+
+
+def version_at(commit: str, path: str) -> object:
+    """The version in a `plugin.json` as `commit` has it; None where it has no readable one."""
+    if not git("ls-tree", "--name-only", commit, "--", path):
+        return None
+    try:
+        return json.loads(git("show", f"{commit}:{path}")).get("version")
+    except json.JSONDecodeError:
+        return None
+
+
+def plugin_files(name: str) -> set[str]:
+    """The files a plugin holds now, committed or not, without the ones git ignores."""
+    listed = git("ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", f"plugins/{name}")
+    return {path for path in listed.split("\0") if path and os.path.lexists(ROOT / path)}
+
+
+def files_changed_since(commit: str, name: str) -> set[str]:
+    """A plugin's files that differ from `commit` now, committed or not."""
+    folder = f"plugins/{name}"
+    changed = git("diff", "--name-only", "--no-renames", "-z", commit, "--", folder)
+    new = git("ls-files", "-z", "--others", "--exclude-standard", "--", folder)
+    return {path for path in (changed + new).split("\0") if path}
+
+
+def main_and_base() -> tuple[str, str] | None:
+    """The newest fetched `main`, and the commit where this branch left it.
+
+    None where git cannot say. That is a failure in CI, where nobody would read a note.
+    """
+    try:
+        main_commit = git("rev-parse", "--verify", f"refs/remotes/{MAIN}").strip()
+        return main_commit, git("merge-base", "HEAD", main_commit).strip()
+    except GitError as exc:
+        problem = f"cannot find where this branch left {MAIN} ({exc})"
+        if os.environ.get("CI") == "true":
+            fail(f"plugin versions: {problem} — the checkout needs {MAIN} and the full history")
+        else:
+            print(f"note: plugin versions were not compared: {problem}")
+        return None
+
+
+def check_plugin_versions() -> None:
+    """A plugin that this branch changes has a higher version than the one on `main`.
+
+    An installed plugin is updated by its version, so a change released without a new one may never
+    reach an installed copy. The version is compared with the newest `main`, not with where the
+    branch started, because another branch may have released the same version since.
+    """
+    points = main_and_base()
+    for name in PLUGIN_NAMES:
+        if points and not plugin_files(name):
+            continue  # removed
+        path = plugin_json(name)
+        rel = path.relative_to(ROOT).as_posix()
+        plugin = load_json(path)
+        if plugin is None:
+            continue
+        version = plugin.get("version")
+        numbers = version_numbers(version)
+        if numbers is None:
+            fail(f"{rel}: version {version!r} is not three whole numbers, such as 1.10.0")
+            continue
+        if points is None:
+            continue
+        main_commit, base = points
+        # A file must differ from both. While a merge of `main` is not committed, the files that
+        # `main` changed differ from the base too, and they are not this branch's work.
+        if not files_changed_since(base, name) & files_changed_since(main_commit, name):
+            continue
+        released = version_at(main_commit, rel)
+        released_numbers = version_numbers(released)
+        if released_numbers and numbers <= released_numbers:
+            fail(f"{rel}: plugin '{name}' has changed, and its version {version} is not higher than "
+                 f"{released} on {MAIN} — an installed copy may never get the change")
+    if points:
+        print(f"plugin versions compared with {MAIN} at {points[0][:7]}")
+
+
 def main() -> int:
     check_manifests()
     check_skills()
@@ -831,6 +935,7 @@ def main() -> int:
     check_adapters()
     check_licenses()
     check_locked_rules()
+    check_plugin_versions()
     check_brain_invariants()
     if errors:
         print(f"✘ {len(errors)} problem(s):\n")
