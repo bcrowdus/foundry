@@ -2,7 +2,7 @@
 status: Planned
 type: feature
 adr: 0015
-audit:
+audit: yes
 ---
 
 # The repository check requires a new version for a changed plugin
