@@ -419,9 +419,16 @@ class PluginVersions(unittest.TestCase):
         self.assertEqual(self.check()[0], [])
 
         (self.root / "plugins/beta/.claude-plugin/plugin.json").unlink()
-        errors, _ = self.check()
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("plugins/beta/.claude-plugin/plugin.json", errors[0])
+        self.write("plugins/delta/RULES.md", "a new plugin, not staged\n")
+        for name in ("beta", "delta"):
+            with self.subTest(name):
+                errors, _ = self.check(name)
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn(f"plugins/{name}/.claude-plugin/plugin.json: missing", errors[0])
+
+    def test_name_that_starts_with_another_plugins_name(self) -> None:
+        self.release("alpha-two", "0.1.0")
+        self.assertEqual(self.check("alpha", "alpha-two")[0], [])
 
     def test_unusable_version_on_main_passes(self) -> None:
         self.release_on_main("alpha", "1.9")
@@ -523,10 +530,10 @@ class PluginVersions(unittest.TestCase):
     def test_reason_is_the_error_and_not_a_warning(self) -> None:
         self.git("config", "core.autocrlf", "input")
         (self.root / "plugins/alpha/a.txt").write_bytes(b"git warns about this line ending\r\n")
-        self.write("plugins/alpha/z.txt", "closed\n")
-        (self.root / "plugins/alpha/z.txt").chmod(0)
+        self.write("plugins/alpha/\u00e9.txt", "closed\n")
+        (self.root / "plugins/alpha/\u00e9.txt").chmod(0)
         reason = self.could_not_compare()
-        self.assertIn("z.txt", reason)
+        self.assertIn("\u00e9.txt", reason)
         self.assertNotIn("warning", reason)
 
     def test_which_lines_are_the_reason(self) -> None:
