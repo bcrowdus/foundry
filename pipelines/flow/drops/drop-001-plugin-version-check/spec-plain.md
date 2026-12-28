@@ -169,3 +169,4 @@ None.
   row 7, and is only about a `plugin.json` that cannot be opened. In the reviews that follow, a problem is
   fixed only in two cases: it can happen in this repository as it is really used, or it lets a changed plugin
   through without a new version in normal use. Any other problem gets one line in `test.md` and no fix.
+  Accepted the same day.

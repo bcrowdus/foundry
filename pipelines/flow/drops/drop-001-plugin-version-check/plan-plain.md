@@ -63,9 +63,18 @@
      Python then cannot change its line ending on Windows.
    - Small repairs: the comparing function gets a description, the description of `GitError` is corrected,
      and the tests set their clock in `setUp()`, which runs before each test.
+7. Remove the code for submodules and for folders that cannot be opened. `spec.md` now says that they are out
+   of scope. This is one commit, and it adds no new code.
+   - `git()` reports a failure only when git's exit code says so. It no longer searches git's messages for a
+     folder that is closed.
+   - `changed_plugin_files()` no longer gives git the option `--ignore-submodules=none`.
+   - Two tests are removed: `test_submodule_that_git_is_told_to_ignore_is_a_change` and
+     `test_folder_that_cannot_be_opened`. `test_version_file_that_cannot_be_opened` still closes the file, but no
+     longer closes its folder.
 
 Steps 1 to 6 are built. Steps 4 and 5 were added on 2026-12-27, after the second round of reviews. Step 6
-was added on 2026-12-28, after the second round of the second set of reviews.
+was added on 2026-12-28, after the second round of the second set of reviews. Step 7 was added on the same
+day, after the second round of the third set.
 
 ## The GitHub setting
 
@@ -122,8 +131,7 @@ done. It is made before the proof, because the proof reads it. The agent shows t
   | 4 * | `test_bad_version_is_reported_with_a_git_failure`: with a damaged index, and with no `main` in CI |
   | 5 | A test that exists: `test_a_git_failure_is_reported_and_does_not_stop_the_script` |
   | 6 | `test_file_name_outside_ascii` |
-  | 7 | `test_folder_that_cannot_be_opened`, added at Test |
-  | 8 | `test_version_file_that_cannot_be_opened`, added at Test |
+  | 7 | `test_version_file_that_cannot_be_opened`, added at Test |
 
   There are six more. `test_very_long_version` * compares versions with a number of 5,000 digits.
   `test_unusable_file_on_disk_is_reported` * makes sure that the message names the file. It tries `[]`, a byte
@@ -138,6 +146,8 @@ done. It is made before the proof, because the proof reads it. The agent shows t
   Some tests close a file so that it cannot be read. They are skipped when the tests run as root, the
   system's all-powerful user, because root can open every file. No test here shows that git on Windows can
   read `alternates`.
+- Step 7: there is nothing new to prove. The tests that stay pass without a change. This was tried in a
+  temporary clone on 2026-12-28.
 - Step 3: `python3 scripts/validate_repo.py`, which checks the links.
 - The setting: its command in `intent.md`.
 
@@ -147,7 +157,7 @@ table. The tests that exist now stay as they are.
 
 Step 6 has the next risk. If the check caught a failure and did not report it, a wrong
 version could pass and nobody would know. So each test of a failure counts what is reported, and makes
-sure that the check does not say it compared the versions.
+sure that the check does not say it compared the versions. Step 7 only removes code.
 
 ## Risks
 

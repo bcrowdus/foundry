@@ -58,9 +58,15 @@
    - The line in `alternates` is written as bytes.
    - The comparison function gets a docstring, the one on `GitError` is corrected, and the clock in the
      tests is set in `setUp()`.
+7. Take out the code for submodules and for folders that cannot be opened, which `spec.md` now puts out of
+   scope. One commit, with no new code.
+   - `git()` fails only on git's exit code. The search of its messages for a closed folder goes.
+   - `changed_plugin_files()` no longer passes `--ignore-submodules=none`.
+   - `test_submodule_that_git_is_told_to_ignore_is_a_change` and `test_folder_that_cannot_be_opened` go.
+     `test_version_file_that_cannot_be_opened` keeps the file and loses the part that closes its folder.
 
-Steps 1 to 6 are built. Steps 4 and 5 were added on 2026-12-27, after review round 2, and step 6 on
-2026-12-28, after round 2 of the second pass.
+Steps 1 to 6 are built. Steps 4 and 5 were added on 2026-12-27, after review round 2, step 6 on
+2026-12-28, after round 2 of the second pass, and step 7 the same day, after round 2 of the third.
 
 ## The GitHub setting
 
@@ -113,8 +119,7 @@ which reads it. The agent shows this first:
   | 4 * | `test_bad_version_is_reported_with_a_git_failure`: with a damaged index, and with no `main` in CI |
   | 5 | A test that exists: `test_a_git_failure_is_reported_and_does_not_stop_the_script` |
   | 6 | `test_file_name_outside_ascii` |
-  | 7 | `test_folder_that_cannot_be_opened`, added at Test |
-  | 8 | `test_version_file_that_cannot_be_opened`, added at Test |
+  | 7 | `test_version_file_that_cannot_be_opened`, added at Test |
 
   Also `test_reason_with_a_byte_that_is_not_text` * (a damaged `MERGE_HEAD`),
   `test_which_lines_are_the_reason` *, `test_file_git_was_told_not_to_look_at`,
@@ -122,13 +127,16 @@ which reads it. The agent shows this first:
   and a bare number of 5,000 digits), and `[]` * and the same bare number * on `main` in
   `test_unusable_version_on_main_passes`. The parts that close a file to its reader are skipped when the
   tests run as root, which can open every file. No test here shows that git on Windows reads `alternates`.
+- Step 7: nothing new to prove. The tests that stay pass without a change, which was tried in a throwaway
+  clone on 2026-12-28.
 - Step 3: `python3 scripts/validate_repo.py`, which checks the links.
 - The setting: its command in `intent.md`.
 
 **Riskiest step: 4**, now built. A wrong idea of "changed" refuses honest commits, in this pipeline's gate
 too. The rule was tried with a prototype on every row of the table, and the tests that exist stay as they
 are. Step 6 carries the next risk: a failure that is caught but not reported would be a silent
-pass, so each test of a failure counts what is reported and checks that no comparison is claimed.
+pass, so each test of a failure counts what is reported and checks that no comparison is claimed. Step 7 only removes
+code.
 
 ## Risks
 

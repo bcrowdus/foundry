@@ -158,4 +158,4 @@ None.
   longer hold for them. The code and tests that were added for them are removed. Old row 8 is now row 7, and
   covers only a `plugin.json` that cannot be opened. In the reviews that follow, a finding is fixed only if it can
   happen in this repository as it is really used, or if it lets a changed plugin through without a new version in
-  normal use. Any other finding gets one line in `test.md` and no fix.
+  normal use. Any other finding gets one line in `test.md` and no fix. Accepted the same day.
