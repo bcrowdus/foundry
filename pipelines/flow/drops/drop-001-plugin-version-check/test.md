@@ -77,6 +77,36 @@ Round 3: not offered.
 | 11 | Set-aside items had no row | Round 1 listed some of them in a paragraph only. | Note | minor | By reading | None | Fixed: rows 20 to 25 of round 1 | `mattpocock-skills:code-review` | `pipelines/flow/drops/drop-001-plugin-version-check/test.md:20` |
 | 12 | Set aside as correct | Three tests in one commit, one fix for two findings, a commit named by the one before it, `woodpecker` in a test, the post office entry, the cleared git variables and the README step. | Note | minor | By reading | None | Nothing to do | `mattpocock-skills:code-review` (set aside) | `476474c`, `d5931d0`, `75e40c1` |
 
+### Second pass, round 1, 2026-12-28
+
+After the drop came back from Spec. All three reviewed the whole change, `6df93cf...ef8f148`. Line numbers
+are of `ef8f148`.
+
+| Review | Effort | Result |
+| --- | --- | --- |
+| Fresh-context review | none | 6 findings |
+| `code-review` | medium | 2 findings |
+| `mattpocock-skills:code-review` | none | 8 findings, 2 of them the same, and 18 set aside |
+| `foundry-python:review-python` | none | skipped, turned off in `FLOW-RULES.md` |
+| `foundry-python:rubric-audit` | none | skipped, turned off in `FLOW-RULES.md` |
+
+| # | Finding | What is wrong | Class | Level | Reproduced | Impact | Decision | Reviewer | Source |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | An open merge is refused in two cases | Where `main` added a tracked file that git ignores, or an executable file and git does not track that bit, a plugin the branch never touched counted as changed. | Observed | major | `test_merging_main_passes_with_a_tracked_file_git_ignores`, `test_merging_main_passes_where_git_does_not_track_the_executable_bit` | The gate refuses a correct merge commit | Fixed in `d9c6c0c` | Fresh-context review; `mattpocock-skills:code-review` | `scripts/validate_repo.py:882` |
+| 2 | An edit missed by its time | With the fix for finding 1, an edit of the same length made right after the index was written could be missed: the copy had a newer time than the index. | Observed | major | `test_edit_that_only_the_content_shows` | A wrong pass on that machine, now and then | Fixed in `879d4ad` | The builder, from a test that failed on a busy computer | `scripts/validate_repo.py:895`, at `ae08170` |
+| 3 | A git failure hides the other results | Where git could not read something in `plugins/`, the script stopped with a traceback. | Observed | minor | `test_a_git_failure_is_reported_and_does_not_stop_the_script` | The problems already found are not printed | Fixed in `dc5fd73`: the check fails with git's message. New in `spec.md`, *When git fails* | `code-review`, medium; Fresh-context review; `mattpocock-skills:code-review` (twice) | `scripts/validate_repo.py:922` |
+| 4 | A colon in the folder's path | In a clone at such a path the check always failed. | Observed | minor | `test_a_folder_name_with_a_colon` | The check cannot be used there | Fixed in `f59115a` | `code-review`, medium; Fresh-context review; `mattpocock-skills:code-review` | `scripts/validate_repo.py:881` |
+| 5 | A file written in `.git` | With `core.splitIndex` on, one run left a second index file there. | Observed | minor | `test_nothing_is_written_in_git` | A stray file; what is staged does not change | Fixed in `ae08170` | Fresh-context review | `scripts/validate_repo.py:883` |
+| 6 | The network in a partial clone | In a clone made without file contents, git downloads the ones the check reads. | Choice | minor | Yes, by the reviewer | The check uses the network there, against `intent.md`, and fails without one | Your call. Recommended: leave it, since only a person who asks for such a clone has one | Fresh-context review | `scripts/validate_repo.py:856` |
+| 7 | Undoing `main` after each was merged into the other | Putting a plugin back to the branch's older content passes on that branch. | Choice | minor | Yes, by the reviewer | Found late: the pull request's check fails it | Your call. Recommended: leave it, since refusing it would bring back a wrong refusal | Fresh-context review | `pipelines/flow/drops/drop-001-plugin-version-check/spec.md:30` |
+| 8 | Names and shapes | `plugin_files()` is only asked if it is empty, the first of `points` is special, `cannot_read_main()` holds assertions, and one test repeats a git call. | Choice | minor | By reading | None today | Your call. Recommended: leave them | `mattpocock-skills:code-review` | `scripts/validate_repo.py:861`, `scripts/validate_repo.py:890`, `tests/test_plugin_versions.py:323`, `tests/test_plugin_versions.py:100` |
+| 9 | A test that depends on speed | The test for `main` and the branch merged into each other missed a wrong version when commits were a second apart. | Untested | minor | Yes, by the reviewer | A later mistake could go unseen | Fixed in `bdc3eef` | Fresh-context review | `tests/test_plugin_versions.py:240` |
+| 10 | Moves between plugins, and worktrees | No test had a file moved from one plugin to another, or a linked worktree. | Untested | minor | Yes, by the reviewer | A later mistake could go unseen | Fixed in `bdc3eef` | Fresh-context review | `scripts/validate_repo.py:885` |
+| 11 | A squash, then a newer `main` | Row 8 of the spec did not say what happens when `main` releases the plugin again. | Note | minor | Yes, by the reviewers | A reader expects another answer | Row 8 now says it, in `bdc3eef` | `mattpocock-skills:code-review` (set aside); Fresh-context review | `pipelines/flow/drops/drop-001-plugin-version-check/spec.md:55` |
+| 12 | The GitHub setting is described before it is on | `docs/releasing.md` says it is in force. | Note | minor | `gh api`: "Branch not protected" | None once it is made, before the merge | As planned: the proof reads it | `mattpocock-skills:code-review` | `docs/releasing.md:43` |
+| 13 | A removed plugin still fails other checks | They use the script's fixed list of plugins. | Note | minor | Yes, by the reviewer | None: the list is changed when a plugin is removed | Nothing to do | `mattpocock-skills:code-review` (set aside) | `scripts/validate_repo.py:25` |
+| 14 | Set aside as correct or settled before | Record 0015's status, sources and reasons, public tool names, the word "copy", the fetch in three documents, staging everything in a temporary index, short names, the comment on `for env`, two fixes in `75e40c1`, a list in `plugin.json`, a badly written version on `main`, a very long version, what the spec leaves out of scope, and the post office entry. | Note | minor | By reading | None | Nothing to do | `mattpocock-skills:code-review` (set aside) | `scripts/validate_repo.py:884`, `docs/adr/0015-a-changed-plugin-needs-a-higher-version.md:2` |
+
 ## Proof
 
 Written by the proof runner.
