@@ -19,9 +19,9 @@
 
 ## How the check decides
 
-1. First, and without git, every plugin's version, changed or not, must match `## Valid input` in `intent.md`. The pattern uses
-   `[0-9]`, not `\d`, which also accepts digits from other alphabets. The message for one that does not
-   match names its `plugin.json`.
+1. First, and without git, the version in every `plugin.json` on disk, changed or not, must match
+   `## Valid input` in `intent.md`. The pattern uses `[0-9]`, not `\d`, which also accepts digits from
+   other alphabets. The message for one that does not match names its `plugin.json`.
 2. Find the points to compare with, as `spec.md` *The rule* says. Where git cannot say: fail in CI,
    otherwise print a note.
 3. Find the changed and the removed plugins, as `spec.md` *The rule* says.
@@ -46,6 +46,12 @@
    - `git()` picks the reason as the spec says and reads UTF-8. A byte that is not text stays usable in a
      path, and is shown as `?` in any message, because printing it would end the script.
    - A `plugin.json` on `main` that is JSON but not an object, such as `[]`, counts as having no version.
+     So does one that holds a bare number too long for Python to read.
+   - On disk, `load_json()` reports a file that is not a JSON object, or not UTF-8 text, as a failure that names
+     it, and returns `None`, as it does for invalid JSON. A bare number too long for Python to read is
+     reported the same way.
+   - `version_numbers()` compares each number by how many digits it has, then by the digits themselves, and
+     never turns it into a Python number, which has a limit of 4,300 digits.
    - The line in `alternates` is written as bytes.
    - The comparison function gets a docstring, the one on `GitError` is corrected, and the clock in the
      tests is set in `setUp()`.
@@ -105,17 +111,18 @@ which reads it. The agent shows this first:
   | 5 | A test that exists: `test_a_git_failure_is_reported_and_does_not_stop_the_script` |
   | 6 | `test_file_name_outside_ascii` |
 
-  Also `test_reason_with_a_byte_that_is_not_text` *, `test_file_git_was_told_not_to_look_at`, and a `[]` on
-  `main` * in `test_unusable_version_on_main_passes`. The parts that close a file to its reader are skipped
-  when the tests run as root, which can open every file. No test here shows that git on Windows reads
-  `alternates`.
+  Also `test_reason_with_a_byte_that_is_not_text` *, `test_file_git_was_told_not_to_look_at`,
+  `test_very_long_version` *, `test_unusable_file_on_disk_is_reported` * (`[]`, a byte that is not UTF-8,
+  and a bare number of 5,000 digits), and `[]` * and the same bare number * on `main` in
+  `test_unusable_version_on_main_passes`. The parts that close a file to its reader are skipped when the
+  tests run as root, which can open every file. No test here shows that git on Windows reads `alternates`.
 - Step 3: `python3 scripts/validate_repo.py`, which checks the links.
 - The setting: its command in `intent.md`.
 
-**Riskiest step: 4**, now built. A wrong idea of "changed" refuses honest commits, in this pipeline's gate too. The
-rule was tried with a prototype on every row of the table, and the tests that exist stay as they are. Of
-what is left, step 6 carries the risk: a failure that is caught but not reported would be a silent pass, so
-each test of a failure counts what is reported and checks that no comparison is claimed.
+**Riskiest step: 4**, now built. A wrong idea of "changed" refuses honest commits, in this pipeline's gate
+too. The rule was tried with a prototype on every row of the table, and the tests that exist stay as they
+are. Of what is left, step 6 carries the risk: a failure that is caught but not reported would be a silent
+pass, so each test of a failure counts what is reported and checks that no comparison is claimed.
 
 ## Risks
 

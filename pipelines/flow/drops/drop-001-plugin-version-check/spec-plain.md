@@ -40,6 +40,7 @@ difference if you have staged the removal.
 
 **Which version.** The check compares the version in the `plugin.json` on disk. The commit hook refuses a
 commit when its files are different from the files on disk. So at a commit, the two versions are the same.
+There is one exception: a `plugin.json` that git was told not to look at. Only CI finds the difference there.
 
 **CI.** A run is in CI when the environment variable `CI` is set, is not empty and is not `false`. Capital
 letters make no difference.
@@ -68,7 +69,9 @@ on 2026-12-27. Each gave the answer above. The 18 tests that exist today passed 
 The version check never ends the script. These rules apply in this order:
 
 1. **The check first looks at the form of every version.** It reads the files on disk and does not use git.
-   So it reports a badly written version, whatever happens next.
+   So it reports a badly written version, whatever happens next. If a plugin has no `plugin.json` on disk,
+   there is no version to look at yet. The comparison later reports the file as missing, unless the plugin
+   was removed.
 2. **If git cannot give the points to compare with**, the check fails in CI. Elsewhere it prints a note that
    versions were not compared.
 3. **If anything fails after that**, the check fails, in CI or not. This can be a git command, or reading or
@@ -103,6 +106,9 @@ tests that exist passed with this prototype too.
   - `plugin_files()` keeps its meaning: the files in the picture on disk.
   - The form of the versions is checked before git is used. The comparison moves to its own function.
     `check_plugin_versions()` catches `GitError` and `OSError` from that function.
+  - The check can compare a version number of any length. If a `plugin.json` is not UTF-8 text, or does not
+    hold named fields (a JSON object), the script reports the file by name. That change is in `load_json()`,
+    which other checks use too.
   - `git()` chooses the reason as described above. It reads git's output as UTF-8 on every system.
   - The line in `alternates`, a file that tells git where else to find its data, is written so that git on
     Windows can read it.
@@ -116,13 +122,13 @@ tests that exist passed with this prototype too.
 
 ## Out of scope
 
-- A version that is staged but is different from the one on disk, when you run the script by hand. The
-  commit hook and CI both cover this.
+- A version that is staged but is different from the one on disk, when you run the script by hand. CI
+  covers this. The commit hook covers it too, except for a file that git was told not to look at.
 - Other checks that stop on a file that they cannot open. An unreadable `RULES.md` stops
   `check_relative_links()` before the version check runs. It did this before this drop too.
 - Running the script on Windows. Nobody has tried it there. Only the known fault above is fixed.
-- Findings 7 to 9 of the first review round: splitting `check_plugin_versions()` into two, an empty
-  version that is reported two times, and test helpers that look alike.
+- Findings 8 and 9 of the first review round: an empty version that is reported two times, and test helpers
+  that look alike.
 
 ## Rules and records it cannot satisfy
 
@@ -142,3 +148,6 @@ None.
 - 2026-12-28, after the second review round of the second pass: *When something cannot be read* added. It
   replaces a shorter rule that was added during Test and was not true in every case. Files that git was
   told not to look at were added to *The rule*. Accepted the same day.
+- 2026-12-28, after the third audit: a plugin with no `plugin.json` on disk is left to the comparison. The two
+  sentences about the commit hook were corrected. They said that it finds every version that is different.
+  Long numbers and unusable files were added to *What changes*. Finding 7 was removed from *Out of scope*.

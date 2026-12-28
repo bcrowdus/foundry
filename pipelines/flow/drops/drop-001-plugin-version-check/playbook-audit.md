@@ -186,4 +186,16 @@ Nothing in the intent asks for one item: writing the `alternates` line so that g
 
 ## Fixes applied
 
-None yet.
+The person said to fix all five, with option (a) for each question.
+
+- 2026-12-28, finding 1, `spec.md` rule 1 and `plan.md` *How the check decides*: Before became After.
+- 2026-12-28, finding 2, `plan.md` step 6 and `spec.md` *What changes*: After was added. The test is one of its
+  own, `test_very_long_version`, and not part of `test_higher_version_passes`.
+- 2026-12-28, finding 3, `plan.md` step 6 and `spec.md` *What changes*: After was added. Trying it showed one
+  more case with the same cause: a version written as a bare number of more than 4,300 digits, with no quotes,
+  makes Python's JSON reader raise an error that is not a JSON error. It is covered on disk and on `main`.
+- 2026-12-28, finding 4, `spec.md` *Which version* and *Out of scope*: After was applied to both sentences.
+- 2026-12-28, finding 5, `spec.md` *Out of scope*: Before became After.
+
+`intent.md` *Done when* names the two new tests. The plain copies were changed to match. The fixes to the code
+were tried in a throwaway version of the script, where the 37 existing tests passed.
