@@ -1,5 +1,5 @@
 ---
-status: Testing
+status: Tested
 type: feature
 adr: 0015
 audit: no

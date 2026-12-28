@@ -210,4 +210,180 @@ the check refused it.
 
 ## Proof
 
-Written by the proof runner.
+Written by the proof runner for `drop-001` at commit `ef808f7c1edaa13f1159384ffbe014fa1f79ba25`, 2026-12-28T19:37Z.
+Generated: edit only the `result:` line of a `manual:` box.
+
+### 1. A changed plugin with the same version as `main` fails: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_changed_without_new_version_fails`
+- command: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_changed_without_new_version_fails`
+- exit: 0
+
+```text
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.409s
+
+OK
+```
+
+### 2. A changed plugin with a lower version fails: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_lower_version_fails`
+- command: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_lower_version_fails`
+- exit: 0
+
+```text
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.402s
+
+OK
+```
+
+### 3. A changed plugin with a higher version passes, 1.9.1 to 1.10.0 included: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_higher_version_passes`
+- command: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_higher_version_passes`
+- exit: 0
+
+```text
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.864s
+
+OK
+```
+
+### 4. A version that `main` has taken since the branch started fails: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_version_taken_on_main_fails`
+- command: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_version_taken_on_main_fails`
+- exit: 0
+
+```text
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.852s
+
+OK
+```
+
+### 5. A branch that is behind `main` and changed no plugin passes: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_branch_behind_main_passes`
+- command: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_branch_behind_main_passes`
+- exit: 0
+
+```text
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.420s
+
+OK
+```
+
+### 6. Merging `main` into a branch that changed no plugin passes before the merge is committed: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_merging_main_passes`
+- command: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_merging_main_passes`
+- exit: 0
+
+```text
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.710s
+
+OK
+```
+
+### 7. A change that is not committed yet is seen: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_uncommitted_change_is_seen`
+- command: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_uncommitted_change_is_seen`
+- exit: 0
+
+```text
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.730s
+
+OK
+```
+
+### 8. A new plugin passes and a removed one is not checked: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_new_and_removed_plugins`
+- command: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_new_and_removed_plugins`
+- exit: 0
+
+```text
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.975s
+
+OK
+```
+
+### 9. A version that is not three whole numbers fails: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_malformed_version_fails`
+- command: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_malformed_version_fails`
+- exit: 0
+
+```text
+.
+----------------------------------------------------------------------
+Ran 1 test in 1.933s
+
+OK
+```
+
+### 10. When `main` cannot be read, CI fails and a person's machine prints a note: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_main_cannot_be_read`
+- command: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_main_cannot_be_read`
+- exit: 0
+
+```text
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.546s
+
+OK
+```
+
+### 11. GitHub requires the check and an up-to-date branch on `main`, for the owner too: `gh api repos/bcrowdus/foundry/branches/main/protection --jq '.required_status_checks.strict and (.required_status_checks.contexts | index("Repository structure") != null) and .enforce_admins.enabled' | grep -qx true`
+- command: `gh api repos/bcrowdus/foundry/branches/main/protection --jq '.required_status_checks.strict and (.required_status_checks.contexts | index("Repository structure") != null) and .enforce_admins.enabled' | grep -qx true`
+- exit: 0
+
+```text
+```
+
+### 12. Each case in the first table in `spec.md` that had no test gives the answer there, nothing is written in `.git`, and an open merge neither hides the branch's own change nor blames it for `main`'s: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_renamed_or_deleted_file_is_a_change tests.test_plugin_versions.PluginVersions.test_removed_from_git_but_kept_on_disk tests.test_plugin_versions.PluginVersions.test_staged_change_put_back_on_disk tests.test_plugin_versions.PluginVersions.test_merging_several_branches_passes tests.test_plugin_versions.PluginVersions.test_squash_of_main_passes tests.test_plugin_versions.PluginVersions.test_main_and_branch_merged_into_each_other tests.test_plugin_versions.PluginVersions.test_new_link_that_is_already_on_main_is_not_a_change tests.test_plugin_versions.PluginVersions.test_executable_bit_is_a_change tests.test_plugin_versions.PluginVersions.test_file_in_conflict_is_a_change tests.test_plugin_versions.PluginVersions.test_nothing_is_written_in_git tests.test_plugin_versions.PluginVersions.test_open_merge_keeps_own_change tests.test_plugin_versions.PluginVersions.test_open_merge_of_an_older_branch_passes`
+- command: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_renamed_or_deleted_file_is_a_change tests.test_plugin_versions.PluginVersions.test_removed_from_git_but_kept_on_disk tests.test_plugin_versions.PluginVersions.test_staged_change_put_back_on_disk tests.test_plugin_versions.PluginVersions.test_merging_several_branches_passes tests.test_plugin_versions.PluginVersions.test_squash_of_main_passes tests.test_plugin_versions.PluginVersions.test_main_and_branch_merged_into_each_other tests.test_plugin_versions.PluginVersions.test_new_link_that_is_already_on_main_is_not_a_change tests.test_plugin_versions.PluginVersions.test_executable_bit_is_a_change tests.test_plugin_versions.PluginVersions.test_file_in_conflict_is_a_change tests.test_plugin_versions.PluginVersions.test_nothing_is_written_in_git tests.test_plugin_versions.PluginVersions.test_open_merge_keeps_own_change tests.test_plugin_versions.PluginVersions.test_open_merge_of_an_older_branch_passes`
+- exit: 0
+
+```text
+............
+----------------------------------------------------------------------
+Ran 12 tests in 7.574s
+
+OK
+```
+
+### 13. When something cannot be read, the check reports it as the second table in `spec.md` says and does not end the script: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_index_cannot_be_read tests.test_plugin_versions.PluginVersions.test_reason_is_the_error_and_not_a_warning tests.test_plugin_versions.PluginVersions.test_bad_version_is_reported_with_a_git_failure tests.test_plugin_versions.PluginVersions.test_file_name_outside_ascii tests.test_plugin_versions.PluginVersions.test_reason_with_a_byte_that_is_not_text tests.test_plugin_versions.PluginVersions.test_file_git_was_told_not_to_look_at tests.test_plugin_versions.PluginVersions.test_which_lines_are_the_reason tests.test_plugin_versions.PluginVersions.test_version_file_that_cannot_be_opened tests.test_plugin_versions.PluginVersions.test_very_long_version tests.test_plugin_versions.PluginVersions.test_unusable_file_on_disk_is_reported tests.test_plugin_versions.PluginVersions.test_a_git_failure_is_reported_and_does_not_stop_the_script tests.test_plugin_versions.PluginVersions.test_unusable_version_on_main_passes`
+- command: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_index_cannot_be_read tests.test_plugin_versions.PluginVersions.test_reason_is_the_error_and_not_a_warning tests.test_plugin_versions.PluginVersions.test_bad_version_is_reported_with_a_git_failure tests.test_plugin_versions.PluginVersions.test_file_name_outside_ascii tests.test_plugin_versions.PluginVersions.test_reason_with_a_byte_that_is_not_text tests.test_plugin_versions.PluginVersions.test_file_git_was_told_not_to_look_at tests.test_plugin_versions.PluginVersions.test_which_lines_are_the_reason tests.test_plugin_versions.PluginVersions.test_version_file_that_cannot_be_opened tests.test_plugin_versions.PluginVersions.test_very_long_version tests.test_plugin_versions.PluginVersions.test_unusable_file_on_disk_is_reported tests.test_plugin_versions.PluginVersions.test_a_git_failure_is_reported_and_does_not_stop_the_script tests.test_plugin_versions.PluginVersions.test_unusable_version_on_main_passes`
+- exit: 0
+
+```text
+............
+----------------------------------------------------------------------
+Ran 12 tests in 6.173s
+
+OK
+```
+
+### 14. The fetch line in `README.md` has nothing after it: `grep -qx 'git fetch origin' README.md`
+- command: `grep -qx 'git fetch origin' README.md`
+- exit: 0
+
+```text
+```
+
+### 15. The whole gate passes: `python3 scripts/validate_repo.py && python3 -m unittest discover -s tests`
+- command: `python3 scripts/validate_repo.py && python3 -m unittest discover -s tests`
+- exit: 0
+
+```text
+plugin versions compared with origin/main at 6df93cf
+✔ repository structure checks passed
+.....................................................................................................................................
+----------------------------------------------------------------------
+Ran 133 tests in 86.362s
+
+OK
+```
+
+### 16. manual: on this drop's pull request, the agent reads the `Repository structure` log and sees that versions were compared with `main`
+- result: passed, read by the agent on 2026-12-28 in the log of https://github.com/bcrowdus/foundry/actions/runs/52367984003, on commit `ef808f7`: "plugin versions compared with origin/main at 6df93cf"
