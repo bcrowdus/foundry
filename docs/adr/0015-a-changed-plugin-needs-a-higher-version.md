@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # A changed plugin needs a higher version than the one on main
