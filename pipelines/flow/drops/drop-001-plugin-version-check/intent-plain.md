@@ -31,8 +31,8 @@ higher than 1.9.1. Any other form fails, and the message names the file.
 ## Affected
 
 - `scripts/validate_repo.py`, and new tests in `tests/`.
-- `.github/workflows/`, the automated checks on GitHub. Today they do not download `main` or its
-  history, and the new check needs both.
+- `.github/workflows/`, the automated checks on GitHub. Before this drop, they did not download
+  `main` or its history, and the new check needs both.
 - `docs/releasing.md`, and the parts of `AGENTS.md` and `README.md` that describe the checks.
 - Commits. The gate, which is the command that must succeed before a commit, is set in
   `pipelines/flow/flow.json` and runs the same script. So the check applies to commits as well as pull
@@ -94,7 +94,9 @@ Each of these must be true. A command in `intent.md` proves each one, except the
 - A version that is not three whole numbers fails.
 - When `main` cannot be read, CI fails, and a person's machine prints a note.
 - GitHub requires the check and an up-to-date branch on `main`, for the owner too.
-- Every case in the table in `spec.md` gives the answer in that table.
+- Each case in the table in `spec.md` that had no test gives the answer in that table. The check writes
+  nothing in `.git`, and an open merge does not hide the branch's own change.
+- The fetch line in `README.md` has nothing after it.
 - The whole gate passes.
 - Checked by hand: on this drop's pull request, the agent reads the `Repository structure` log and sees
   that versions were compared with `main`.

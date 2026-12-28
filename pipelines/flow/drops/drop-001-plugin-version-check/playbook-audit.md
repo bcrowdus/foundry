@@ -178,4 +178,15 @@ Your decision: no.
 
 ## Fixes applied
 
-None yet.
+The person said to fix all five, with another fix for finding 2 than the one above.
+
+- 2026-12-27, finding 1, `spec.md` *The rule* and *What changes*: Before became After.
+- 2026-12-27, finding 2, `spec.md` *The rule*: not the After above. Added "While a merge conflict in a file is
+  not resolved and staged, that file is changed: both sides edited it", and row 13 in the table. The first
+  prototype went on working with a conflict in a plugin file, so no note is needed. `plan.md` step 2 stays.
+- 2026-12-27, finding 3, `intent.md` *Done when*: the box names each new test, one for each row that had
+  none, in place of the one test proposed above. `plan.md` *Tests that prove it* lists them by row.
+- 2026-12-27, finding 4, `intent.md` *Done when* and `plan.md` *Tests that prove it*: After was added.
+- 2026-12-27, finding 5, `intent.md` *Affected*: Before became After.
+
+The plain copies were changed to match.

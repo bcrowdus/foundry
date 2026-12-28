@@ -67,14 +67,26 @@ done. It is made before the proof, because the proof reads it. The agent shows t
     after it.
   - `test_new_and_removed_plugins` leaves an ignored file in the folder of the removed plugin. It also
     makes sure that a plugin that lost only its `plugin.json` still fails.
-- Step 4: some tests must fail before the change and pass after it. These are rows 2, 3, 6 and 11 of the
-  table in `spec.md`, a new link that is the same as on `main` (row 10), and `main` and the branch each
-  merged into the other (row 9). Rows 1, 7, 8 and 12, and the plain cases of rows 4, 5, 9 and 10, pass
-  before and after. There are two more tests. One makes sure that the check writes nothing in `.git`. The
-  other makes sure that an open merge does not hide the branch's own change. It fails when `MERGE_HEAD`
-  replaces `HEAD`.
-- Step 5: `zsh -f -i` reads the commands in `README.md`, with a stand-in in place of `git`. The stand-in
-  must receive `fetch origin` and nothing more.
+- Step 4: the new tests, by row of the table in `spec.md`. A test with * must fail before the change and
+  pass after it.
+
+  | Row | Test |
+  | --- | --- |
+  | 1 | `test_renamed_or_deleted_file_is_a_change`, with `test_uncommitted_change_is_seen` |
+  | 2 * | `test_removed_from_git_but_kept_on_disk` |
+  | 3 * | `test_staged_change_put_back_on_disk` |
+  | 4, 5, 7, 12 | Tests that exist: `test_merging_main_passes`, `test_merging_main_passes_when_main_has_moved_again`, `test_merge_that_undoes_main_fails`, `test_ignored_file_is_not_a_change` |
+  | 6 * | `test_merging_several_branches_passes` |
+  | 8 | `test_squash_of_main_passes` |
+  | 9 * | `test_main_and_branch_merged_into_each_other`, with `test_branch_behind_main_passes` |
+  | 10 * | `test_new_link_that_is_already_on_main_is_not_a_change`, with `test_new_file_that_is_already_on_main_is_not_a_change` |
+  | 11 * | `test_executable_bit_is_a_change` |
+  | 13 | `test_file_in_conflict_is_a_change` |
+
+  There are two more tests. `test_nothing_is_written_in_git` makes sure that the check writes nothing in
+  `.git`. `test_open_merge_keeps_own_change` makes sure that an open merge does not hide the branch's own
+  change. It fails when `MERGE_HEAD` replaces `HEAD`.
+- Step 5: its command in `intent.md`.
 - Step 3: `python3 scripts/validate_repo.py`, which checks the links.
 - The setting: its command in `intent.md`.
 

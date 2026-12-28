@@ -31,7 +31,11 @@ files, links and executable bits in the same way as in a commit. The script need
 different when its content, its executable bit or its kind (file or link) is different, or when only one
 side has the file. A plugin is changed when one or more of its files are changed.
 
-**Removed.** A plugin with no file in either picture was removed, and is not checked.
+**Conflicts.** While a merge conflict in a file is not resolved and staged, that file counts as changed,
+because both sides edited it.
+
+**Removed.** A plugin with no file in the picture on disk was removed, and is not checked. It makes no
+difference if you have staged the removal.
 
 **Which version.** The check compares the version in the `plugin.json` on disk. The commit hook refuses a
 commit when its files are different from the files on disk. So at a commit, the two versions are the same.
@@ -53,6 +57,7 @@ letters make no difference.
 | 10 | A new file or link is not staged, and is the same as on `main` | No |
 | 11 | The same file, but its executable bit is different | Yes |
 | 12 | A file that git ignores | No |
+| 13 | A file is in a merge conflict that is not resolved | Yes |
 
 Each case was tried with a prototype, which is code written only to try an idea, in a temporary repository
 on 2026-12-27. Each gave the answer above. The 18 tests that exist today passed with it too.
@@ -65,7 +70,7 @@ on 2026-12-27. Each gave the answer above. The 18 tests that exist today passed 
   - The picture of what is on disk is made in temporary folders outside the repository. The check writes
     nothing in `.git` and does not touch what you have staged.
   - `main_and_base()` returns every point, and reads every line of `MERGE_HEAD`.
-  - `plugin_files()` keeps its meaning: the files in either picture.
+  - `plugin_files()` keeps its meaning: the files in the picture on disk.
 - `tests/test_plugin_versions.py`: gets a test for each row of the table that has none. It also gets a test
   that nothing is written in `.git`, and a test that `MERGE_HEAD` is added to `HEAD` and does not replace
   it.
@@ -91,3 +96,5 @@ None.
 ## Decisions at the spec read
 
 - 2026-12-27: accepted as written.
+- 2026-12-27, after the audit: *Removed* corrected to the picture on disk, which is what the code does.
+  *Conflicts* and row 13 added.

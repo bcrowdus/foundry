@@ -30,7 +30,10 @@ links and executable bits the same way as in a commit, with no special case in t
 its content, its executable bit or its kind (file or link) is different, or when only one side has it. A
 plugin is changed when at least one file in it is changed.
 
-**Removed.** A plugin with no file in either picture was removed, and is not checked.
+**Conflicts.** While a merge conflict in a file is not resolved and staged, that file is changed: both sides
+edited it.
+
+**Removed.** A plugin with no file in the picture on disk was removed, staged or not, and is not checked.
 
 **Which version.** The version compared is the one in `plugin.json` on disk. The commit hook refuses a
 commit whose files differ from the ones on disk, so at a commit the two are the same.
@@ -52,6 +55,7 @@ letter case.
 | 10 | A new file or link, not staged, that is the same as on `main` | No |
 | 11 | The same file with a different executable bit | Yes |
 | 12 | A file git ignores | No |
+| 13 | A file in a merge conflict that is not resolved | Yes |
 
 Each case was tried with a prototype in a throwaway repository on 2026-12-27, and gave the answer above.
 The 18 tests that exist today passed with it too.
@@ -64,7 +68,7 @@ The 18 tests that exist today passed with it too.
   - The picture on disk is built in a temporary index and a temporary object folder, outside the
     repository. The check writes nothing in `.git` and does not touch what is staged.
   - `main_and_base()` returns every point, and reads every line of `MERGE_HEAD`.
-  - `plugin_files()` keeps its meaning, "in either picture".
+  - `plugin_files()` keeps its meaning: the files in the picture on disk.
 - `tests/test_plugin_versions.py`: a test for each row of the table that has none, one that nothing is
   written in `.git`, and one that `MERGE_HEAD` is added to `HEAD` and does not replace it.
 - `README.md`: `git fetch origin` with no comment after it on the line. Interactive zsh reads that
@@ -88,3 +92,5 @@ None.
 ## Decisions at the spec read
 
 - 2026-12-27: accepted as written.
+- 2026-12-27, after the audit: *Removed* corrected to the picture on disk, which is what the code does.
+  *Conflicts* and row 13 added.

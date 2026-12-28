@@ -33,7 +33,7 @@ or after, such as `1.10.0`. Compared as numbers, so 1.10.0 is higher than 1.9.1.
 ## Affected
 
 - `scripts/validate_repo.py`, and new tests in `tests/`
-- `.github/workflows/`: the checkout does not fetch `main` or its history today
+- `.github/workflows/`: the checkout did not fetch `main` or its history before this drop
 - `docs/releasing.md`, and `AGENTS.md` and `README.md` where they describe the checks
 - The commit gate in `pipelines/flow/flow.json` runs the same script, so it checks commits
   as well as pull requests
@@ -89,6 +89,7 @@ None.
 - [ ] A version that is not three whole numbers fails: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_malformed_version_fails`
 - [ ] When `main` cannot be read, CI fails and a person's machine prints a note: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_main_cannot_be_read`
 - [ ] GitHub requires the check and an up-to-date branch on `main`, for the owner too: `gh api repos/bcrowdus/foundry/branches/main/protection --jq '.required_status_checks.strict and (.required_status_checks.contexts | index("Repository structure") != null) and .enforce_admins.enabled' | grep -qx true`
-- [ ] Every case in the table in `spec.md` gives the answer there: `python3 -m unittest tests.test_plugin_versions`
+- [ ] Each case in the table in `spec.md` that had no test gives the answer there, nothing is written in `.git`, and an open merge does not hide the branch's own change: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_renamed_or_deleted_file_is_a_change tests.test_plugin_versions.PluginVersions.test_removed_from_git_but_kept_on_disk tests.test_plugin_versions.PluginVersions.test_staged_change_put_back_on_disk tests.test_plugin_versions.PluginVersions.test_merging_several_branches_passes tests.test_plugin_versions.PluginVersions.test_squash_of_main_passes tests.test_plugin_versions.PluginVersions.test_main_and_branch_merged_into_each_other tests.test_plugin_versions.PluginVersions.test_new_link_that_is_already_on_main_is_not_a_change tests.test_plugin_versions.PluginVersions.test_executable_bit_is_a_change tests.test_plugin_versions.PluginVersions.test_file_in_conflict_is_a_change tests.test_plugin_versions.PluginVersions.test_nothing_is_written_in_git tests.test_plugin_versions.PluginVersions.test_open_merge_keeps_own_change`
+- [ ] The fetch line in `README.md` has nothing after it: `grep -qx 'git fetch origin' README.md`
 - [ ] The whole gate passes: `python3 scripts/validate_repo.py && python3 -m unittest discover -s tests`
 - [ ] manual: on this drop's pull request, the agent reads the `Repository structure` log and sees that versions were compared with `main`
