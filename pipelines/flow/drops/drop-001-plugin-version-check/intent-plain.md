@@ -94,6 +94,7 @@ Each of these must be true. A command in `intent.md` proves each one, except the
 - A version that is not three whole numbers fails.
 - When `main` cannot be read, CI fails, and a person's machine prints a note.
 - GitHub requires the check and an up-to-date branch on `main`, for the owner too.
+- Every case in the table in `spec.md` gives the answer in that table.
 - The whole gate passes.
 - Checked by hand: on this drop's pull request, the agent reads the `Repository structure` log and sees
   that versions were compared with `main`.

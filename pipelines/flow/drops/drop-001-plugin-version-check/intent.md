@@ -1,5 +1,5 @@
 ---
-status: Specified
+status: Planned
 type: feature
 adr: 0015
 audit:
@@ -89,5 +89,6 @@ None.
 - [ ] A version that is not three whole numbers fails: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_malformed_version_fails`
 - [ ] When `main` cannot be read, CI fails and a person's machine prints a note: `python3 -m unittest tests.test_plugin_versions.PluginVersions.test_main_cannot_be_read`
 - [ ] GitHub requires the check and an up-to-date branch on `main`, for the owner too: `gh api repos/bcrowdus/foundry/branches/main/protection --jq '.required_status_checks.strict and (.required_status_checks.contexts | index("Repository structure") != null) and .enforce_admins.enabled' | grep -qx true`
+- [ ] Every case in the table in `spec.md` gives the answer there: `python3 -m unittest tests.test_plugin_versions`
 - [ ] The whole gate passes: `python3 scripts/validate_repo.py && python3 -m unittest discover -s tests`
 - [ ] manual: on this drop's pull request, the agent reads the `Repository structure` log and sees that versions were compared with `main`

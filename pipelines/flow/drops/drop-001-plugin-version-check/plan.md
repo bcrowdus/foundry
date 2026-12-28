@@ -22,14 +22,9 @@
 1. Every plugin's version, changed or not, must match `## Valid input` in `intent.md`. The pattern uses
    `[0-9]`, not `\d`, which also accepts digits from other alphabets. The message for one that does not
    match names its `plugin.json`.
-2. Read `origin/main` and the point where the branch left it (`git merge-base origin/main HEAD`,
-   with `MERGE_HEAD` added while a merge is not committed). Where either cannot be read:
-   fail when the environment variable `CI` is set to anything but `false`,
-   otherwise print a note. GitHub sets it to `true`, and other CI runners set it too.
-3. A plugin is changed when a file in it differs from **both** that point and `origin/main`. A file that
-   is the same as on `main` releases nothing new. The working tree is
-   compared, with new files that git does not ignore. A plugin with no files left, not counting files
-   git ignores, was removed and is not checked.
+2. Find the points to compare with, as `spec.md` *The rule* says. Where git cannot say: fail in CI,
+   otherwise print a note.
+3. Find the changed and the removed plugins, as `spec.md` *The rule* says.
 4. A changed plugin whose version is not higher than on `origin/main` fails, with a message that names
    the plugin, both versions and its `plugin.json`. With no version there, or
    one that is not valid, there is nothing to compare with and it passes.
@@ -40,6 +35,11 @@
 1. Fetch the full history in the `structure` job.
 2. Add the check, with its tests.
 3. Describe it in `docs/releasing.md` and `AGENTS.md`.
+4. Replace the code that finds changed files with the rule in `spec.md`, with a test for each row of its
+   table that has none.
+5. Take the comment off the `git fetch origin` line in `README.md`.
+
+Steps 1 to 3 are built. Steps 4 and 5 were added on 2026-12-27, after review round 2.
 
 ## The GitHub setting
 
@@ -63,11 +63,18 @@ which reads it. The agent shows this first:
   (an Arabic digit), `01.9.2`, `1.9`, `v1.9.2`, `1.9.2-rc1`, an empty value and `1.9.2` with a line
   break after it. `test_new_and_removed_plugins` leaves an ignored file in the removed plugin's folder,
   and checks that a plugin that lost only its `plugin.json` still fails.
+- Step 4: each of these fails before the change: rows 2, 3, 6 and 11 of the table in `spec.md`, a new link
+  that is the same as on `main` (row 10), and `main` and the branch each merged into the other (row 9).
+  Rows 1, 7, 8 and 12 and the plain cases of 4, 5, 9 and 10 pass before and after. Two more: the check
+  writes nothing in `.git`, and an open merge does not hide the branch's own change, which fails when
+  `MERGE_HEAD` replaces `HEAD`.
+- Step 5: the block of commands in `README.md`, read by `zsh -f -i` with `git` replaced by a stand-in,
+  passes `fetch origin` and nothing more.
 - Step 3: `python3 scripts/validate_repo.py`, which checks the links.
 - The setting: its command in `intent.md`.
 
-**Riskiest step: 2.** A wrong idea of "changed" refuses honest commits, in this pipeline's gate too.
-The tests for a branch behind `main`, a merge in progress and uncommitted work cover this.
+**Riskiest step: 4.** A wrong idea of "changed" refuses honest commits, in this pipeline's gate too. The
+rule was tried with a prototype on every row of the table, and the tests that exist stay as they are.
 
 ## Risks
 
@@ -76,6 +83,8 @@ The tests for a branch behind `main`, a merge in progress and uncommitted work c
   merge.
 - The `Repository structure` job is renamed later: the required check would never report and nothing
   could merge. A comment beside the name in the workflow says so.
+- Step 4 runs `git add`. It is pointed at a temporary index and a temporary object folder, so it does not
+  reach what the person has staged. A test compares `.git` before and after.
 - The owner is locked out by a broken check: they can turn the setting off.
 
 ## Options turned down
@@ -83,4 +92,5 @@ The tests for a branch behind `main`, a merge in progress and uncommitted work c
 - Comparing only with where the branch started: misses a version another branch has taken.
 - Comparing only with `origin/main`: flags every branch that is behind.
 - Fetching inside the script: a check that uses the network fails offline and is slower at each commit.
+- Adding a case for each bug to the code as it is: that was done in round 1, and round 2 found two more.
 - A separate script: the gate, CI and the documents already run `validate_repo.py`.

@@ -90,3 +90,4 @@ None.
 
 ## Decisions at the spec read
 
+- 2026-12-27: accepted as written.
