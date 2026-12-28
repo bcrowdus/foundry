@@ -67,7 +67,8 @@ on 2026-12-27. Each gave the answer above. The 18 tests that exist today passed 
 - `scripts/validate_repo.py`:
   - One function returns the changed files in `plugins/`, by the rule above. It replaces
     `same_as_in()` and `files_changed_since()`.
-  - The picture of what is on disk is made in temporary folders outside the repository. The check writes
+  - The picture of what is on disk starts from a copy of what is staged. It is made in temporary folders
+    outside the repository. The check writes
     nothing in `.git` and does not touch what you have staged.
   - `comparison_points()` replaces `main_and_base()`. It returns every point, and reads every line of `MERGE_HEAD`.
   - `plugin_files()` keeps its meaning: the files in the picture on disk.

@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -868,18 +869,21 @@ def changed_plugin_files(points: list[str]) -> set[str]:
     """The files in `plugins/` that differ from every one of `points`, staged or on disk.
 
     Git compares two pictures of the folder with each point: what is staged, and what a commit would
-    hold if everything on disk were staged. The second is built in a temporary index and a temporary
-    object folder, so nothing is written in `.git` and what is staged stays as it is.
+    hold if everything on disk were staged. The second is built in a copy of the index and a temporary
+    object folder, so nothing is written in `.git` and what is staged stays as it is. It starts from
+    what is staged because the index holds what the disk cannot show, such as an ignored file that is
+    tracked.
     """
     changed: set[str] = set()
     objects = (ROOT / git("rev-parse", "--git-path", "objects").strip()).resolve()
     with tempfile.TemporaryDirectory() as tmp:
         new_objects = Path(tmp) / "objects"
         new_objects.mkdir()
-        on_disk = {**os.environ, "GIT_INDEX_FILE": str(Path(tmp) / "index"),
+        index = Path(tmp) / "index"
+        shutil.copyfile(ROOT / git("rev-parse", "--git-path", "index").strip(), index)
+        on_disk = {**os.environ, "GIT_INDEX_FILE": str(index),
                    "GIT_OBJECT_DIRECTORY": str(new_objects),
                    "GIT_ALTERNATE_OBJECT_DIRECTORIES": str(objects)}
-        git("read-tree", "HEAD", env=on_disk)
         git("add", "--all", "--", "plugins", env=on_disk)
         for env in (None, on_disk):  # None is the index as it is: what is staged
             differs = [git("diff", "--cached", "--name-only", "--no-renames", "-z", point,

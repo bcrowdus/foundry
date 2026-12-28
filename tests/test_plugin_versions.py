@@ -147,6 +147,21 @@ class PluginVersions(unittest.TestCase):
         self.commit()
         self.assertEqual(self.check()[0], [])
 
+    def test_merging_main_passes_with_a_tracked_file_git_ignores(self) -> None:
+        self.write("plugins/alpha/__pycache__/kept.pyc", "kept\n", at=self.origin)
+        self.git("add", "--force", "plugins/alpha/__pycache__/kept.pyc", at=self.origin)
+        self.release_on_main("alpha", "1.9.2")
+        self.git("merge", "-q", "--no-commit", "--no-ff", "origin/main")
+        self.assertEqual(self.check()[0], [])
+
+    def test_merging_main_passes_where_git_does_not_track_the_executable_bit(self) -> None:
+        self.write("plugins/alpha/run.sh", "echo\n", at=self.origin)
+        (self.origin / "plugins/alpha/run.sh").chmod(0o755)
+        self.release_on_main("alpha", "1.9.2")
+        self.git("config", "core.fileMode", "false")
+        self.git("merge", "-q", "--no-commit", "--no-ff", "origin/main")
+        self.assertEqual(self.check()[0], [])
+
     def test_merging_main_passes_when_main_has_moved_again(self) -> None:
         self.release_on_main("alpha", "1.9.2")
         self.git("merge", "-q", "--no-commit", "--no-ff", "origin/main")
