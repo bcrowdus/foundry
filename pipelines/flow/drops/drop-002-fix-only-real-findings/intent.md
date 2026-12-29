@@ -1,0 +1,100 @@
+---
+status: Capturing
+type: feature
+adr:
+audit:
+---
+
+# foundry-flow: fix only what can really happen, and ask before growing a change
+
+## Problem
+
+Most of drop-001's effort went into minor cases. It took four passes of Test, seven rounds of three reviews
+each, and went back to Spec three times. Each return was started by minor findings. Reviews also caught real
+problems, such as a correct merge being refused, and those must still be caught.
+
+Three rules in the pipeline let this happen.
+
+1. **A finding is a bug once it can be reproduced**, even in a test set up only for that. So a promise
+   written too widely turns a "what if" into a bug that must be fixed. In drop-001, submodules, which this
+   repository does not have, and folders git cannot open got code and tests. Both were later taken out.
+2. **A second finding in the same rule sends the drop back to Spec, whatever its size.** The person has no
+   choice then.
+3. **A fix may add a new promise to the spec, and the agent only says so afterwards.** In drop-001 one fix
+   added a rule for when git fails. The next round found four faults in it, and the rule grew again.
+
+## Outcome
+
+**Only what can really happen is fixed.**
+
+- For each input the change reads, the intent says what is valid, as a rule for what is allowed, and where
+  that was seen. An example: "a person's age, 0 to 120, seen in the sign-up form".
+- Tests use values inside the range, and one just outside each end to show it is refused. No more values
+  further out, since they take the same path.
+- Every review is given the range.
+- Every finding says where its input stands, and that decides what happens:
+
+| Label | Means | What happens |
+| --- | --- | --- |
+| Seen | The input exists in real use. The finding names where | Triage as today |
+| In range, not seen | The range allows it, but no example of it was found | The person decides. The question gives the count, such as "0 of 52 files" |
+| Outside the range | The range does not allow it | One row in the table, no code and no test |
+| No input | The finding is about a document, a test or wording | Triage as today |
+
+- A crash, lost data, a silent write to a live system or a wrong result with no message always goes to the
+  person, whatever the label. Refusing the input or warning is tried before handling every form of it.
+- Where a finding shows that the range is wrong, the range is corrected first, with the person. The record
+  says the date and what the old range claimed.
+- A new fault on real input that worked before is at least major.
+- Where the spec or the intent promises more than the project needs, the promise is made smaller.
+
+**Minor findings do not force a return.** Where a second finding in the same rule is minor, the person
+chooses: fix it, leave it, or promise less. The question says what it affects and whether that can be undone.
+A major or blocking one sends the drop back, as today.
+
+**The person is asked before a fix adds a promise.** Where a fix at Test would add behaviour that neither
+the intent nor the spec states, the agent asks first, and recommends an answer.
+
+## Affected
+
+In `plugins/foundry-flow/templates/pipeline/`. Each rule is written in one place and the others point to it.
+
+- `CONTEXT.md`: the rule on what can really happen.
+- `stages/01_intent/CONTEXT.md` and its `references/intent.md`: valid input, with where it was seen.
+- `stages/02_spec/CONTEXT.md`: promise only what the project needs.
+- `stages/03_plan/references/audit-steps.md`: the audit's awkward examples stay inside the range and just
+  outside it. In drop-001 an audit led to code for a version number of 5,000 digits.
+- `stages/05_test/CONTEXT.md`: triage, *The same rule twice*, *A fix that changes behaviour*, and what each
+  review is given.
+- `GLOSSARY.md`: the finding classes and the four labels.
+- `plugins/foundry-flow/.claude-plugin/plugin.json`: a higher version.
+
+## Constraints
+
+- The pipeline's locked rules stay.
+- Only `plugins/foundry-flow/` changes. `pipelines/flow/` is the released pipeline.
+- The rules hold for work that goes through the pipeline, not for skills used outside it.
+
+## Terms and decisions
+
+- The four labels sit beside the triage classes (Observed, Plausible, Choice, Untested, Theoretical, Note).
+  Spec or Plan settles how the two fit in one table.
+- This widens the post office entry the drop came from. That entry dropped every case that cannot happen
+  "in the project as it is really used". An input that is allowed but not yet seen now goes to the person.
+- Decided by the person, 2026-12-29: changes 1 to 3 are one drop.
+
+## Open questions
+
+- The post office entry says a crash or lost data stays a bug as today. The outcome above sends it to the
+  person instead, with refusing or warning tried first. Which holds? Recommended: the outcome above.
+- Who decides that an input is outside the range? Recommended: the agent, from the written range, and the
+  summary names each one so the person can object.
+- A plugin runs in other people's projects. Is what its documents allow part of the range, even where this
+  repository never does it? Recommended: yes.
+
+## Done when
+
+- [ ] manual: the person reads the changed contracts and sees each outcome above, written in one place
+- [ ] manual: the person reads how drop-001's submodule, closed-folder and long-number findings would be
+      treated under the new rules, and sees that none of them gets code
+- [ ] The repository's checks and tests pass: `python3 scripts/validate_repo.py && python3 -m unittest discover -s tests`
