@@ -15,7 +15,9 @@ Example: the expected input is an age from 0 to 120, and the output is an age gr
 
 - "Serious harm" means lost data, a live system changed without saying, a wrong result that looks right, or a security hole.
 - An edge case never sends the work back to an earlier stage.
-- Anything a plugin's documents allow counts as expected.
+- Anything a plugin's documents allow counts as expected, and so does anything the signed-off intent or spec
+  says what to do with. An input written in only to fix an edge case stays an edge case.
+- These edge-case rules apply while building and testing, not at the plan audit.
 
 ## What stays from before
 

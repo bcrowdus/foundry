@@ -141,8 +141,8 @@ Round 2 found repeat bugs in rules that round 1 fixed, so the drop went back to 
 
 | # | Finding | What is wrong | Input | Class | Level | Reproduced | Impact | Decision | Reviewer | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Serious harm during Build | The words "at Test", added in round 1, leave no rule that asks you about a serious-harm edge case found while building | No input | Observed | major | no, read in the text | You might not be asked | Your call | code-review | `CONTEXT.md` |
-| 2 | Plain spec | It lacks the two bullets the spec gained in round 1 | No input | Observed | minor | no, read in the text | You read less than the spec says | Your call | fresh | `spec-plain.md` |
+| 1 | Serious harm during Build | The words "at Test", added in round 1, leave no rule that asks you about a serious-harm edge case found while building | No input | Observed | major | no, read in the text | You might not be asked | You chose to fix it here: `drop-002 fix:` for Build and Test | code-review | `CONTEXT.md` |
+| 2 | Plain spec | It lacks the two bullets the spec gained in round 1 | No input | Observed | minor | no, read in the text | You read less than the spec says | Fixed in the same commit | fresh | `spec-plain.md` |
 | 3 | Signed-off wording | An input added after sign-off could read as an edge case; the line that lists it as expected settles it | No input | Choice | minor | no, read in the text | Misreading | Left | code-review | `CONTEXT.md` |
 | 4 | Spec not given to reviews | A review may not get a spec rule the intent does not point to | No input | Choice | minor | no, read in the text | A wrong label | Left | code-review | `05_test/CONTEXT.md` |
 | 5 | Security hole, expected input | It is named for edge cases, not in the list of unwritten promises | No input | Choice | minor | no, read in the text | Covered by the locked rule and the blocker level | Left | code-review | `05_test/CONTEXT.md` |
@@ -150,6 +150,9 @@ Round 2 found repeat bugs in rules that round 1 fixed, so the drop went back to 
 | 7 | README grammar | "could ... or opens a security hole" | No input | Note | minor | no, read in the text | Reads badly | Dropped | fresh, code-review, standards | `README.md` |
 | 8 | Intent grammar | A doubled "or" | No input | Note | minor | no, read in the text | None | Dropped | fresh | `intent.md` |
 | 9 | Wording and wrapping | One sentence is hard to parse and one line is not wrapped | No input | Note | minor | no, read in the text | None | Dropped | standards | `CONTEXT.md` |
+
+Decided by the person, 2026-12-30: the released rule would send the drop back to Spec for finding 1, a
+repeat. They overruled it this once, because the signed-off spec already states the rule. No round 3.
 
 ## Proof
 

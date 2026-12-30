@@ -81,7 +81,7 @@ to carry out an edge-case fix stays an edge case. A change that reads no
 input has no such section.
 
 **Edge cases second.** Any other input is an edge case. Try the ones near the expected ones. A
-finding at Test about an edge case is handled here, whatever its class:
+edge case found at Build or Test is handled here, and at Test that holds whatever its class:
 
 - **Serious harm** is lost data, a live system changed without saying, a wrong result that looks
   right, or a security hole. An edge case that could do it goes to the person, with how likely it is and a
