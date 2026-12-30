@@ -87,6 +87,9 @@ assumed. Never stop to ask when a sensible default exists.
    conditions, unhandled rejections from external APIs, partial-failure paths, resource exhaustion,
    replay and retry hazards, and edge cases in the data the feature actually consumes. Report these
    as **uncovered findings** — separate from the compliance table, because they are not yet rules.
+   For each, say how likely it is and how bad, and say so where it could do serious harm, as *What
+   to Test* in [guides/08-testing.md](../guides/08-testing.md#what-to-test) defines it. Report the
+   unlikely and harmless ones too: the person decides what to do with them.
 
    Do not report style issues here. The gate owns those, and a rubric audit that drifts into style
    stops being trusted on the things that matter.
@@ -130,7 +133,7 @@ assumed. Never stop to ask when a sensible default exists.
 [why it fails, then the fix as code]
 
 ### Uncovered findings
-1. [finding] — [where] — [how it fails] — *not covered by any current item*
+1. [finding] — [where] — [how it fails] — [how likely, how bad] — *not covered by any current item*
 
 ### Structured result
 failed_items: [L1-07, L2-MON-02]

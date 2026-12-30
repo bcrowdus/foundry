@@ -35,7 +35,9 @@ know. Resolve what is missing and state the assumption rather than asking.
 2. **Write the blueprint** to `docs/architecture/<slug>.md`. Cover: module layout grouped by domain,
    the async task and error boundaries, the Pydantic models at each trust boundary, the interfaces
    (`Protocol`) for anything that will be injected or faked, and the mechanics of each third-party
-   integration.
+   integration. For each input the feature reads, say what goes in and what should come out, taking
+   it from the request or a spec where they say. List the edge cases you noticed and left without a
+   test.
 
    **State the trade-off wherever you chose a pattern over the simpler default, or the default over
    a pattern.** Name what you rejected and why. A rejected alternative with no reason attached gets
@@ -50,7 +52,10 @@ know. Resolve what is missing and state the assumption rather than asking.
 
 4. **Enumerate the required test cases** inside that rubric: pytest test names plus the key
    assertion each must make. **Mandatory, not suggestions** — L1-13 fails if a named test is
-   missing. Cover the happy path and each failure mode the blueprint identifies.
+   missing. Name the tests of the expected inputs and outputs first. Then name a failure mode only
+   where it is likely or could do serious harm, as *What to Test* in
+   [guides/08-testing.md](../guides/08-testing.md#what-to-test) says. Note every other edge case in
+   the blueprint, with no test. A test that an inherited item requires is named either way.
 
    This step is the point of the whole skill. A model grading its own code with self-written tests
    inherits its own blind spots; test names fixed by the spec before implementation break that

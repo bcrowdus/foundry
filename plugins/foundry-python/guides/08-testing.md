@@ -393,6 +393,21 @@ tests/
 
 ## What to Test
 
+State what goes in and what should come out, and test that first. Fix what fails. Anything else is an
+edge case: test and fix it only if it is likely or harmful enough to matter, otherwise note it and
+move on.
+
+- **Input** is anything the code reads and does not itself make: what a person types, files and
+  folders, settings, and what another program returns.
+- **Expected input** is an input that the request or a spec says what to do with, or that the
+  project's documents allow. Every other input is an edge case.
+- **Serious harm** is lost data, a live system changed without saying, a wrong result that looks
+  right, or a security hole. An edge case that could do it goes to the person, with how likely it is
+  and a recommendation. The first fix to offer is to refuse the input or warn.
+
+A test that a rubric item requires is still required. The table says what is worth a test among the
+expected inputs and the edge cases that matter.
+
 | Test it | Don't test it |
 |---|---|
 | Business rules and branching logic | Framework behavior (FastAPI routes its own requests) |
