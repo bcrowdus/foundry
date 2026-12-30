@@ -1,5 +1,5 @@
 ---
-status: Capturing
+status: Captured
 type: feature
 adr:
 audit:
@@ -43,6 +43,9 @@ Three rules in the pipeline let this happen.
 
 - A crash, lost data, a silent write to a live system or a wrong result with no message always goes to the
   person, whatever the label. Refusing the input or warning is tried before handling every form of it.
+- What a plugin's documents allow is part of the range, even where this repository never does it.
+- The agent decides that an input is outside the range. The summary names each such finding with the reason,
+  even where it seems obvious, and says what the expected inputs are, so the person need not remember them.
 - Where a finding shows that the range is wrong, the range is corrected first, with the person. The record
   says the date and what the old range claimed.
 - A new fault on real input that worked before is at least major.
@@ -82,15 +85,15 @@ In `plugins/foundry-flow/templates/pipeline/`. Each rule is written in one place
 - This widens the post office entry the drop came from. That entry dropped every case that cannot happen
   "in the project as it is really used". An input that is allowed but not yet seen now goes to the person.
 - Decided by the person, 2026-12-29: changes 1 to 3 are one drop.
+- Decided by the person, 2026-12-30: a crash or lost data from input outside the range goes to the person.
+  This replaces the post office entry, which kept it a bug.
+- Decided by the person, 2026-12-30: the agent decides that an input is outside the range, and always states
+  why and what the expected inputs are.
+- Decided by the person, 2026-12-30: what a plugin's documents allow counts as in range.
 
 ## Open questions
 
-- The post office entry says a crash or lost data stays a bug as today. The outcome above sends it to the
-  person instead, with refusing or warning tried first. Which holds? Recommended: the outcome above.
-- Who decides that an input is outside the range? Recommended: the agent, from the written range, and the
-  summary names each one so the person can object.
-- A plugin runs in other people's projects. Is what its documents allow part of the range, even where this
-  repository never does it? Recommended: yes.
+None.
 
 ## Done when
 

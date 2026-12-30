@@ -31,6 +31,9 @@ Three rules caused this:
 
 - A crash, lost data, a silent write to a live system or a wrong result with no message always comes to you.
   The first fix to try is to refuse the input or warn.
+- For a plugin, anything its documents allow is in range, even if foundry never does it.
+- The agent decides that an input is outside the range. It names each one, says why, even when that seems
+  obvious, and reminds you what the expected inputs are.
 - If the range is wrong, it is corrected first, with you, with the date and the old range.
 - A new fault on real input that worked before is at least major.
 - If the spec promises more than the project needs, the promise gets smaller.
@@ -44,13 +47,6 @@ affects and whether that can be undone.
 
 The plugin's next version: the stage instructions for Intent, Spec, the plan audit and Test, the main
 instructions and the glossary. The pipeline that runs today does not change.
-
-## Questions for you
-
-1. Should a crash or lost data from input outside the range come to you, or always be fixed? I recommend that
-   it comes to you.
-2. Who decides that an input is outside the range? I recommend the agent, and the summary names each one.
-3. A plugin runs in other people's projects. Does what its documents allow count as in range? I recommend yes.
 
 ## How we know it is done
 
