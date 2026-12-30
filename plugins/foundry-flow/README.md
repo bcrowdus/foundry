@@ -35,12 +35,14 @@ A finding counts as a bug only where it breaks something the intent, spec or a r
 crash, lost data or a write to a live system counts even where nothing is written. The intent says
 what is allowed for each input, and every finding says where its input stands. A value seen in real
 use (`Seen`, which covers a new input's allowed values), or the first one past an end of the range
-(`Edge`), is treated as any bug, as is a finding with no input involved (`No input`). One allowed but
+(`Edge`, which for a rule with no ends is any value it refuses), is treated as any bug, as is a finding with no input involved (`No input`). One allowed but
 never seen (`Not seen`) is the agent's to decide, unless it does harm, and then it is yours. One
 further out (`Outside`) gets no code, unless it does harm and you ask for a fix. The agent also
-decides minor suggestions, minor problems nobody can reproduce and minor repeats, and lists what it
-did and why. Where a later round finds a major or blocker bug in the same rule, labelled `Seen`,
-`Edge` or `No input`, the drop goes back to Spec to define the rule.
+decides minor suggestions, minor problems nobody can reproduce, minor bugs found at round 2 and
+minor repeats, save harm from `Not seen` or `Outside`, and lists what it did and why. Where a later
+round finds a major or blocker bug in the same rule, labelled `Seen`, `Edge` or `No input`, the drop
+goes back to Spec to define the rule. For another major or blocker repeat, you choose, save a
+harmless one labelled `Not seen`.
 
 One review by a reviewer that did not build the change always runs, and needs no plugin. Setup also
 offers, where each is available: Claude Code's `code-review` (suggested, at `medium`), the
