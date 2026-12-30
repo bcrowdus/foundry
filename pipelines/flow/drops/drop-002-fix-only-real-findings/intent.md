@@ -1,5 +1,5 @@
 ---
-status: Specified
+status: Planned
 type: feature
 adr: 0016
 audit:
