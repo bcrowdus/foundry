@@ -2,7 +2,7 @@
 status: Planned
 type: feature
 adr: 0016
-audit:
+audit: yes
 ---
 
 # foundry-flow: fix only what can really happen, and ask before growing a change
