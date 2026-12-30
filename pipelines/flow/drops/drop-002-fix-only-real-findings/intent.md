@@ -1,5 +1,5 @@
 ---
-status: Specified
+status: Planned
 type: feature
 adr: 0016
 audit:
@@ -107,6 +107,8 @@ In `plugins/foundry-flow/templates/pipeline/`. Each rule is written in one place
   open drop with no range, label names, "two paragraphs" of the README, and the list of affected files.
 - Decided by the person, 2026-12-30, at Test: harm comes to them only from an input never seen or outside the
   range. This narrows the rule that it always did, which would have asked about ordinary bugs.
+- Decided by the person, 2026-12-30, after Test round 2: one table says where an input stands, with a fifth
+  label, `Edge`, for the value just outside the range.
 
 ## Open questions
 

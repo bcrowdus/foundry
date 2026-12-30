@@ -8,7 +8,7 @@ status: proposed
 
 **Context.** In `foundry-flow`, any finding that could be reproduced and broke a promise was a bug, and was fixed without asking. A test set up for the purpose can reproduce almost anything. In this repository's first drop, rare cases got code, the code had faults of its own, and the drop went back to Spec three times.
 
-**Decision.** The intent says what is allowed for each input, and where that was seen. Every finding is labelled by its input: seen, not seen, outside the range, or no input. An input outside the range gets no code, and the pipeline's `CONTEXT.md` says exactly what counts as outside. One allowed but never seen is the person's choice. A crash, lost data, a silent write to a live system or a silent wrong result goes to the person where its input was never seen or is outside the range. On real input it is fixed as before.
+**Decision.** The intent says what is allowed for each input, and where that was seen. Every finding says where its input stands. A value that is seen in real use, or is the first one past an end of the range, is fixed as before. One that is allowed but never seen is the person's choice. One further out gets no code, unless it does harm and the person asks for a fix. Harm means a crash, lost data, a silent write to a live system or a wrong result with no message. A finding about no input at all, such as wording, is handled as before. The pipeline's `CONTEXT.md` holds the one table that says this.
 
 **Why.** Reproducing a fault shows that it can be made to happen, not that it will. Writing the range down early gives the reviews and the person the same thing to judge by. This would change if drops under the rule let real faults through as "outside".
 

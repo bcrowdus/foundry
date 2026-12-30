@@ -103,3 +103,4 @@ None.
   input, and on the value just outside, is triaged by class.
 - 2026-12-30: Test round 2 sent the drop back to Spec, under the released rule on a repeat finding. The rule
   in question is what each place an input can stand does. It is now one table, with a fifth label, `Edge`.
+- 2026-12-30: the person accepted the table, with the label `Edge`, and signed off this spec.

@@ -11,11 +11,13 @@ pipeline that runs today does not change.
 2. Change Intent, Spec, the plan audit and Build.
 3. Change Test, including the older lines that would otherwise give a second answer. This is the riskiest step: if the labels and the old rules disagree, a finding has two answers.
 4. Change the glossary and the README.
+5. New, after the second review round: put your accepted table in the instructions, and make every other
+   mention match it or point to it.
 
 ## How it is checked
 
 No test can show how an agent follows instructions. The repository's checks run at each step. Each file is read
-against the spec. The three small findings from drop-001, and three made-up age cases, are walked through the new rules.
+against the spec. The three small findings from drop-001, and made-up cases for every row of the table, are walked through the new rules.
 
 ## Risks
 

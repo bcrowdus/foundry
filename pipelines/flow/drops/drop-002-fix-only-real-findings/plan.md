@@ -24,6 +24,9 @@ All in `plugins/foundry-flow/`. What each one says is in `spec.md`, *The rule* a
    on what is fixed or is a bug, triage, levels, the repeat rule, a fix that adds behaviour, and the column in
    `test.md`.
 4. The glossary and the README.
+5. Added after Test round 2 sent the drop back: the one table of `spec.md`, *The rule*, in `CONTEXT.md`, and
+   every place that says what a label does brought to match or cut to a pointer. Files: `CONTEXT.md`,
+   `stages/05_test/CONTEXT.md` and `references/test.md`, `GLOSSARY.md`, `README.md`.
 
 Build names each step's commit after its number, so a number is never reused or changed once a
 commit names it. A step added later takes the next unused number.
@@ -39,6 +42,8 @@ version and the links.
 - Step 3: the gate, and drop-001's submodule, closed-folder and long-number findings walked through the new
   triage: none gets code without the person's yes. The same for, with ages 0 to 120, 121 accepted (a bug by
   class), 500 accepted (one row) and 500 causing a crash (the person decides)
+- Step 5: the gate, and each row of the table walked through `05_test`, with and without harm, in rounds 1, 2
+  and 3, for ages 0 to 120 and for letters only. Each gets exactly one answer
 - Step 4: the gate, and a search of the plugin for the old wording of the two changed rules, `same rule`,
   `breaks a promise`, `every Observed`, `under misuse` and `a person types`
 
