@@ -39,7 +39,8 @@ Three rules caused this:
 - If the spec promises more than the project needs, the promise gets smaller.
 
 **Small findings do not force a return.** You choose: fix, leave, or promise less. You are told what it
-affects and whether that can be undone.
+affects and whether that can be undone. A serious one still forces a return, unless its input was never
+seen. Then you choose.
 
 **You are asked before a fix adds a promise.**
 
@@ -51,4 +52,4 @@ instructions and the glossary. The pipeline that runs today does not change.
 ## How we know it is done
 
 You read the new instructions and see each point above. You see that the three small cases from drop-001 would
-get no code. The repository's checks and tests pass.
+get no code without your yes. The repository's checks and tests pass.

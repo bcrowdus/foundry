@@ -1,5 +1,5 @@
 ---
-status: Specifying
+status: Specified
 type: feature
 adr:
 audit:
@@ -53,7 +53,8 @@ Three rules in the pipeline let this happen.
 
 **Minor findings do not force a return.** Where a second finding in the same rule is minor, the person
 chooses: fix it, leave it, or promise less. The question says what it affects and whether that can be undone.
-A major or blocking one sends the drop back, as today.
+A major or blocking one sends the drop back, as today, where it is labelled Seen or No input. For one on
+an input that was never seen, the person chooses.
 
 **The person is asked before a fix adds a promise.** Where a fix at Test would add behaviour that neither
 the intent nor the spec states, the agent asks first, and recommends an answer.
@@ -90,6 +91,8 @@ In `plugins/foundry-flow/templates/pipeline/`. Each rule is written in one place
 - Decided by the person, 2026-12-30: the agent decides that an input is outside the range, and always states
   why and what the expected inputs are.
 - Decided by the person, 2026-12-30: what a plugin's documents allow counts as in range.
+- Decided by the person, 2026-12-30, at Spec: drop-001's three findings may get code on the person's yes.
+- Decided by the person, 2026-12-30, at Spec: a major finding on an input never seen does not force a return.
 
 ## Open questions
 
@@ -99,5 +102,5 @@ None.
 
 - [ ] manual: the person reads the changed contracts and sees each outcome above, written in one place
 - [ ] manual: the person reads how drop-001's submodule, closed-folder and long-number findings would be
-      treated under the new rules, and sees that none of them gets code
+      treated under the new rules, and sees that none of them gets code without the person's yes
 - [ ] The repository's checks and tests pass: `python3 scripts/validate_repo.py && python3 -m unittest discover -s tests`

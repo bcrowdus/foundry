@@ -49,9 +49,10 @@ All in `plugins/foundry-flow/`.
   - Every review is given `## Valid input`.
   - *Triage*: the labels, and a pointer to the rule. `Theoretical` includes input outside the range.
   - *Levels*: a new fault on real input that worked before is at least major.
-  - *The same rule twice*: where every repeat finding that would be fixed is minor, the person chooses: fix it,
-    leave it, promise less, or send the drop back. The question says what it affects and whether that can be
-    undone. A major or blocker sends the drop back, as today.
+  - *The same rule twice*: a repeat finding forces the return only where it is major or a blocker and is
+    labelled Seen or No input. For any other that would be fixed, a minor one or one labelled Not seen, the
+    person chooses: fix it, leave it, promise less, or send the drop back. The question says what it affects
+    and whether that can be undone.
   - *A fix that changes behaviour*: a fix that would add behaviour that neither `intent.md` nor `spec.md`
     states is asked about first, with a recommendation.
 - `templates/pipeline/stages/05_test/references/test.md`: an `Input` column in the findings table.
@@ -71,13 +72,11 @@ None.
 
 ## Open questions
 
-- **A check in the intent no longer matches.** It says that drop-001's submodule, closed-folder and long-number
-  findings get no code. Under the harm rule, each is a wrong pass or a crash, so it comes to the person.
-  Recommended: change the check to "none gets code without the person's yes".
-- **Which repeat findings force a return?** By level alone, a wrong result on input that was never seen can be
-  major, and would send the drop back. Recommended: only a major or blocker labelled Seen or No input forces
-  it. For Not seen, the person chooses. This changes what the intent says.
+None.
 
 ## Decisions at the spec read
 
-None yet.
+- 2026-12-30: the check in `intent.md` on drop-001's three findings now says that none gets code without the
+  person's yes. Under the harm rule each comes to the person.
+- 2026-12-30: a major or blocker finding on an input never seen does not force a return. `intent.md` changed to
+  match.

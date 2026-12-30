@@ -27,14 +27,13 @@ stay as today. Each finding also gets a label about its input.
 
 - Every review gets the range.
 - A new fault on real input that worked before is at least major.
-- If a small fault comes back in the same rule, you choose: fix, leave, promise less, or go back to Spec.
+- A second fault in the same rule forces a return to Spec only if it is serious, and its input is real or it is
+  not about an input. In all other cases you choose: fix, leave, promise less, or go back.
 - A fix that adds a promise is asked about first.
 
 The plugin's version goes from 1.9.1 to 1.10.0. The pipeline that runs today does not change.
 
-## Questions for you
+## What you decided
 
-1. The intent says three findings from drop-001 would get no code. Under the harm rule they would come to you
-   first. Should the check say "no code without your yes"? I recommend yes.
-2. Should a serious finding on input that was never seen force a return to Spec? I recommend no: you choose.
-   This changes what the intent says.
+- drop-001's three small findings come to you, and get code only on your yes.
+- A serious finding on an input nobody has seen does not force a return.
