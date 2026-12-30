@@ -1,8 +1,8 @@
 ---
-status: Testing
+status: Specifying
 type: feature
 adr: 0016
-audit: no
+audit:
 ---
 
 # foundry-flow: fix only what can really happen, and ask before growing a change
@@ -126,6 +126,8 @@ In `plugins/foundry-flow/templates/pipeline/`. Each rule is written in one place
   count; the new-input rule said twice.
 - Decided by the person, 2026-12-30, at Test: a value of the wrong kind, such as "abc" for an age, is
   `Outside` the range.
+- 2026-12-30: the second pass of Test, round 2, sent the drop back to Spec under the released rule on a repeat
+  finding. The rule in question is which values are `Outside`. `spec.md` states it, once.
 
 ## Open questions
 

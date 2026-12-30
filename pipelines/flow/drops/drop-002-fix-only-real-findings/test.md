@@ -89,6 +89,26 @@ Round 2 found repeat bugs in rules that round 1 fixed, so the drop went back to 
 | 20 | Set-aside minor | That a set-aside minor finding is the agent's follows from the class table only | No input | Choice | minor | no, read in the text | None | Left | spec | `05_test/CONTEXT.md` |
 | 21 | Long paragraph | "The label comes first" covers several things | No input | Note | minor | no, read in the text | None | Dropped | standards | `05_test/CONTEXT.md` |
 
+### Round 2 (2026-12-30, second pass), over `7c81dab..f833e5e`
+
+| Review | Effort | Result |
+| --- | --- | --- |
+| Fresh-context review | none | 6 findings |
+| `code-review` | medium | 5 findings |
+| `mattpocock-skills:code-review` | none | 4 spec and 4 standards findings |
+
+| # | Finding | What is wrong | Input | Class | Level | Reproduced | Impact | Decision | Reviewer | Source |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Audit and rules with no ends | The audit step drops any wrong-kind value, though for "letters only" the table calls it Edge | No input | Observed | major | no, read in the text | The audit misses a real gap | To Spec | all four | `audit-steps.md` |
+| 2 | Promised refusal | A refusal the spec promises for a wrong-kind value is both a bug and Theoretical | No input | Observed | major | no, read in the text | Two answers | To Spec, with a question for you | fresh | `templates/pipeline/CONTEXT.md` |
+| 3 | Spec copy of the rule | The spec no longer matches the rule the fixes wrote | No input | Observed | minor | no, read in the text | Later reviews judge by old text | To Spec | code-review, fresh, spec | `spec.md` |
+| 4 | Repeat wording | The sentence on a harmless never-seen repeat reads as minor ones only | No input | Observed | minor | no, read in the text | Misreading | To Spec | fresh, code-review | `05_test/CONTEXT.md` |
+| 5 | Glossary, two labels | A wrong-kind value on a rule with no ends reads as both Edge and Outside | No input | Observed | minor | no, read in the text | Two answers | To Spec | code-review | `GLOSSARY.md` |
+| 6 | README repeat choice | It drops "that would be fixed", so it offers a choice the pipeline does not | No input | Observed | minor | no, read in the text | Wrong expectation | To Spec | fresh, spec, standards | `README.md` |
+| 7 | Empty counted as wrong kind | The card named "abc" for this answer and "empty" for the other | No input | Choice | minor | no, read in the text | A blank value gets no code unless it does harm | For you: the spec names it | fresh, code-review | `templates/pipeline/CONTEXT.md` |
+| 8 | Rubric Fail left | The agent may leave a minor failed rubric rule at round 2 | No input | Choice | minor | no, read in the text | Audit stays at Fail | Left | fresh | `05_test/CONTEXT.md` |
+| 9 | Missing range sentence | Step 2 is hard to read and says one thing twice | No input | Note | minor | no, read in the text | None | Dropped | standards | `05_test/CONTEXT.md` |
+
 ## Proof
 
 Written by the proof runner.
