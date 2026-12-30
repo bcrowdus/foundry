@@ -131,6 +131,26 @@ Round 2 found repeat bugs in rules that round 1 fixed, so the drop went back to 
 | 10 | Rubric Fail left | The agent may leave a minor failed rubric rule at round 2 | No input | Choice | minor | no, read in the text | Audit stays at Fail | Left | fresh | `05_test/CONTEXT.md` |
 | 11 | Repeated exception | Test repeats "other than an edge case", and "Due" has no glossary entry | No input | Note | minor | no, read in the text | None | Dropped | standards | `05_test/CONTEXT.md` |
 
+### Round 2 (2026-12-30, third pass), over `6b6fb2c..c3a0127`
+
+| Review | Effort | Result |
+| --- | --- | --- |
+| Fresh-context review | none | 3 findings |
+| `code-review` | medium | 5 findings |
+| `mattpocock-skills:code-review` | none | 2 spec and 4 standards points |
+
+| # | Finding | What is wrong | Input | Class | Level | Reproduced | Impact | Decision | Reviewer | Source |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Serious harm during Build | The words "at Test", added in round 1, leave no rule that asks you about a serious-harm edge case found while building | No input | Observed | major | no, read in the text | You might not be asked | Your call | code-review | `CONTEXT.md` |
+| 2 | Plain spec | It lacks the two bullets the spec gained in round 1 | No input | Observed | minor | no, read in the text | You read less than the spec says | Your call | fresh | `spec-plain.md` |
+| 3 | Signed-off wording | An input added after sign-off could read as an edge case; the line that lists it as expected settles it | No input | Choice | minor | no, read in the text | Misreading | Left | code-review | `CONTEXT.md` |
+| 4 | Spec not given to reviews | A review may not get a spec rule the intent does not point to | No input | Choice | minor | no, read in the text | A wrong label | Left | code-review | `05_test/CONTEXT.md` |
+| 5 | Security hole, expected input | It is named for edge cases, not in the list of unwritten promises | No input | Choice | minor | no, read in the text | Covered by the locked rule and the blocker level | Left | code-review | `05_test/CONTEXT.md` |
+| 6 | Two additions | Reviews get the rule, and the intent points to a spec rule, with no spec line for either | No input | Choice | minor | no, read in the text | None | Left | spec | `05_test/CONTEXT.md` |
+| 7 | README grammar | "could ... or opens a security hole" | No input | Note | minor | no, read in the text | Reads badly | Dropped | fresh, code-review, standards | `README.md` |
+| 8 | Intent grammar | A doubled "or" | No input | Note | minor | no, read in the text | None | Dropped | fresh | `intent.md` |
+| 9 | Wording and wrapping | One sentence is hard to parse and one line is not wrapped | No input | Note | minor | no, read in the text | None | Dropped | standards | `CONTEXT.md` |
+
 ## Proof
 
 Written by the proof runner.
