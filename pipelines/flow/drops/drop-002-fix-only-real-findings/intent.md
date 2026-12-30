@@ -1,8 +1,8 @@
 ---
-status: Built
+status: Specified
 type: feature
 adr: 0016
-audit: no
+audit:
 ---
 
 # foundry-flow: fix only what can really happen, and ask before growing a change
@@ -38,9 +38,9 @@ Three rules in the pipeline let this happen.
 | Label | Where the input stands | What happens |
 | --- | --- | --- |
 | No input | No input value is involved: a document, a test, wording, or a fault no input sets off | Triage as today |
-| Seen | A value that exists in real use. The finding names where | Triage as today |
+| Seen | A value that exists in real use, with where it was found. Also any allowed value of an input marked `not seen yet` | Triage as today |
 | Edge | The value just outside the range | Triage as today |
-| Not seen | The range allows it, but no example of it was found | The person decides. The question gives the count, such as "0 of 52 files" |
+| Not seen | The range allows it, the input is in real use, but no example of this value was found | With no harm, the agent decides and the summary says what it did and why. With harm, the person decides, and the question gives the count, such as "0 of 52 files" |
 | Outside | Further out than the value just outside the range | One row, no code and no test. With harm, the person decides |
 
 - Harm is a crash, lost data, a silent write to a live system or a wrong result with no message. It goes to the
@@ -88,7 +88,8 @@ In `plugins/foundry-flow/templates/pipeline/`. Each rule is written in one place
 - The labels sit beside the triage classes (Observed, Plausible, Choice, Untested, Theoretical, Note).
   Spec or Plan settles how the two fit in one table.
 - This widens the post office entry the drop came from. That entry dropped every case that cannot happen
-  "in the project as it is really used". An input that is allowed but not yet seen now goes to the person.
+  "in the project as it is really used". A value allowed but not yet seen is now the
+  agent's to decide, or the person's where it does harm.
 - Decided by the person, 2026-12-29: changes 1 to 3 are one drop.
 - Decided by the person, 2026-12-30: a crash or lost data from input outside the range goes to the person.
   This replaces the post office entry, which kept it a bug.
@@ -109,6 +110,9 @@ In `plugins/foundry-flow/templates/pipeline/`. Each rule is written in one place
   range. This narrows the rule that it always did, which would have asked about ordinary bugs.
 - Decided by the person, 2026-12-30, after Test round 2: one table says where an input stands, with a fifth
   label, `Edge`, for the value just outside the range.
+- Decided by the person, 2026-12-30, after Build: the aim is clearer rules without more findings coming back to
+  them. A harmless finding on a never-seen value is decided by the agent, and a new input counts as seen within
+  its range.
 
 ## Open questions
 
@@ -118,5 +122,6 @@ None.
 
 - [ ] manual: the person reads the changed contracts and sees each outcome above, written in one place
 - [ ] manual: the person reads how drop-001's submodule, closed-folder and long-number findings would be
-      treated under the new rules, and sees that none of them gets code without the person's yes
+      treated under the new rules, and sees that any code for them is either on the person's yes or listed in the
+      summary with why
 - [ ] The repository's checks and tests pass: `python3 scripts/validate_repo.py && python3 -m unittest discover -s tests`

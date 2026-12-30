@@ -25,9 +25,9 @@ Three rules caused this:
 | Label | Where the input stands | What happens |
 | --- | --- | --- |
 | No input | No input value is involved | Handled as today |
-| Seen | It exists in real use | Handled as today |
+| Seen | It exists in real use, or belongs to a new input | Handled as today |
 | Edge | The first value past an end | Handled as today |
-| Not seen | Allowed, but no example exists | You decide, and you see the count |
+| Not seen | Allowed, and the input is in use, but this value was never met | Claude decides and tells you. With harm, you decide |
 | Outside | Further out than that | One line in the record. You decide only if it does harm |
 
 - Harm means a crash, lost data, a silent write to a live system or a wrong result with no message.
@@ -52,4 +52,4 @@ instructions and the glossary. The pipeline that runs today does not change.
 ## How we know it is done
 
 You read the new instructions and see each point above. You see that the three small cases from drop-001 would
-get no code without your yes. The repository's checks and tests pass.
+get code only on your yes, or with the reason listed for you. The repository's checks and tests pass.

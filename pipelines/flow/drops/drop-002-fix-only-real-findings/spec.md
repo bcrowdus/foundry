@@ -24,14 +24,18 @@ first row that fits.
 | Label | Where the input stands | No harm | Harm |
 | --- | --- | --- | --- |
 | No input | No input value is involved: a document, a test, wording, or a fault that no input sets off | Triage by class | Triage by class |
-| Seen | A value that exists in real use. The finding says where | Triage by class | Triage by class |
+| Seen | A value that exists in real use, and the finding says where. Also any value the range allows for an input marked `not seen yet` | Triage by class | Triage by class |
 | Edge | The value just outside each end, or, for a rule with no ends, any value the rule refuses | Triage by class | Triage by class |
-| Not seen | Any other value the range allows. The finding gives the count | The person decides | The person decides |
+| Not seen | Any other value the range allows, for an input seen in real use. The finding gives the count | The agent decides | The person decides |
 | Outside | Further out than the value just outside an end. A rule with no ends has none | `Theoretical`: one row, no code, no test | The person decides |
 
 **Harm** is a crash, lost data, a silent write to a live system, or a wrong result with no message. Where the
 person decides on harm, the first fix offered is to refuse the input or warn.
 
+- **Where the agent decides**, it fixes the finding or leaves it, whatever its class, and the summary lists
+  each one with what it did and why, so the person can object. A fix is made with a test that fails first. A
+  fix that would add a promise, or change a decision of the person's, is still asked about first.
+- **A new input**, one `intent.md` marks `not seen yet`, is treated as seen for every value its range allows.
 - **A fix the person chooses is carried out** in the round that found it, with a test that fails first,
   whatever the finding's class. Its test may use the value concerned.
 - **The agent decides Outside.** The summary names each such finding, says why even when it seems obvious, and
@@ -62,7 +66,8 @@ All in `plugins/foundry-flow/`.
   - *Levels*: a new fault on real input that worked before is at least major.
   - *Round 3*: a blocker labelled `Not seen`, or `Outside` with harm, does not send the drop back by itself.
     The person chooses: fix it, leave it or send the drop back. The fix lists of rounds 1 to 3 include a
-    finding the person chooses.
+    finding the person chooses, and one the agent decides to fix under the table. The summary at the human
+    check lists what the agent decided.
   - *The same rule twice*: a repeat finding forces the return only where it is major or a blocker and is
     labelled Seen, Edge or No input. For any other that would be fixed, the person chooses: fix it, leave it,
     promise less, or send the drop back. The question says what it affects and whether that can be undone.
@@ -104,3 +109,6 @@ None.
 - 2026-12-30: Test round 2 sent the drop back to Spec, under the released rule on a repeat finding. The rule
   in question is what each place an input can stand does. It is now one table, with a fifth label, `Edge`.
 - 2026-12-30: the person accepted the table, with the label `Edge`, and signed off this spec.
+- 2026-12-30, at Build's end: a harmless finding on a never-seen value is the agent's to decide, and listed in
+  the summary. An input marked `not seen yet` is treated as seen for the values its range allows, so its
+  findings no longer come to the person. This replaces the earlier decisions that both came to them.

@@ -14,12 +14,14 @@ stay as today. Each finding also gets a label about its input.
 | Label | Where the input stands | No harm | Harm |
 | --- | --- | --- | --- |
 | No input | No input value is involved: a document, wording, a fault no input sets off | Handled as today | Handled as today |
-| Seen | It exists in real use | Handled as today | Handled as today |
+| Seen | It exists in real use, or is any allowed value of a new input | Handled as today | Handled as today |
 | Edge | For ages 0 to 120: 121 or -1. For "letters only": any non-letter | Handled as today | Handled as today |
-| Not seen | Any other allowed value | You decide | You decide |
+| Not seen | Any other allowed value of an input already in use | Claude decides and tells you | You decide |
 | Outside | For ages 0 to 120: 500 | One line in the record, no code | You decide |
 
 - Harm is a crash, lost data, a silent write to a live system or a wrong result with no message.
+- Where Claude decides, it fixes or leaves the finding, and lists what it did and why so you can object. A fix
+  that adds a promise is still asked first.
 - If you choose a fix, it is made then, with a test.
 - The agent decides what is outside. It tells you each one, why, and what inputs are expected.
 - A wrong range is corrected first, with you, with the date and the old range.
@@ -39,6 +41,6 @@ The plugin's version goes from 1.9.1 to 1.10.0. The pipeline that runs today doe
 ## What you decided
 
 - The first value past each end is not "outside".
-- A new input is marked `not seen yet`, and its findings come to you.
+- A new input is marked `not seen yet`. Its allowed values count as seen, so they no longer come to you.
 - "Go back to Spec" stays one of your choices.
 - These new rules are not locked, so a project can change them.
