@@ -66,6 +66,46 @@ Something noticed during a drop that is outside it goes there, not into the drop
 Its other files: `spec.md`, `plan.md`, their plain copies, `test.md`, and `playbook-audit.md` when the
 answer is yes.
 
+## What can really happen
+
+A finding is fixed according to whether its input can happen, not only to whether someone can make
+it happen.
+
+**Input** is anything the change reads and does not itself make: what a person types, files and
+folders, settings, and what another program returns.
+
+**Range.** `intent.md` says under `## Valid input` what is allowed for each input, as a rule where
+one can be written, and where it was seen in real use, or `not seen yet`. A test made for it is not
+real use. What a plugin's documents allow is inside the range. A change that reads no input has no
+such section.
+
+**Tests** use values inside the range, and the value just outside each end, to show it is refused.
+For a rule with no ends, such as "letters only", they use one value the rule refuses.
+
+**Outside** is a value further out than the one just outside each end: for an age of 0 to 120, 500
+but not 121 or -1. The value just outside must be refused, and a finding that it is not is triaged
+by class. With no ends, a finding that a value the rule refuses is accepted is triaged by class too.
+
+**Labels.** Every finding at Test says where its input stands:
+
+| Label | Means | What happens |
+| --- | --- | --- |
+| Seen | The input exists in real use, and the finding says where | Triage by class |
+| Not seen | The range allows it, and no example was found. The finding gives the count, such as "0 of 52 files" | The person decides |
+| Outside | As above | `Theoretical`: one row, no code, no test |
+| No input | The finding is about a document, a test or wording | Triage by class |
+
+- **Harm comes to the person**, whatever the label: a crash, lost data, a silent write to a live
+  system, or a wrong result with no message. The first fix to offer is to refuse the input or warn,
+  not to handle every form of it.
+- **The agent decides `Outside`.** The summary names each such finding, says why even when it seems
+  obvious, and restates the expected inputs.
+- **A wrong range is corrected first**, with the person. `## Valid input` notes the date and what it
+  said before.
+- **A promise wider than the range needs** is made smaller, with the person, instead of the code
+  being made bigger.
+- Misuse that is not about an input, such as skipping the hook, is triaged as `stages/05_test` says.
+
 ## Plain words
 
 Sort each text by who reads it. The plain-words steps are in `pipelines/flow/in-laymans-terms.md`:
