@@ -40,8 +40,9 @@ Three rules caused this:
 
 **Small findings are Claude's to decide.** A small bug in the second review round, a small repeat, a small
 suggestion and a small problem nobody can reproduce are fixed or left, and listed for you with why. You are
-asked about serious ones. A serious repeat still forces a return, unless its value was never seen. Then you
-choose.
+asked about serious ones. Serious means major or blocking: a wrong result, even one that comes with a message.
+A serious repeat still forces a return, unless its value was never seen. Then you choose if it does harm, and
+Claude decides if it does not.
 
 **You are asked before a fix adds a promise.**
 

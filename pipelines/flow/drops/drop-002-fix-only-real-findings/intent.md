@@ -1,8 +1,8 @@
 ---
-status: Planned
+status: Specified
 type: feature
 adr: 0016
-audit: yes
+audit:
 ---
 
 # foundry-flow: fix only what can really happen, and ask before growing a change
@@ -56,7 +56,8 @@ Three rules in the pipeline let this happen.
 **Small findings are the agent's, and do not force a return.** A minor bug found at the second round, a minor
 repeat in the same rule, a minor suggestion and a minor problem nobody can reproduce are fixed or left by the
 agent, and listed with why. The person is asked about major and blocking ones. A major or blocking repeat sends
-the drop back where it is labelled Seen, Edge or No input; for one on a value never seen, the person chooses.
+the drop back where it is labelled Seen, Edge or No input; for one on a value never seen that does harm, the person chooses. A harmless
+one is the agent's at every level.
 
 **The person is asked before a fix adds a promise.** Where a fix at Test would add behaviour that neither
 the intent nor the spec states, the agent asks first, and recommends an answer.
@@ -72,7 +73,7 @@ In `plugins/foundry-flow/templates/pipeline/`. Each rule is written in one place
   outside it. In drop-001 an audit led to code for a version number of 5,000 digits.
 - `stages/05_test/CONTEXT.md`: triage, *The same rule twice*, *A fix that changes behaviour*, and what each
   review is given.
-- `GLOSSARY.md`: the finding classes and the four labels.
+- `GLOSSARY.md`: the finding classes and the five labels.
 - `stages/03_plan/references/playbook-scale.md`: the same meaning of "input".
 - `stages/04_build/CONTEXT.md`, `stages/05_test/references/test.md` and `README.md`.
 - `plugins/foundry-flow/.claude-plugin/plugin.json`: a higher version.
@@ -115,6 +116,14 @@ In `plugins/foundry-flow/templates/pipeline/`. Each rule is written in one place
   its range.
 - Decided by the person, 2026-12-30, after Build: the agent decides small findings too. This replaces their
   choice on minor repeat findings.
+- 2026-12-30: the second Playbook audit sent the drop back to Spec. The rule in question is who decides a
+  serious, harmless finding on a never-seen value; `spec.md` states it, once. Decided by the person: the agent,
+  and it lists what it did and why. Cases tried, for ages 0 to 120 with 18 to 90 in use: age 5 refused with a
+  message at round 1 or repeated at round 2 is the agent's; age 5 giving a wrong total with no message is the
+  person's; age 40 refused, major, repeated, and 121 accepted, major, repeated, go back to Spec; 500 causing a
+  crash is the person's, with no forced return. The other six findings are fixed: the README's round 3 and the
+  glossary's `Choice`; no failing test where none can exist; the plan's step 3 and step 6 tests; the label
+  count; the new-input rule said twice.
 
 ## Open questions
 

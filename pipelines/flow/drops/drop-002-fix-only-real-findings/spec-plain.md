@@ -34,7 +34,10 @@ stay as today. Each finding also gets a label about its input.
 - A new fault on real input that worked before is at least major.
 - Small findings are Claude's: a small bug in round 2, a small repeat, a small suggestion, or one nobody can
   reproduce. Claude fixes or leaves it and tells you why.
+- Serious means major or blocking: a wrong result, even one that comes with a message. Wording and cosmetic
+  faults are small.
 - A serious repeat forces a return to Spec if it is labelled Seen, Edge or No input. Otherwise you choose.
+- A harmless finding on a never-seen value is always Claude's, however serious. It is listed for you.
 - The third review round is offered only after a serious bug.
 - A fix that adds a promise is asked about first.
 

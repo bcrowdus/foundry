@@ -24,7 +24,7 @@ first row that fits.
 | Label | Where the input stands | No harm | Harm |
 | --- | --- | --- | --- |
 | No input | No input value is involved: a document, a test, wording, or a fault that no input sets off | Triage by class | Triage by class |
-| Seen | A value that exists in real use, and the finding says where. Also any value the range allows for an input marked `not seen yet` | Triage by class | Triage by class |
+| Seen | A value that exists in real use, and the finding says where. Also any value the range allows for an input marked `not seen yet` (a new input) | Triage by class | Triage by class |
 | Edge | The value just outside each end, or, for a rule with no ends, any value the rule refuses | Triage by class | Triage by class |
 | Not seen | Any other value the range allows, for an input seen in real use. The finding gives the count | The agent decides | The person decides |
 | Outside | Further out than the value just outside an end. A rule with no ends has none | `Theoretical`: one row, no code, no test | The person decides |
@@ -33,14 +33,15 @@ first row that fits.
 person decides on harm, the first fix offered is to refuse the input or warn.
 
 - **Where the agent decides**, it fixes the finding or leaves it, whatever its class, and the summary lists
-  each one with what it did and why, so the person can object. A fix is made with a test that fails first. A
-  fix that would add a promise, or change a decision of the person's, is still asked about first.
+  each one with what it did and why, so the person can object. A fix is made with a test that fails first, where a
+  test can show the fault. A fix that would add a promise, or change a decision of the person's, is still asked about first.
 - **Small things are the agent's.** A finding that is minor, and is a `Choice`, a `Plausible` that no test
   reproduces, or a repeat of an earlier one, is decided by the agent in the same way, under any label. Harm
   from `Not seen` or `Outside` is still the person's.
-- **A new input**, one `intent.md` marks `not seen yet`, is treated as seen for every value its range allows.
-- **A fix the person chooses is carried out** in the round that found it, with a test that fails first,
-  whatever the finding's class. Its test may use the value concerned.
+- **A harmless finding labelled `Not seen` is the agent's at every level and in every round.** It does not
+  stop Test, send the drop back or make round 3 due.
+- **A fix the person chooses is carried out** in the round that found it, with a test that fails first where a
+  test can show the fault, whatever the finding's class. Its test may use the value concerned.
 - **The agent decides Outside.** The summary names each such finding, says why even when it seems obvious, and
   restates the expected inputs.
 - **A wrong range is corrected first**, with the person. `## Valid input` notes the date and what it said before.
@@ -67,15 +68,15 @@ All in `plugins/foundry-flow/`.
   - A table in `test.md` with no `Input` column gets one at the next triage.
   - *Triage*: the labels, and a pointer to the rule. `Theoretical` includes input labelled `Outside`.
   - *Levels*: a new fault on real input that worked before is at least major.
-  - *Round 3*: a blocker labelled `Not seen`, or `Outside` with harm, does not send the drop back by itself.
+  - *Round 3*: a blocker that does harm, labelled `Not seen` or `Outside`, does not send the drop back by itself.
     The person chooses: fix it, leave it or send the drop back. The fix lists of rounds 1 to 3 include a
     finding the person chooses, and one the agent decides to fix under the table. The summary at the human
     check lists what the agent decided.
   - *The same rule twice*: a repeat finding forces the return only where it is major or a blocker and is
-    labelled Seen, Edge or No input. For any other major or blocker that would be fixed, the person chooses:
+    labelled Seen, Edge or No input. For any other major or blocker that would be fixed, save a harmless one labelled `Not seen`, the person chooses:
     fix it, leave it, promise less, or send the drop back. The question says what it affects and whether that
     can be undone. A minor repeat is the agent's.
-  - *Round 2*: an Observed bug stops Test and is put to the person only where it is major or a blocker. Minor
+  - *Round 2*: an Observed bug stops Test and is put to the person only where it is major or a blocker, save a harmless one labelled `Not seen`. Minor
     ones are fixed or left by the agent, and listed.
   - *Round 3* is offered only where round 2 found a major or blocker Observed bug and fixing it changed code.
   - *Triage*: a minor `Choice`, and a minor `Plausible` that no test reproduces, is the agent's. This includes
@@ -86,9 +87,10 @@ All in `plugins/foundry-flow/`.
 - `01_intent/CONTEXT.md`, its template, `audit-steps.md` and `playbook-scale.md` say "input, as `CONTEXT.md`
   defines it", in place of "input that a person types or a file supplies".
 - `templates/pipeline/GLOSSARY.md`: range and the five labels, pointing to the rule for what each does;
-  *Triage*, `Observed` and `Theoretical` updated.
+  *Triage*, `Observed`, `Theoretical` and `Choice` updated: the agent decides a minor `Choice`.
 - `README.md`: the paragraph on what counts as a bug and on the return to Spec, with the same labels
-  and the same words, `blocker` included.
+  and the same words, `blocker` included. Its paragraph on round 3 says the round is offered
+  only where round 2 finds a major or blocker bug and its fix changes code.
 - `.claude-plugin/plugin.json`: 1.9.1 to 1.10.0.
 
 ## Out of scope
@@ -109,6 +111,7 @@ None.
 
 - 2026-12-30: the check in `intent.md` on drop-001's three findings now says that none gets code without the
   person's yes. Under the harm rule each comes to the person.
+  (Replaced on 2026-12-30 at Build's end: a harmless never-seen one is the agent's, and listed.)
 - 2026-12-30, after the audit: the value just outside each end is not `Outside`. An input never seen is
   written as `not seen yet`. `Send the drop back` stays a choice. The other findings are fixed.
 - 2026-12-30: a major or blocker finding on an input never seen does not force a return. `intent.md` changed to
@@ -124,3 +127,5 @@ None.
 - 2026-12-30: the agent also decides small findings: minor bugs at round 2, minor repeats, minor `Choice`
   findings and minor ones nobody can reproduce. Round 3 is offered only after a serious bug. The person signed
   off this spec.
+- 2026-12-30, after the second audit: a harmless finding on a never-seen value is the agent's at every level
+  and in every round, major and blocker included. The audit's other six findings are fixed.
