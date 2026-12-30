@@ -13,7 +13,8 @@ Not the plain copies: the reviews and the proof work from the originals.
 
 1. `status: Testing`; copy `references/test.md` to the drop as `test.md`. Where the drop already
    has one, because it went back, keep it: add this pass's rounds under `## Reviews`, below the
-   earlier ones and above `## Proof`, with the date in each heading.
+   earlier ones and above `## Proof`, with the date in each heading. Where its table has no `Input`
+   column, add it.
 2. **Round 1**, over the whole change, on the committed build. Run one review by a reviewer in a
    fresh context, one that did not build it, against the spec (or intent) and the project's rules.
    It always runs and needs no plugin. Run with it each review that `FLOW-RULES.md`
