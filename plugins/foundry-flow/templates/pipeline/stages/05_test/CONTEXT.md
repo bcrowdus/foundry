@@ -19,8 +19,9 @@ Not the plain copies: the reviews and the proof work from the originals.
    It always runs and needs no plugin. Run with it each review that `FLOW-RULES.md`
    *Reviews at Test* marks `yes` and whose *When* holds, each in a context that did not build the
    change. Give every review the `## Valid input` of `intent.md`, and the spec rule it points to, in
-   this and every later round. Where `intent.md` has no range for an input the change reads, or does not say where an input was
-   seen, write that with the person before any further review.
+   this and every later round. Before a review starts, write with the person any range for an input
+   the change reads, and where it was seen, that `intent.md` lacks. In a drop already part way through
+   Test, that is before its next review.
 3. Under `## Reviews`, list each review with its effort level and its result. A listed review
    whose plugin is not there is `skipped, plugin not installed`, and the drop carries on. One
    whose *When* does not hold is `skipped`, with the reason.
