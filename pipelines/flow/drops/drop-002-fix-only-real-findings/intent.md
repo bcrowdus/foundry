@@ -1,8 +1,8 @@
 ---
-status: Planned
+status: Specifying
 type: feature
 adr: 0016
-audit: yes
+audit:
 ---
 
 # foundry-flow: fix only what can really happen, and ask before growing a change
@@ -93,6 +93,14 @@ In `plugins/foundry-flow/templates/pipeline/`. Each rule is written in one place
 - Decided by the person, 2026-12-30: what a plugin's documents allow counts as in range.
 - Decided by the person, 2026-12-30, at Spec: drop-001's three findings may get code on the person's yes.
 - Decided by the person, 2026-12-30, at Spec: a major finding on an input never seen does not force a return.
+- 2026-12-30: the Playbook audit sent the drop back to Spec. The rule in question is what counts as outside
+  the range: the value just outside each end had two answers. `spec.md` is to state it, once. Edge cases
+  tried, for ages 0 to 120: 121 and -1 accepted are bugs by class; 5,000 accepted is one row; 5,000 causing a
+  crash goes to the person; for a rule with no ends, such as letters only, an accepted digit is a bug.
+- Decided by the person, 2026-12-30: the value just outside is not `Outside`; an input never seen is written
+  as `not seen yet`; `send the drop back` stays a choice; every other finding of the audit is fixed too. The
+  findings still to apply: old Test and glossary lines that give a second answer, two meanings of "input", an
+  open drop with no range, label names, "two paragraphs" of the README, and the list of affected files.
 
 ## Open questions
 
