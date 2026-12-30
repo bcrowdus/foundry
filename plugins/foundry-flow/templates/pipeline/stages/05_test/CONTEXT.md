@@ -18,40 +18,35 @@ Not the plain copies: the reviews and the proof work from the originals.
    fresh context, one that did not build it, against the spec (or intent) and the project's rules.
    It always runs and needs no plugin. Run with it each review that `FLOW-RULES.md`
    *Reviews at Test* marks `yes` and whose *When* holds, each in a context that did not build the
-   change. Give every review the `## Valid input` of `intent.md`, and the spec rule it points to, in
-   this and every later round. Before a review starts, write with the person any range for an input
-   the change reads, and where it was seen, that `intent.md` lacks. In a drop already part way through
-   Test, that is before its next review.
+   change. Give every review the `## Expected inputs and outputs` of `intent.md`, in this and every
+   later round. Where a change reads input and `intent.md` lacks that section, write it with the
+   person before the next review.
 3. Under `## Reviews`, list each review with its effort level and its result. A listed review
    whose plugin is not there is `skipped, plugin not installed`, and the drop carries on. One
    whose *When* does not hold is `skipped`, with the reason.
-4. **Triage** every finding (below) into the round's one table, adding an `Input` column where a
-   table has none. Then fix every Observed bug that is not left to the person or the agent, every
-   finding the person chooses to have fixed and every one the agent decides to fix, each with a test
-   that fails first where a test can show the fault, and in its own commit, its message starting
-   `drop-NNN fix:`. A fix that adds or changes a list or range is checked as *Lists and ranges* in
-   `stages/04_build` says.
+4. **Triage** every finding (below) into the round's one table, adding a `Case` column where a table
+   has none. Then fix what is due, each with a test that fails first where a test can show the fault,
+   and in its own commit, its message starting `drop-NNN fix:`. **Due** are: every Observed bug that
+   is not the agent's or the person's to decide, every finding the person chooses to have fixed, every
+   one the agent decides to fix, and any Untested one that is cheap or that a rubric rule needs. A fix
+   that adds or changes a list or range is checked as *Lists and ranges* in `stages/04_build` says.
 5. **Round 2**, only when round 1's fixes changed code or contracts (tests alone do not count): the
    same reviews, over the fix commits only. A rubric audit's Fail is run again either way (below).
-   Triage into the round's own table. A major or blocker Observed bug found here stops Test: show
-   the person the counts, and they choose to fix and go on, or to send the drop back to Build (or to
-   Spec or Plan, when the design is wrong). *The same rule twice* (below) can take that choice away.
-   A harmless one labelled `Not seen` does not stop Test. The agent fixes or leaves each minor one
-   that is not left to the person, and lists it. Whether or not Test stopped, unless the drop is sent
-   back, fix the Observed findings that are not left to the person or the agent, every finding the
-   person chooses or the agent decides to fix, and any Untested one that is cheap or that a rubric
-   rule needs.
+   Triage into the round's own table. A major or blocker Observed bug found here, other than an edge
+   case, stops Test: show the person the counts, and they choose to fix and go on, or to send the drop
+   back to Build (or to Spec or Plan, when the design is wrong). *The same rule twice* (below) can take
+   that choice away. Whether or not Test stopped, fix what is due, unless the drop is sent back.
 6. **Round 3, only on the person's yes.** Offer it only when round 2 found a major or blocker Observed
-   bug and fixing it changed code. A harmless one labelled `Not seen` does not count. Show what round 2 found, by class, say whether you recommend another look and
-   why, and ask. Never start it without a yes, and **there is no round 4**.
+   bug, other than an edge case, and fixing it changed code. Show what round 2 found, by class, say
+   whether you recommend another look and why, and ask. Never start it without a yes, and **there is
+   no round 4**.
    - It covers only the code that round 2's fixes changed, not the drop's documents.
    - It runs only Claude Code's `code-review`, at `low`, and `mattpocock-skills:code-review`, each
      where `FLOW-RULES.md` *Reviews at Test* marks it `yes` and its plugin is there. List a missing
      one as in the other rounds. Where neither can run, say so and do not offer the round.
-   - Fix only the Observed findings, any finding the person chooses or the agent decides to fix, and any Untested one that is cheap or that a rubric rule needs. A blocker, or a finding
-     that shows the design is wrong, is not fixed here: tell the person, and send the drop back to
-     Build, Spec or Plan. *The label comes first* (below) changes this for some blockers
-     on a value never seen or further out, and *The same rule twice* (below) holds here too.
+   - Fix what is due. A blocker, or a finding that shows the design is wrong, is not fixed here: tell
+     the person, and send the drop back to Build, Spec or Plan. This does not apply to an edge case.
+     *The same rule twice* (below) holds here too.
    - Every finding left unfixed stays in its table in `test.md`, with the reason.
 7. **The proof, last.** Commit everything, then run `python3 -m pipelines.flow.tools.proof drop-NNN`. A
    person fills each `manual:` box's `result:` line. Commit it. A later change outside the drop's
@@ -70,19 +65,10 @@ away. A fix they choose is followed by the same run again.
 **The same rule twice.** A repeat finding is one that round 2 or 3 finds, as an Observed bug or as
 a Choice finding that the person wants fixed, in a rule of behaviour that an earlier round's fix was
 for, written down or not. So is one that an audit run again finds in a rule its Fail's fix was for.
-Such a rule says, for example, what an input may be or what happens after a failure.
-
-- A repeat finding that is a major or a blocker and is labelled `Seen`, `Edge` or `No input` is not patched
-  again. Tell the person, and send the drop back to Spec (`../../CONTEXT.md` *Going back*).
-- For any other major or blocker repeat that would be fixed, save a harmless one labelled
-  `Not seen`, the person chooses: fix it, leave it, make the promise smaller, or send the drop back.
-  Say what it affects and whether that can be undone.
-- A minor repeat is the agent's, save one that does harm and is labelled `Not seen` or `Outside`.
-  A harmless one labelled `Not seen` is the agent's too.
-
-A drop sent back defines the rule in the spec, once. Where it is about input, `## Valid input` in
-`intent.md` points to the spec and does not restate it; where each input was seen stays there. Prefer a rule for what is allowed to a list
-of what is refused. A drop that skipped Spec gets one now.
+Such a rule says, for example, what happens after a failure. A major or blocker repeat, other than an
+edge case, is not patched again. Tell the person, and send the drop back to Spec (`../../CONTEXT.md`
+*Going back*) so that the rule is defined there, once. Prefer a rule for what is allowed to a list of
+what is refused. A drop that skipped Spec gets one now.
 
 **A fix that changes behaviour.** Where a fix would add behaviour that neither `intent.md` nor
 `spec.md` states (a new refusal, say), ask the person before fixing, and recommend an answer. Ask
@@ -100,20 +86,20 @@ other reviews.
 
 ## Triage: a bug is observed, not imagined
 
-Every finding gets one class, and the class decides what happens to it, unless its label or level
-leaves it to someone else (below). **A promise** is something
+Every finding gets one class, and the class decides what happens to it, save as the next two
+paragraphs say. **A promise** is something
 `intent.md`, `spec.md` or a rule says. A crash, lost data or a write to a live system under correct
 use breaks a promise whether or not one is written, and so does a silent write to a live system or
 lost data under misuse.
 
-**The label comes first.** Each finding also gets a label for where its input stands. The table in
-`../../CONTEXT.md` *What can really happen* gives the labels, what each does with and without harm,
-and which small findings are the agent's. Where it leaves a finding to the person or the agent, that
-holds over every line of this file on what is fixed or is a bug. At round 3 too, a blocker that does
-harm, labelled `Not seen` or `Outside`, does not send the drop back by itself: the person chooses to
-fix it, leave it or send the drop back. A harmless one labelled `Not seen` never does. A finding
-labelled `Outside` is `Theoretical`, also where it loses data. Misuse that is not about an input is
-triaged as below.
+**Edge cases come first.** A finding that needs an input other than the expected ones is an edge case.
+`../../CONTEXT.md` *What can really happen* says who decides it. That holds over every line of this
+file on what is fixed, is a bug, stops Test or sends the drop back.
+
+**Small findings are the agent's.** A minor bug found at round 2, a minor repeat, a minor `Choice`
+and a minor `Plausible` that no test reproduces are fixed or left by the agent, what a review set
+aside included. The summary lists each with what it did and why. An edge case that could do serious
+harm is still the person's.
 
 | Class | Means | What happens |
 | --- | --- | --- |
@@ -121,7 +107,7 @@ triaged as below.
 | Plausible | A concrete path through correct use to a broken promise, not yet reproduced. | Try to reproduce it with a test. The test fails: it is Observed. It passes, or none can be written: the person decides, or the agent where it is minor. |
 | Choice | Behaviour that could be better, where no promise is broken. | The person decides, or the agent where it is minor. A fix is a change of behaviour (above). One left unfixed stays in the table. |
 | Untested | The code is right, but a behaviour has no test, or a test can fail while the code is right. | Not a bug. Fixed when cheap (one short test, no change to the code); it need not fail first. A rubric rule that fails only because a test is missing is Untested, and must still be fixed. |
-| Theoretical | Needs misuse (and neither silently writes to a live system nor loses data), an input the controls already reject or one labelled `Outside`, or an environment this code does not run in. Controls are such things as types, lint, tests, argument validation, the gate and the hook. | Not a bug. One row naming the control that stops it, or why the input is `Outside`, and no fix unless the person chooses one for harm. |
+| Theoretical | Needs misuse (and neither silently writes to a live system nor loses data), an input the controls already reject, or an environment this code does not run in. Controls are such things as types, lint, tests, argument validation, the gate and the hook. | Not a bug. One row naming the control that stops it, and no fix. |
 | Note | Style, naming or advice; nothing is wrong and no rule is broken. | In round 1, fixed when it is one line in a file the drop already touches. Otherwise dropped. |
 
 **Misuse** is use the docs do not allow: arguments outside the usage line, editing generated text
@@ -130,8 +116,8 @@ designed. Anything that silently writes to a live system or loses data is a bug 
 
 **Levels:** blocker (a wrong result, data loss or a broken safety rail under correct use); major (a
 wrong result on a reachable edge, or a check that misses what it should catch); minor (wording,
-messages, a cosmetic gap, or a broken rule that gives no wrong result). A new fault on real input
-that worked before is at least major.
+messages, a cosmetic gap, or a broken rule that gives no wrong result). A new fault on an expected
+input that worked before is at least major.
 
 **Set aside is still listed.** Anything a review reports but sets aside, because the spec allows
 it, say, still gets a row in that round's table, as a Choice where no other class fits, and is named
@@ -144,6 +130,6 @@ Rows are ordered by class, then level.
 ## Human check
 
 Sum up the reviews for the person, naming what a review set aside, what the agent decided, with what
-it did and why, and any part of a list or range
+it did and why, each edge case with how likely and how bad, and any part of a list or range
 that `plan.md` lists under `## Not watched by a test`. The person reads the reviews and
 the proof. The drop waits at Tested for Deploy.
