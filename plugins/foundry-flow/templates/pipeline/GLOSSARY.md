@@ -250,7 +250,8 @@ One problem or remark that a review or audit reports.
 
 **Triage**:
 Sorting each review finding into one of six classes: Observed, Plausible, Choice, Untested,
-Theoretical or Note. The class decides what happens to it.
+Theoretical or Note. The class decides what happens to it, unless its input label or the harm it
+does says otherwise.
 
 **Input**:
 Anything a change reads and does not itself make: what a person types, files and folders, settings,

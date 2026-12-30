@@ -91,7 +91,8 @@ other reviews.
 
 ## Triage: a bug is observed, not imagined
 
-Every finding gets one class, and the class decides what happens to it. **A promise** is something
+Every finding gets one class, and the class decides what happens to it, unless its label does
+(below). **A promise** is something
 `intent.md`, `spec.md` or a rule says. A crash, lost data or a write to a live system under correct
 use breaks a promise whether or not one is written, and so does a silent write to a live system or
 lost data under misuse.
