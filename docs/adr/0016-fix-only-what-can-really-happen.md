@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # Expected inputs are tested first, and edge cases are fixed only where they matter
