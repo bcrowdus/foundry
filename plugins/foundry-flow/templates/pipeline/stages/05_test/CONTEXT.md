@@ -43,7 +43,8 @@ Not the plain copies: the reviews and the proof work from the originals.
      one as in the other rounds. Where neither can run, say so and do not offer the round.
    - Fix only the Observed findings and any Untested one that is cheap or that a rubric rule needs. A blocker, or a finding that shows
      the design is wrong, is not fixed here: tell the person, and send the drop back to Build, Spec
-     or Plan. *The same rule twice* (below) holds here too.
+     or Plan. *The label comes first* (below) changes this for some blockers, and *The same rule
+     twice* (below) holds here too.
    - Every finding left unfixed stays in its table in `test.md`, with the reason.
 7. **The proof, last.** Commit everything, then run `python3 -m pipelines.flow.tools.proof drop-NNN`. A
    person fills each `manual:` box's `result:` line. Commit it. A later change outside the drop's
@@ -100,7 +101,8 @@ lost data under misuse.
 this file says a finding is fixed or is a bug:
 
 - `Not seen`, and harm with any label, go to the person. This holds at round 3 too, where such a
-  blocker does not send the drop back by itself.
+  blocker does not send the drop back by itself: they choose to fix it, leave it or send the drop
+  back. *The same rule twice* (below) still sends a repeat one back.
 - `Outside` is `Theoretical`, also where it loses data. Where it does harm, it still goes to the
   person, and gets code only on their yes.
 - Misuse that is not about an input is triaged as below.
