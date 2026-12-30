@@ -26,8 +26,8 @@ A project set up earlier gets it by running `init-flow` again.
 
 ## Reviews at Test
 
-Test has two rounds: the whole change, then the fixes. Where the second finds a major or blocker bug
-and its fix changes code, you are asked whether to run a third over those fixes, with `code-review` at `low` and the
+Test has two rounds: the whole change, then the fixes. Where the second finds a major or blocker bug,
+other than on an edge case, and its fix changes code, you are asked whether to run a third over those fixes, with `code-review` at `low` and the
 `mattpocock-skills` `code-review`, where chosen. There is no fourth. A rubric audit that said Fail
 is run again after the fix, even where only tests changed.
 
@@ -35,8 +35,8 @@ A finding counts as a bug only where it breaks something the intent, spec or a r
 crash, lost data or a write to a live system counts even where nothing is written. The rule on inputs
 is this: state what goes in and what should come out, test that first, and fix what fails. Anything
 else is an edge case: fix it only if it is likely or harmful enough to matter, otherwise note it and
-move on. You are asked about an edge case only where it could lose data, change a live system without
-saying or give a wrong result that looks right. The agent also decides small findings, and lists what
+move on. An edge case comes to you where it could lose data, change a live system without saying or
+give a wrong result that looks right. The agent also decides small findings, and lists what
 it did and why. Where a later round finds a major or blocker bug in the same rule, other than an edge
 case, the drop goes back to Spec to define the rule.
 
