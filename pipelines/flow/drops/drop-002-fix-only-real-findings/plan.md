@@ -48,7 +48,7 @@ them leaves a finding with two answers.
 ## Risks
 
 - An agent calls a real fault "outside" to avoid work. The summary names each one with its reason, and harm
-  comes to the person whatever the label.
+  from such an input comes to the person.
 - `CONTEXT.md` grows, and every stage reads it. The rule is written there once and nowhere else.
 - A project updated in the middle of a drop has a `test.md` with no `Input` column. The agent adds the column
   at its next round. No script reads the table. Where its `intent.md` has no range, the range is written with

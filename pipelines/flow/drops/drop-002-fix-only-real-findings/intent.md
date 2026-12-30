@@ -42,8 +42,9 @@ Three rules in the pipeline let this happen.
 | Outside | See `spec.md`, *The rule* | One row in the table, no code and no test |
 | No input | No input value from real use is in question: the finding is about a document, a test or wording, a fault that no input sets off, or the value just outside the range | Triage as today |
 
-- A crash, lost data, a silent write to a live system or a wrong result with no message always goes to the
-  person, whatever the label. Refusing the input or warning is tried before handling every form of it.
+- A crash, lost data, a silent write to a live system or a wrong result with no message goes to the person
+  where its input was never seen or is outside the range. Refusing the input or warning is tried before
+  handling every form of it. On real input, and on the value just outside, it is triaged as today.
 - What a plugin's documents allow is part of the range, even where this repository never does it.
 - The agent decides that an input is outside the range. The summary names each such finding with the reason,
   even where it seems obvious, and says what the expected inputs are, so the person need not remember them.
@@ -104,6 +105,8 @@ In `plugins/foundry-flow/templates/pipeline/`. Each rule is written in one place
   as `not seen yet`; `send the drop back` stays a choice; every other finding of the audit is fixed too. The
   findings still to apply: old Test and glossary lines that give a second answer, two meanings of "input", an
   open drop with no range, label names, "two paragraphs" of the README, and the list of affected files.
+- Decided by the person, 2026-12-30, at Test: harm comes to them only from an input never seen or outside the
+  range. This narrows the rule that it always did, which would have asked about ordinary bugs.
 
 ## Open questions
 

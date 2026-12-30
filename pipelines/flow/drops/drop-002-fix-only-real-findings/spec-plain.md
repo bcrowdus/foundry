@@ -19,7 +19,8 @@ stay as today. Each finding also gets a label about its input.
 | Outside | Not allowed | One line in the record, no code, no test. If it does harm, you still decide |
 | No input | No real input is in question: a document, a test, wording, a fault no input sets off, or the first value past an end being accepted | Handled as today |
 
-- A crash, lost data, a silent write to a live system or a silent wrong result always comes to you.
+- A crash, lost data, a silent write to a live system or a silent wrong result comes to you only when its input
+  was never seen, or is outside the range. On real input it is fixed as usual.
 - The agent decides what is outside. It tells you each one, why, and what inputs are expected.
 - A wrong range is corrected first, with you, with the date and the old range.
 - If a promise is wider than needed, the promise gets smaller.

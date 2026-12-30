@@ -31,8 +31,9 @@ ends, a finding that a value the rule refuses is accepted is triaged by class to
 | Outside | As above | Class `Theoretical`: one row, no code, no test |
 | No input | No input value from real use is in question: the finding is about a document, a test or wording, a fault that no input sets off, or the value just outside the range | Triage by class, as today |
 
-- **Harm comes to the person**, whatever the label: a crash, lost data, a silent write to a live system, or a
-  wrong result with no message. The first fix offered is to refuse the input or warn.
+- **Harm from an input never seen, or outside the range, comes to the person**: a crash, lost data, a silent
+  write to a live system, or a wrong result with no message. Harm labelled `Seen` or `No input` is triaged by
+  class. The first fix offered is to refuse the input or warn.
 - **The agent decides Outside.** The summary names each such finding, says why even when it seems obvious, and
   restates the expected inputs.
 - **A wrong range is corrected first**, with the person. `## Valid input` notes the date and what it said before.
@@ -53,7 +54,7 @@ All in `plugins/foundry-flow/`.
 - `templates/pipeline/stages/05_test/CONTEXT.md`:
   - Every review is given `## Valid input`.
   - Wherever this file and the glossary's `Observed` say a finding is fixed or is a bug, its label comes
-    first. `Not seen`, and harm with any label, go to the person, also at round 3, where such a blocker does
+    first. `Not seen`, and harm from `Outside`, go to the person, also at round 3, where such a blocker does
     not send the drop back by itself. `Outside` is `Theoretical`, also where it loses data. Misuse that is
     not about an input stays as it is.
   - Where `intent.md` has no range for an input the change reads, the agent writes it with the person before
@@ -95,3 +96,5 @@ None.
   written as `not seen yet`. `Send the drop back` stays a choice. The other findings are fixed.
 - 2026-12-30: a major or blocker finding on an input never seen does not force a return. `intent.md` changed to
   match.
+- 2026-12-30, at Test: harm comes to the person only where the input is `Not seen` or `Outside`. Harm on real
+  input, and on the value just outside, is triaged by class.

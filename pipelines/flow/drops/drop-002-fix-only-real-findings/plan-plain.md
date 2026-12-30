@@ -19,7 +19,7 @@ against the spec. The three small findings from drop-001, and three made-up age 
 
 ## Risks
 
-- An agent calls a real fault "outside". You see each one with its reason, and harm always comes to you.
+- An agent calls a real fault "outside". You see each one with its reason, and any harm from it comes to you.
 - The main instructions get longer. The rule is written only there.
 - A project updated in the middle of a drop gets the new column at its next review round, and writes any missing
   range with you first.

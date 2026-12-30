@@ -102,9 +102,8 @@ lost data under misuse.
 `Not seen`, `Outside` or `No input`, as `../../CONTEXT.md` *What can really happen* says. Wherever
 this file says a finding is fixed or is a bug:
 
-- `Not seen`, and harm with any label, go to the person. This holds at round 3 too, where such a
-  blocker does not send the drop back by itself: they choose to fix it, leave it or send the drop
-  back. *The same rule twice* (below) still sends a repeat one back.
+- `Not seen` goes to the person. This holds at round 3 too, where such a blocker does not send the
+  drop back by itself: they choose to fix it, leave it or send the drop back.
 - `Outside` is `Theoretical`, also where it loses data. Where it does harm, it still goes to the
   person, and gets code only on their yes.
 - Misuse that is not about an input is triaged as below.
