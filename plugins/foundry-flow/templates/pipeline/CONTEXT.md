@@ -104,8 +104,9 @@ handle every form of it.
 - **A harmless finding labelled `Not seen` is the agent's at every level and in every round.** It
   does not stop Test, send the drop back or make round 3 due.
 - **Small things are the agent's.** A minor finding that is a `Choice`, a `Plausible` that no test
-  reproduces, or a repeat of an earlier one, is decided by the agent in the same way, under any
-  label. Harm from `Not seen` or `Outside` is still the person's.
+  reproduces, an `Observed` bug found at round 2, or a repeat of an earlier one, is decided by the
+  agent in the same way, under any label. A harmless `Outside` one still gets no code. Harm from
+  `Not seen` or `Outside` is still the person's.
 - **A fix the person chooses is carried out** in the round that found it, with a test that fails
   first where a test can show the fault, whatever the finding's class. Its test may use the value concerned.
 - **The agent decides `Outside`.** The summary names each such finding, says why even when it seems
