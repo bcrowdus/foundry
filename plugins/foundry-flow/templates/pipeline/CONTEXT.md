@@ -92,12 +92,13 @@ by class. With no ends, a finding that a value the rule refuses is accepted is t
 | --- | --- | --- |
 | Seen | The input exists in real use, and the finding says where | Triage by class |
 | Not seen | The range allows it, and no example was found. The finding gives the count, such as "0 of 52 files" | The person decides |
-| Outside | As above | `Theoretical`: one row, no code, no test |
+| Outside | As above | `Theoretical`: one row, no code, no test, unless it does harm (below) |
 | No input | The finding is about a document, a test or wording | Triage by class |
 
 - **Harm comes to the person**, whatever the label: a crash, lost data, a silent write to a live
   system, or a wrong result with no message. The first fix to offer is to refuse the input or warn,
-  not to handle every form of it.
+  not to handle every form of it. An `Outside` finding that does harm keeps its class and still goes to
+  the person.
 - **The agent decides `Outside`.** The summary names each such finding, says why even when it seems
   obvious, and restates the expected inputs.
 - **A wrong range is corrected first**, with the person. `## Valid input` notes the date and what it

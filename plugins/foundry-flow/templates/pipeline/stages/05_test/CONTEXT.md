@@ -101,7 +101,8 @@ this file says a finding is fixed or is a bug:
 
 - `Not seen`, and harm with any label, go to the person. This holds at round 3 too, where such a
   blocker does not send the drop back by itself.
-- `Outside` is `Theoretical`, also where it loses data.
+- `Outside` is `Theoretical`, also where it loses data. Where it does harm, it still goes to the
+  person, and gets code only on their yes.
 - Misuse that is not about an input is triaged as below.
 
 | Class | Means | What happens |
@@ -110,7 +111,7 @@ this file says a finding is fixed or is a bug:
 | Plausible | A concrete path through correct use to a broken promise, not yet reproduced. | Try to reproduce it with a test. The test fails: it is Observed. It passes, or none can be written: the person decides. |
 | Choice | Behaviour that could be better, where no promise is broken. | The person decides. A fix is a change of behaviour (above). One left unfixed stays in the table. |
 | Untested | The code is right, but a behaviour has no test, or a test can fail while the code is right. | Not a bug. Fixed when cheap (one short test, no change to the code); it need not fail first. A rubric rule that fails only because a test is missing is Untested, and must still be fixed. |
-| Theoretical | Needs misuse (and neither silently writes to a live system nor loses data), an input the controls already reject or one labelled `Outside`, or an environment this code does not run in. Controls are such things as types, lint, tests, argument validation, the gate and the hook. | Not a bug. One row naming the control that stops it, and no fix. |
+| Theoretical | Needs misuse (and neither silently writes to a live system nor loses data), an input the controls already reject or one labelled `Outside`, or an environment this code does not run in. Controls are such things as types, lint, tests, argument validation, the gate and the hook. | Not a bug. One row naming the control that stops it, or why the input is `Outside`, and no fix unless the person chooses one for harm. |
 | Note | Style, naming or advice; nothing is wrong and no rule is broken. | In round 1, fixed when it is one line in a file the drop already touches. Otherwise dropped. |
 
 **Misuse** is use the docs do not allow: arguments outside the usage line, editing generated text
