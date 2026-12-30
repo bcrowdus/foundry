@@ -32,17 +32,13 @@ and its fix changes code, you are asked whether to run a third over those fixes,
 is run again after the fix, even where only tests changed.
 
 A finding counts as a bug only where it breaks something the intent, spec or a rule promised; a
-crash, lost data or a write to a live system counts even where nothing is written. The intent says
-what is allowed for each input, and every finding says where its input stands. A value seen in real
-use (`Seen`, which covers a new input's allowed values), or the first one past an end of the range
-(`Edge`, which for a rule with no ends is any value it refuses), is treated as any bug, as is a finding with no input involved (`No input`). One allowed but
-never seen (`Not seen`) is the agent's to decide, unless it does harm, and then it is yours. One
-further out, or of the wrong kind such as letters for a number (`Outside`), gets no code, unless it does harm and you ask for a fix. The agent also
-decides minor suggestions, minor problems nobody can reproduce, minor bugs found at round 2 and
-minor repeats, save harm from `Not seen` or `Outside`, and lists what it did and why. Where a later
-round finds a major or blocker bug in the same rule, labelled `Seen`, `Edge` or `No input`, the drop
-goes back to Spec to define the rule. For another major or blocker repeat, you choose, save a
-harmless one labelled `Not seen`.
+crash, lost data or a write to a live system counts even where nothing is written. The rule on inputs
+is this: state what goes in and what should come out, test that first, and fix what fails. Anything
+else is an edge case: fix it only if it is likely or harmful enough to matter, otherwise note it and
+move on. You are asked about an edge case only where it could lose data, change a live system without
+saying or give a wrong result that looks right. The agent also decides small findings, and lists what
+it did and why. Where a later round finds a major or blocker bug in the same rule, other than an edge
+case, the drop goes back to Spec to define the rule.
 
 One review by a reviewer that did not build the change always runs, and needs no plugin. Setup also
 offers, where each is available: Claude Code's `code-review` (suggested, at `medium`), the

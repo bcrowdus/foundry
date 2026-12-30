@@ -13,6 +13,7 @@ already holds the table of labels from steps 1 to 6, at version 1.10.0, so these
 - `templates/pipeline/stages/05_test/CONTEXT.md` and `references/test.md`
 - `templates/pipeline/GLOSSARY.md`
 - `README.md`
+- `procedures/playbook-audit.md`: the renamed section (a departure, found in Build)
 
 ## Order
 

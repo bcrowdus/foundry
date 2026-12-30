@@ -11,7 +11,8 @@ Steps 1 to 6 are already done. Left:
 
 7. Write your two-step rule in the main instructions, and bring Intent, Spec, the plan audit and Build into line.
 8. Change Test to match. This is the riskiest step: earlier tries left findings with two answers here.
-9. Change the glossary and the README.
+9. Change the glossary and the README. Added while building: the audit instructions also named the old
+   section, so they get the new name.
 
 ## How it is checked
 
