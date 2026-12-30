@@ -30,11 +30,11 @@ Read [RULES.md](../RULES.md) first.
    the problem or outcome changes (*Going back* in `pipelines/flow/CONTEXT.md`), and a drop that
    skipped Spec gets one now. Note under `## Terms and decisions` in `intent.md` that the audit sent
    it back, which rule is in question, and that `spec.md` is to state that rule, once: the intent
-   (`## Valid input` too), plan, decision records and feature rubric point there and do not restate
+   (`## Expected inputs and outputs` too), plan, decision records and feature rubric point there and do not restate
    it. Since going back deletes the report, keep in the note the edge cases it tried and each
    finding not yet fixed. Commit the note.
    Record each other fix under `## Fixes applied`. Where a fix
-   adds a rule under `## Valid input` in `intent.md`, carry it in the same fix into the spec, the
+   adds a rule under `## Expected inputs and outputs` in `intent.md`, carry it in the same fix into the spec, the
    plan and the tests the plan names, and rewrite their plain copies. Where that section only points
    to the spec, write the rule in the spec alone, update the tests the plan names, leave the plan
    pointing to the spec, and rewrite the plain copies of what changed.

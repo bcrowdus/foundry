@@ -207,7 +207,7 @@ An accepted decision record that a later one has replaced. Its status names the 
 
 **Playbook audit**:
 An optional check of a drop's documents before Build. It asks whether the intent, spec and plan agree
-and are complete, and say what input is valid. It runs only when the person says yes.
+and are complete, and say what goes in and what should come out. It runs only when the person says yes.
 
 **Playbook**:
 Anthropic's AI-Native SDLC Playbook, a published way of building software with AI agents. The Playbook
@@ -250,13 +250,25 @@ One problem or remark that a review or audit reports.
 
 **Triage**:
 Sorting each review finding into one of six classes: Observed, Plausible, Choice, Untested,
-Theoretical or Note. The class decides what happens to it.
+Theoretical or Note. The class decides what happens to it, unless it is an edge case or a small
+finding the agent decides.
+
+**Expected input**:
+An input the change is meant to handle. *What can really happen* in the pipeline's `CONTEXT.md` says
+which those are.
+
+**Edge case**:
+Any other input. *What can really happen* in the pipeline's `CONTEXT.md` says what is done with one.
+
+**Serious harm**:
+The harm that brings an edge case to the person, as *What can really happen* in the pipeline's
+`CONTEXT.md` lists it.
 
 **`Observed`**:
 The finding class for a shown bug that breaks a promise of the intent, the spec or a rule. A crash,
 lost data or a write to a live system under correct use counts even where nothing is written, and so
-does a silent write or lost data under misuse. It is fixed, with a test that fails first where a test
-can show it.
+does a silent write or lost data under misuse. Unless it is an edge case or a small
+finding the agent decides, it is fixed, with a test that fails first where a test can show it.
 
 **`Plausible`**:
 The finding class for a bug that could happen under correct use but has not been reproduced yet. The
@@ -264,7 +276,7 @@ next step is to try to reproduce it with a test.
 
 **`Choice`**:
 The finding class for behaviour that could be better, where no promise is broken. The person decides
-whether to change it.
+whether to change it, except a minor one, which the agent decides.
 
 **`Untested`**:
 The finding class for a missing or unreliable test where the code is right. It is not a bug, and is

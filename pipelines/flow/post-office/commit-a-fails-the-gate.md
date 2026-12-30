@@ -31,6 +31,8 @@ reproduced in the hook. `shutil.copy2` keeps the time.
 - `tests/test_flow_pipeline.py`: its git helper keeps git's variables. `tests/test_plugin_versions.py`
   removes them, and can be followed.
 - `run_gate` in `pipelines/flow/tools/hook.py` sets the variable.
+- `plugins/foundry-flow/tools/flow_pipeline/hook.py` makes the copy of the index the same way, so the
+  newer time is also in the next version of `foundry-flow`. Added 2026-12-29, at the review of drop-001.
 
 ## Done when
 
