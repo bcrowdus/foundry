@@ -83,8 +83,8 @@ input has no such section.
 **Edge cases second.** Any other input is an edge case. Try the ones near the expected ones. A
 finding at Test about an edge case is handled here, whatever its class:
 
-- **Serious harm** is lost data, a live system changed without saying, or a wrong result that looks
-  right. An edge case that could do it goes to the person, with how likely it is and a
+- **Serious harm** is lost data, a live system changed without saying, a wrong result that looks
+  right, or a security hole. An edge case that could do it goes to the person, with how likely it is and a
   recommendation. The first fix to offer is to refuse the input or warn.
 - The agent decides every other edge case. The summary lists each with how likely, how bad and what
   it did, so the person can object. A fix that would add a promise is still asked about first.

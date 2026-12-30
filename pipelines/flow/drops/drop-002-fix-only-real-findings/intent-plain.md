@@ -12,7 +12,7 @@ back, and a fix could add a new promise that you heard about only afterwards.
 fix it only if it is likely or harmful enough to matter, otherwise note it and move on.**
 
 - You are asked about an edge case only if it could lose data, change a live system without saying, or give a
-  wrong result that looks right.
+  wrong result that looks right, or open a security hole.
 - Claude decides the other edge cases and the small findings, and lists them for you.
 - You are asked before a fix adds a promise.
 

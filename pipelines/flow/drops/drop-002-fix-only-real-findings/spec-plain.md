@@ -13,7 +13,7 @@ Example: the expected input is an age from 0 to 120, and the output is an age gr
 | Age "abc" shows an error nobody asked for | Claude decides and tells you how likely, how bad and what it did |
 | Age 500 wipes saved records | You decide, with how likely it is and a recommendation |
 
-- "Serious harm" means lost data, a live system changed without saying, or a wrong result that looks right.
+- "Serious harm" means lost data, a live system changed without saying, a wrong result that looks right, or a security hole.
 - An edge case never sends the work back to an earlier stage.
 - Anything a plugin's documents allow counts as expected.
 

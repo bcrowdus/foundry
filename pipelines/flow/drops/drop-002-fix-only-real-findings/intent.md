@@ -32,7 +32,7 @@ matter, otherwise note it and move on.
 - The intent says what is expected: what goes in and what should come out. An example: "a person's age, 0 to
   120; the output is their age group". What a plugin's documents allow is expected.
 - An edge case that could do serious harm goes to the person, with how likely it is and a recommendation.
-  Serious harm is lost data, a live system changed without saying, or a wrong result that looks right.
+  Serious harm is lost data, a live system changed without saying, or a wrong result that looks right, or a security hole.
 - The agent decides every other edge case, and lists each with how likely, how bad and what it did.
 - An edge case never sends the drop back.
 
@@ -73,6 +73,7 @@ Earlier decisions about a table of input labels are replaced by the entry below.
 - Decided by the person, 2026-12-30, at the second pass of Test: the rules were too hard to follow. They are
   rewritten around two steps, expected inputs and outputs first and edge cases second, judged by how likely
   and how harmful. This replaces the labels, the table, the `not seen yet` mark and the "wrong kind" rule.
+- Decided by the person, 2026-12-30, at Test: a security hole counts as serious harm.
 
 ## Open questions
 

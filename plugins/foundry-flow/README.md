@@ -36,7 +36,7 @@ crash, lost data or a write to a live system counts even where nothing is writte
 is this: state what goes in and what should come out, test that first, and fix what fails. Anything
 else is an edge case: fix it only if it is likely or harmful enough to matter, otherwise note it and
 move on. An edge case comes to you where it could lose data, change a live system without saying or
-give a wrong result that looks right. The agent also decides small findings, and lists what
+give a wrong result that looks right, or opens a security hole. The agent also decides small findings, and lists what
 it did and why. Where a later round finds a major or blocker bug in the same rule, other than an edge
 case, the drop goes back to Spec to define the rule.
 

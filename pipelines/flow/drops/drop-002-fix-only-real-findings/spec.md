@@ -13,7 +13,7 @@ out. These are tested first, and a failure is fixed.
 **Edge cases second.** Any other input is an edge case. Try the ones near the expected ones. Fix an edge case
 only if it is likely or harmful enough to matter. Otherwise note it and move on.
 
-- **Serious harm** is lost data, a live system changed without saying, or a wrong result that looks right. An
+- **Serious harm** is lost data, a live system changed without saying, a wrong result that looks right, or a security hole. An
   edge case that could do it goes to the person, with how likely it is and a recommendation. Refusing the input
   or warning is offered first.
 - The agent decides every other edge case. The summary lists each with how likely, how bad and what it did.
@@ -71,3 +71,4 @@ None.
 ## Decisions at the spec read
 
 - 2026-12-30: rewritten around two steps, at the person's word: the labels and table were too hard to follow.
+- 2026-12-30, at Test: a security hole counts as serious harm.
