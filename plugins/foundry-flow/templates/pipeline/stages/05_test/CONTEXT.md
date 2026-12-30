@@ -18,8 +18,8 @@ Not the plain copies: the reviews and the proof work from the originals.
    fresh context, one that did not build it, against the spec (or intent) and the project's rules.
    It always runs and needs no plugin. Run with it each review that `FLOW-RULES.md`
    *Reviews at Test* marks `yes` and whose *When* holds, each in a context that did not build the
-   change. Give every review the `## Expected inputs and outputs` of `intent.md`, in this and every
-   later round. Where a change reads input and `intent.md` lacks that section, write it with the
+   change. Give every review the `## Expected inputs and outputs` of `intent.md`, any spec rule it
+   points to, and `../../CONTEXT.md` *What can really happen*, in this and every later round. Where a change reads input and `intent.md` lacks that section, write it with the
    person before the next review.
 3. Under `## Reviews`, list each review with its effort level and its result. A listed review
    whose plugin is not there is `skipped, plugin not installed`, and the drop carries on. One
@@ -68,7 +68,8 @@ for, written down or not. So is one that an audit run again finds in a rule its 
 Such a rule says, for example, what happens after a failure. A major or blocker repeat, other than an
 edge case, is not patched again. Tell the person, and send the drop back to Spec (`../../CONTEXT.md`
 *Going back*) so that the rule is defined there, once. Prefer a rule for what is allowed to a list of
-what is refused. A drop that skipped Spec gets one now.
+what is refused. A drop that skipped Spec gets one now. Where the rule is about input,
+`## Expected inputs and outputs` in `intent.md` points to the spec and does not restate it.
 
 **A fix that changes behaviour.** Where a fix would add behaviour that neither `intent.md` nor
 `spec.md` states (a new refusal, say), ask the person before fixing, and recommend an answer. Ask

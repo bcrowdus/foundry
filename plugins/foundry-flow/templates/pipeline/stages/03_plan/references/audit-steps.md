@@ -16,7 +16,7 @@ documents name. Do not read other drops, the plain copies or an earlier report.
    expected input. One is a finding only where it is likely or could do serious harm, and the
    documents do not say what happens. Each gap is a design finding with a decision for the person.
    Recommend a rule for what is allowed over a list of what is refused, to go in `intent.md` under
-   `## Expected inputs and outputs`.
+   `## Expected inputs and outputs`, or in `spec.md` where that section only points there.
    Do not hunt for further bugs. Where the change reads no input, score row 9 `no input`.
 5. Recommend only what a decision or rule needs, or step 4 asks, as the smallest change that meets
    it. Before you offer new wording for a rule, try it against at least three edge cases, some it
