@@ -66,6 +66,33 @@ Something noticed during a drop that is outside it goes there, not into the drop
 Its other files: `spec.md`, `plan.md`, their plain copies, `test.md`, and `playbook-audit.md` when the
 answer is yes.
 
+## What can really happen
+
+State what goes in and what should come out, test that first, and fix what fails. Anything else is an
+edge case: fix it only if it is likely or harmful enough to matter, otherwise note it and move on.
+
+**Input** is anything the change reads and does not itself make: what a person types, files and
+folders, settings, and what another program returns.
+
+**Expected first.** `intent.md` says under `## Expected inputs and outputs` what goes in and what
+should come out. These are tested first, and a failure is fixed. An input the signed-off intent or
+spec says what to do with is expected, and so is anything a plugin's documents allow. One written in
+to carry out an edge-case fix stays an edge case. A change that reads no
+input has no such section.
+
+**Edge cases second.** Any other input is an edge case. Try the ones near the expected ones. A
+edge case found at Build or Test is handled here, and at Test that holds whatever its class:
+
+- **Serious harm** is lost data, a live system changed without saying, a wrong result that looks
+  right, or a security hole. An edge case that could do it goes to the person, with how likely it is and a
+  recommendation. The first fix to offer is to refuse the input or warn.
+- The agent decides every other edge case. The summary lists each with how likely, how bad and what
+  it did, so the person can object. A fix that would add a promise is still asked about first.
+- An edge case never sends the drop back or makes round 3 due.
+- A fix made for an edge case has a test that fails first, where a test can show the fault.
+- Where real use shows that an edge case is normal, add it to the expected inputs and tell the
+  person.
+
 ## Plain words
 
 Sort each text by who reads it. The plain-words steps are in `pipelines/flow/in-laymans-terms.md`:

@@ -11,9 +11,9 @@ Two rounds, and a third only on the person's yes. Their answer is written here: 
 | --- | --- | --- |
 | Fresh-context review | {level, or none} | {number of findings, or `skipped, ...`} |
 
-| # | Finding | What is wrong | Class | Level | Reproduced | Impact | Decision | Reviewer | Source |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | {short label} | {one sentence} | {Observed, Plausible, Choice, Untested, Theoretical or Note} | {blocker, major or minor} | {test name or command, or `no`} | {what it costs if left} | {Fixed in `abc1234`, your call, or not a bug: {control}} | {review and its effort} | {`file:line`} |
+| # | Finding | What is wrong | Case | Class | Level | Reproduced | Impact | Decision | Reviewer | Source |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | {short label} | {one sentence} | {`Expected`; `Edge: how likely, how bad`; or `-` where no input is involved} | {Observed, Plausible, Choice, Untested, Theoretical or Note} | {blocker, major or minor} | {test name or command, or `no`} | {what it costs if left} | {Fixed in `abc1234`, your call, the agent's: what and why, or not a bug: {control}} | {review and its effort} | {`file:line`} |
 
 ## Proof
 
