@@ -1,5 +1,5 @@
 ---
-status: Specifying
+status: Specified
 type: feature
 adr: 0016
 audit:

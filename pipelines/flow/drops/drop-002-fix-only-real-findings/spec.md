@@ -27,7 +27,7 @@ first row that fits.
 | Seen | A value that exists in real use, and the finding says where. Also any value the range allows for an input marked `not seen yet` (a new input) | Triage by class | Triage by class |
 | Edge | The value just outside each end, or, for a rule with no ends, any value the rule refuses | Triage by class | Triage by class |
 | Not seen | Any other value the range allows, for an input seen in real use. The finding gives the count | The agent decides | The person decides |
-| Outside | Further out than the value just outside an end, or a value of the wrong kind, such as empty or letters where a number goes. A rule with no ends has none | `Theoretical`: one row, no code, no test | The person decides |
+| Outside | Only for a rule with ends: further out than the value just outside an end, or a value of the wrong kind, such as empty or letters where a number goes. A rule with no ends has none | `Theoretical`: one row, no code, no test. Where it breaks a written promise, the person decides | The person decides |
 
 **Harm** is a crash, lost data, a silent write to a live system, or a wrong result with no message. Where the
 person decides on harm, the first fix offered is to refuse the input or warn.
@@ -36,13 +36,17 @@ person decides on harm, the first fix offered is to refuse the input or warn.
   each one with what it did and why, so the person can object. A fix is made with a test that fails first, where a
   test can show the fault. A fix that would add a promise, or change a decision of the person's, is still asked about first.
 - **Small things are the agent's.** A finding that is minor, and is a `Choice`, a `Plausible` that no test
-  reproduces, or a repeat of an earlier one, is decided by the agent in the same way, under any label. Harm
-  from `Not seen` or `Outside` is still the person's.
+  reproduces, an `Observed` bug found at round 2, or a repeat of an earlier one, is decided by the agent in
+  the same way, under any label. A harmless `Outside` one still gets no code. Harm from `Not seen` or `Outside`
+  is still the person's, and so is a written promise broken on an `Outside` value.
 - **A harmless finding labelled `Not seen` is the agent's at every level and in every round.** It does not
   stop Test, send the drop back or make round 3 due.
 - **A fix the person chooses is carried out** in the round that found it, with a test that fails first where a
   test can show the fault, whatever the finding's class. Its test may use the value concerned.
-- **The agent decides Outside.** The summary names each such finding, says why even when it seems obvious, and
+- **A written promise on an `Outside` value goes to the person.** Where `intent.md` or the spec promises
+  what happens to such a value, such as a message that refuses it, and the code does otherwise, the person
+  chooses: fix it, or make the promise smaller.
+- **The agent decides that a value is `Outside`.** The summary names each such finding, says why even when it seems obvious, and
   restates the expected inputs.
 - **A wrong range is corrected first**, with the person. `## Valid input` notes the date and what it said before.
 - **A promise wider than the range needs** is made smaller, with the person, instead of the code bigger.
@@ -57,7 +61,7 @@ All in `plugins/foundry-flow/`.
   input's range and where it was seen.
 - `templates/pipeline/stages/02_spec/CONTEXT.md`: promise only what the range needs.
 - `templates/pipeline/stages/03_plan/references/audit-steps.md`, step 4: the examples are at the edges of the
-  range, inside and just outside. A case further out is not a finding.
+  range, inside and just outside. A case labelled `Outside` is not a finding.
 - `templates/pipeline/stages/04_build/CONTEXT.md`: a pointer to the rule on tests.
 - `templates/pipeline/stages/05_test/CONTEXT.md`:
   - Every review is given `## Valid input`, and the spec rule it points to. Where the input was seen stays in
@@ -86,8 +90,12 @@ All in `plugins/foundry-flow/`.
 - `templates/pipeline/stages/05_test/references/test.md`: an `Input` column in the findings table.
 - `01_intent/CONTEXT.md`, its template, `audit-steps.md` and `playbook-scale.md` say "input, as `CONTEXT.md`
   defines it", in place of "input that a person types or a file supplies".
-- `templates/pipeline/GLOSSARY.md`: range and the five labels, pointing to the rule for what each does;
+- `templates/pipeline/GLOSSARY.md`: range and the names of the five labels, pointing to the rule for which
+  values each covers and what it does. It does not restate them.
   *Triage*, `Observed`, `Theoretical` and `Choice` updated: the agent decides a minor `Choice`.
+- `05_test`: the sentence on repeats reads "A harmless repeat labelled `Not seen`, at any level, is the
+  agent's too."
+- `README.md`: the choice on other major or blocker repeats is only for one that would be fixed.
 - `README.md`: the paragraph on what counts as a bug and on the return to Spec, with the same labels
   and the same words, `blocker` included. Its paragraph on round 3 says the round is offered
   only where round 2 finds a major or blocker bug and its fix changes code.
@@ -131,3 +139,7 @@ None.
   and in every round, major and blocker included. The audit's other six findings are fixed.
 - 2026-12-30, at Test: a value of the wrong kind, such as empty or letters where a number goes, is `Outside`.
   The old table gave it no row.
+- 2026-12-30: Test round 2 of the second pass sent the drop back to Spec, under the released rule on a repeat
+  finding. The rule in question is which values are `Outside`. It is stated once, in the table: the audit
+  and the glossary point to it. Proposed, for the person's sign-off: a rule with no ends has no `Outside`, and a
+  written promise broken on an `Outside` value goes to the person.
