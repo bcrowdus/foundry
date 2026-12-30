@@ -57,6 +57,38 @@ Round 3: not offered
 
 Round 2 found repeat bugs in rules that round 1 fixed, so the drop went back to Spec.
 
+### Round 1 (2026-12-30, second pass)
+
+| Review | Effort | Result |
+| --- | --- | --- |
+| Fresh-context review | none | 7 findings and 6 set aside |
+| `code-review` | medium | 3 findings |
+| `mattpocock-skills:code-review` | none | 7 spec and 5 standards findings |
+
+| # | Finding | What is wrong | Input | Class | Level | Reproduced | Impact | Decision | Reviewer | Source |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Round 2 fix list | Fixes in round 2 were listed only under the answer "fix", so a round that did not stop skipped them | No input | Observed | major | no, read in the text | Approved or required fixes skipped | Fixed in `969259a` | code-review, spec | `05_test/CONTEXT.md` |
+| 2 | Refused value, no label | A value of the wrong kind, such as "abc" for an age, fits no row of the table | No input | Observed | major | no, read in the text | No answer | Your call: it changes the signed table | fresh | `templates/pipeline/CONTEXT.md` |
+| 3 | Minor bug at round 2 | The list of small findings left it out, so the agent both had to fix it and could leave it | No input | Observed | major | no, read in the text | Two answers | Fixed in `a0db6f4` and `d8854a8` | fresh, code-review, spec | `templates/pipeline/CONTEXT.md` |
+| 4 | Minor repeat with harm | The repeat rule gave it to the agent without the harm exception | No input | Observed | minor | no, read in the text | The person not asked | Fixed in `632e917` and `d8854a8` | code-review, spec | `05_test/CONTEXT.md` |
+| 5 | Harmless Outside repeat | The repeat rule let the agent fix what the table gives no code | No input | Observed | minor | no, read in the text | Two answers | Fixed in `a0db6f4` | fresh | `templates/pipeline/CONTEXT.md` |
+| 6 | Agent decides Outside | The heading read as the agent deciding what happens, against the table | No input | Observed | minor | no, read in the text | Two answers | Fixed in `5202429` | standards | `templates/pipeline/CONTEXT.md` |
+| 7 | Missing range | "Before any further review" could be read as after round 1 | No input | Observed | minor | no, read in the text | Review without a range | Fixed in `8241813` | fresh | `05_test/CONTEXT.md` |
+| 8 | Glossary and misuse | Lost data under misuse counted as a bug in one place and not the other | No input | Observed | minor | no, read in the text | Two answers | Fixed in `77173dd` | fresh | `GLOSSARY.md` |
+| 9 | README | It left out your choice on other repeats, minor round 2 bugs and refused values | No input | Observed | minor | no, read in the text | Wrong expectation | Fixed in `d8854a8` | fresh, code-review, spec | `README.md` |
+| 10 | Repeated outcomes | Test restates some outcomes of the table and the fix list three times | No input | Choice | minor | no, read in the text | Copies can differ | Left: the spec asks for most of these lines | fresh, standards, spec | `05_test/CONTEXT.md` |
+| 11 | Round 3 and Outside harm | A chosen fix for harm from an Outside value, or a major Choice fix, gets no round 3 | No input | Choice | minor | no, read in the text | Unreviewed code | Left: follows the spec | fresh | `05_test/CONTEXT.md` |
+| 12 | Outside repeat | An Outside finding is Theoretical, so it is never counted as a repeat | No input | Choice | minor | no, read in the text | None: harm already comes to you | Left | spec | `05_test/CONTEXT.md` |
+| 13 | Choices at round 3 | A blocker offers three choices, a repeat four | No input | Choice | minor | no, read in the text | One choice not named | Left: follows the spec | fresh | `05_test/CONTEXT.md` |
+| 14 | Security message | Harm does not include a security exposure that prints a message | No input | Choice | minor | no, read in the text | Covered by the locked rule on high-risk actions | Left: you chose the harm list | fresh | `templates/pipeline/CONTEXT.md` |
+| 15 | Rubric Fail left | The agent may leave a failed rubric rule on a never-seen value | No input | Choice | minor | no, read in the text | Audit stays at Fail | Left | fresh | `05_test/CONTEXT.md` |
+| 16 | Fix refused | Nothing says what happens to a bug whose fix adds a promise you turn down | No input | Choice | minor | no, read in the text | Unsettled finding | Left | fresh | `05_test/CONTEXT.md` |
+| 17 | Missing test | A missing test is labelled No input even for an Outside value | No input | Choice | minor | no, read in the text | An unneeded test | Left | fresh | `templates/pipeline/CONTEXT.md` |
+| 18 | Label names | `Seen` and `Edge` also cover values their names do not suggest | No input | Choice | minor | no, read in the text | Misreading | Left: you chose the names | standards | `templates/pipeline/CONTEXT.md` |
+| 19 | Where seen | Test also asks for a missing "where seen" | No input | Choice | minor | no, read in the text | None | Left: follows the intent | spec | `05_test/CONTEXT.md` |
+| 20 | Set-aside minor | That a set-aside minor finding is the agent's follows from the class table only | No input | Choice | minor | no, read in the text | None | Left | spec | `05_test/CONTEXT.md` |
+| 21 | Long paragraph | "The label comes first" covers several things | No input | Note | minor | no, read in the text | None | Dropped | standards | `05_test/CONTEXT.md` |
+
 ## Proof
 
 Written by the proof runner.
