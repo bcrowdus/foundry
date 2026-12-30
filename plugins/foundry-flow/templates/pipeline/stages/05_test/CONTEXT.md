@@ -18,9 +18,9 @@ Not the plain copies: the reviews and the proof work from the originals.
    fresh context, one that did not build it, against the spec (or intent) and the project's rules.
    It always runs and needs no plugin. Run with it each review that `FLOW-RULES.md`
    *Reviews at Test* marks `yes` and whose *When* holds, each in a context that did not build the
-   change. Give every review the `## Valid input` of `intent.md`, in this and every later round.
-   Where `intent.md` has no range for an input the change reads, or does not say where an input was
-   seen, write that with the person before the review.
+   change. Give every review the `## Valid input` of `intent.md`, and the spec rule it points to, in
+   this and every later round. Where `intent.md` has no range for an input the change reads, or does not say where an input was
+   seen, write that with the person before the next review.
 3. Under `## Reviews`, list each review with its effort level and its result. A listed review
    whose plugin is not there is `skipped, plugin not installed`, and the drop carries on. One
    whose *When* does not hold is `skipped`, with the reason.
@@ -72,7 +72,7 @@ Such a rule says, for example, what an input may be or what happens after a fail
   affects and whether that can be undone.
 
 A drop sent back defines the rule in the spec, once. Where it is about input, `## Valid input` in
-`intent.md` points to the spec and does not restate it. Prefer a rule for what is allowed to a list
+`intent.md` points to the spec and does not restate it; where each input was seen stays there. Prefer a rule for what is allowed to a list
 of what is refused. A drop that skipped Spec gets one now.
 
 **A fix that changes behaviour.** Where a fix would add behaviour that neither `intent.md` nor
