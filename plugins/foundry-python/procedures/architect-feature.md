@@ -48,7 +48,8 @@ know. Resolve what is missing and state the assumption rather than asking.
    Only invariants **unique to this feature**. Reference inherited obligations by ID in the
    `applies:` line. Every item carries a severity and a verify mode, and must be Pass/Fail decidable
    — if you cannot state the observable condition, it is guidance for the blueprint, not a rubric
-   item.
+   item. The limit in step 4 holds here too: write an item about an edge case only where the case is
+   likely or could do serious harm.
 
 4. **Enumerate the required test cases** inside that rubric: pytest test names plus the key
    assertion each must make. **Mandatory, not suggestions** — L1-13 fails if a named test is
@@ -65,8 +66,10 @@ know. Resolve what is missing and state the assumption rather than asking.
    human to read.
 
 6. **Report** the two paths written, the patterns chosen with their rejected alternatives, the count
-   of L3 items and required tests, and what to run next — implementation, then
-   [`rubric-audit`](rubric-audit.md).
+   of L3 items and required tests, the edge cases left without a test, and what to run next —
+   implementation, then [`rubric-audit`](rubric-audit.md). Put first each edge case that could do
+   serious harm, with how likely it is and your recommendation, whether or not it has a test: the
+   person decides it.
 
 ## Rules
 

@@ -417,7 +417,7 @@ expected inputs and the edge cases that matter.
 | Serialization at trust boundaries | Exact log message wording |
 
 Coverage percentage measures which lines ran, not whether they were verified. A suite at 95% with no
-error-path assertions is weaker than one at 70% that covers every failure branch.
+error-path assertions is weaker than one at 70% that covers every failure branch that matters.
 
 ---
 
