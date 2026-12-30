@@ -156,4 +156,25 @@ repeat. They overruled it this once, because the signed-off spec already states 
 
 ## Proof
 
-Written by the proof runner.
+Written by the proof runner for `drop-002` at commit `f9859fbe91fb9bed0bcf422f3b25f8952ff9f914`, 2026-12-30T14:06Z.
+Generated: edit only the `result:` line of a `manual:` box.
+
+### 1. manual: the person reads the changed contracts and sees each outcome above, written in one place
+- result: not run
+
+### 2. manual: the person reads how drop-001's submodule, closed-folder and long-number findings would be treated under the new rules, and sees that each is an edge case: the person's where it could do serious harm, otherwise the agent's and listed with why
+- result: not run
+
+### 3. The repository's checks and tests pass: `python3 scripts/validate_repo.py && python3 -m unittest discover -s tests`
+- command: `python3 scripts/validate_repo.py && python3 -m unittest discover -s tests`
+- exit: 0
+
+```text
+plugin versions compared with origin/main at 33679ed
+✔ repository structure checks passed
+....................................................................................................s.................s.........s....
+----------------------------------------------------------------------
+Ran 133 tests in 106.876s
+
+OK (skipped=3)
+```
