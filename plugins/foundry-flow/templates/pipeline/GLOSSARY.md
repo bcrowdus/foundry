@@ -250,8 +250,7 @@ One problem or remark that a review or audit reports.
 
 **Triage**:
 Sorting each review finding into one of six classes: Observed, Plausible, Choice, Untested,
-Theoretical or Note. The class decides what happens to it, unless its input label or the harm it
-does says otherwise.
+Theoretical or Note. The class decides what happens to it, unless its input label says otherwise.
 
 **Input**:
 Anything a change reads and does not itself make: what a person types, files and folders, settings,
@@ -261,10 +260,10 @@ and what another program returns.
 What is allowed for an input, written under `## Valid input` in `intent.md`.
 
 **Input label**:
-Where a finding's input stands: `Seen` (it exists in real use), `Not seen` (the range allows it and
-no example was found), `Outside` (further out than the value just outside the range) or `No input`
-(no input value from real use is in question: a document, a test, wording, a fault that no input sets
-off, or the value just outside the range). The label comes before the class.
+Where a finding's input stands: `No input` (no input value is involved), `Seen` (a value in real
+use), `Edge` (just outside an end of the range, or refused by a rule with no ends), `Not seen` (any
+other allowed value) or `Outside` (further out than that). *What can really happen* in the
+pipeline's `CONTEXT.md` says what each does. The label comes before the class.
 
 **`Observed`**:
 The finding class for a shown bug that breaks a promise of the intent, the spec or a rule. A crash,
@@ -287,7 +286,8 @@ fixed when cheap, or in any case where a rubric rule fails for want of the test.
 
 **`Theoretical`**:
 The finding class for a problem that needs misuse, that a control already stops, that needs a
-setting the code does not run in, or whose input is labelled `Outside`. It is not treated as a bug. A silent write to a live system or
+setting the code does not run in, or whose input is labelled `Outside`. It is not treated as a bug, though where it does harm the
+person decides whether it is fixed. A silent write to a live system or
 lost data is never Theoretical for needing misuse.
 
 **`Note`**:

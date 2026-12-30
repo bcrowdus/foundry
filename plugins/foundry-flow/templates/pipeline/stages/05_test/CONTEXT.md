@@ -13,28 +13,29 @@ Not the plain copies: the reviews and the proof work from the originals.
 
 1. `status: Testing`; copy `references/test.md` to the drop as `test.md`. Where the drop already
    has one, because it went back, keep it: add this pass's rounds under `## Reviews`, below the
-   earlier ones and above `## Proof`, with the date in each heading. Where its table has no `Input`
-   column, add it.
+   earlier ones and above `## Proof`, with the date in each heading.
 2. **Round 1**, over the whole change, on the committed build. Run one review by a reviewer in a
    fresh context, one that did not build it, against the spec (or intent) and the project's rules.
    It always runs and needs no plugin. Run with it each review that `FLOW-RULES.md`
    *Reviews at Test* marks `yes` and whose *When* holds, each in a context that did not build the
    change. Give every review the `## Valid input` of `intent.md`, and the spec rule it points to, in
    this and every later round. Where `intent.md` has no range for an input the change reads, or does not say where an input was
-   seen, write that with the person before the next review.
+   seen, write that with the person before any further review.
 3. Under `## Reviews`, list each review with its effort level and its result. A listed review
    whose plugin is not there is `skipped, plugin not installed`, and the drop carries on. One
    whose *When* does not hold is `skipped`, with the reason.
-4. **Triage** every finding (below) into the round's one table, then fix every Observed bug, and
-   any Plausible or Choice one the person chooses, each with a test that fails first and in its own
+4. **Triage** every finding (below) into the round's one table, adding an `Input` column where a
+   table has none. Then fix every Observed bug that its label does not leave to the person, and
+   every finding they choose to have fixed, each with a test that fails first and in its own
    commit, its message starting `drop-NNN fix:`. A fix that adds or changes a list or range is
    checked as *Lists and ranges* in `stages/04_build` says.
 5. **Round 2**, only when round 1's fixes changed code or contracts (tests alone do not count): the
    same reviews, over the fix commits only. A rubric audit's Fail is run again either way (below).
    Triage into the round's own table. An Observed bug found here stops Test: show the person the
    counts, and they choose to fix and go on, or to send the drop back to Build (or to Spec or Plan, when the design is wrong). *The same rule twice*
-   (below) can take that choice away. On "fix", fix the Observed findings and the Plausible and Choice
-   ones the person chooses, and any Untested one that is cheap or that a rubric rule needs.
+   (below) can take that choice away. On "fix", fix the Observed findings that their label does not leave
+   to the person, every finding they choose to have fixed, and any Untested one that is cheap or
+   that a rubric rule needs.
 6. **Round 3, only on the person's yes.** Offer it only when round 2 found Observed bugs and fixing
    them changed code. Show what round 2 found, by class, say whether you recommend another look and
    why, and ask. Never start it without a yes, and **there is no round 4**.
@@ -42,10 +43,11 @@ Not the plain copies: the reviews and the proof work from the originals.
    - It runs only Claude Code's `code-review`, at `low`, and `mattpocock-skills:code-review`, each
      where `FLOW-RULES.md` *Reviews at Test* marks it `yes` and its plugin is there. List a missing
      one as in the other rounds. Where neither can run, say so and do not offer the round.
-   - Fix only the Observed findings and any Untested one that is cheap or that a rubric rule needs. A blocker, or a finding that shows
-     the design is wrong, is not fixed here: tell the person, and send the drop back to Build, Spec
-     or Plan. *The label comes first* (below) changes this for some blockers, and *The same rule
-     twice* (below) holds here too.
+   - Fix only the Observed findings, any finding the person chooses because its label leaves it to
+     them, and any Untested one that is cheap or that a rubric rule needs. A blocker, or a finding
+     that shows the design is wrong, is not fixed here: tell the person, and send the drop back to
+     Build, Spec or Plan. *The label comes first* (below) changes this for a blocker that is the
+     person's to decide, and *The same rule twice* (below) holds here too.
    - Every finding left unfixed stays in its table in `test.md`, with the reason.
 7. **The proof, last.** Commit everything, then run `python3 -m pipelines.flow.tools.proof drop-NNN`. A
    person fills each `manual:` box's `result:` line. Commit it. A later change outside the drop's
@@ -66,7 +68,7 @@ a Choice finding that the person wants fixed, in a rule of behaviour that an ear
 for, written down or not. So is one that an audit run again finds in a rule its Fail's fix was for.
 Such a rule says, for example, what an input may be or what happens after a failure.
 
-- A repeat finding that is a major or a blocker and is labelled `Seen` or `No input` is not patched
+- A repeat finding that is a major or a blocker and is labelled `Seen`, `Edge` or `No input` is not patched
   again. Tell the person, and send the drop back to Spec (`../../CONTEXT.md` *Going back*).
 - For any other repeat finding that would be fixed, such as a minor one or one labelled `Not seen`,
   the person chooses: fix it, leave it, make the promise smaller, or send the drop back. Say what it
@@ -98,15 +100,12 @@ Every finding gets one class, and the class decides what happens to it, unless i
 use breaks a promise whether or not one is written, and so does a silent write to a live system or
 lost data under misuse.
 
-**The label comes first.** Each finding also gets a label for where its input stands: `Seen`,
-`Not seen`, `Outside` or `No input`, as `../../CONTEXT.md` *What can really happen* says. Wherever
-this file says a finding is fixed or is a bug:
-
-- `Not seen` goes to the person. This holds at round 3 too, where such a blocker does not send the
-  drop back by itself: they choose to fix it, leave it or send the drop back.
-- `Outside` is `Theoretical`, also where it loses data. Where it does harm, it still goes to the
-  person, and gets code only on their yes.
-- Misuse that is not about an input is triaged as below.
+**The label comes first.** Each finding also gets a label for where its input stands. The table in
+`../../CONTEXT.md` *What can really happen* gives the labels and what each does, with and without
+harm. Where it says the person decides, that holds over every line of this file on what is fixed or
+is a bug. At round 3 too, a blocker that is theirs to decide does not send the drop back by itself:
+they choose to fix it, leave it or send the drop back. A finding labelled `Outside` is
+`Theoretical`, also where it loses data. Misuse that is not about an input is triaged as below.
 
 | Class | Means | What happens |
 | --- | --- | --- |

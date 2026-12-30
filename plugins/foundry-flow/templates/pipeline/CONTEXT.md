@@ -82,23 +82,23 @@ such section.
 **Tests** use values inside the range, and the value just outside each end, to show it is refused.
 For a rule with no ends, such as "letters only", they use one value the rule refuses.
 
-**Outside** is a value further out than the one just outside each end: for an age of 0 to 120, 500
-but not 121 or -1. The value just outside must be refused, and a finding that it is not is triaged
-by class. With no ends, a finding that a value the rule refuses is accepted is triaged by class too.
+**Labels.** Every finding at Test says where its input stands. Read the table from the top and take
+the first row that fits.
 
-**Labels.** Every finding at Test says where its input stands:
+| Label | Where the input stands | No harm | Harm |
+| --- | --- | --- | --- |
+| No input | No input value is involved: a document, a test, wording, or a fault that no input sets off | Triage by class | Triage by class |
+| Seen | A value that exists in real use. The finding says where | Triage by class | Triage by class |
+| Edge | The value just outside each end, or, for a rule with no ends, any value the rule refuses | Triage by class | Triage by class |
+| Not seen | Any other value the range allows. The finding gives the count, such as "0 of 52 files" | The person decides | The person decides |
+| Outside | Further out than the value just outside an end. A rule with no ends has none | `Theoretical`: one row, no code, no test | The person decides |
 
-| Label | Means | What happens |
-| --- | --- | --- |
-| Seen | The input exists in real use, and the finding says where | Triage by class |
-| Not seen | The range allows it, and no example was found. The finding gives the count, such as "0 of 52 files" | The person decides |
-| Outside | As above | `Theoretical`: one row, no code, no test, unless it does harm (below) |
-| No input | No input value from real use is in question: the finding is about a document, a test or wording, a fault that no input sets off, or the value just outside the range | Triage by class |
+**Harm** is a crash, lost data, a silent write to a live system, or a wrong result with no message.
+Where the person decides on harm, the first fix to offer is to refuse the input or warn, not to
+handle every form of it.
 
-- **Harm from an input never seen, or outside the range, comes to the person**: a crash, lost data, a
-  silent write to a live system, or a wrong result with no message. The first fix to offer is to refuse
-  the input or warn, not to handle every form of it. An `Outside` finding that does harm keeps its
-  class and still goes to the person. Harm labelled `Seen` or `No input` is triaged by class.
+- **A fix the person chooses is carried out** in the round that found it, with a test that fails
+  first, whatever the finding's class. Its test may use the value concerned.
 - **The agent decides `Outside`.** The summary names each such finding, says why even when it seems
   obvious, and restates the expected inputs.
 - **A wrong range is corrected first**, with the person. `## Valid input` notes the date and what it

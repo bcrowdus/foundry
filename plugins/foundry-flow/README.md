@@ -33,10 +33,12 @@ is run again after the fix, even where only tests changed.
 
 A finding counts as a bug only where it breaks something the intent, spec or a rule promised; a
 crash, lost data or a write to a live system counts even where nothing is written. The intent says
-what is allowed for each input, and every finding says where its input stands: one further out than
-the first value past the range gets no code, and one never seen is yours to decide,
-as is harm from one further out. Where a later round finds a major or blocking bug in the same rule, on real input or in a
-document or test, the drop goes back to Spec to define the rule; otherwise you choose.
+what is allowed for each input, and every finding says where its input stands. A value seen in real
+use (`Seen`), or the first one past an end of the range (`Edge`), is treated as any bug, as is a
+finding with no input involved (`No input`). One allowed but never seen (`Not seen`) is yours to
+decide. One further out (`Outside`) gets no code, unless it does harm and you ask for a fix. Where a
+later round finds a major or blocker bug in the same rule, labelled `Seen`, `Edge` or `No input`,
+the drop goes back to Spec to define the rule; otherwise you choose.
 
 One review by a reviewer that did not build the change always runs, and needs no plugin. Setup also
 offers, where each is available: Claude Code's `code-review` (suggested, at `medium`), the
