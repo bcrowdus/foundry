@@ -109,7 +109,7 @@ handle every form of it.
   `Not seen` or `Outside` is still the person's.
 - **A fix the person chooses is carried out** in the round that found it, with a test that fails
   first where a test can show the fault, whatever the finding's class. Its test may use the value concerned.
-- **The agent decides `Outside`.** The summary names each such finding, says why even when it seems
+- **The agent decides that a value is `Outside`.** The summary names each such finding, says why even when it seems
   obvious, and restates the expected inputs.
 - **A wrong range is corrected first**, with the person. `## Valid input` notes the date and what it
   said before.
