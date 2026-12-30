@@ -11,10 +11,10 @@ documents name. Do not read other drops, the plain copies or an earlier report.
 2. Trace each decision in the intent through spec, plan step and Done-when box. Name any that stops
    partway, and anything nothing asked for.
 3. Check the spec (the plan, without one) against the accepted decision records and project rules.
-4. Where the change takes input that a person types or a file supplies, check that the documents
-   say what is valid for each. Then try at most three awkward examples on each, such as an odd or
-   invisible character, a very long value or an empty one, and ask whether the documents alone say
-   if it is accepted. Each gap is a design finding with a decision for the person. Recommend a rule
+4. Where the change reads input, as `CONTEXT.md` *What can really happen* defines it, check that
+   the documents say what is valid for each and where it was seen. Then try at most three examples
+   on each at the edges of its range, inside it and just outside, and ask whether the documents
+   alone say if each is accepted. A case further out is not a finding. Each gap is a design finding with a decision for the person. Recommend a rule
    for what is allowed over a list of what is refused, to go in `intent.md` under `## Valid input`, or in `spec.md` where that section only points there.
    Do not hunt for further bugs. Where the change takes no such input, score row 9 `no input`.
 5. Recommend only what a decision or rule needs, or step 4 asks, as the smallest change that meets

@@ -22,10 +22,10 @@ Do not load other drops, or the plain copies.
    then find the cause. That command goes into `## Done when`. Keep any script it needs in the
    drop's folder and undo what was added to the code to find the cause: the fix and its regression
    test are Build's. Where it turns out not to be a bug, close the drop (*Not a bug* below).
-3. Fill `## Problem`, `## Outcome`, `## Affected` and `## Constraints`. Where the change takes
-   input that a person types or a file supplies, ask what is valid and write it under
-   `## Valid input`, preferably as a rule for what is allowed. Where it takes none, delete the
-   section.
+3. Fill `## Problem`, `## Outcome`, `## Affected` and `## Constraints`. Where the change reads
+   input, as `../../CONTEXT.md` *What can really happen* defines it, ask what is valid and where it
+   was seen, and write both under `## Valid input`, preferably as a rule for what is allowed. Where
+   it reads none, delete the section.
 4. Write `## Done when`. Each box ends in a backticked command that exits 0 only when it holds, or
    starts `manual:`.
 5. Settle open questions one round at a time, each with a recommendation, put in plain words

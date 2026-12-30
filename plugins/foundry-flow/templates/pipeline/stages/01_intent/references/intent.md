@@ -17,8 +17,9 @@ audit:
 
 ## Valid input
 
-{Only where the change takes input that a person types or a file supplies: for each one, what is
-valid, as a rule for what is allowed where one can be written. Otherwise delete this section.}
+{Only where the change reads input, as `CONTEXT.md` *What can really happen* defines it: for each
+one, what is valid, as a rule for what is allowed where one can be written, and where it was seen in
+real use, or `not seen yet`. Otherwise delete this section.}
 
 ## Affected
 
