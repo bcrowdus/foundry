@@ -22,16 +22,15 @@ Three rules caused this:
 - Every review gets the range.
 - Each finding gets a label:
 
-| Label | Means | What happens |
+| Label | Where the input stands | What happens |
 | --- | --- | --- |
+| No input | No input value is involved | Handled as today |
 | Seen | It exists in real use | Handled as today |
+| Edge | The first value past an end | Handled as today |
 | Not seen | Allowed, but no example exists | You decide, and you see the count |
-| Outside | Further out than the first value past an end | One line in the record, no code, no test |
-| No input | No real input is in question: a document, a test, wording, a fault no input sets off, or the first value past an end being accepted | Handled as today |
+| Outside | Further out than that | One line in the record. You decide only if it does harm |
 
-- A crash, lost data, a silent write to a live system or a wrong result with no message comes to you when its
-  input was never seen, or is outside the range. On real input it is fixed as usual.
-  The first fix to try is to refuse the input or warn.
+- Harm means a crash, lost data, a silent write to a live system or a wrong result with no message.
 - For a plugin, anything its documents allow is in range, even if foundry never does it.
 - The agent decides that an input is outside the range. It names each one, says why, even when that seems
   obvious, and reminds you what the expected inputs are.

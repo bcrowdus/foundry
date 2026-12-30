@@ -1,8 +1,8 @@
 ---
-status: Testing
+status: Specified
 type: feature
 adr: 0016
-audit: no
+audit:
 ---
 
 # foundry-flow: fix only what can really happen, and ask before growing a change
@@ -35,16 +35,16 @@ Three rules in the pipeline let this happen.
 - Every review is given the range.
 - Every finding says where its input stands, and that decides what happens:
 
-| Label | Means | What happens |
+| Label | Where the input stands | What happens |
 | --- | --- | --- |
-| Seen | The input exists in real use. The finding names where | Triage as today |
+| No input | No input value is involved: a document, a test, wording, or a fault no input sets off | Triage as today |
+| Seen | A value that exists in real use. The finding names where | Triage as today |
+| Edge | The value just outside the range | Triage as today |
 | Not seen | The range allows it, but no example of it was found | The person decides. The question gives the count, such as "0 of 52 files" |
-| Outside | See `spec.md`, *The rule* | One row in the table, no code and no test |
-| No input | No input value from real use is in question: the finding is about a document, a test or wording, a fault that no input sets off, or the value just outside the range | Triage as today |
+| Outside | Further out than the value just outside the range | One row, no code and no test. With harm, the person decides |
 
-- A crash, lost data, a silent write to a live system or a wrong result with no message goes to the person
-  where its input was never seen or is outside the range. Refusing the input or warning is tried before
-  handling every form of it. On real input, and on the value just outside, it is triaged as today.
+- Harm is a crash, lost data, a silent write to a live system or a wrong result with no message. It goes to the
+  person where the input is `Not seen` or `Outside`. Refusing the input or warning is tried first.
 - What a plugin's documents allow is part of the range, even where this repository never does it.
 - The agent decides that an input is outside the range. The summary names each such finding with the reason,
   even where it seems obvious, and says what the expected inputs are, so the person need not remember them.
@@ -55,7 +55,7 @@ Three rules in the pipeline let this happen.
 
 **Minor findings do not force a return.** Where a second finding in the same rule is minor, the person
 chooses: fix it, leave it, promise less, or send the drop back. The question says what it affects and whether that can be undone.
-A major or blocking one sends the drop back, as today, where it is labelled Seen or No input. For one on
+A major or blocking one sends the drop back, as today, where it is labelled Seen, Edge or No input. For one on
 an input that was never seen, the person chooses.
 
 **The person is asked before a fix adds a promise.** Where a fix at Test would add behaviour that neither
@@ -85,7 +85,7 @@ In `plugins/foundry-flow/templates/pipeline/`. Each rule is written in one place
 
 ## Terms and decisions
 
-- The four labels sit beside the triage classes (Observed, Plausible, Choice, Untested, Theoretical, Note).
+- The labels sit beside the triage classes (Observed, Plausible, Choice, Untested, Theoretical, Note).
   Spec or Plan settles how the two fit in one table.
 - This widens the post office entry the drop came from. That entry dropped every case that cannot happen
   "in the project as it is really used". An input that is allowed but not yet seen now goes to the person.

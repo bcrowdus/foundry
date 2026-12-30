@@ -9,18 +9,18 @@ stay as today. Each finding also gets a label about its input.
 
 - An input is anything the change reads: typed text, files, folders, settings, or what another program returns.
 - The intent says what is allowed for each input, and where it was seen, or `not seen yet`.
-- Tests use values inside the range, and the first value past each end. If the code accepts that value, it
-  is a bug. "Outside" means further out: for ages 0 to 120, 500 but not 121.
+- Tests use values inside the range, and the first value past each end.
 
-| Label | Means | What happens |
-| --- | --- | --- |
-| Seen | It exists in real use | Handled as today |
-| Not seen | Allowed, but no example exists | You decide, and you see the count |
-| Outside | Not allowed | One line in the record, no code, no test. If it does harm, you still decide |
-| No input | No real input is in question: a document, a test, wording, a fault no input sets off, or the first value past an end being accepted | Handled as today |
+| Label | Where the input stands | No harm | Harm |
+| --- | --- | --- | --- |
+| No input | No input value is involved: a document, wording, a fault no input sets off | Handled as today | Handled as today |
+| Seen | It exists in real use | Handled as today | Handled as today |
+| Edge | For ages 0 to 120: 121 or -1. For "letters only": any non-letter | Handled as today | Handled as today |
+| Not seen | Any other allowed value | You decide | You decide |
+| Outside | For ages 0 to 120: 500 | One line in the record, no code | You decide |
 
-- A crash, lost data, a silent write to a live system or a silent wrong result comes to you only when its input
-  was never seen, or is outside the range. On real input it is fixed as usual.
+- Harm is a crash, lost data, a silent write to a live system or a wrong result with no message.
+- If you choose a fix, it is made then, with a test.
 - The agent decides what is outside. It tells you each one, why, and what inputs are expected.
 - A wrong range is corrected first, with you, with the date and the old range.
 - If a promise is wider than needed, the promise gets smaller.
@@ -30,8 +30,8 @@ stay as today. Each finding also gets a label about its input.
 - Every review gets the range. A drop that is already open writes its range with you first.
 - The label comes before the old rules on what gets fixed.
 - A new fault on real input that worked before is at least major.
-- A second fault in the same rule forces a return to Spec only if it is serious, and its input is real or it is
-  not about an input. In all other cases you choose: fix, leave, promise less, or go back.
+- A second fault in the same rule forces a return to Spec only if it is serious and labelled Seen, Edge or
+  No input. In all other cases you choose: fix, leave, promise less, or go back.
 - A fix that adds a promise is asked about first.
 
 The plugin's version goes from 1.9.1 to 1.10.0. The pipeline that runs today does not change.

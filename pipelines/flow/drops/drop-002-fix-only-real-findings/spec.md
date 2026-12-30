@@ -18,22 +18,22 @@ reads no input deletes the section.
 **Tests** use values inside the range, and the value just outside each end, to show it is refused. For a
 rule with no ends, such as "letters only", they use one value the rule refuses.
 
-**Outside** is a value further out than the one just outside each end: for an age of 0 to 120, 500 but not
-121 or -1. The value just outside must be refused, and a finding that it is not is triaged by class. With no
-ends, a finding that a value the rule refuses is accepted is triaged by class too.
+**Where a finding's input stands.** Every finding gets one label. Read the table from the top and take the
+first row that fits.
 
-**Labels**, for every finding:
+| Label | Where the input stands | No harm | Harm |
+| --- | --- | --- | --- |
+| No input | No input value is involved: a document, a test, wording, or a fault that no input sets off | Triage by class | Triage by class |
+| Seen | A value that exists in real use. The finding says where | Triage by class | Triage by class |
+| Edge | The value just outside each end, or, for a rule with no ends, any value the rule refuses | Triage by class | Triage by class |
+| Not seen | Any other value the range allows. The finding gives the count | The person decides | The person decides |
+| Outside | Further out than the value just outside an end. A rule with no ends has none | `Theoretical`: one row, no code, no test | The person decides |
 
-| Label | Means | What happens |
-| --- | --- | --- |
-| Seen | The input exists in real use, and the finding says where | Triage by class, as today |
-| Not seen | The range allows it, and no example was found. The finding gives the count | The person decides |
-| Outside | As above | Class `Theoretical`: one row, no code, no test |
-| No input | No input value from real use is in question: the finding is about a document, a test or wording, a fault that no input sets off, or the value just outside the range | Triage by class, as today |
+**Harm** is a crash, lost data, a silent write to a live system, or a wrong result with no message. Where the
+person decides on harm, the first fix offered is to refuse the input or warn.
 
-- **Harm from an input never seen, or outside the range, comes to the person**: a crash, lost data, a silent
-  write to a live system, or a wrong result with no message. Harm labelled `Seen` or `No input` is triaged by
-  class. The first fix offered is to refuse the input or warn.
+- **A fix the person chooses is carried out** in the round that found it, with a test that fails first,
+  whatever the finding's class. Its test may use the value concerned.
 - **The agent decides Outside.** The summary names each such finding, says why even when it seems obvious, and
   restates the expected inputs.
 - **A wrong range is corrected first**, with the person. `## Valid input` notes the date and what it said before.
@@ -52,26 +52,29 @@ All in `plugins/foundry-flow/`.
   range, inside and just outside. A case further out is not a finding.
 - `templates/pipeline/stages/04_build/CONTEXT.md`: a pointer to the rule on tests.
 - `templates/pipeline/stages/05_test/CONTEXT.md`:
-  - Every review is given `## Valid input`.
-  - Wherever this file and the glossary's `Observed` say a finding is fixed or is a bug, its label comes
-    first. `Not seen`, and harm from `Outside`, go to the person, also at round 3, where such a blocker does
-    not send the drop back by itself. `Outside` is `Theoretical`, also where it loses data. Misuse that is
-    not about an input stays as it is.
+  - Every review is given `## Valid input`, and the spec rule it points to. Where the input was seen stays in
+    `intent.md`.
+  - The file points to the table above for what each label does, and does not restate it.
   - Where `intent.md` has no range for an input the change reads, the agent writes it with the person before
-    the next review.
-  - *Triage*: the labels, and a pointer to the rule. `Theoretical` includes input outside the range.
+    any further review.
+  - A table in `test.md` with no `Input` column gets one at the next triage.
+  - *Triage*: the labels, and a pointer to the rule. `Theoretical` includes input labelled `Outside`.
   - *Levels*: a new fault on real input that worked before is at least major.
+  - *Round 3*: a blocker labelled `Not seen`, or `Outside` with harm, does not send the drop back by itself.
+    The person chooses: fix it, leave it or send the drop back. The fix lists of rounds 1 to 3 include a
+    finding the person chooses.
   - *The same rule twice*: a repeat finding forces the return only where it is major or a blocker and is
-    labelled Seen or No input. For any other that would be fixed, a minor one or one labelled Not seen, the
-    person chooses: fix it, leave it, promise less, or send the drop back. The question says what it affects
-    and whether that can be undone.
+    labelled Seen, Edge or No input. For any other that would be fixed, the person chooses: fix it, leave it,
+    promise less, or send the drop back. The question says what it affects and whether that can be undone.
   - *A fix that changes behaviour*: a fix that would add behaviour that neither `intent.md` nor `spec.md`
     states is asked about first, with a recommendation.
 - `templates/pipeline/stages/05_test/references/test.md`: an `Input` column in the findings table.
 - `01_intent/CONTEXT.md`, its template, `audit-steps.md` and `playbook-scale.md` say "input, as `CONTEXT.md`
   defines it", in place of "input that a person types or a file supplies".
-- `templates/pipeline/GLOSSARY.md`: range and the four labels; *Triage* and `Theoretical` updated.
-- `README.md`: the paragraph on what counts as a bug and on the return to Spec.
+- `templates/pipeline/GLOSSARY.md`: range and the five labels, pointing to the rule for what each does;
+  *Triage*, `Observed` and `Theoretical` updated.
+- `README.md`: the paragraph on what counts as a bug and on the return to Spec, with the same labels
+  and the same words, `blocker` included.
 - `.claude-plugin/plugin.json`: 1.9.1 to 1.10.0.
 
 ## Out of scope
@@ -98,3 +101,5 @@ None.
   match.
 - 2026-12-30, at Test: harm comes to the person only where the input is `Not seen` or `Outside`. Harm on real
   input, and on the value just outside, is triaged by class.
+- 2026-12-30: Test round 2 sent the drop back to Spec, under the released rule on a repeat finding. The rule
+  in question is what each place an input can stand does. It is now one table, with a fifth label, `Edge`.
