@@ -321,6 +321,8 @@ session inside.
 - pytest. Functions named `test_*`, plain `assert`, fixtures requested by parameter name.
 - `AsyncMock(spec=Thing)` for async collaborators, `MagicMock(spec=Thing)` for sync.
 - **Always pass `spec=`.**
+- Test expected inputs and outputs first. Test an edge case only if it is likely or harmful enough
+  to matter — see [08-testing.md](08-testing.md#what-to-test).
 - One behavior per test. Arrange / Act / Assert, separated by blank lines.
 - Mark integration tests and keep them out of the fast loop: `pytest -m "not integration"`.
 - Isolate database tests with a rollback, not a delete.

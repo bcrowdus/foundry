@@ -41,7 +41,8 @@ and an audit then fails correct code. The record's wording must still be Pass/Fa
 ## Required test cases
 
 **Mandatory, not suggestions.** L1-13 fails if a test named here does not exist. Names must be
-valid pytest identifiers.
+valid pytest identifiers. List the expected inputs and outputs first, then only the failures that are
+likely or could do serious harm (*What to Test* in the framework's testing guide).
 
 | Test name | Key assertion |
 |---|---|
