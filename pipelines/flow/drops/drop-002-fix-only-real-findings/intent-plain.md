@@ -28,7 +28,7 @@ Three rules caused this:
 | Seen | It exists in real use, or belongs to a new input | Handled as today |
 | Edge | The first value past an end | Handled as today |
 | Not seen | Allowed, and the input is in use, but this value was never met | Claude decides and tells you. With harm, you decide |
-| Outside | Further out than that | One line in the record. You decide only if it does harm |
+| Outside | Further out than that, or the wrong kind of value, such as "abc" for an age | One line in the record. You decide only if it does harm |
 
 - Harm means a crash, lost data, a silent write to a live system or a wrong result with no message.
 - For a plugin, anything its documents allow is in range, even if foundry never does it.

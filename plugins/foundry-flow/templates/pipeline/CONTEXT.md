@@ -91,7 +91,7 @@ the first row that fits.
 | Seen | A value that exists in real use, and the finding says where. Also any value the range allows for an input marked `not seen yet` (a new input) | Triage by class | Triage by class |
 | Edge | The value just outside each end, or, for a rule with no ends, any value the rule refuses | Triage by class | Triage by class |
 | Not seen | Any other value the range allows, for an input seen in real use. The finding gives the count, such as "0 of 52 files" | The agent decides | The person decides |
-| Outside | Further out than the value just outside an end. A rule with no ends has none | `Theoretical`: one row, no code, no test | The person decides |
+| Outside | Further out than the value just outside an end, or a value of the wrong kind, such as empty or letters where a number goes. A rule with no ends has none | `Theoretical`: one row, no code, no test | The person decides |
 
 **Harm** is a crash, lost data, a silent write to a live system, or a wrong result with no message.
 Where the person decides on harm, the first fix to offer is to refuse the input or warn, not to

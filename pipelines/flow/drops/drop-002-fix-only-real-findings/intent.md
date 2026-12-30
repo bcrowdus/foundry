@@ -41,7 +41,7 @@ Three rules in the pipeline let this happen.
 | Seen | A value that exists in real use, with where it was found. Also any allowed value of an input marked `not seen yet` | Triage as today |
 | Edge | The value just outside the range | Triage as today |
 | Not seen | The range allows it, the input is in real use, but no example of this value was found | With no harm, the agent decides and the summary says what it did and why. With harm, the person decides, and the question gives the count, such as "0 of 52 files" |
-| Outside | Further out than the value just outside the range | One row, no code and no test. With harm, the person decides |
+| Outside | Further out than the value just outside the range, or a value of the wrong kind, such as empty or letters for a number | One row, no code and no test. With harm, the person decides |
 
 - Harm is a crash, lost data, a silent write to a live system or a wrong result with no message. It goes to the
   person where the input is `Not seen` or `Outside`. Refusing the input or warning is tried first.
@@ -124,6 +124,8 @@ In `plugins/foundry-flow/templates/pipeline/`. Each rule is written in one place
   crash is the person's, with no forced return. The other six findings are fixed: the README's round 3 and the
   glossary's `Choice`; no failing test where none can exist; the plan's step 3 and step 6 tests; the label
   count; the new-input rule said twice.
+- Decided by the person, 2026-12-30, at Test: a value of the wrong kind, such as "abc" for an age, is
+  `Outside` the range.
 
 ## Open questions
 

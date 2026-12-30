@@ -17,7 +17,7 @@ stay as today. Each finding also gets a label about its input.
 | Seen | It exists in real use, or is any allowed value of a new input | Handled as today | Handled as today |
 | Edge | For ages 0 to 120: 121 or -1. For "letters only": any non-letter | Handled as today | Handled as today |
 | Not seen | Any other allowed value of an input already in use | Claude decides and tells you | You decide |
-| Outside | For ages 0 to 120: 500 | One line in the record, no code | You decide |
+| Outside | For ages 0 to 120: 500, "abc" or an empty field | One line in the record, no code | You decide |
 
 - Harm is a crash, lost data, a silent write to a live system or a wrong result with no message.
 - Where Claude decides, it fixes or leaves the finding, and lists what it did and why so you can object. A fix

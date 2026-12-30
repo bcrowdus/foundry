@@ -263,7 +263,7 @@ What is allowed for an input, written under `## Valid input` in `intent.md`.
 **Input label**:
 Where a finding's input stands: `No input` (no input value is involved), `Seen` (a value in real
 use, or any allowed value of a new input), `Edge` (just outside an end of the range, or refused by a rule with no ends), `Not seen` (any
-other allowed value) or `Outside` (further out than that). *What can really happen* in the
+other allowed value) or `Outside` (further out than that, or the wrong kind of value). *What can really happen* in the
 pipeline's `CONTEXT.md` says what each does. The label comes before the class.
 
 **`Observed`**:

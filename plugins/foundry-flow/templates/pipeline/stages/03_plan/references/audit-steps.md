@@ -14,7 +14,7 @@ documents name. Do not read other drops, the plain copies or an earlier report.
 4. Where the change reads input, as `../../../CONTEXT.md` *What can really happen* defines it, check that
    the documents say what is valid for each and where it was seen. Then try at most three examples
    on each at the edges of its range, inside it and just outside, and ask whether the documents
-   alone say if each is accepted. A case further out is not a finding. Each gap is a design finding with a decision for the person. Recommend a rule
+   alone say if each is accepted. A case further out, or of the wrong kind, is not a finding. Each gap is a design finding with a decision for the person. Recommend a rule
    for what is allowed over a list of what is refused, to go in `intent.md` under `## Valid input`, or in `spec.md` where that section only points there.
    Do not hunt for further bugs. Where the change reads no input, score row 9 `no input`.
 5. Recommend only what a decision or rule needs, or step 4 asks, as the smallest change that meets

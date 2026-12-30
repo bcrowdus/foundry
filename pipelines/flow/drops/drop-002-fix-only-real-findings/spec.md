@@ -27,7 +27,7 @@ first row that fits.
 | Seen | A value that exists in real use, and the finding says where. Also any value the range allows for an input marked `not seen yet` (a new input) | Triage by class | Triage by class |
 | Edge | The value just outside each end, or, for a rule with no ends, any value the rule refuses | Triage by class | Triage by class |
 | Not seen | Any other value the range allows, for an input seen in real use. The finding gives the count | The agent decides | The person decides |
-| Outside | Further out than the value just outside an end. A rule with no ends has none | `Theoretical`: one row, no code, no test | The person decides |
+| Outside | Further out than the value just outside an end, or a value of the wrong kind, such as empty or letters where a number goes. A rule with no ends has none | `Theoretical`: one row, no code, no test | The person decides |
 
 **Harm** is a crash, lost data, a silent write to a live system, or a wrong result with no message. Where the
 person decides on harm, the first fix offered is to refuse the input or warn.
@@ -129,3 +129,5 @@ None.
   off this spec.
 - 2026-12-30, after the second audit: a harmless finding on a never-seen value is the agent's at every level
   and in every round, major and blocker included. The audit's other six findings are fixed.
+- 2026-12-30, at Test: a value of the wrong kind, such as empty or letters where a number goes, is `Outside`.
+  The old table gave it no row.

@@ -37,7 +37,7 @@ what is allowed for each input, and every finding says where its input stands. A
 use (`Seen`, which covers a new input's allowed values), or the first one past an end of the range
 (`Edge`, which for a rule with no ends is any value it refuses), is treated as any bug, as is a finding with no input involved (`No input`). One allowed but
 never seen (`Not seen`) is the agent's to decide, unless it does harm, and then it is yours. One
-further out (`Outside`) gets no code, unless it does harm and you ask for a fix. The agent also
+further out, or of the wrong kind such as letters for a number (`Outside`), gets no code, unless it does harm and you ask for a fix. The agent also
 decides minor suggestions, minor problems nobody can reproduce, minor bugs found at round 2 and
 minor repeats, save harm from `Not seen` or `Outside`, and lists what it did and why. Where a later
 round finds a major or blocker bug in the same rule, labelled `Seen`, `Edge` or `No input`, the drop
