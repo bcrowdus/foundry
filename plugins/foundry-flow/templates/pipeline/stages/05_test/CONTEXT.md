@@ -18,7 +18,9 @@ Not the plain copies: the reviews and the proof work from the originals.
    fresh context, one that did not build it, against the spec (or intent) and the project's rules.
    It always runs and needs no plugin. Run with it each review that `FLOW-RULES.md`
    *Reviews at Test* marks `yes` and whose *When* holds, each in a context that did not build the
-   change.
+   change. Give every review the `## Valid input` of `intent.md`, in this and every later round.
+   Where `intent.md` has no range for an input the change reads, or does not say where an input was
+   seen, write that with the person before the review.
 3. Under `## Reviews`, list each review with its effort level and its result. A listed review
    whose plugin is not there is `skipped, plugin not installed`, and the drop carries on. One
    whose *When* does not hold is `skipped`, with the reason.
@@ -30,7 +32,7 @@ Not the plain copies: the reviews and the proof work from the originals.
    same reviews, over the fix commits only. A rubric audit's Fail is run again either way (below).
    Triage into the round's own table. An Observed bug found here stops Test: show the person the
    counts, and they choose to fix and go on, or to send the drop back to Build (or to Spec or Plan, when the design is wrong). *The same rule twice*
-   (below) takes that choice away. On "fix", fix the Observed findings and the Plausible and Choice
+   (below) can take that choice away. On "fix", fix the Observed findings and the Plausible and Choice
    ones the person chooses, and any Untested one that is cheap or that a rubric rule needs.
 6. **Round 3, only on the person's yes.** Offer it only when round 2 found Observed bugs and fixing
    them changed code. Show what round 2 found, by class, say whether you recommend another look and
@@ -57,18 +59,26 @@ same round's table. Where it still fails, do not patch on: show the person what 
 choose to fix it or to send the drop back. *The same rule twice* (below) can take the first choice
 away. A fix they choose is followed by the same run again.
 
-**The same rule twice.** Where round 2 or 3 finds an Observed bug, or a Choice finding that the
-person wants fixed, in a rule of behaviour that an earlier round's fix was for, written down or not,
-or an audit run again finds one in a rule its Fail's fix was for, such as what an input may be or
-what happens after a failure, do not patch it again. Tell the person, and send the drop back to Spec
-(`../../CONTEXT.md` *Going back*) so that the rule is defined there, once. Where it is about input, `## Valid input` in
-`intent.md` points to the spec and does not restate it. Prefer a rule for what is allowed to a list of what is
-refused. A drop that skipped Spec gets one now.
+**The same rule twice.** A repeat finding is one that round 2 or 3 finds, as an Observed bug or as
+a Choice finding that the person wants fixed, in a rule of behaviour that an earlier round's fix was
+for, written down or not. So is one that an audit run again finds in a rule its Fail's fix was for.
+Such a rule says, for example, what an input may be or what happens after a failure.
 
-**A fix that changes behaviour.** Where a fix changes what `intent.md` or `spec.md` says the
-change does, or adds behaviour neither states (a new refusal, say), update both to match, with the
-plain copies, and tell the person what changed. Where it would change a decision they made, ask
-before fixing.
+- A repeat finding that is a major or a blocker and is labelled `Seen` or `No input` is not patched
+  again. Tell the person, and send the drop back to Spec (`../../CONTEXT.md` *Going back*).
+- For any other repeat finding that would be fixed, such as a minor one or one labelled `Not seen`,
+  the person chooses: fix it, leave it, make the promise smaller, or send the drop back. Say what it
+  affects and whether that can be undone.
+
+A drop sent back defines the rule in the spec, once. Where it is about input, `## Valid input` in
+`intent.md` points to the spec and does not restate it. Prefer a rule for what is allowed to a list
+of what is refused. A drop that skipped Spec gets one now.
+
+**A fix that changes behaviour.** Where a fix would add behaviour that neither `intent.md` nor
+`spec.md` states (a new refusal, say), ask the person before fixing, and recommend an answer. Ask
+too where it would change a decision they made. Where a fix changes what `intent.md` or `spec.md`
+says the change does, update both to match, with the plain copies, and tell the person what
+changed.
 
 A hard bug that shows up here is diagnosed with the skill `FLOW-RULES.md` lists for it, where there
 is one. Where the cause changes the plan, the drop goes back to Plan (`../../CONTEXT.md`
@@ -85,13 +95,22 @@ Every finding gets one class, and the class decides what happens to it. **A prom
 use breaks a promise whether or not one is written, and so does a silent write to a live system or
 lost data under misuse.
 
+**The label comes first.** Each finding also gets a label for where its input stands: `Seen`,
+`Not seen`, `Outside` or `No input`, as `../../CONTEXT.md` *What can really happen* says. Wherever
+this file says a finding is fixed or is a bug:
+
+- `Not seen`, and harm with any label, go to the person. This holds at round 3 too, where such a
+  blocker does not send the drop back by itself.
+- `Outside` is `Theoretical`, also where it loses data.
+- Misuse that is not about an input is triaged as below.
+
 | Class | Means | What happens |
 | --- | --- | --- |
 | Observed | Breaks a promise, and is shown: a failing test, or a command on a real path, gives a wrong result or a crash. A failed rubric rule is Observed, shown by the audit's Fail, unless it fails only for a missing test. | Fixed in this round, with a test that fails first. Where no test can show a failed rubric rule, run that audit again instead. |
 | Plausible | A concrete path through correct use to a broken promise, not yet reproduced. | Try to reproduce it with a test. The test fails: it is Observed. It passes, or none can be written: the person decides. |
 | Choice | Behaviour that could be better, where no promise is broken. | The person decides. A fix is a change of behaviour (above). One left unfixed stays in the table. |
 | Untested | The code is right, but a behaviour has no test, or a test can fail while the code is right. | Not a bug. Fixed when cheap (one short test, no change to the code); it need not fail first. A rubric rule that fails only because a test is missing is Untested, and must still be fixed. |
-| Theoretical | Needs misuse (and neither silently writes to a live system nor loses data), an input the controls already reject, or an environment this code does not run in. Controls are such things as types, lint, tests, argument validation, the gate and the hook. | Not a bug. One row naming the control that stops it, and no fix. |
+| Theoretical | Needs misuse (and neither silently writes to a live system nor loses data), an input the controls already reject or one labelled `Outside`, or an environment this code does not run in. Controls are such things as types, lint, tests, argument validation, the gate and the hook. | Not a bug. One row naming the control that stops it, and no fix. |
 | Note | Style, naming or advice; nothing is wrong and no rule is broken. | In round 1, fixed when it is one line in a file the drop already touches. Otherwise dropped. |
 
 **Misuse** is use the docs do not allow: arguments outside the usage line, editing generated text
@@ -100,7 +119,7 @@ designed. Anything that silently writes to a live system or loses data is a bug 
 
 **Levels:** blocker (a wrong result, data loss or a broken safety rail under correct use); major (a
 wrong result on a reachable edge, or a check that misses what it should catch); minor (wording,
-messages, a cosmetic gap, or a broken rule that gives no wrong result).
+messages, a cosmetic gap, or a broken rule that gives no wrong result). A new fault on real input that worked before is at least major.
 
 **Set aside is still listed.** Anything a review reports but sets aside, because the spec allows
 it, say, still gets a row in that round's table, as a Choice where no other class fits, and is named
