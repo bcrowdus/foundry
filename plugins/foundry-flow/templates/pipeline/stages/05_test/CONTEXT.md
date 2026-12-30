@@ -36,9 +36,10 @@ Not the plain copies: the reviews and the proof work from the originals.
    the person the counts, and they choose to fix and go on, or to send the drop back to Build (or to
    Spec or Plan, when the design is wrong). *The same rule twice* (below) can take that choice away.
    A harmless one labelled `Not seen` does not stop Test. The agent fixes or leaves each minor one
-   that is not left to the person, and lists it. On "fix", fix the Observed findings that are not left to the person or the agent,
-   every finding the person chooses or the agent decides to fix, and any Untested one that is cheap
-   or that a rubric rule needs.
+   that is not left to the person, and lists it. Whether or not Test stopped, unless the drop is sent
+   back, fix the Observed findings that are not left to the person or the agent, every finding the
+   person chooses or the agent decides to fix, and any Untested one that is cheap or that a rubric
+   rule needs.
 6. **Round 3, only on the person's yes.** Offer it only when round 2 found a major or blocker Observed
    bug and fixing it changed code. A harmless one labelled `Not seen` does not count. Show what round 2 found, by class, say whether you recommend another look and
    why, and ask. Never start it without a yes, and **there is no round 4**.
