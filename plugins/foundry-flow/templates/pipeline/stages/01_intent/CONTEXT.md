@@ -23,9 +23,9 @@ Do not load other drops, or the plain copies.
    drop's folder and undo what was added to the code to find the cause: the fix and its regression
    test are Build's. Where it turns out not to be a bug, close the drop (*Not a bug* below).
 3. Fill `## Problem`, `## Outcome`, `## Affected` and `## Constraints`. Where the change reads
-   input, as `../../CONTEXT.md` *What can really happen* defines it, ask what is valid and where it
-   was seen, and write both under `## Valid input`, preferably as a rule for what is allowed. Where
-   it reads none, delete the section.
+   input, ask what goes in and what should come out, and write both under
+   `## Expected inputs and outputs` (`../../CONTEXT.md` *What can really happen*). Where it reads
+   none, delete the section.
 4. Write `## Done when`. Each box ends in a backticked command that exits 0 only when it holds, or
    starts `manual:`.
 5. Settle open questions one round at a time, each with a recommendation, put in plain words

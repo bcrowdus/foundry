@@ -14,7 +14,7 @@ or fail. Row 9 is this pipeline's own, not the Playbook's.
 | 6 | An outsider can build it | An engineer who never saw the conversation could build from these documents |
 | 7 | Rework | Commits that change the body of `intent.md` after the first spec commit; commits to `spec.md` after the first plan commit |
 | 8 | Claims about the code | Every function, line and behaviour the documents state about existing code is opened and true |
-| 9 | Valid input | For each input the change reads, as `../../../CONTEXT.md` defines it, the documents say what is valid, and settle whether each example tried is accepted |
+| 9 | Expected inputs | For each input the change reads, the documents say what goes in and what should come out, and settle each edge case tried that is likely or could do serious harm |
 
 ## Verdict
 

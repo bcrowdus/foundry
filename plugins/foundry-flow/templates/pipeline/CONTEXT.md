@@ -68,54 +68,29 @@ answer is yes.
 
 ## What can really happen
 
-A finding is fixed according to whether its input can happen, not only to whether someone can make
-it happen.
+State what goes in and what should come out, test that first, and fix what fails. Anything else is an
+edge case: fix it only if it is likely or harmful enough to matter, otherwise note it and move on.
 
 **Input** is anything the change reads and does not itself make: what a person types, files and
 folders, settings, and what another program returns.
 
-**Range.** `intent.md` says under `## Valid input` what is allowed for each input, as a rule where
-one can be written, and where it was seen in real use, or `not seen yet`. A test made for it is not
-real use. What a plugin's documents allow is inside the range. A change that reads no input has no
-such section.
+**Expected first.** `intent.md` says under `## Expected inputs and outputs` what goes in and what
+should come out. These are tested first, and a failure is fixed. An input the intent or spec says
+what to do with is expected, and so is anything a plugin's documents allow. A change that reads no
+input has no such section.
 
-**Tests** use values inside the range, and the value just outside each end, to show it is refused.
-For a rule with no ends, such as "letters only", they use one value the rule refuses.
+**Edge cases second.** Any other input is an edge case. Try the ones near the expected ones. A
+finding about an edge case is handled here, whatever its class:
 
-**Labels.** Every finding at Test says where its input stands. Read the table from the top and take
-the first row that fits.
-
-| Label | Where the input stands | No harm | Harm |
-| --- | --- | --- | --- |
-| No input | No input value is involved: a document, a test, wording, or a fault that no input sets off | Triage by class | Triage by class |
-| Seen | A value that exists in real use, and the finding says where. Also any value the range allows for an input marked `not seen yet` (a new input) | Triage by class | Triage by class |
-| Edge | The value just outside each end, or, for a rule with no ends, any value the rule refuses | Triage by class | Triage by class |
-| Not seen | Any other value the range allows, for an input seen in real use. The finding gives the count, such as "0 of 52 files" | The agent decides | The person decides |
-| Outside | Further out than the value just outside an end, or a value of the wrong kind, such as empty or letters where a number goes. A rule with no ends has none | `Theoretical`: one row, no code, no test | The person decides |
-
-**Harm** is a crash, lost data, a silent write to a live system, or a wrong result with no message.
-Where the person decides on harm, the first fix to offer is to refuse the input or warn, not to
-handle every form of it.
-
-- **Where the agent decides**, it fixes the finding or leaves it, whatever its class, and the summary
-  lists each one with what it did and why, so the person can object. A fix is made with a test that
-  fails first, where a test can show the fault. A fix that would add a promise, or change a decision
-  of the person's, is still asked about first.
-- **A harmless finding labelled `Not seen` is the agent's at every level and in every round.** It
-  does not stop Test, send the drop back or make round 3 due.
-- **Small things are the agent's.** A minor finding that is a `Choice`, a `Plausible` that no test
-  reproduces, an `Observed` bug found at round 2, or a repeat of an earlier one, is decided by the
-  agent in the same way, under any label. A harmless `Outside` one still gets no code. Harm from
-  `Not seen` or `Outside` is still the person's.
-- **A fix the person chooses is carried out** in the round that found it, with a test that fails
-  first where a test can show the fault, whatever the finding's class. Its test may use the value concerned.
-- **The agent decides that a value is `Outside`.** The summary names each such finding, says why even when it seems
-  obvious, and restates the expected inputs.
-- **A wrong range is corrected first**, with the person. `## Valid input` notes the date and what it
-  said before.
-- **A promise wider than the range needs** is made smaller, with the person, instead of the code
-  being made bigger.
-- Misuse that is not about an input, such as skipping the hook, is triaged as `stages/05_test` says.
+- **Serious harm** is lost data, a live system changed without saying, or a wrong result that looks
+  right. An edge case that could do it goes to the person, with how likely it is and a
+  recommendation. The first fix to offer is to refuse the input or warn.
+- The agent decides every other edge case. The summary lists each with how likely, how bad and what
+  it did, so the person can object. A fix that would add a promise is still asked about first.
+- An edge case never sends the drop back or makes round 3 due.
+- A fix made for an edge case has a test that fails first, where a test can show the fault.
+- Where real use shows that an edge case is normal, add it to the expected inputs and tell the
+  person.
 
 ## Plain words
 

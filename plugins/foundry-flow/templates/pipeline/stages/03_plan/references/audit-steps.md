@@ -11,11 +11,12 @@ documents name. Do not read other drops, the plain copies or an earlier report.
 2. Trace each decision in the intent through spec, plan step and Done-when box. Name any that stops
    partway, and anything nothing asked for.
 3. Check the spec (the plan, without one) against the accepted decision records and project rules.
-4. Where the change reads input, as `../../../CONTEXT.md` *What can really happen* defines it, check that
-   the documents say what is valid for each and where it was seen. Then try at most three examples
-   on each at the edges of its range, inside it and just outside, and ask whether the documents
-   alone say if each is accepted. A case further out, or of the wrong kind, is not a finding. Each gap is a design finding with a decision for the person. Recommend a rule
-   for what is allowed over a list of what is refused, to go in `intent.md` under `## Valid input`, or in `spec.md` where that section only points there.
+4. Where the change reads input, check that the documents say what goes in and what should come out,
+   as `../../../CONTEXT.md` *What can really happen* asks. Then try at most three edge cases near each
+   expected input. One is a finding only where it is likely or could do serious harm, and the
+   documents do not say what happens. Each gap is a design finding with a decision for the person.
+   Recommend a rule for what is allowed over a list of what is refused, to go in `intent.md` under
+   `## Expected inputs and outputs`.
    Do not hunt for further bugs. Where the change reads no input, score row 9 `no input`.
 5. Recommend only what a decision or rule needs, or step 4 asks, as the smallest change that meets
    it. Before you offer new wording for a rule, try it against at least three edge cases, some it
