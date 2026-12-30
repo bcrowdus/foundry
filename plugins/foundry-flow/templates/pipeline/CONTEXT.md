@@ -75,8 +75,9 @@ edge case: fix it only if it is likely or harmful enough to matter, otherwise no
 folders, settings, and what another program returns.
 
 **Expected first.** `intent.md` says under `## Expected inputs and outputs` what goes in and what
-should come out. These are tested first, and a failure is fixed. An input the intent or spec says
-what to do with is expected, and so is anything a plugin's documents allow. A change that reads no
+should come out. These are tested first, and a failure is fixed. An input the signed-off intent or
+spec says what to do with is expected, and so is anything a plugin's documents allow. One written in
+to carry out an edge-case fix stays an edge case. A change that reads no
 input has no such section.
 
 **Edge cases second.** Any other input is an edge case. Try the ones near the expected ones. A
