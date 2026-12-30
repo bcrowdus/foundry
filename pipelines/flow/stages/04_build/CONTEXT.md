@@ -17,6 +17,7 @@ One job: build the change, one commit per step of the accepted `plan.md`, each p
    compare the plan with the branch's commits and code to find the next step.
 2. Take the steps in order. Write each step's tests first and see them fail; commit them with the
    code that passes them.
+   Test the expected inputs first (`../../CONTEXT.md` *What can really happen*).
    **Lists and ranges.** Where a step's behaviour depends on a list or a range written in the code,
    such as a set of characters or file types, check before its commit that each part is tested: in
    a copy of the code, one change at a time, remove each entry and move each end of each range in by

@@ -13,7 +13,8 @@ already says how the change is made.
 
 1. `status: Specifying`.
 2. Write `spec.md` from the template: what changes, file by file, what is out of scope, and the
-   open questions.
+   open questions. Promise only what the expected inputs need
+   (`../../CONTEXT.md` *What can really happen*). Make a wider promise smaller, with the person.
 3. Where `CLAUDE.md` has a `## Python Standards` block and the drop changes Python, design the
    feature against those standards and write its feature rubric with the test names.
 4. Note new terms and decisions in `intent.md` under `## Terms and decisions`.

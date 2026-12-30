@@ -15,10 +15,10 @@ audit:
 
 {What is true when this change is done.}
 
-## Valid input
+## Expected inputs and outputs
 
-{Only where the change takes input that a person types or a file supplies: for each one, what is
-valid, as a rule for what is allowed where one can be written. Otherwise delete this section.}
+{Only where the change reads input: for each one, what goes in and what should come out. Otherwise
+delete this section.}
 
 ## Affected
 
