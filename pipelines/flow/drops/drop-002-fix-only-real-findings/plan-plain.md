@@ -9,13 +9,13 @@ pipeline that runs today does not change.
 
 1. Write the new rule in the main instructions, and raise the version.
 2. Change Intent, Spec, the plan audit and Build.
-3. Change Test. This is the riskiest step: if the labels and the old rules disagree, a finding has two answers.
+3. Change Test, including the older lines that would otherwise give a second answer. This is the riskiest step: if the labels and the old rules disagree, a finding has two answers.
 4. Change the glossary and the README.
 
 ## How it is checked
 
 No test can show how an agent follows instructions. The repository's checks run at each step. Each file is read
-against the spec. The three small findings from drop-001 are walked through the new rules.
+against the spec. The three small findings from drop-001, and three made-up age cases, are walked through the new rules.
 
 ## Risks
 

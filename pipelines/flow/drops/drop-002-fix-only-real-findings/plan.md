@@ -20,7 +20,8 @@ All in `plugins/foundry-flow/`. What each one says is in `spec.md`, *The rule* a
 1. The rule in `CONTEXT.md`, and the version. The version check needs the version in the first commit that
    changes the plugin.
 2. Before Test: the range in Intent, the narrow promise in Spec, the audit's examples and scale and the pointer in Build.
-3. Test: what reviews are given, triage, levels, the repeat rule, a fix that adds behaviour, and the column in
+3. Test: what reviews are given, the range for a drop that has none, the label coming before the older lines
+   on what is fixed or is a bug, triage, levels, the repeat rule, a fix that adds behaviour, and the column in
    `test.md`.
 4. The glossary and the README.
 
@@ -36,7 +37,8 @@ version and the links.
 - Step 1: the gate
 - Step 2: the gate, and a reading of each file against `spec.md`
 - Step 3: the gate, and drop-001's submodule, closed-folder and long-number findings walked through the new
-  triage: none gets code without the person's yes
+  triage: none gets code without the person's yes. The same for, with ages 0 to 120, 121 accepted (a bug by
+  class), 500 accepted (one row) and 500 causing a crash (the person decides)
 - Step 4: the gate, and a search of the plugin for the old wording of the two changed rules, `same rule`,
   `breaks a promise`, `every Observed`, `under misuse` and `a person types`
 
