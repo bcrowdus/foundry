@@ -252,10 +252,23 @@ One problem or remark that a review or audit reports.
 Sorting each review finding into one of six classes: Observed, Plausible, Choice, Untested,
 Theoretical or Note. The class decides what happens to it.
 
+**Input**:
+Anything a change reads and does not itself make: what a person types, files and folders, settings,
+and what another program returns.
+
+**Range**:
+What is allowed for an input, written under `## Valid input` in `intent.md`.
+
+**Input label**:
+Where a finding's input stands: `Seen` (it exists in real use), `Not seen` (the range allows it and
+no example was found), `Outside` (further out than the value just outside the range) or `No input`
+(the finding is about a document, a test or wording). The label comes before the class.
+
 **`Observed`**:
 The finding class for a shown bug that breaks a promise of the intent, the spec or a rule. A crash,
 lost data or a write to a live system under correct use counts even where nothing is written, and so
-does a silent write or lost data under misuse. It is fixed, with a test that fails first where a test
+does a silent write or lost data under misuse that is not about an input. Unless its label says
+otherwise, it is fixed, with a test that fails first where a test
 can show it.
 
 **`Plausible`**:
@@ -271,8 +284,8 @@ The finding class for a missing or unreliable test where the code is right. It i
 fixed when cheap, or in any case where a rubric rule fails for want of the test.
 
 **`Theoretical`**:
-The finding class for a problem that needs misuse, that a control already stops, or that needs a
-setting the code does not run in. It is not treated as a bug. A silent write to a live system or
+The finding class for a problem that needs misuse, that a control already stops, that needs a
+setting the code does not run in, or whose input is labelled `Outside`. It is not treated as a bug. A silent write to a live system or
 lost data is never Theoretical for needing misuse.
 
 **`Note`**:

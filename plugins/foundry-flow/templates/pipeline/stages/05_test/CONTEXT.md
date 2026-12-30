@@ -119,7 +119,8 @@ designed. Anything that silently writes to a live system or loses data is a bug 
 
 **Levels:** blocker (a wrong result, data loss or a broken safety rail under correct use); major (a
 wrong result on a reachable edge, or a check that misses what it should catch); minor (wording,
-messages, a cosmetic gap, or a broken rule that gives no wrong result). A new fault on real input that worked before is at least major.
+messages, a cosmetic gap, or a broken rule that gives no wrong result). A new fault on real input
+that worked before is at least major.
 
 **Set aside is still listed.** Anything a review reports but sets aside, because the spec allows
 it, say, still gets a row in that round's table, as a Choice where no other class fits, and is named

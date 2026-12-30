@@ -32,8 +32,11 @@ asked whether to run a third over the fixes to them, with `code-review` at `low`
 is run again after the fix, even where only tests changed.
 
 A finding counts as a bug only where it breaks something the intent, spec or a rule promised; a
-crash, lost data or a write to a live system counts even where nothing is written. Where
-a later round finds another bug in the same rule, the drop goes back to Spec to define the rule.
+crash, lost data or a write to a live system counts even where nothing is written. The intent says
+what is allowed for each input, and every finding says where its input stands: one further out than
+the range gets no code, and one never seen, or one that does harm, is yours to decide. Where a later
+round finds a major bug in the same rule, on real input, the drop goes back to Spec to define the
+rule; for a smaller one you choose.
 
 One review by a reviewer that did not build the change always runs, and needs no plugin. Setup also
 offers, where each is available: Claude Code's `code-review` (suggested, at `medium`), the
