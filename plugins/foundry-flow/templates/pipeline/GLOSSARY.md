@@ -254,14 +254,15 @@ Theoretical or Note. The class decides what happens to it, unless it is an edge 
 finding the agent decides.
 
 **Expected input**:
-An input the change is meant to handle, stated with what should come out under
-`## Expected inputs and outputs` in `intent.md`.
+An input the change is meant to handle. *What can really happen* in the pipeline's `CONTEXT.md` says
+which those are.
 
 **Edge case**:
 Any other input. *What can really happen* in the pipeline's `CONTEXT.md` says what is done with one.
 
 **Serious harm**:
-Lost data, a live system changed without saying, or a wrong result that looks right.
+The harm that brings an edge case to the person, as *What can really happen* in the pipeline's
+`CONTEXT.md` lists it.
 
 **`Observed`**:
 The finding class for a shown bug that breaks a promise of the intent, the spec or a rule. A crash,
