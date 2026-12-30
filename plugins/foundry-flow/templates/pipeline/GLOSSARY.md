@@ -207,7 +207,7 @@ An accepted decision record that a later one has replaced. Its status names the 
 
 **Playbook audit**:
 An optional check of a drop's documents before Build. It asks whether the intent, spec and plan agree
-and are complete, and say what input is valid. It runs only when the person says yes.
+and are complete, and say what goes in and what should come out. It runs only when the person says yes.
 
 **Playbook**:
 Anthropic's AI-Native SDLC Playbook, a published way of building software with AI agents. The Playbook
