@@ -269,7 +269,7 @@ pipeline's `CONTEXT.md` says what each does. The label comes before the class.
 **`Observed`**:
 The finding class for a shown bug that breaks a promise of the intent, the spec or a rule. A crash,
 lost data or a write to a live system under correct use counts even where nothing is written, and so
-does a silent write or lost data under misuse that is not about an input. Unless its label or level
+does a silent write or lost data under misuse, unless its input is labelled `Outside`. Unless its label or level
 leaves it to the person or the agent, it is fixed, with a test that fails first where a test
 can show it.
 
