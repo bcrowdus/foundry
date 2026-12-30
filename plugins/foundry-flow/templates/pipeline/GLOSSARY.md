@@ -262,7 +262,8 @@ What is allowed for an input, written under `## Valid input` in `intent.md`.
 **Input label**:
 Where a finding's input stands: `Seen` (it exists in real use), `Not seen` (the range allows it and
 no example was found), `Outside` (further out than the value just outside the range) or `No input`
-(the finding is about a document, a test or wording). The label comes before the class.
+(no input value from real use is in question: a document, a test, wording, a fault that no input sets
+off, or the value just outside the range). The label comes before the class.
 
 **`Observed`**:
 The finding class for a shown bug that breaks a promise of the intent, the spec or a rule. A crash,

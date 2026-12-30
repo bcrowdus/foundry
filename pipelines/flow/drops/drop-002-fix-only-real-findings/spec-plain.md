@@ -16,8 +16,8 @@ stay as today. Each finding also gets a label about its input.
 | --- | --- | --- |
 | Seen | It exists in real use | Handled as today |
 | Not seen | Allowed, but no example exists | You decide, and you see the count |
-| Outside | Not allowed | One line in the record, no code, no test |
-| No input | About a document, a test or wording | Handled as today |
+| Outside | Not allowed | One line in the record, no code, no test. If it does harm, you still decide |
+| No input | No real input is in question: a document, a test, wording, a fault no input sets off, or the first value past an end being accepted | Handled as today |
 
 - A crash, lost data, a silent write to a live system or a silent wrong result always comes to you.
 - The agent decides what is outside. It tells you each one, why, and what inputs are expected.

@@ -40,7 +40,7 @@ Three rules in the pipeline let this happen.
 | Seen | The input exists in real use. The finding names where | Triage as today |
 | Not seen | The range allows it, but no example of it was found | The person decides. The question gives the count, such as "0 of 52 files" |
 | Outside | See `spec.md`, *The rule* | One row in the table, no code and no test |
-| No input | The finding is about a document, a test or wording | Triage as today |
+| No input | No input value from real use is in question: the finding is about a document, a test or wording, a fault that no input sets off, or the value just outside the range | Triage as today |
 
 - A crash, lost data, a silent write to a live system or a wrong result with no message always goes to the
   person, whatever the label. Refusing the input or warning is tried before handling every form of it.

@@ -27,7 +27,7 @@ Three rules caused this:
 | Seen | It exists in real use | Handled as today |
 | Not seen | Allowed, but no example exists | You decide, and you see the count |
 | Outside | Further out than the first value past an end | One line in the record, no code, no test |
-| No input | About a document, a test or wording | Handled as today |
+| No input | No real input is in question: a document, a test, wording, a fault no input sets off, or the first value past an end being accepted | Handled as today |
 
 - A crash, lost data, a silent write to a live system or a wrong result with no message always comes to you.
   The first fix to try is to refuse the input or warn.

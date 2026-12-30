@@ -29,7 +29,7 @@ ends, a finding that a value the rule refuses is accepted is triaged by class to
 | Seen | The input exists in real use, and the finding says where | Triage by class, as today |
 | Not seen | The range allows it, and no example was found. The finding gives the count | The person decides |
 | Outside | As above | Class `Theoretical`: one row, no code, no test |
-| No input | The finding is about a document, a test or wording | Triage by class, as today |
+| No input | No input value from real use is in question: the finding is about a document, a test or wording, a fault that no input sets off, or the value just outside the range | Triage by class, as today |
 
 - **Harm comes to the person**, whatever the label: a crash, lost data, a silent write to a live system, or a
   wrong result with no message. The first fix offered is to refuse the input or warn.
