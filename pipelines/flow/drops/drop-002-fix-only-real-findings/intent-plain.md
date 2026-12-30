@@ -38,9 +38,10 @@ Three rules caused this:
 - A new fault on real input that worked before is at least major.
 - If the spec promises more than the project needs, the promise gets smaller.
 
-**Small findings do not force a return.** You choose: fix, leave, promise less, or go back to Spec. You are told what it
-affects and whether that can be undone. A serious one still forces a return, unless its input was never
-seen. Then you choose.
+**Small findings are Claude's to decide.** A small bug in the second review round, a small repeat, a small
+suggestion and a small problem nobody can reproduce are fixed or left, and listed for you with why. You are
+asked about serious ones. A serious repeat still forces a return, unless its value was never seen. Then you
+choose.
 
 **You are asked before a fix adds a promise.**
 

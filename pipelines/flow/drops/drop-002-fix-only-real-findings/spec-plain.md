@@ -32,8 +32,10 @@ stay as today. Each finding also gets a label about its input.
 - Every review gets the range. A drop that is already open writes its range with you first.
 - The label comes before the old rules on what gets fixed.
 - A new fault on real input that worked before is at least major.
-- A second fault in the same rule forces a return to Spec only if it is serious and labelled Seen, Edge or
-  No input. In all other cases you choose: fix, leave, promise less, or go back.
+- Small findings are Claude's: a small bug in round 2, a small repeat, a small suggestion, or one nobody can
+  reproduce. Claude fixes or leaves it and tells you why.
+- A serious repeat forces a return to Spec if it is labelled Seen, Edge or No input. Otherwise you choose.
+- The third review round is offered only after a serious bug.
 - A fix that adds a promise is asked about first.
 
 The plugin's version goes from 1.9.1 to 1.10.0. The pipeline that runs today does not change.

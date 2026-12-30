@@ -1,5 +1,5 @@
 ---
-status: Specified
+status: Planned
 type: feature
 adr: 0016
 audit:
@@ -53,10 +53,10 @@ Three rules in the pipeline let this happen.
 - A new fault on real input that worked before is at least major.
 - Where the spec or the intent promises more than the project needs, the promise is made smaller.
 
-**Minor findings do not force a return.** Where a second finding in the same rule is minor, the person
-chooses: fix it, leave it, promise less, or send the drop back. The question says what it affects and whether that can be undone.
-A major or blocking one sends the drop back, as today, where it is labelled Seen, Edge or No input. For one on
-an input that was never seen, the person chooses.
+**Small findings are the agent's, and do not force a return.** A minor bug found at the second round, a minor
+repeat in the same rule, a minor suggestion and a minor problem nobody can reproduce are fixed or left by the
+agent, and listed with why. The person is asked about major and blocking ones. A major or blocking repeat sends
+the drop back where it is labelled Seen, Edge or No input; for one on a value never seen, the person chooses.
 
 **The person is asked before a fix adds a promise.** Where a fix at Test would add behaviour that neither
 the intent nor the spec states, the agent asks first, and recommends an answer.
@@ -113,6 +113,8 @@ In `plugins/foundry-flow/templates/pipeline/`. Each rule is written in one place
 - Decided by the person, 2026-12-30, after Build: the aim is clearer rules without more findings coming back to
   them. A harmless finding on a never-seen value is decided by the agent, and a new input counts as seen within
   its range.
+- Decided by the person, 2026-12-30, after Build: the agent decides small findings too. This replaces their
+  choice on minor repeat findings.
 
 ## Open questions
 

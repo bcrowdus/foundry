@@ -13,6 +13,8 @@ pipeline that runs today does not change.
 4. Change the glossary and the README.
 5. New, after the second review round: put your accepted table in the instructions, and make every other
    mention match it or point to it.
+6. New: let Claude decide the harmless and small findings, count a new input as seen, and tell you what it
+   decided.
 
 ## How it is checked
 

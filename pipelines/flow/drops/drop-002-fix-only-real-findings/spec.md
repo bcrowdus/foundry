@@ -35,6 +35,9 @@ person decides on harm, the first fix offered is to refuse the input or warn.
 - **Where the agent decides**, it fixes the finding or leaves it, whatever its class, and the summary lists
   each one with what it did and why, so the person can object. A fix is made with a test that fails first. A
   fix that would add a promise, or change a decision of the person's, is still asked about first.
+- **Small things are the agent's.** A finding that is minor, and is a `Choice`, a `Plausible` that no test
+  reproduces, or a repeat of an earlier one, is decided by the agent in the same way, under any label. Harm
+  from `Not seen` or `Outside` is still the person's.
 - **A new input**, one `intent.md` marks `not seen yet`, is treated as seen for every value its range allows.
 - **A fix the person chooses is carried out** in the round that found it, with a test that fails first,
   whatever the finding's class. Its test may use the value concerned.
@@ -69,8 +72,14 @@ All in `plugins/foundry-flow/`.
     finding the person chooses, and one the agent decides to fix under the table. The summary at the human
     check lists what the agent decided.
   - *The same rule twice*: a repeat finding forces the return only where it is major or a blocker and is
-    labelled Seen, Edge or No input. For any other that would be fixed, the person chooses: fix it, leave it,
-    promise less, or send the drop back. The question says what it affects and whether that can be undone.
+    labelled Seen, Edge or No input. For any other major or blocker that would be fixed, the person chooses:
+    fix it, leave it, promise less, or send the drop back. The question says what it affects and whether that
+    can be undone. A minor repeat is the agent's.
+  - *Round 2*: an Observed bug stops Test and is put to the person only where it is major or a blocker. Minor
+    ones are fixed or left by the agent, and listed.
+  - *Round 3* is offered only where round 2 found a major or blocker Observed bug and fixing it changed code.
+  - *Triage*: a minor `Choice`, and a minor `Plausible` that no test reproduces, is the agent's. This includes
+    what a review set aside.
   - *A fix that changes behaviour*: a fix that would add behaviour that neither `intent.md` nor `spec.md`
     states is asked about first, with a recommendation.
 - `templates/pipeline/stages/05_test/references/test.md`: an `Input` column in the findings table.
@@ -112,3 +121,6 @@ None.
 - 2026-12-30, at Build's end: a harmless finding on a never-seen value is the agent's to decide, and listed in
   the summary. An input marked `not seen yet` is treated as seen for the values its range allows, so its
   findings no longer come to the person. This replaces the earlier decisions that both came to them.
+- 2026-12-30: the agent also decides small findings: minor bugs at round 2, minor repeats, minor `Choice`
+  findings and minor ones nobody can reproduce. Round 3 is offered only after a serious bug. The person signed
+  off this spec.
