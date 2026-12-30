@@ -1,5 +1,5 @@
 ---
-status: Captured
+status: Specifying
 type: feature
 adr:
 audit:
