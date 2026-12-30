@@ -109,6 +109,28 @@ Round 2 found repeat bugs in rules that round 1 fixed, so the drop went back to 
 | 8 | Rubric Fail left | The agent may leave a minor failed rubric rule at round 2 | No input | Choice | minor | no, read in the text | Audit stays at Fail | Left | fresh | `05_test/CONTEXT.md` |
 | 9 | Missing range sentence | Step 2 is hard to read and says one thing twice | No input | Note | minor | no, read in the text | None | Dropped | standards | `05_test/CONTEXT.md` |
 
+### Round 1 (2026-12-30, third pass), over the whole change
+
+| Review | Effort | Result |
+| --- | --- | --- |
+| Fresh-context review | none | 6 findings |
+| `code-review` | medium | 7 findings |
+| `mattpocock-skills:code-review` | none | 7 spec and 4 standards points |
+
+| # | Finding | What is wrong | Input | Class | Level | Reproduced | Impact | Decision | Reviewer | Source |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Edge case after its fix | An edge-case fix written into the spec made the input expected, so it could stop Test and send the drop back | No input | Observed | major | no, read in the text | Two answers | Fixed in `9c719e8` | fresh, spec | `CONTEXT.md` |
+| 2 | Security hole | Serious harm did not include a security hole, which only unexpected input would reach | No input | Choice | major | no, read in the text | The agent could leave one | You chose to add it: `0fd6c23` | code-review | `CONTEXT.md` |
+| 3 | Expected defined twice | The glossary counted only what the intent states, and reviews got only that section | No input | Observed | minor | no, read in the text | Two answers | Fixed in `47692c4` and `f522f83` | fresh, code-review, spec | `GLOSSARY.md` |
+| 4 | Pointer to the spec | The rule that the intent points to a spec rule was dropped, though the audit relies on it | No input | Observed | minor | no, read in the text | A rule stated twice | Fixed in `f522f83` | fresh, code-review, spec | `05_test/CONTEXT.md` |
+| 5 | Edge rule at the audit | The edge-case rule read as covering the plan audit, which asks you about each gap | No input | Observed | minor | no, read in the text | Two answers | Fixed in `b9b3643` | fresh, spec | `CONTEXT.md` |
+| 6 | README | It left out the edge exception to round 3 and said you are asked only about serious harm | No input | Observed | minor | no, read in the text | Wrong expectation | Fixed in `8a72d95` | fresh, code-review | `README.md` |
+| 7 | Audit glossary entry | It still spoke of valid input | No input | Observed | minor | no, read in the text | Old rule read | Fixed in `7748136` | code-review | `GLOSSARY.md` |
+| 8 | Minor bug at round 3 | A minor bug is the agent's at round 2 and fixed at round 3 | No input | Choice | minor | no, read in the text | Unreviewed small fix | Left: follows the spec | fresh, code-review | `05_test/CONTEXT.md` |
+| 9 | Plugin documents | A project that is not a plugin reads "a plugin's documents allow" | No input | Choice | minor | no, read in the text | Fewer inputs counted as expected | Left: your decision's words | code-review, standards | `CONTEXT.md` |
+| 10 | Rubric Fail left | The agent may leave a minor failed rubric rule at round 2 | No input | Choice | minor | no, read in the text | Audit stays at Fail | Left | fresh | `05_test/CONTEXT.md` |
+| 11 | Repeated exception | Test repeats "other than an edge case", and "Due" has no glossary entry | No input | Note | minor | no, read in the text | None | Dropped | standards | `05_test/CONTEXT.md` |
+
 ## Proof
 
 Written by the proof runner.

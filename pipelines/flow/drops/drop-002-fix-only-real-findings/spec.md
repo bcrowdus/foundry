@@ -18,7 +18,9 @@ only if it is likely or harmful enough to matter. Otherwise note it and move on.
   or warning is offered first.
 - The agent decides every other edge case. The summary lists each with how likely, how bad and what it did.
 - An edge case never sends the drop back or makes round 3 due.
-- What a plugin's documents allow is expected.
+- What a plugin's documents allow is expected, and so is an input the signed-off intent or spec says what to
+  do with. One written in to carry out an edge-case fix stays an edge case.
+- The bullets on edge cases decide findings at Test, not at the plan audit.
 - Where real use shows that an edge case is normal, it is added to the expected inputs, and the person is told.
 - A fix made for an edge case has a test that fails first, where a test can show the fault.
 
