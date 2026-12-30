@@ -76,7 +76,8 @@ Such a rule says, for example, what an input may be or what happens after a fail
 - For any other major or blocker repeat that would be fixed, save a harmless one labelled
   `Not seen`, the person chooses: fix it, leave it, make the promise smaller, or send the drop back.
   Say what it affects and whether that can be undone.
-- A minor repeat is the agent's, as is a harmless one labelled `Not seen`.
+- A minor repeat is the agent's, save one that does harm and is labelled `Not seen` or `Outside`.
+  A harmless one labelled `Not seen` is the agent's too.
 
 A drop sent back defines the rule in the spec, once. Where it is about input, `## Valid input` in
 `intent.md` points to the spec and does not restate it; where each input was seen stays there. Prefer a rule for what is allowed to a list
