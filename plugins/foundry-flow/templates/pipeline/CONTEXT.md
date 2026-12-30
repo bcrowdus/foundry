@@ -88,17 +88,26 @@ the first row that fits.
 | Label | Where the input stands | No harm | Harm |
 | --- | --- | --- | --- |
 | No input | No input value is involved: a document, a test, wording, or a fault that no input sets off | Triage by class | Triage by class |
-| Seen | A value that exists in real use. The finding says where | Triage by class | Triage by class |
+| Seen | A value that exists in real use, and the finding says where. Also any value the range allows for an input marked `not seen yet` (a new input) | Triage by class | Triage by class |
 | Edge | The value just outside each end, or, for a rule with no ends, any value the rule refuses | Triage by class | Triage by class |
-| Not seen | Any other value the range allows. The finding gives the count, such as "0 of 52 files" | The person decides | The person decides |
+| Not seen | Any other value the range allows, for an input seen in real use. The finding gives the count, such as "0 of 52 files" | The agent decides | The person decides |
 | Outside | Further out than the value just outside an end. A rule with no ends has none | `Theoretical`: one row, no code, no test | The person decides |
 
 **Harm** is a crash, lost data, a silent write to a live system, or a wrong result with no message.
 Where the person decides on harm, the first fix to offer is to refuse the input or warn, not to
 handle every form of it.
 
+- **Where the agent decides**, it fixes the finding or leaves it, whatever its class, and the summary
+  lists each one with what it did and why, so the person can object. A fix is made with a test that
+  fails first, where a test can show the fault. A fix that would add a promise, or change a decision
+  of the person's, is still asked about first.
+- **A harmless finding labelled `Not seen` is the agent's at every level and in every round.** It
+  does not stop Test, send the drop back or make round 3 due.
+- **Small things are the agent's.** A minor finding that is a `Choice`, a `Plausible` that no test
+  reproduces, or a repeat of an earlier one, is decided by the agent in the same way, under any
+  label. Harm from `Not seen` or `Outside` is still the person's.
 - **A fix the person chooses is carried out** in the round that found it, with a test that fails
-  first, whatever the finding's class. Its test may use the value concerned.
+  first where a test can show the fault, whatever the finding's class. Its test may use the value concerned.
 - **The agent decides `Outside`.** The summary names each such finding, says why even when it seems
   obvious, and restates the expected inputs.
 - **A wrong range is corrected first**, with the person. `## Valid input` notes the date and what it

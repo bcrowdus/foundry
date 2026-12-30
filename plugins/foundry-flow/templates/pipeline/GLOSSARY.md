@@ -250,7 +250,8 @@ One problem or remark that a review or audit reports.
 
 **Triage**:
 Sorting each review finding into one of six classes: Observed, Plausible, Choice, Untested,
-Theoretical or Note. The class decides what happens to it, unless its input label says otherwise.
+Theoretical or Note. The class decides what happens to it, unless its input label or its level leaves it to
+the person or the agent.
 
 **Input**:
 Anything a change reads and does not itself make: what a person types, files and folders, settings,
@@ -261,15 +262,15 @@ What is allowed for an input, written under `## Valid input` in `intent.md`.
 
 **Input label**:
 Where a finding's input stands: `No input` (no input value is involved), `Seen` (a value in real
-use), `Edge` (just outside an end of the range, or refused by a rule with no ends), `Not seen` (any
+use, or any allowed value of a new input), `Edge` (just outside an end of the range, or refused by a rule with no ends), `Not seen` (any
 other allowed value) or `Outside` (further out than that). *What can really happen* in the
 pipeline's `CONTEXT.md` says what each does. The label comes before the class.
 
 **`Observed`**:
 The finding class for a shown bug that breaks a promise of the intent, the spec or a rule. A crash,
 lost data or a write to a live system under correct use counts even where nothing is written, and so
-does a silent write or lost data under misuse that is not about an input. Unless its label says
-otherwise, it is fixed, with a test that fails first where a test
+does a silent write or lost data under misuse that is not about an input. Unless its label or level
+leaves it to the person or the agent, it is fixed, with a test that fails first where a test
 can show it.
 
 **`Plausible`**:
@@ -278,7 +279,7 @@ next step is to try to reproduce it with a test.
 
 **`Choice`**:
 The finding class for behaviour that could be better, where no promise is broken. The person decides
-whether to change it.
+whether to change it, except a minor one, which the agent decides.
 
 **`Untested`**:
 The finding class for a missing or unreliable test where the code is right. It is not a bug, and is

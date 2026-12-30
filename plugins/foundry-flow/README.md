@@ -26,19 +26,21 @@ A project set up earlier gets it by running `init-flow` again.
 
 ## Reviews at Test
 
-Test has two rounds: the whole change, then the fixes. Where the second finds real bugs, you are
-asked whether to run a third over the fixes to them, with `code-review` at `low` and the
+Test has two rounds: the whole change, then the fixes. Where the second finds a major or blocker bug
+and its fix changes code, you are asked whether to run a third over those fixes, with `code-review` at `low` and the
 `mattpocock-skills` `code-review`, where chosen. There is no fourth. A rubric audit that said Fail
 is run again after the fix, even where only tests changed.
 
 A finding counts as a bug only where it breaks something the intent, spec or a rule promised; a
 crash, lost data or a write to a live system counts even where nothing is written. The intent says
 what is allowed for each input, and every finding says where its input stands. A value seen in real
-use (`Seen`), or the first one past an end of the range (`Edge`), is treated as any bug, as is a
-finding with no input involved (`No input`). One allowed but never seen (`Not seen`) is yours to
-decide. One further out (`Outside`) gets no code, unless it does harm and you ask for a fix. Where a
-later round finds a major or blocker bug in the same rule, labelled `Seen`, `Edge` or `No input`,
-the drop goes back to Spec to define the rule; otherwise you choose.
+use (`Seen`, which covers a new input's allowed values), or the first one past an end of the range
+(`Edge`), is treated as any bug, as is a finding with no input involved (`No input`). One allowed but
+never seen (`Not seen`) is the agent's to decide, unless it does harm, and then it is yours. One
+further out (`Outside`) gets no code, unless it does harm and you ask for a fix. The agent also
+decides minor suggestions, minor problems nobody can reproduce and minor repeats, and lists what it
+did and why. Where a later round finds a major or blocker bug in the same rule, labelled `Seen`,
+`Edge` or `No input`, the drop goes back to Spec to define the rule.
 
 One review by a reviewer that did not build the change always runs, and needs no plugin. Setup also
 offers, where each is available: Claude Code's `code-review` (suggested, at `medium`), the
