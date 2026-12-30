@@ -1,0 +1,55 @@
+# Plan: fix only what can really happen, and ask before growing a change
+
+## Files
+
+All in `plugins/foundry-flow/`. What each one says is in `spec.md`, *The rule* and *What changes*.
+
+- `.claude-plugin/plugin.json`: version 1.10.0
+- `templates/pipeline/CONTEXT.md`: the new section *What can really happen*
+- `templates/pipeline/stages/01_intent/CONTEXT.md` and `references/intent.md`
+- `templates/pipeline/stages/02_spec/CONTEXT.md`
+- `templates/pipeline/stages/03_plan/references/audit-steps.md`
+- `templates/pipeline/stages/04_build/CONTEXT.md`
+- `templates/pipeline/stages/05_test/CONTEXT.md` and `references/test.md`
+- `templates/pipeline/GLOSSARY.md`
+- `README.md`
+
+## Order
+
+1. The rule in `CONTEXT.md`, and the version. The version check needs the version in the first commit that
+   changes the plugin.
+2. Before Test: the range in Intent, the narrow promise in Spec, the audit's examples and the pointer in Build.
+3. Test: what reviews are given, triage, levels, the repeat rule, a fix that adds behaviour, and the column in
+   `test.md`.
+4. The glossary and the README.
+
+Build names each step's commit after its number, so a number is never reused or changed once a
+commit names it. A step added later takes the next unused number.
+
+## Tests that prove it
+
+These files are instructions for an agent, so no new unit test can show how they are followed. Each step passes
+the gate, `python3 scripts/validate_repo.py && python3 -m unittest discover -s tests`, which checks the
+version and the links.
+
+- Step 1: the gate
+- Step 2: the gate, and a reading of each file against `spec.md`
+- Step 3: the gate, and drop-001's submodule, closed-folder and long-number findings walked through the new
+  triage: none gets code without the person's yes
+- Step 4: the gate, and a search of the plugin for the old wording of the two changed rules, `same rule` and
+  `breaks a promise`
+
+**Riskiest step: 3.** The labels sit beside the classes, the levels and the repeat rule, and a gap between
+them leaves a finding with two answers.
+
+## Risks
+
+- An agent calls a real fault "outside" to avoid work. The summary names each one with its reason, and harm
+  comes to the person whatever the label.
+- `CONTEXT.md` grows, and every stage reads it. The rule is written there once and nowhere else.
+- A project updated in the middle of a drop has a `test.md` with no `Input` column. The agent adds the column
+  at its next round. No script reads the table.
+
+## Options turned down
+
+See decision record 0016.

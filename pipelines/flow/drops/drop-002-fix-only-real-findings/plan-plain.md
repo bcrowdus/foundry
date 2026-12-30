@@ -1,0 +1,24 @@
+# Plan: fix only what can really happen, and ask before the change grows
+
+## What changes
+
+Only the next version of the `foundry-flow` plugin, 1.10.0: its instructions, its glossary and its README. The
+pipeline that runs today does not change.
+
+## Order
+
+1. Write the new rule in the main instructions, and raise the version.
+2. Change Intent, Spec, the plan audit and Build.
+3. Change Test. This is the riskiest step: if the labels and the old rules disagree, a finding has two answers.
+4. Change the glossary and the README.
+
+## How it is checked
+
+No test can show how an agent follows instructions. The repository's checks run at each step. Each file is read
+against the spec. The three small findings from drop-001 are walked through the new rules.
+
+## Risks
+
+- An agent calls a real fault "outside". You see each one with its reason, and harm always comes to you.
+- The main instructions get longer. The rule is written only there.
+- A project updated in the middle of a drop gets the new column at its next review round.
