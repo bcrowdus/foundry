@@ -17,16 +17,16 @@ Three rules caused this:
 **Only what can really happen is fixed.**
 
 - For each input, the intent says what is allowed and where it was seen. Example: "a person's age, 0 to 120,
-  seen in the sign-up form".
-- Tests use values inside that range, and one just past each end.
+  seen in the sign-up form". A new input says `not seen yet`.
+- Tests use values inside that range, and the first value past each end. If the code accepts that one, it is a bug.
 - Every review gets the range.
 - Each finding gets a label:
 
 | Label | Means | What happens |
 | --- | --- | --- |
 | Seen | It exists in real use | Handled as today |
-| In range, not seen | Allowed, but no example exists | You decide, and you see the count |
-| Outside the range | Not allowed | One line in the record, no code, no test |
+| Not seen | Allowed, but no example exists | You decide, and you see the count |
+| Outside | Further out than the first value past an end | One line in the record, no code, no test |
 | No input | About a document, a test or wording | Handled as today |
 
 - A crash, lost data, a silent write to a live system or a wrong result with no message always comes to you.
@@ -38,7 +38,7 @@ Three rules caused this:
 - A new fault on real input that worked before is at least major.
 - If the spec promises more than the project needs, the promise gets smaller.
 
-**Small findings do not force a return.** You choose: fix, leave, or promise less. You are told what it
+**Small findings do not force a return.** You choose: fix, leave, promise less, or go back to Spec. You are told what it
 affects and whether that can be undone. A serious one still forces a return, unless its input was never
 seen. Then you choose.
 

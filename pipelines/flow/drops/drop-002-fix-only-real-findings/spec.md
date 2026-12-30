@@ -11,11 +11,16 @@ decision away from the class. So nothing a script reads changes, and no new clas
 **Input** is anything the change reads and does not itself make: what a person types, files and folders,
 settings, and what another program returns.
 
-**Range.** `intent.md` says under `## Valid input` what is allowed for each input, and where that was seen.
-Whatever the rule does not allow is outside it. What a plugin's documents allow is inside it. A change that
+**Range.** `intent.md` says under `## Valid input` what is allowed for each input, and where it was seen in
+real use, or `not seen yet`. What a plugin's documents allow is inside it. A change that
 reads no input deletes the section.
 
-**Tests** use values inside the range, and one just outside each end, to show it is refused.
+**Tests** use values inside the range, and the value just outside each end, to show it is refused. For a
+rule with no ends, such as "letters only", they use one value the rule refuses.
+
+**Outside** is a value further out than the one just outside each end: for an age of 0 to 120, 500 but not
+121 or -1. The value just outside must be refused, and a finding that it is not is triaged by class. With no
+ends, a finding that a value the rule refuses is accepted is triaged by class too.
 
 **Labels**, for every finding:
 
@@ -23,7 +28,7 @@ reads no input deletes the section.
 | --- | --- | --- |
 | Seen | The input exists in real use, and the finding says where | Triage by class, as today |
 | Not seen | The range allows it, and no example was found. The finding gives the count | The person decides |
-| Outside | The range does not allow it | Class `Theoretical`: one row, no code, no test |
+| Outside | As above | Class `Theoretical`: one row, no code, no test |
 | No input | The finding is about a document, a test or wording | Triage by class, as today |
 
 - **Harm comes to the person**, whatever the label: a crash, lost data, a silent write to a live system, or a
@@ -47,6 +52,12 @@ All in `plugins/foundry-flow/`.
 - `templates/pipeline/stages/04_build/CONTEXT.md`: a pointer to the rule on tests.
 - `templates/pipeline/stages/05_test/CONTEXT.md`:
   - Every review is given `## Valid input`.
+  - Wherever this file and the glossary's `Observed` say a finding is fixed or is a bug, its label comes
+    first. `Not seen`, and harm with any label, go to the person, also at round 3, where such a blocker does
+    not send the drop back by itself. `Outside` is `Theoretical`, also where it loses data. Misuse that is
+    not about an input stays as it is.
+  - Where `intent.md` has no range for an input the change reads, the agent writes it with the person before
+    the next review.
   - *Triage*: the labels, and a pointer to the rule. `Theoretical` includes input outside the range.
   - *Levels*: a new fault on real input that worked before is at least major.
   - *The same rule twice*: a repeat finding forces the return only where it is major or a blocker and is
@@ -56,8 +67,10 @@ All in `plugins/foundry-flow/`.
   - *A fix that changes behaviour*: a fix that would add behaviour that neither `intent.md` nor `spec.md`
     states is asked about first, with a recommendation.
 - `templates/pipeline/stages/05_test/references/test.md`: an `Input` column in the findings table.
+- `01_intent/CONTEXT.md`, its template, `audit-steps.md` and `playbook-scale.md` say "input, as `CONTEXT.md`
+  defines it", in place of "input that a person types or a file supplies".
 - `templates/pipeline/GLOSSARY.md`: range and the four labels; *Triage* and `Theoretical` updated.
-- `README.md`: the two paragraphs on what counts as a bug and on the return to Spec.
+- `README.md`: the paragraph on what counts as a bug and on the return to Spec.
 - `.claude-plugin/plugin.json`: 1.9.1 to 1.10.0.
 
 ## Out of scope
@@ -78,5 +91,7 @@ None.
 
 - 2026-12-30: the check in `intent.md` on drop-001's three findings now says that none gets code without the
   person's yes. Under the harm rule each comes to the person.
+- 2026-12-30, after the audit: the value just outside each end is not `Outside`. An input never seen is
+  written as `not seen yet`. `Send the drop back` stays a choice. The other findings are fixed.
 - 2026-12-30: a major or blocker finding on an input never seen does not force a return. `intent.md` changed to
   match.

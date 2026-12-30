@@ -9,6 +9,7 @@ All in `plugins/foundry-flow/`. What each one says is in `spec.md`, *The rule* a
 - `templates/pipeline/stages/01_intent/CONTEXT.md` and `references/intent.md`
 - `templates/pipeline/stages/02_spec/CONTEXT.md`
 - `templates/pipeline/stages/03_plan/references/audit-steps.md`
+- `templates/pipeline/stages/03_plan/references/playbook-scale.md`
 - `templates/pipeline/stages/04_build/CONTEXT.md`
 - `templates/pipeline/stages/05_test/CONTEXT.md` and `references/test.md`
 - `templates/pipeline/GLOSSARY.md`
@@ -18,7 +19,7 @@ All in `plugins/foundry-flow/`. What each one says is in `spec.md`, *The rule* a
 
 1. The rule in `CONTEXT.md`, and the version. The version check needs the version in the first commit that
    changes the plugin.
-2. Before Test: the range in Intent, the narrow promise in Spec, the audit's examples and the pointer in Build.
+2. Before Test: the range in Intent, the narrow promise in Spec, the audit's examples and scale and the pointer in Build.
 3. Test: what reviews are given, triage, levels, the repeat rule, a fix that adds behaviour, and the column in
    `test.md`.
 4. The glossary and the README.
@@ -36,8 +37,8 @@ version and the links.
 - Step 2: the gate, and a reading of each file against `spec.md`
 - Step 3: the gate, and drop-001's submodule, closed-folder and long-number findings walked through the new
   triage: none gets code without the person's yes
-- Step 4: the gate, and a search of the plugin for the old wording of the two changed rules, `same rule` and
-  `breaks a promise`
+- Step 4: the gate, and a search of the plugin for the old wording of the two changed rules, `same rule`,
+  `breaks a promise`, `every Observed`, `under misuse` and `a person types`
 
 **Riskiest step: 3.** The labels sit beside the classes, the levels and the repeat rule, and a gap between
 them leaves a finding with two answers.
@@ -48,7 +49,8 @@ them leaves a finding with two answers.
   comes to the person whatever the label.
 - `CONTEXT.md` grows, and every stage reads it. The rule is written there once and nowhere else.
 - A project updated in the middle of a drop has a `test.md` with no `Input` column. The agent adds the column
-  at its next round. No script reads the table.
+  at its next round. No script reads the table. Where its `intent.md` has no range, the range is written with
+  the person before the next review.
 
 ## Options turned down
 

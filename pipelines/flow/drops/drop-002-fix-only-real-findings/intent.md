@@ -1,5 +1,5 @@
 ---
-status: Specifying
+status: Specified
 type: feature
 adr: 0016
 audit:
@@ -28,17 +28,18 @@ Three rules in the pipeline let this happen.
 **Only what can really happen is fixed.**
 
 - For each input the change reads, the intent says what is valid, as a rule for what is allowed, and where
-  that was seen. An example: "a person's age, 0 to 120, seen in the sign-up form".
-- Tests use values inside the range, and one just outside each end to show it is refused. No more values
-  further out, since they take the same path.
+  it was seen in real use, or `not seen yet`. An example: "a person's age, 0 to 120, seen in the sign-up
+  form".
+- Tests use values inside the range and at its edge, to show what is refused. Which values, and what counts
+  as outside the range, are in `spec.md`, *The rule*.
 - Every review is given the range.
 - Every finding says where its input stands, and that decides what happens:
 
 | Label | Means | What happens |
 | --- | --- | --- |
 | Seen | The input exists in real use. The finding names where | Triage as today |
-| In range, not seen | The range allows it, but no example of it was found | The person decides. The question gives the count, such as "0 of 52 files" |
-| Outside the range | The range does not allow it | One row in the table, no code and no test |
+| Not seen | The range allows it, but no example of it was found | The person decides. The question gives the count, such as "0 of 52 files" |
+| Outside | See `spec.md`, *The rule* | One row in the table, no code and no test |
 | No input | The finding is about a document, a test or wording | Triage as today |
 
 - A crash, lost data, a silent write to a live system or a wrong result with no message always goes to the
@@ -52,7 +53,7 @@ Three rules in the pipeline let this happen.
 - Where the spec or the intent promises more than the project needs, the promise is made smaller.
 
 **Minor findings do not force a return.** Where a second finding in the same rule is minor, the person
-chooses: fix it, leave it, or promise less. The question says what it affects and whether that can be undone.
+chooses: fix it, leave it, promise less, or send the drop back. The question says what it affects and whether that can be undone.
 A major or blocking one sends the drop back, as today, where it is labelled Seen or No input. For one on
 an input that was never seen, the person chooses.
 
@@ -71,6 +72,8 @@ In `plugins/foundry-flow/templates/pipeline/`. Each rule is written in one place
 - `stages/05_test/CONTEXT.md`: triage, *The same rule twice*, *A fix that changes behaviour*, and what each
   review is given.
 - `GLOSSARY.md`: the finding classes and the four labels.
+- `stages/03_plan/references/playbook-scale.md`: the same meaning of "input".
+- `stages/04_build/CONTEXT.md`, `stages/05_test/references/test.md` and `README.md`.
 - `plugins/foundry-flow/.claude-plugin/plugin.json`: a higher version.
 
 ## Constraints

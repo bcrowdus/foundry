@@ -8,8 +8,9 @@ stay as today. Each finding also gets a label about its input.
 ## The rule
 
 - An input is anything the change reads: typed text, files, folders, settings, or what another program returns.
-- The intent says what is allowed for each input, and where that was seen. All else is outside.
-- Tests use values inside the range, and one just past each end.
+- The intent says what is allowed for each input, and where it was seen, or `not seen yet`.
+- Tests use values inside the range, and the first value past each end. If the code accepts that value, it
+  is a bug. "Outside" means further out: for ages 0 to 120, 500 but not 121.
 
 | Label | Means | What happens |
 | --- | --- | --- |
@@ -25,7 +26,8 @@ stay as today. Each finding also gets a label about its input.
 
 ## What changes in Test
 
-- Every review gets the range.
+- Every review gets the range. A drop that is already open writes its range with you first.
+- The label comes before the old rules on what gets fixed.
 - A new fault on real input that worked before is at least major.
 - A second fault in the same rule forces a return to Spec only if it is serious, and its input is real or it is
   not about an input. In all other cases you choose: fix, leave, promise less, or go back.
@@ -35,5 +37,7 @@ The plugin's version goes from 1.9.1 to 1.10.0. The pipeline that runs today doe
 
 ## What you decided
 
-- drop-001's three small findings come to you, and get code only on your yes.
-- A serious finding on an input nobody has seen does not force a return.
+- The first value past each end is not "outside".
+- A new input is marked `not seen yet`, and its findings come to you.
+- "Go back to Spec" stays one of your choices.
+- These new rules are not locked, so a project can change them.
